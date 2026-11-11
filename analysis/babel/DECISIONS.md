@@ -41,3 +41,29 @@
   5. **WebShop 作为第二主环境（原 Stage 4 提前）**：WebShop 没有 planner，但环境奖励函数本身给出"若此刻购买当前页面商品可得的部分分"（属性/选项/类型/价格匹配）——这是一个**环境原生的、可在每个状态计算的 Φ_env**，扮演 ALFWorld 里 h* 的"标尺"角色，用来给 E4–E9 打离线质量分。这样两个环境都有"标尺 + 无 planner estimator"的同构设计，核心问题变成：**无 planner estimator 的离线质量能否跨环境预测训练收益**。
   6. 研究问题的第一条因此改写为："哪种**无 planner** estimator 最接近标尺（h* / Φ_env），且这种接近程度在两个环境里是否以同样方式预测训练收益"。
 - 待决（已写入 shared/requests）：WebShop 安装与索引（约 3.7 GB、需 Java）由谁做；是否需要 API（不需要，E8c 用本地模型）。
+
+## D6 · 2026-11-11 · 读完既有研究记录后的定位修正（取代 D5 中"新提案"的部分表述）
+
+已通读 `reference_analysis/`（全部 notes/reports/litreview）、`legacy_slides_era/`、`reference_code` 模块说明，以及 `/data/user_data/wendywu2/agentic_rl/`、`traj_verify_bench/` 等仓库外记录。要点与后果：
+
+**不再主张为新（她已有或文献已有）**
+- 势能差 + outcome 优先、cycle-safe/telescoping、缺 oracle 整条回退、shuffle placebo、actor 度量零和恒等式 —— 均为她的 FluxPO/LexiFlux（`RA/notes/LEXIFLUX_GRPO_2026-07-27.md`）或 ProCredit/Tev/DARS/FACTOR（`RA/litreview/FLUXPO.md`）。
+- **C9（仅 uniform 组加性）不是新**：她的 all-fail-only LexiFlux 已在 `RA/reports/LEXIFLUX_GROUP_SCOPE_AUDIT_2026-07-28.md` 被判为与 VeriGate 撞车。C9 只保留为消融，不作贡献。
+- subgoal certificate（E2）、BG-ProGPO、CAST、ECPO、GiGPO+SG 都是她暑期已建的；E2 在本项目只是被测 estimator 之一。
+- 精确 planner 势能（E1）是她暑期的核心想法：本项目里只作**标尺**与**已知质量信号源**（D5 不变）。
+
+**她自己记录的、尚未回答的关键问题（本项目要正面回答）**
+1. "检测器 precision → 任务成功"是未经检验的假设，本地证据是 null（`RA/reports/PROGRESS_DETECTOR_AUDIT_2026-08-08.md` §7.6, §10）。她写明需要"只改变 precision 的配对臂"或"第二个有真值 oracle 的环境"。
+2. FluxPO 的收益主要是**保持已会任务（retention +5.7~+17.1 pp）而非学会新任务（acquisition ≤+3.4 pp）**，且连无内容的 shuffle 也抑制了语言/协议漂移（1.51% vs β=0 的 6.90%）（`RA/reports/LEXIFLUX_PAIRED_ACTUAL_ROLLOUT_ACQUISITION_RETENTION_2026-07-29.md`, `LEXIFLUX_BETA0_ENDPOINT_PROTOCOL_DRIFT.md`）。即：progress 项的作用可能是"稳定化"而非"信用分配"。
+3. 低 recall 检测器在 std 归一化下"沉默 = 负"：GiGPO episode 通道里 75.5% 的真实进展动作被赋负值（`RA/reports/GIGPO_PARENT_AND_CERTIFICATE_INTEGRATION_2026-08-02.md`）。
+4. LLM judge 与学出来的 PRM 被她的检测器审计明确排除（§5）；她的 RLAnything 分析指出学出来的步奖励会塌缩成 outcome 预测器（`agentic_rl/RLANYTHING_BIAS_分析.md`），但未实测。
+5. ChronoTurn 对照从未有效跑过（seed-1 被 sampler bug 作废）。
+
+**据此调整的新意（按优先级）**
+- N1 **误差类型剂量–响应**：在 E1 上分别注入 漏报（FN）、误报到惰性步（FP-inert，ProGPO 式）、误报到后退步（FP-backward，BEACON-described 式）三类错误，跨 2–3 个 coupling，回答"什么样的错误、多大剂量开始伤害训练"——正是 her §7.6 缺的因果证据。`EventFlip` 将扩展为三类独立旋钮。
+- N2 **"沉默 ≠ 负"的 coupling**：低 recall estimator 不发声处视为未知：tie-break（C2）、只在发声事件上居中的加性项（新 C10），对比 C1/C5/C7 在低 recall 下的退化；直接面向 WebShop（任何 estimator 都是低 recall）。
+- N3 **稳定化 vs 信用假说**：用 placebo（shuffle / length / noise）与真信号对比 retention、acquisition、invalid/语言漂移率——若无内容信号也复现"保持"，则论文结论是"progress 项主要起正则/稳定作用"。这是她数据里冒出来但没检验的机制问题，课程尺度可做完，负结果也成立。
+- N4 **第二个有标尺的环境 WebShop**：用环境奖励函数对"当前页面商品"的即刻部分分作仅训练期可见的 Φ_env 标尺（需检查目标泄露），在上面审计无 planner estimator，回答"离线质量能否跨环境预测训练收益"。
+- N5 **学出来/LLM estimator 的 outcome 共线性诊断**：控制轨迹 outcome 后，估计进度与真进度的偏相关；E6 加"同轨迹内/同锚点对比"训练目标作修正，她提出未测的 LOO 与 O→0 作基线。
+
+D5 里的 E8c（LLM checklist）与 E9（成功-失败对比状态价值）降为 N4/N5 下的候选 estimator，不单独作贡献主张。
