@@ -1,0 +1,726 @@
+{
+  "analysis": "matched_validation_flip_behavior",
+  "bootstrap": {
+    "samples": 50000,
+    "seed": 20260729,
+    "unit": "initial-state identity cluster"
+  },
+  "by_flip_class": {
+    "both_fail": {
+      "first_action_same_rate": 0.6666666666666666,
+      "first_divergence_turn_mean": 1.0740740740740742,
+      "first_divergence_turn_median": 1.0,
+      "identical_action_sequence_rate": 0.0,
+      "pairs": 27,
+      "right_minus_left_means": {
+        "consecutive_repeat_rate": -0.010582010582010581,
+        "distinct_action_rate": 0.014074074074074074,
+        "episode_length": 0,
+        "navigation_rate": 0.06962962962962964,
+        "observation_rate": -0.07925925925925927,
+        "revisited_action_rate": -0.014074074074074079,
+        "valid_action_rate": 0.0
+      }
+    },
+    "both_success": {
+      "first_action_same_rate": 0.7368421052631579,
+      "first_divergence_turn_mean": 1.4444444444444444,
+      "first_divergence_turn_median": 1.5,
+      "identical_action_sequence_rate": 0.05263157894736842,
+      "pairs": 19,
+      "right_minus_left_means": {
+        "consecutive_repeat_rate": -0.03304977258904259,
+        "distinct_action_rate": 0.048782572642184656,
+        "episode_length": -4.2105263157894735,
+        "navigation_rate": -0.02081183859036426,
+        "observation_rate": -0.004625914692003624,
+        "revisited_action_rate": -0.048782572642184656,
+        "valid_action_rate": 0.0013645224171539951
+      }
+    },
+    "right_gain": {
+      "first_action_same_rate": 0.4,
+      "first_divergence_turn_mean": 1.0,
+      "first_divergence_turn_median": 0.0,
+      "identical_action_sequence_rate": 0.0,
+      "pairs": 5,
+      "right_minus_left_means": {
+        "consecutive_repeat_rate": -0.010293989390628045,
+        "distinct_action_rate": 0.22805903648008907,
+        "episode_length": -25.6,
+        "navigation_rate": -0.057956001113895886,
+        "observation_rate": -0.030493376297887585,
+        "revisited_action_rate": -0.22805903648008913,
+        "valid_action_rate": 0
+      }
+    },
+    "right_loss": {
+      "first_action_same_rate": 0.8181818181818182,
+      "first_divergence_turn_mean": 1.8181818181818181,
+      "first_divergence_turn_median": 2.0,
+      "identical_action_sequence_rate": 0.0,
+      "pairs": 11,
+      "right_minus_left_means": {
+        "consecutive_repeat_rate": 0.017719035630405805,
+        "distinct_action_rate": -0.234824411162997,
+        "episode_length": 22.545454545454547,
+        "navigation_rate": 0.12138523579373045,
+        "observation_rate": 0.00982044181252308,
+        "revisited_action_rate": 0.234824411162997,
+        "valid_action_rate": -0.0018181818181818197
+      }
+    }
+  },
+  "evidence_boundary": "This is a descriptive learning casebook over the exact initial-state intersection. It is not an endpoint comparison. Flip-class summaries condition on post-treatment outcomes and are not causal mediation estimates.",
+  "flip_counts": {
+    "both_fail": 27,
+    "both_success": 19,
+    "right_gain": 5,
+    "right_loss": 11
+  },
+  "gain_first_divergence_action_pairs": [
+    {
+      "count": 1,
+      "left_action": "go to toiletpaperhanger 1",
+      "right_action": "go to toilet 1"
+    },
+    {
+      "count": 1,
+      "left_action": "examine fridge 1",
+      "right_action": "open fridge 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to cabinet 1",
+      "right_action": "go to diningtable 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to fridge 1",
+      "right_action": "go to cabinet 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to cabinet 1",
+      "right_action": "go to countertop 1"
+    }
+  ],
+  "identity_clusters": 51,
+  "loss_first_divergence_action_pairs": [
+    {
+      "count": 1,
+      "left_action": "examine garbagecan 1",
+      "right_action": "examine drawer 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to drawer 2",
+      "right_action": "go to drawer 4"
+    },
+    {
+      "count": 1,
+      "left_action": "go to cabinet 1",
+      "right_action": "go to drawer 2"
+    },
+    {
+      "count": 1,
+      "left_action": "go to toilet 1",
+      "right_action": "go to countertop 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to drawer 2",
+      "right_action": "go to sidetable 2"
+    },
+    {
+      "count": 1,
+      "left_action": "go to drawer 1",
+      "right_action": "go to cabinet 2"
+    },
+    {
+      "count": 1,
+      "left_action": "go to cabinet 1",
+      "right_action": "go to diningtable 1"
+    },
+    {
+      "count": 1,
+      "left_action": "open fridge 1",
+      "right_action": "go to fridge 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to fridge 1",
+      "right_action": "go to countertop 1"
+    },
+    {
+      "count": 1,
+      "left_action": "open fridge 1",
+      "right_action": "go to cabinet 1"
+    },
+    {
+      "count": 1,
+      "left_action": "examine cabinet 2",
+      "right_action": "go to cabinet 2"
+    }
+  ],
+  "matched_pairs": 62,
+  "matching": {
+    "left_coverage": 0.484375,
+    "left_trajectories": 128,
+    "matched_trajectories": 62,
+    "require_full_match": false,
+    "right_coverage": 0.484375,
+    "right_trajectories": 128,
+    "unmatched_left": 66,
+    "unmatched_right": 66
+  },
+  "overall": {
+    "first_action_same_rate": 0.6935483870967742,
+    "first_divergence_turn_mean": 1.3114754098360655,
+    "first_divergence_turn_median": 1.0,
+    "identical_action_sequence_rate": 0.016129032258064516,
+    "pairs": 62,
+    "right_minus_left_cluster_bootstrap_95": {
+      "consecutive_repeat_rate": [
+        -0.029179934506744522,
+        0.003513919728544168
+      ],
+      "distinct_action_rate": [
+        -0.05451605393564917,
+        0.048101665479023475
+      ],
+      "episode_length": [
+        -2.7429365079365073,
+        4.228106125970667
+      ],
+      "navigation_rate": [
+        0.002110771528715372,
+        0.07830209870273531
+      ],
+      "observation_rate": [
+        -0.06629678726231687,
+        -0.006035360674245304
+      ],
+      "revisited_action_rate": [
+        -0.04810166547902348,
+        0.05451605393564917
+      ],
+      "valid_action_rate": [
+        -0.003913764510779436,
+        0.004687499999999999
+      ]
+    },
+    "right_minus_left_means": {
+      "consecutive_repeat_rate": -0.012422911611689859,
+      "distinct_action_rate": -0.002192007422435695,
+      "episode_length": 0.6451612903225806,
+      "navigation_rate": 0.04080697830555862,
+      "observation_rate": -0.03665055484999602,
+      "revisited_action_rate": 0.002192007422435689,
+      "valid_action_rate": 9.557945041815952e-05
+    }
+  },
+  "representative_flips": {
+    "right_gain": [
+      {
+        "first_divergence_turn_zero_based": 0,
+        "left": {
+          "actions": [
+            "go to cabinet 1",
+            "examine cabinet 1",
+            "go to cabinet 2",
+            "open cabinet 2",
+            "go to cabinet 1",
+            "open cabinet 1",
+            "go to countertop 1",
+            "go to cabinet 2",
+            "inventory",
+            "go to countertop 1",
+            "go to cabinet 2",
+            "take soapbar 1 from cabinet 2",
+            "go to cabinet 1",
+            "look at countertop 1",
+            "go to cabinet 1",
+            "go to countertop 1",
+            "inventory",
+            "go to cabinet 1",
+            "go to countertop 1",
+            "go to cabinet 1",
+            "go to cabinet 2",
+            "go to cabinet 2",
+            "go to cabinet 1",
+            "go to cabinet 2",
+            "inventory",
+            "go to cabinet 1",
+            "go to cabinet 2",
+            "go to countertop 1",
+            "go to cabinet 1",
+            "go to cabinet 2",
+            "go to cabinet 3",
+            "open cabinet 3",
+            "inventory",
+            "go to cabinet 4",
+            "go to cabinet 4",
+            "inventory",
+            "look",
+            "go to countertop 1",
+            "inventory",
+            "examine countertop 1",
+            "move soapbar 1 to countertop 1",
+            "inventory",
+            "examine countertop 1",
+            "go to cabinet 1",
+            "go to countertop 1",
+            "take soapbar 1 from countertop 1",
+            "go to cabinet 1",
+            "go to cabinet 1",
+            "go to countertop 1",
+            "go to cabinet 1"
+          ],
+          "episode_length": 50,
+          "revisited_action_rate": 0.68,
+          "success": 0
+        },
+        "right": {
+          "actions": [
+            "go to countertop 1",
+            "go to cabinet 1",
+            "examine cabinet 1",
+            "go to cabinet 2",
+            "go to cabinet 3",
+            "open cabinet 4",
+            "take soapbottle 2 from cabinet 4",
+            "go to countertop 1",
+            "move soapbottle 2 to countertop 1"
+          ],
+          "episode_length": 9,
+          "revisited_action_rate": 0.1111111111111111,
+          "success": 1
+        },
+        "task": "put a soapbottle in countertop.",
+        "task_type": "place"
+      },
+      {
+        "first_divergence_turn_zero_based": 0,
+        "left": {
+          "actions": [
+            "go to cabinet 1",
+            "go to toaster 1",
+            "go to countertop 2",
+            "go to cabinet 1",
+            "inventory",
+            "go to cabinet 3",
+            "open cabinet 3",
+            "go to cabinet 1",
+            "go to cabinet 1",
+            "go to cabinet 1",
+            "go to countertop 1",
+            "inventory",
+            "inventory",
+            "look",
+            "take plate 3 from countertop 1",
+            "move plate 3 to countertop 1",
+            "inventory",
+            "go to countertop 1",
+            "inventory",
+            "go to countertop 1",
+            "inventory",
+            "go to sinkbasin 1",
+            "go to diningtable 1",
+            "take plate 2 from diningtable 1",
+            "inventory",
+            "examine countertop 1",
+            "go to diningtable 1",
+            "go to sinkbasin 1",
+            "go to diningtable 1",
+            "go to cabinet 1",
+            "examine cabinet 1",
+            "go to cabinet 3",
+            "inventory",
+            "go to cabinet 1",
+            "move plate 2 to cabinet 2",
+            "go to cabinet 2",
+            "go to cabinet 2",
+            "go to cabinet 2",
+            "inventory",
+            "examine cabinet 2",
+            "take plate 2 from cabinet 2",
+            "inventory",
+            "move plate 2 to countertop 1",
+            "look",
+            "inventory",
+            "examine plate 2",
+            "go to countertop 1",
+            "inventory",
+            "examine plate 3",
+            "examine plate 2"
+          ],
+          "episode_length": 50,
+          "revisited_action_rate": 0.56,
+          "success": 0
+        },
+        "right": {
+          "actions": [
+            "go to diningtable 1",
+            "take plate 2 from diningtable 1",
+            "examine plate 2",
+            "move plate 2 to countertop 1",
+            "inventory",
+            "look at countertop 1",
+            "inventory",
+            "examine plate 2",
+            "examine plate 2",
+            "move plate 2 to countertop 1",
+            "examine plate 2",
+            "inventory",
+            "go to countertop 1",
+            "examine plate 2",
+            "go to sinkbasin 1",
+            "clean plate 2 with sinkbasin 1",
+            "go to countertop 1",
+            "move plate 2 to countertop 1"
+          ],
+          "episode_length": 18,
+          "revisited_action_rate": 0.5,
+          "success": 1
+        },
+        "task": "put a clean plate in countertop.",
+        "task_type": "clean"
+      },
+      {
+        "first_divergence_turn_zero_based": 1,
+        "left": {
+          "actions": [
+            "go to fridge 1",
+            "examine fridge 1",
+            "go to countertop 3",
+            "go to fridge 1",
+            "open fridge 1",
+            "go to countertop 1",
+            "go to fridge 1",
+            "go to fridge 1",
+            "go to cabinet 1",
+            "inventory",
+            "inventory",
+            "go to fridge 1",
+            "go to cabinet 1",
+            "open cabinet 1",
+            "go to countertop 1",
+            "go to fridge 1",
+            "take potato 2 from fridge 1",
+            "go to countertop 1",
+            "inventory",
+            "examine countertop 1",
+            "go to fridge 1",
+            "go to cabinet 1",
+            "go to countertop 1",
+            "inventory",
+            "go to fridge 1",
+            "inventory",
+            "go to cabinet 1",
+            "go to fridge 1",
+            "go to cabinet 2",
+            "inventory",
+            "go to cabinet 1",
+            "inventory",
+            "go to cabinet 2",
+            "inventory",
+            "go to cabinet 1",
+            "inventory",
+            "go to fridge 1",
+            "go to cabinet 1",
+            "inventory",
+            "go to fridge 2",
+            "go to fridge 1",
+            "go to countertop 1",
+            "examine potato 2",
+            "go to fridge 1",
+            "go to countertop 1",
+            "go to cabinet 1",
+            "go to cabinet 2",
+            "inventory",
+            "go to cabinet 3",
+            "go to fridge 1"
+          ],
+          "episode_length": 50,
+          "revisited_action_rate": 0.72,
+          "success": 0
+        },
+        "right": {
+          "actions": [
+            "go to fridge 1",
+            "open fridge 1",
+            "go to cabinet 1",
+            "go to cabinet 1",
+            "go to cabinet 2",
+            "open cabinet 1",
+            "open cabinet 2",
+            "go to garbagecan 1",
+            "take tomato 2 from garbagecan 1",
+            "move tomato 2 to countertop 1",
+            "inventory",
+            "look countertop 1",
+            "go to fridge 1",
+            "cool tomato 2 with fridge 1",
+            "move tomato 2 to countertop 1",
+            "inventory",
+            "go to countertop 1",
+            "inventory",
+            "move tomato 2 to countertop 1"
+          ],
+          "episode_length": 19,
+          "revisited_action_rate": 0.3157894736842105,
+          "success": 1
+        },
+        "task": "put a cool tomato in countertop.",
+        "task_type": "cool"
+      }
+    ],
+    "right_loss": [
+      {
+        "first_divergence_turn_zero_based": 1,
+        "left": {
+          "actions": [
+            "go to fridge 1",
+            "open fridge 1",
+            "take tomato 3 from fridge 1",
+            "go to microwave 1",
+            "open microwave 1",
+            "move tomato 3 to microwave 1"
+          ],
+          "episode_length": 6,
+          "revisited_action_rate": 0.0,
+          "success": 1
+        },
+        "right": {
+          "actions": [
+            "go to fridge 1",
+            "go to cabinet 1",
+            "go to cabinet 2",
+            "open cabinet 2",
+            "go to countertop 1",
+            "go to fridge 1",
+            "go to cabinet 1",
+            "go to countertop 1",
+            "go to cabinet 1",
+            "go to cabinet 2",
+            "examine countertop 1",
+            "go to fridge 1",
+            "go to cabinet 1",
+            "go to countertop 1",
+            "go to cabinet 1",
+            "inventory",
+            "go to fridge 1",
+            "go to cabinet 1",
+            "go to cabinet 10",
+            "open cabinet 11",
+            "go to countertop 1",
+            "go to fridge 1",
+            "go to cabinet 1",
+            "go to countertop 1",
+            "go to cabinet 1",
+            "inventory",
+            "go to fridge 1",
+            "go to cabinet 1",
+            "go to countertop 1",
+            "go to cabinet 1",
+            "go to countertop 1",
+            "go to fridge 1",
+            "examine cabinet 1",
+            "examine fridge 1",
+            "open fridge 1",
+            "take tomato 3 from fridge 1",
+            "go to microwave 1",
+            "open microwave 1",
+            "inventory",
+            "inventory",
+            "close microwave 1",
+            "examine tomato 3",
+            "heat tomato 3 with microwave 1",
+            "inventory",
+            "examine tomato 3",
+            "inventory",
+            "go to microwave 1",
+            "examine microwave 1",
+            "open microwave 1",
+            "go to cabinet 1"
+          ],
+          "episode_length": 50,
+          "revisited_action_rate": 0.62,
+          "success": 0
+        },
+        "task": "put some tomato on microwave.",
+        "task_type": "place"
+      },
+      {
+        "first_divergence_turn_zero_based": 0,
+        "left": {
+          "actions": [
+            "go to toilet 1",
+            "go to cabinet 1",
+            "open cabinet 1",
+            "take toiletpaper 1 from cabinet 1",
+            "move toiletpaper 1 to toiletpaperhanger 1",
+            "inventory",
+            "move toiletpaper 1 to toilet 1",
+            "go to toiletpaperhanger 1",
+            "inventory",
+            "move toiletpaper 1 to toiletpaperhanger 1"
+          ],
+          "episode_length": 10,
+          "revisited_action_rate": 0.2,
+          "success": 1
+        },
+        "right": {
+          "actions": [
+            "go to countertop 1",
+            "take spraybottle 1 from countertop 1",
+            "go to toiletpaperhanger 1",
+            "examine toiletpaperhanger 1",
+            "inventory",
+            "go to bathtubbasin 1",
+            "inventory",
+            "go to cabinet 1",
+            "examine cabinet 1",
+            "open cabinet 1",
+            "move toiletpaper 1 to cabinet 1",
+            "go to toiletpaperhanger 1",
+            "inventory",
+            "examine toiletpaperhanger 1",
+            "go to cabinet 1",
+            "move spraybottle 1 to cabinet 1",
+            "go to toiletpaperhanger 1",
+            "go to cabinet 1",
+            "go to toiletpaperhanger 1",
+            "inventory",
+            "go to cabinet 2",
+            "go to toilet 1",
+            "take cloth 1 from toilet 1",
+            "go to cabinet 1",
+            "go to toiletpaperhanger 1",
+            "go to toilet 1",
+            "go to toilet 1",
+            "examine toilet 1",
+            "go to toiletpaperhanger 1",
+            "inventory",
+            "go to toilet 1",
+            "go to bathtubbasin 1",
+            "go to countertop 1",
+            "go to cabinet 1",
+            "move toiletpaper 1 to toiletpaperhanger 1",
+            "examine cabinet 1",
+            "inventory",
+            "go to cabinet 1",
+            "move cloth 1 to cabinet 1",
+            "go to toiletpaperhanger 1",
+            "examine toiletpaperhanger 1",
+            "go to cabinet 1",
+            "go to cabinet 2",
+            "open cabinet 2",
+            "go to cabinet 1",
+            "go to toiletpaperhanger 1",
+            "examine cabinet 1",
+            "examine toiletpaperhanger 1",
+            "examine cabinet 1",
+            "go to cabinet 1"
+          ],
+          "episode_length": 50,
+          "revisited_action_rate": 0.64,
+          "success": 0
+        },
+        "task": "put a toiletpaper in toiletpaperhanger.",
+        "task_type": "place"
+      },
+      {
+        "first_divergence_turn_zero_based": 1,
+        "left": {
+          "actions": [
+            "go to fridge 1",
+            "open fridge 1",
+            "take tomato 1 from fridge 1",
+            "go to sinkbasin 1",
+            "clean tomato 1 with sinkbasin 1",
+            "move tomato 1 to countertop 1",
+            "inventory",
+            "inventory",
+            "move tomato 1 to sinkbasin 1",
+            "take tomato 1 from sinkbasin 1",
+            "go to countertop 1",
+            "move tomato 1 to countertop 1"
+          ],
+          "episode_length": 12,
+          "revisited_action_rate": 0.16666666666666666,
+          "success": 1
+        },
+        "right": {
+          "actions": [
+            "go to fridge 1",
+            "go to fridge 1",
+            "go to cabinet 1",
+            "go to cabinet 2",
+            "go to countertop 1",
+            "go to fridge 1",
+            "look at sinkbasin 1",
+            "go to countertop 1",
+            "go to fridge 1",
+            "examine fridge 1",
+            "examine fridge 1",
+            "go to cabinet 1",
+            "go to cabinet 1",
+            "go to cabinet 2",
+            "go to fridge 1",
+            "examine cabinet 1",
+            "go to cabinet 1",
+            "go to cabinet 2",
+            "open cabinet 2",
+            "go to fridge 1",
+            "go to cabinet 1",
+            "examine cabinet 1",
+            "open cabinet 2",
+            "examine cabinet 1",
+            "open cabinet 2",
+            "examine cabinet 10",
+            "open cabinet 1",
+            "go to countertop 1",
+            "go to fridge 1",
+            "go to cabinet 1",
+            "go to cabinet 2",
+            "go to cabinet 3",
+            "open cabinet 3",
+            "take plate 1 from cabinet 3",
+            "go to fridge 1",
+            "open fridge 1",
+            "move plate 1 to countertop 1",
+            "go to sinkbasin 1",
+            "clean plate 1 with sinkbasin 1",
+            "go to fridge 1",
+            "go to fridge 1",
+            "inventory",
+            "go to fridge 1",
+            "examine fridge 1",
+            "close fridge 1",
+            "go to fridge 1",
+            "go to cabinet 1",
+            "go to fridge 1",
+            "go to fridge 1",
+            "examine cabinet 1"
+          ],
+          "episode_length": 50,
+          "revisited_action_rate": 0.62,
+          "success": 0
+        },
+        "task": "clean some tomato and put it in countertop.",
+        "task_type": "clean"
+      }
+    ],
+    "selection_rule": "gains: shortest right-hand success then lowest right-hand revisit rate; losses: shortest formerly successful left-hand trajectory then lowest left-hand revisit rate; deterministic identity tie-break; no manual cherry-picking"
+  },
+  "task_counts": {
+    "clean": 11,
+    "cool": 7,
+    "heat": 2,
+    "look": 6,
+    "place": 29,
+    "two": 7
+  }
+}

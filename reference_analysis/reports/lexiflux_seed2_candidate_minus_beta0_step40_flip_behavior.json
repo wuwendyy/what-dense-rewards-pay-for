@@ -1,0 +1,261 @@
+{
+  "analysis": "matched_validation_flip_behavior",
+  "bootstrap": {
+    "samples": 100000,
+    "seed": 20260729,
+    "unit": "initial-state identity cluster"
+  },
+  "by_flip_class": {
+    "both_fail": {
+      "first_action_same_rate": 0.509090909090909,
+      "first_divergence_turn_mean": 0.8727272727272727,
+      "first_divergence_turn_median": 1.0,
+      "identical_action_sequence_rate": 0.0,
+      "pairs": 55,
+      "right_minus_left_means": {
+        "consecutive_repeat_rate": -0.005936920222634508,
+        "distinct_action_rate": 0.009454545454545452,
+        "episode_length": 0,
+        "navigation_rate": -0.0989090909090909,
+        "observation_rate": 0.029454545454545452,
+        "revisited_action_rate": -0.009454545454545464,
+        "valid_action_rate": 0.018909090909090924
+      }
+    },
+    "both_success": {
+      "first_action_same_rate": 0.5277777777777778,
+      "first_divergence_turn_mean": 1.0571428571428572,
+      "first_divergence_turn_median": 1.0,
+      "identical_action_sequence_rate": 0.027777777777777776,
+      "pairs": 36,
+      "right_minus_left_means": {
+        "consecutive_repeat_rate": -0.026853184865823557,
+        "distinct_action_rate": 0.13712587600937126,
+        "episode_length": -5.277777777777778,
+        "navigation_rate": -0.05219253145289063,
+        "observation_rate": -0.06064397960980049,
+        "revisited_action_rate": -0.13712587600937123,
+        "valid_action_rate": 0.015859597747469603
+      }
+    },
+    "right_gain": {
+      "first_action_same_rate": 0.42857142857142855,
+      "first_divergence_turn_mean": 0.6190476190476191,
+      "first_divergence_turn_median": 0.0,
+      "identical_action_sequence_rate": 0.0,
+      "pairs": 21,
+      "right_minus_left_means": {
+        "consecutive_repeat_rate": -0.007670965656950746,
+        "distinct_action_rate": 0.3038673909913412,
+        "episode_length": -28.904761904761905,
+        "navigation_rate": -0.149528009540815,
+        "observation_rate": -0.03326707414576491,
+        "revisited_action_rate": -0.3038673909913412,
+        "valid_action_rate": 0.025840384934461613
+      }
+    },
+    "right_loss": {
+      "first_action_same_rate": 0.5625,
+      "first_divergence_turn_mean": 1.0,
+      "first_divergence_turn_median": 1.0,
+      "identical_action_sequence_rate": 0.0,
+      "pairs": 16,
+      "right_minus_left_means": {
+        "consecutive_repeat_rate": 0.030770908389782973,
+        "distinct_action_rate": -0.2331325067027338,
+        "episode_length": 20.625,
+        "navigation_rate": -0.07273175476499001,
+        "observation_rate": 0.11206111491031619,
+        "revisited_action_rate": 0.23313250670273383,
+        "valid_action_rate": 0.005524290524290529
+      }
+    }
+  },
+  "evidence_boundary": "Overall paired behavior deltas are descriptive validation associations. Flip-class summaries condition on post-treatment outcomes and are not causal mediation estimates.",
+  "flip_counts": {
+    "both_fail": 55,
+    "both_success": 36,
+    "right_gain": 21,
+    "right_loss": 16
+  },
+  "gain_first_divergence_action_pairs": [
+    {
+      "count": 1,
+      "left_action": "go to drawer 2",
+      "right_action": "examine drawer 4"
+    },
+    {
+      "count": 1,
+      "left_action": "go to drawer 1",
+      "right_action": "go to coffeetable 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to sidetable 2",
+      "right_action": "go to coffeetable 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to drawer 2",
+      "right_action": "examine drawer 2"
+    },
+    {
+      "count": 1,
+      "left_action": "go to drawer 1",
+      "right_action": "go to sidetable 1"
+    },
+    {
+      "count": 1,
+      "left_action": "inventory",
+      "right_action": "go to shelf 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to cart 1",
+      "right_action": "go to towelholder 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to shelf 1",
+      "right_action": "go to cart 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to drawer 1",
+      "right_action": "go to towelholder 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to towelholder 2",
+      "right_action": "go to drawer 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to toilet 1",
+      "right_action": "examine toiletpaperhanger 1"
+    },
+    {
+      "count": 1,
+      "left_action": "look at laptop under desklamp",
+      "right_action": "use desklamp 1"
+    }
+  ],
+  "identity_clusters": 78,
+  "loss_first_divergence_action_pairs": [
+    {
+      "count": 2,
+      "left_action": "go to countertop 2",
+      "right_action": "go to cabinet 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to drawer 1",
+      "right_action": "go to coffeetable 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to toilet 1",
+      "right_action": "move toiletpaper 4 to toiletpaperhanger 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to toiletpaperhanger 1",
+      "right_action": "go to toilet 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to cabinet 1",
+      "right_action": "go to towelholder 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to countertop 1",
+      "right_action": "go to drawer 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to sidetable 2",
+      "right_action": "go to bed 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to drawer 1",
+      "right_action": "examine desk 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to desk 1",
+      "right_action": "go to shelf 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to sidetable 1",
+      "right_action": "go to drawer 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to countertop 1",
+      "right_action": "go to diningtable 1"
+    },
+    {
+      "count": 1,
+      "left_action": "go to fridge 1",
+      "right_action": "go to countertop 1"
+    }
+  ],
+  "matched_pairs": 128,
+  "overall": {
+    "first_action_same_rate": 0.5078125,
+    "first_divergence_turn_mean": 0.8976377952755905,
+    "first_divergence_turn_median": 1.0,
+    "identical_action_sequence_rate": 0.0078125,
+    "pairs": 128,
+    "right_minus_left_cluster_bootstrap_95": {
+      "consecutive_repeat_rate": [
+        -0.01737289294763961,
+        0.001594289440110735
+      ],
+      "distinct_action_rate": [
+        0.0226690595404619,
+        0.10438327362179325
+      ],
+      "episode_length": [
+        -6.861538461538461,
+        -0.48854518018817783
+      ],
+      "navigation_rate": [
+        -0.12015856763916183,
+        -0.06315749643058113
+      ],
+      "observation_rate": [
+        -0.025342532817607896,
+        0.03027547097307488
+      ],
+      "revisited_action_rate": [
+        -0.10438327362179328,
+        -0.02266905954046196
+      ],
+      "valid_action_rate": [
+        0.011979535279983619,
+        0.023412780358521748
+      ]
+    },
+    "right_minus_left_means": {
+      "consecutive_repeat_rate": -0.007515632906046751,
+      "distinct_action_rate": 0.06334083312431085,
+      "episode_length": -3.6484375,
+      "navigation_rate": -0.0908025578820392,
+      "observation_rate": 0.004149890746493579,
+      "revisited_action_rate": -0.06334083312431085,
+      "valid_action_rate": 0.017515486335322256
+    }
+  },
+  "task_counts": {
+    "clean": 26,
+    "cool": 22,
+    "heat": 11,
+    "look": 18,
+    "place": 29,
+    "two": 22
+  }
+}

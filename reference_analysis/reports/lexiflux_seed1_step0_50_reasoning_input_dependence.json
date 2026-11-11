@@ -1,0 +1,1194 @@
+{
+  "analysis": "ragen2_first_turn_input_dependence",
+  "chance_retrieval_accuracy": 0.016666666666666666,
+  "checkpoints": {
+    "step0": {
+      "chance_retrieval_accuracy": 0.016666666666666666,
+      "conditional_entropy_proxy": 0.5464506383831816,
+      "marginal_entropy_proxy": 0.590038570082046,
+      "marginal_per_token_logprob": -0.590038570082046,
+      "marginal_per_token_std": 0.08835515740327395,
+      "matched_per_token_logprob": -0.5464506383831816,
+      "mean_retrieval_rank": 1.0166666666666666,
+      "median_retrieval_rank": 1.0,
+      "mi_est_per_token": 0.0435879316988643,
+      "mi_seq_est": 4.072213665449691,
+      "mi_zscore_batch": 0.48780543804701815,
+      "per_prompt": [
+        {
+          "marginal_per_token_logprob": -0.5072836820649763,
+          "matched_per_token_logprob": -0.4646342595418294,
+          "mi_contribution_per_token": 0.04264942252314691,
+          "rank": 1,
+          "reasoning_tokens": 96,
+          "retrieved_correctly": 1,
+          "source_index": 0
+        },
+        {
+          "marginal_per_token_logprob": -0.7168157196552867,
+          "matched_per_token_logprob": -0.6574773926665818,
+          "mi_contribution_per_token": 0.05933832698870489,
+          "rank": 1,
+          "reasoning_tokens": 69,
+          "retrieved_correctly": 1,
+          "source_index": 1
+        },
+        {
+          "marginal_per_token_logprob": -0.6832552542631387,
+          "matched_per_token_logprob": -0.6101419585091727,
+          "mi_contribution_per_token": 0.07311329575396597,
+          "rank": 1,
+          "reasoning_tokens": 56,
+          "retrieved_correctly": 1,
+          "source_index": 2
+        },
+        {
+          "marginal_per_token_logprob": -0.45292686291663287,
+          "matched_per_token_logprob": -0.42190910108161694,
+          "mi_contribution_per_token": 0.031017761835015922,
+          "rank": 1,
+          "reasoning_tokens": 132,
+          "retrieved_correctly": 1,
+          "source_index": 3
+        },
+        {
+          "marginal_per_token_logprob": -0.41388552888036756,
+          "matched_per_token_logprob": -0.3876397304045848,
+          "mi_contribution_per_token": 0.026245798475782733,
+          "rank": 1,
+          "reasoning_tokens": 156,
+          "retrieved_correctly": 1,
+          "source_index": 4
+        },
+        {
+          "marginal_per_token_logprob": -0.44046006198295956,
+          "matched_per_token_logprob": -0.4105743352514114,
+          "mi_contribution_per_token": 0.029885726731548157,
+          "rank": 1,
+          "reasoning_tokens": 137,
+          "retrieved_correctly": 1,
+          "source_index": 5
+        },
+        {
+          "marginal_per_token_logprob": -0.587195617795304,
+          "matched_per_token_logprob": -0.5611169900104498,
+          "mi_contribution_per_token": 0.026078627784854258,
+          "rank": 1,
+          "reasoning_tokens": 157,
+          "retrieved_correctly": 1,
+          "source_index": 6
+        },
+        {
+          "marginal_per_token_logprob": -0.40858123476124686,
+          "matched_per_token_logprob": -0.3851849801199777,
+          "mi_contribution_per_token": 0.023396254641269154,
+          "rank": 1,
+          "reasoning_tokens": 175,
+          "retrieved_correctly": 1,
+          "source_index": 7
+        },
+        {
+          "marginal_per_token_logprob": -0.4881812076026088,
+          "matched_per_token_logprob": -0.4343082528365286,
+          "mi_contribution_per_token": 0.05387295476608023,
+          "rank": 1,
+          "reasoning_tokens": 76,
+          "retrieved_correctly": 1,
+          "source_index": 8
+        },
+        {
+          "marginal_per_token_logprob": -0.659343000331581,
+          "matched_per_token_logprob": -0.6047517395019532,
+          "mi_contribution_per_token": 0.05459126082962784,
+          "rank": 1,
+          "reasoning_tokens": 75,
+          "retrieved_correctly": 1,
+          "source_index": 9
+        },
+        {
+          "marginal_per_token_logprob": -0.44638803173131597,
+          "matched_per_token_logprob": -0.4091667175292969,
+          "mi_contribution_per_token": 0.037221314202019073,
+          "rank": 1,
+          "reasoning_tokens": 110,
+          "retrieved_correctly": 1,
+          "source_index": 10
+        },
+        {
+          "marginal_per_token_logprob": -0.5685022939380155,
+          "matched_per_token_logprob": -0.529508536202567,
+          "mi_contribution_per_token": 0.03899375773544855,
+          "rank": 1,
+          "reasoning_tokens": 105,
+          "retrieved_correctly": 1,
+          "source_index": 11
+        },
+        {
+          "marginal_per_token_logprob": -0.628909406937349,
+          "matched_per_token_logprob": -0.5789783756907393,
+          "mi_contribution_per_token": 0.04993103124660969,
+          "rank": 1,
+          "reasoning_tokens": 82,
+          "retrieved_correctly": 1,
+          "source_index": 12
+        },
+        {
+          "marginal_per_token_logprob": -0.4956614594387492,
+          "matched_per_token_logprob": -0.4580986652899226,
+          "mi_contribution_per_token": 0.03756279414882657,
+          "rank": 1,
+          "reasoning_tokens": 109,
+          "retrieved_correctly": 1,
+          "source_index": 13
+        },
+        {
+          "marginal_per_token_logprob": -0.6823572215229874,
+          "matched_per_token_logprob": -0.6277659606933593,
+          "mi_contribution_per_token": 0.05459126082962806,
+          "rank": 1,
+          "reasoning_tokens": 75,
+          "retrieved_correctly": 1,
+          "source_index": 14
+        },
+        {
+          "marginal_per_token_logprob": -0.3952172006931983,
+          "matched_per_token_logprob": -0.36773837812794935,
+          "mi_contribution_per_token": 0.027478822565248973,
+          "rank": 1,
+          "reasoning_tokens": 149,
+          "retrieved_correctly": 1,
+          "source_index": 15
+        },
+        {
+          "marginal_per_token_logprob": -0.6319107765548382,
+          "matched_per_token_logprob": -0.5909673309326172,
+          "mi_contribution_per_token": 0.040943445622220964,
+          "rank": 1,
+          "reasoning_tokens": 100,
+          "retrieved_correctly": 1,
+          "source_index": 16
+        },
+        {
+          "marginal_per_token_logprob": -0.7376936204165153,
+          "matched_per_token_logprob": -0.6945952566046464,
+          "mi_contribution_per_token": 0.043098363811868934,
+          "rank": 1,
+          "reasoning_tokens": 95,
+          "retrieved_correctly": 1,
+          "source_index": 17
+        },
+        {
+          "marginal_per_token_logprob": -0.517791642073552,
+          "matched_per_token_logprob": -0.4646183360706676,
+          "mi_contribution_per_token": 0.05317330600288439,
+          "rank": 1,
+          "reasoning_tokens": 77,
+          "retrieved_correctly": 1,
+          "source_index": 18
+        },
+        {
+          "marginal_per_token_logprob": -0.5544466171654234,
+          "matched_per_token_logprob": -0.5089538998074001,
+          "mi_contribution_per_token": 0.045492717358023294,
+          "rank": 1,
+          "reasoning_tokens": 90,
+          "retrieved_correctly": 1,
+          "source_index": 19
+        },
+        {
+          "marginal_per_token_logprob": -0.6217146054779931,
+          "matched_per_token_logprob": -0.5815739725150314,
+          "mi_contribution_per_token": 0.040140632962961664,
+          "rank": 1,
+          "reasoning_tokens": 102,
+          "retrieved_correctly": 1,
+          "source_index": 20
+        },
+        {
+          "marginal_per_token_logprob": -0.6326513031054213,
+          "matched_per_token_logprob": -0.5890944460605053,
+          "mi_contribution_per_token": 0.043556857044915964,
+          "rank": 1,
+          "reasoning_tokens": 94,
+          "retrieved_correctly": 1,
+          "source_index": 21
+        },
+        {
+          "marginal_per_token_logprob": -0.616927103830947,
+          "matched_per_token_logprob": -0.5836397496665396,
+          "mi_contribution_per_token": 0.03328735416440731,
+          "rank": 1,
+          "reasoning_tokens": 123,
+          "retrieved_correctly": 1,
+          "source_index": 22
+        },
+        {
+          "marginal_per_token_logprob": -0.699611037298162,
+          "matched_per_token_logprob": -0.6484317302703857,
+          "mi_contribution_per_token": 0.05117930702777629,
+          "rank": 1,
+          "reasoning_tokens": 80,
+          "retrieved_correctly": 1,
+          "source_index": 23
+        },
+        {
+          "marginal_per_token_logprob": -0.6977942893792831,
+          "matched_per_token_logprob": -0.6555845516244161,
+          "mi_contribution_per_token": 0.04220973775486703,
+          "rank": 1,
+          "reasoning_tokens": 97,
+          "retrieved_correctly": 1,
+          "source_index": 24
+        },
+        {
+          "marginal_per_token_logprob": -0.5675802864660245,
+          "matched_per_token_logprob": -0.5310236385890416,
+          "mi_contribution_per_token": 0.036556647876982984,
+          "rank": 1,
+          "reasoning_tokens": 112,
+          "retrieved_correctly": 1,
+          "source_index": 25
+        },
+        {
+          "marginal_per_token_logprob": -0.6750276484508364,
+          "matched_per_token_logprob": -0.6290237769651948,
+          "mi_contribution_per_token": 0.046003871485641556,
+          "rank": 1,
+          "reasoning_tokens": 89,
+          "retrieved_correctly": 1,
+          "source_index": 26
+        },
+        {
+          "marginal_per_token_logprob": -0.44865617297764593,
+          "matched_per_token_logprob": -0.42881033155653214,
+          "mi_contribution_per_token": 0.019845841421113786,
+          "rank": 2,
+          "reasoning_tokens": 144,
+          "retrieved_correctly": 0,
+          "source_index": 27
+        },
+        {
+          "marginal_per_token_logprob": -0.6380915681701911,
+          "matched_per_token_logprob": -0.5994656760737581,
+          "mi_contribution_per_token": 0.03862589209643297,
+          "rank": 1,
+          "reasoning_tokens": 106,
+          "retrieved_correctly": 1,
+          "source_index": 28
+        },
+        {
+          "marginal_per_token_logprob": -0.6599970103439672,
+          "matched_per_token_logprob": -0.6145130157470703,
+          "mi_contribution_per_token": 0.04548399459689689,
+          "rank": 1,
+          "reasoning_tokens": 90,
+          "retrieved_correctly": 1,
+          "source_index": 29
+        },
+        {
+          "marginal_per_token_logprob": -0.6625309796995289,
+          "matched_per_token_logprob": -0.6160043369640004,
+          "mi_contribution_per_token": 0.046526642735528534,
+          "rank": 1,
+          "reasoning_tokens": 88,
+          "retrieved_correctly": 1,
+          "source_index": 30
+        },
+        {
+          "marginal_per_token_logprob": -0.753247465595228,
+          "matched_per_token_logprob": -0.7061435923856847,
+          "mi_contribution_per_token": 0.047103873209543345,
+          "rank": 1,
+          "reasoning_tokens": 85,
+          "retrieved_correctly": 1,
+          "source_index": 31
+        },
+        {
+          "marginal_per_token_logprob": -0.6074691299480562,
+          "matched_per_token_logprob": -0.5695585321497034,
+          "mi_contribution_per_token": 0.03791059779835282,
+          "rank": 1,
+          "reasoning_tokens": 108,
+          "retrieved_correctly": 1,
+          "source_index": 32
+        },
+        {
+          "marginal_per_token_logprob": -0.6257779408934518,
+          "matched_per_token_logprob": -0.580785143506396,
+          "mi_contribution_per_token": 0.04499279738705586,
+          "rank": 1,
+          "reasoning_tokens": 91,
+          "retrieved_correctly": 1,
+          "source_index": 33
+        },
+        {
+          "marginal_per_token_logprob": -0.5047191970040612,
+          "matched_per_token_logprob": -0.44785330030653214,
+          "mi_contribution_per_token": 0.05686589669752906,
+          "rank": 1,
+          "reasoning_tokens": 72,
+          "retrieved_correctly": 1,
+          "source_index": 34
+        },
+        {
+          "marginal_per_token_logprob": -0.5596918140253824,
+          "matched_per_token_logprob": -0.4994808645809398,
+          "mi_contribution_per_token": 0.06021094944444255,
+          "rank": 1,
+          "reasoning_tokens": 68,
+          "retrieved_correctly": 1,
+          "source_index": 35
+        },
+        {
+          "marginal_per_token_logprob": -0.6329106823769993,
+          "matched_per_token_logprob": -0.5973076861837636,
+          "mi_contribution_per_token": 0.0356029961932357,
+          "rank": 1,
+          "reasoning_tokens": 115,
+          "retrieved_correctly": 1,
+          "source_index": 36
+        },
+        {
+          "marginal_per_token_logprob": -0.687408605432878,
+          "matched_per_token_logprob": -0.628070278444152,
+          "mi_contribution_per_token": 0.05933832698872599,
+          "rank": 1,
+          "reasoning_tokens": 69,
+          "retrieved_correctly": 1,
+          "source_index": 37
+        },
+        {
+          "marginal_per_token_logprob": -0.6457341963104831,
+          "matched_per_token_logprob": -0.6051961313379873,
+          "mi_contribution_per_token": 0.04053806497249579,
+          "rank": 1,
+          "reasoning_tokens": 101,
+          "retrieved_correctly": 1,
+          "source_index": 38
+        },
+        {
+          "marginal_per_token_logprob": -0.6364143882550314,
+          "matched_per_token_logprob": -0.6039196196056548,
+          "mi_contribution_per_token": 0.032494768649376615,
+          "rank": 1,
+          "reasoning_tokens": 126,
+          "retrieved_correctly": 1,
+          "source_index": 39
+        },
+        {
+          "marginal_per_token_logprob": -0.6107915009240155,
+          "matched_per_token_logprob": -0.5289046096801758,
+          "mi_contribution_per_token": 0.08188689124383963,
+          "rank": 1,
+          "reasoning_tokens": 50,
+          "retrieved_correctly": 1,
+          "source_index": 40
+        },
+        {
+          "marginal_per_token_logprob": -0.6322994170485718,
+          "matched_per_token_logprob": -0.5846907593483148,
+          "mi_contribution_per_token": 0.04760865770025702,
+          "rank": 1,
+          "reasoning_tokens": 86,
+          "retrieved_correctly": 1,
+          "source_index": 41
+        },
+        {
+          "marginal_per_token_logprob": -0.6436152699672236,
+          "matched_per_token_logprob": -0.6135097952450023,
+          "mi_contribution_per_token": 0.03010547472222136,
+          "rank": 1,
+          "reasoning_tokens": 136,
+          "retrieved_correctly": 1,
+          "source_index": 42
+        },
+        {
+          "marginal_per_token_logprob": -0.6794543258656701,
+          "matched_per_token_logprob": -0.6209637778145927,
+          "mi_contribution_per_token": 0.05849054805107745,
+          "rank": 1,
+          "reasoning_tokens": 70,
+          "retrieved_correctly": 1,
+          "source_index": 43
+        },
+        {
+          "marginal_per_token_logprob": -0.5183939985377218,
+          "matched_per_token_logprob": -0.4684629672911109,
+          "mi_contribution_per_token": 0.04993103124661091,
+          "rank": 1,
+          "reasoning_tokens": 82,
+          "retrieved_correctly": 1,
+          "source_index": 44
+        },
+        {
+          "marginal_per_token_logprob": -0.6465450742774292,
+          "matched_per_token_logprob": -0.588054438999721,
+          "mi_contribution_per_token": 0.05849063527770826,
+          "rank": 1,
+          "reasoning_tokens": 70,
+          "retrieved_correctly": 1,
+          "source_index": 45
+        },
+        {
+          "marginal_per_token_logprob": -0.526487092515682,
+          "matched_per_token_logprob": -0.4726141377499229,
+          "mi_contribution_per_token": 0.05387295476575915,
+          "rank": 1,
+          "reasoning_tokens": 76,
+          "retrieved_correctly": 1,
+          "source_index": 46
+        },
+        {
+          "marginal_per_token_logprob": -0.5944248939111872,
+          "matched_per_token_logprob": -0.5538868290362972,
+          "mi_contribution_per_token": 0.04053806487489009,
+          "rank": 1,
+          "reasoning_tokens": 101,
+          "retrieved_correctly": 1,
+          "source_index": 47
+        },
+        {
+          "marginal_per_token_logprob": -0.6228789216355787,
+          "matched_per_token_logprob": -0.5952144313502956,
+          "mi_contribution_per_token": 0.02766449028528306,
+          "rank": 1,
+          "reasoning_tokens": 148,
+          "retrieved_correctly": 1,
+          "source_index": 48
+        },
+        {
+          "marginal_per_token_logprob": -0.5710713939380222,
+          "matched_per_token_logprob": -0.5363735586909925,
+          "mi_contribution_per_token": 0.03469783524702974,
+          "rank": 1,
+          "reasoning_tokens": 118,
+          "retrieved_correctly": 1,
+          "source_index": 49
+        },
+        {
+          "marginal_per_token_logprob": -0.5454762261388638,
+          "matched_per_token_logprob": -0.5079134319900372,
+          "mi_contribution_per_token": 0.03756279414882657,
+          "rank": 1,
+          "reasoning_tokens": 109,
+          "retrieved_correctly": 1,
+          "source_index": 50
+        },
+        {
+          "marginal_per_token_logprob": -0.4926472521573711,
+          "matched_per_token_logprob": -0.45576126511032516,
+          "mi_contribution_per_token": 0.03688598704704593,
+          "rank": 1,
+          "reasoning_tokens": 111,
+          "retrieved_correctly": 1,
+          "source_index": 51
+        },
+        {
+          "marginal_per_token_logprob": -0.674954649835419,
+          "matched_per_token_logprob": -0.6335976340553977,
+          "mi_contribution_per_token": 0.04135701578002127,
+          "rank": 1,
+          "reasoning_tokens": 99,
+          "retrieved_correctly": 1,
+          "source_index": 52
+        },
+        {
+          "marginal_per_token_logprob": -0.5561645784616411,
+          "matched_per_token_logprob": -0.5111717810997596,
+          "mi_contribution_per_token": 0.044992797361881554,
+          "rank": 1,
+          "reasoning_tokens": 91,
+          "retrieved_correctly": 1,
+          "source_index": 53
+        },
+        {
+          "marginal_per_token_logprob": -0.6303499667884015,
+          "matched_per_token_logprob": -0.5872516029759457,
+          "mi_contribution_per_token": 0.0430983638124558,
+          "rank": 1,
+          "reasoning_tokens": 95,
+          "retrieved_correctly": 1,
+          "source_index": 54
+        },
+        {
+          "marginal_per_token_logprob": -0.5834012504260474,
+          "matched_per_token_logprob": -0.5519062922551081,
+          "mi_contribution_per_token": 0.03149495817093928,
+          "rank": 1,
+          "reasoning_tokens": 130,
+          "retrieved_correctly": 1,
+          "source_index": 55
+        },
+        {
+          "marginal_per_token_logprob": -0.41129597178262695,
+          "matched_per_token_logprob": -0.37800861761821963,
+          "mi_contribution_per_token": 0.03328735416440731,
+          "rank": 1,
+          "reasoning_tokens": 123,
+          "retrieved_correctly": 1,
+          "source_index": 56
+        },
+        {
+          "marginal_per_token_logprob": -0.6521473478247481,
+          "matched_per_token_logprob": -0.5839082717895507,
+          "mi_contribution_per_token": 0.06823907603519741,
+          "rank": 1,
+          "reasoning_tokens": 60,
+          "retrieved_correctly": 1,
+          "source_index": 57
+        },
+        {
+          "marginal_per_token_logprob": -0.5699700685801405,
+          "matched_per_token_logprob": -0.5218013090245864,
+          "mi_contribution_per_token": 0.04816875955555411,
+          "rank": 1,
+          "reasoning_tokens": 85,
+          "retrieved_correctly": 1,
+          "source_index": 58
+        },
+        {
+          "marginal_per_token_logprob": -0.6491831385387792,
+          "matched_per_token_logprob": -0.6094322204589844,
+          "mi_contribution_per_token": 0.039750918079794806,
+          "rank": 1,
+          "reasoning_tokens": 103,
+          "retrieved_correctly": 1,
+          "source_index": 59
+        }
+      ],
+      "prompt_count": 60,
+      "reasoning_tokens": {
+        "max": 175,
+        "mean": 100.4,
+        "median": 96.5,
+        "min": 50
+      },
+      "recall_at_k": {
+        "1": 0.9833333333333333,
+        "2": 1,
+        "4": 1,
+        "60": 1,
+        "8": 1
+      },
+      "retrieval_accuracy": 0.9833333333333333
+    },
+    "step50": {
+      "chance_retrieval_accuracy": 0.016666666666666666,
+      "conditional_entropy_proxy": 0.5220130945165823,
+      "marginal_entropy_proxy": 0.5744371904605664,
+      "marginal_per_token_logprob": -0.5744371904605664,
+      "marginal_per_token_std": 0.08227914293912113,
+      "matched_per_token_logprob": -0.5220130945165823,
+      "mean_retrieval_rank": 1.0166666666666666,
+      "median_retrieval_rank": 1.0,
+      "mi_est_per_token": 0.05242409594398401,
+      "mi_seq_est": 4.070026308515683,
+      "mi_zscore_batch": 0.629498504593247,
+      "per_prompt": [
+        {
+          "marginal_per_token_logprob": -0.5693053081417946,
+          "matched_per_token_logprob": -0.513218396330533,
+          "mi_contribution_per_token": 0.056086911811261575,
+          "rank": 1,
+          "reasoning_tokens": 73,
+          "retrieved_correctly": 1,
+          "source_index": 0
+        },
+        {
+          "marginal_per_token_logprob": -0.5369396893907593,
+          "matched_per_token_logprob": -0.4516408443450928,
+          "mi_contribution_per_token": 0.08529884504566654,
+          "rank": 1,
+          "reasoning_tokens": 48,
+          "retrieved_correctly": 1,
+          "source_index": 1
+        },
+        {
+          "marginal_per_token_logprob": -0.6623598480718451,
+          "matched_per_token_logprob": -0.6046930232518156,
+          "mi_contribution_per_token": 0.057666824820029494,
+          "rank": 1,
+          "reasoning_tokens": 71,
+          "retrieved_correctly": 1,
+          "source_index": 2
+        },
+        {
+          "marginal_per_token_logprob": -0.5632991489796179,
+          "matched_per_token_logprob": -0.5127516852484809,
+          "mi_contribution_per_token": 0.05054746373113694,
+          "rank": 1,
+          "reasoning_tokens": 81,
+          "retrieved_correctly": 1,
+          "source_index": 3
+        },
+        {
+          "marginal_per_token_logprob": -0.5591300044470384,
+          "matched_per_token_logprob": -0.5169202666921714,
+          "mi_contribution_per_token": 0.04220973775486703,
+          "rank": 1,
+          "reasoning_tokens": 97,
+          "retrieved_correctly": 1,
+          "source_index": 4
+        },
+        {
+          "marginal_per_token_logprob": -0.5647569018481016,
+          "matched_per_token_logprob": -0.5253882041344275,
+          "mi_contribution_per_token": 0.03936869771367402,
+          "rank": 1,
+          "reasoning_tokens": 104,
+          "retrieved_correctly": 1,
+          "source_index": 5
+        },
+        {
+          "marginal_per_token_logprob": -0.7331007414302421,
+          "matched_per_token_logprob": -0.6819214344024658,
+          "mi_contribution_per_token": 0.05117930702777629,
+          "rank": 1,
+          "reasoning_tokens": 80,
+          "retrieved_correctly": 1,
+          "source_index": 6
+        },
+        {
+          "marginal_per_token_logprob": -0.6626975960128461,
+          "matched_per_token_logprob": -0.621754150390625,
+          "mi_contribution_per_token": 0.040943445622221075,
+          "rank": 1,
+          "reasoning_tokens": 100,
+          "retrieved_correctly": 1,
+          "source_index": 7
+        },
+        {
+          "marginal_per_token_logprob": -0.45550218015529786,
+          "matched_per_token_logprob": -0.4132924424004309,
+          "mi_contribution_per_token": 0.04220973775486697,
+          "rank": 1,
+          "reasoning_tokens": 97,
+          "retrieved_correctly": 1,
+          "source_index": 8
+        },
+        {
+          "marginal_per_token_logprob": -0.5563480070744038,
+          "matched_per_token_logprob": -0.5118442618328592,
+          "mi_contribution_per_token": 0.044503745241544546,
+          "rank": 1,
+          "reasoning_tokens": 92,
+          "retrieved_correctly": 1,
+          "source_index": 9
+        },
+        {
+          "marginal_per_token_logprob": -0.5563670611852768,
+          "matched_per_token_logprob": -0.5236123046875,
+          "mi_contribution_per_token": 0.032754756497776816,
+          "rank": 1,
+          "reasoning_tokens": 125,
+          "retrieved_correctly": 1,
+          "source_index": 10
+        },
+        {
+          "marginal_per_token_logprob": -0.5186236719659035,
+          "matched_per_token_logprob": -0.43988627653855544,
+          "mi_contribution_per_token": 0.07873739542734809,
+          "rank": 1,
+          "reasoning_tokens": 52,
+          "retrieved_correctly": 1,
+          "source_index": 11
+        },
+        {
+          "marginal_per_token_logprob": -0.8656167445662892,
+          "matched_per_token_logprob": -0.8006271483406188,
+          "mi_contribution_per_token": 0.06498959622567047,
+          "rank": 1,
+          "reasoning_tokens": 63,
+          "retrieved_correctly": 1,
+          "source_index": 12
+        },
+        {
+          "marginal_per_token_logprob": -0.5113054868161317,
+          "matched_per_token_logprob": -0.4780181326517245,
+          "mi_contribution_per_token": 0.03328735416440726,
+          "rank": 1,
+          "reasoning_tokens": 123,
+          "retrieved_correctly": 1,
+          "source_index": 13
+        },
+        {
+          "marginal_per_token_logprob": -0.5193589170996706,
+          "matched_per_token_logprob": -0.47175025939941406,
+          "mi_contribution_per_token": 0.047608657700256574,
+          "rank": 1,
+          "reasoning_tokens": 86,
+          "retrieved_correctly": 1,
+          "source_index": 14
+        },
+        {
+          "marginal_per_token_logprob": -0.5120433911052998,
+          "matched_per_token_logprob": -0.4693939685821533,
+          "mi_contribution_per_token": 0.04264942252314652,
+          "rank": 1,
+          "reasoning_tokens": 96,
+          "retrieved_correctly": 1,
+          "source_index": 15
+        },
+        {
+          "marginal_per_token_logprob": -0.6829990799930787,
+          "matched_per_token_logprob": -0.6412200538479552,
+          "mi_contribution_per_token": 0.04177902614512352,
+          "rank": 1,
+          "reasoning_tokens": 98,
+          "retrieved_correctly": 1,
+          "source_index": 16
+        },
+        {
+          "marginal_per_token_logprob": -0.5942322612501773,
+          "matched_per_token_logprob": -0.5460635016946231,
+          "mi_contribution_per_token": 0.04816875955555411,
+          "rank": 1,
+          "reasoning_tokens": 85,
+          "retrieved_correctly": 1,
+          "source_index": 17
+        },
+        {
+          "marginal_per_token_logprob": -0.7050917885560115,
+          "matched_per_token_logprob": -0.6398667366273941,
+          "mi_contribution_per_token": 0.06522505192861738,
+          "rank": 1,
+          "reasoning_tokens": 62,
+          "retrieved_correctly": 1,
+          "source_index": 18
+        },
+        {
+          "marginal_per_token_logprob": -0.5555527265909671,
+          "matched_per_token_logprob": -0.5016797718248869,
+          "mi_contribution_per_token": 0.05387295476608023,
+          "rank": 1,
+          "reasoning_tokens": 76,
+          "retrieved_correctly": 1,
+          "source_index": 19
+        },
+        {
+          "marginal_per_token_logprob": -0.5699545474379611,
+          "matched_per_token_logprob": -0.5174629504864032,
+          "mi_contribution_per_token": 0.05249159695155792,
+          "rank": 1,
+          "reasoning_tokens": 78,
+          "retrieved_correctly": 1,
+          "source_index": 20
+        },
+        {
+          "marginal_per_token_logprob": -0.4473352509182426,
+          "matched_per_token_logprob": -0.3728926225142045,
+          "mi_contribution_per_token": 0.07444262840403809,
+          "rank": 1,
+          "reasoning_tokens": 55,
+          "retrieved_correctly": 1,
+          "source_index": 21
+        },
+        {
+          "marginal_per_token_logprob": -0.5599096577799354,
+          "matched_per_token_logprob": -0.5176999200250685,
+          "mi_contribution_per_token": 0.042209737754866916,
+          "rank": 1,
+          "reasoning_tokens": 97,
+          "retrieved_correctly": 1,
+          "source_index": 22
+        },
+        {
+          "marginal_per_token_logprob": -0.5471291107228742,
+          "matched_per_token_logprob": -0.49463751377203524,
+          "mi_contribution_per_token": 0.05249159695083894,
+          "rank": 1,
+          "reasoning_tokens": 78,
+          "retrieved_correctly": 1,
+          "source_index": 23
+        },
+        {
+          "marginal_per_token_logprob": -0.5720297700889412,
+          "matched_per_token_logprob": -0.5302507439438178,
+          "mi_contribution_per_token": 0.04177902614512341,
+          "rank": 1,
+          "reasoning_tokens": 98,
+          "retrieved_correctly": 1,
+          "source_index": 24
+        },
+        {
+          "marginal_per_token_logprob": -0.6074289348307155,
+          "matched_per_token_logprob": -0.5609022920781915,
+          "mi_contribution_per_token": 0.04652664275252394,
+          "rank": 1,
+          "reasoning_tokens": 88,
+          "retrieved_correctly": 1,
+          "source_index": 25
+        },
+        {
+          "marginal_per_token_logprob": -0.5437078415662223,
+          "matched_per_token_logprob": -0.4971811988136985,
+          "mi_contribution_per_token": 0.04652664275252383,
+          "rank": 1,
+          "reasoning_tokens": 88,
+          "retrieved_correctly": 1,
+          "source_index": 26
+        },
+        {
+          "marginal_per_token_logprob": -0.6155515926197586,
+          "matched_per_token_logprob": -0.5827476501464843,
+          "mi_contribution_per_token": 0.03280394247327423,
+          "rank": 1,
+          "reasoning_tokens": 110,
+          "retrieved_correctly": 1,
+          "source_index": 27
+        },
+        {
+          "marginal_per_token_logprob": -0.7802550864672507,
+          "matched_per_token_logprob": -0.7162821888923645,
+          "mi_contribution_per_token": 0.06397289757488622,
+          "rank": 1,
+          "reasoning_tokens": 64,
+          "retrieved_correctly": 1,
+          "source_index": 28
+        },
+        {
+          "marginal_per_token_logprob": -0.5769891221327711,
+          "matched_per_token_logprob": -0.5282469249906994,
+          "mi_contribution_per_token": 0.04874219714207173,
+          "rank": 1,
+          "reasoning_tokens": 84,
+          "retrieved_correctly": 1,
+          "source_index": 29
+        },
+        {
+          "marginal_per_token_logprob": -0.5473073257800888,
+          "matched_per_token_logprob": -0.5018146091037327,
+          "mi_contribution_per_token": 0.045492716676356126,
+          "rank": 1,
+          "reasoning_tokens": 90,
+          "retrieved_correctly": 1,
+          "source_index": 30
+        },
+        {
+          "marginal_per_token_logprob": -0.4653295130458778,
+          "matched_per_token_logprob": -0.4135023672369462,
+          "mi_contribution_per_token": 0.05182714580893155,
+          "rank": 1,
+          "reasoning_tokens": 79,
+          "retrieved_correctly": 1,
+          "source_index": 31
+        },
+        {
+          "marginal_per_token_logprob": -0.5149388112722423,
+          "matched_per_token_logprob": -0.4596098307016733,
+          "mi_contribution_per_token": 0.05532898057056895,
+          "rank": 1,
+          "reasoning_tokens": 74,
+          "retrieved_correctly": 1,
+          "source_index": 32
+        },
+        {
+          "marginal_per_token_logprob": -0.42806392590560705,
+          "matched_per_token_logprob": -0.3835601806640625,
+          "mi_contribution_per_token": 0.044503745241544546,
+          "rank": 1,
+          "reasoning_tokens": 92,
+          "retrieved_correctly": 1,
+          "source_index": 33
+        },
+        {
+          "marginal_per_token_logprob": -0.7116061989461697,
+          "matched_per_token_logprob": -0.6562772183804899,
+          "mi_contribution_per_token": 0.05532898056567981,
+          "rank": 1,
+          "reasoning_tokens": 74,
+          "retrieved_correctly": 1,
+          "source_index": 34
+        },
+        {
+          "marginal_per_token_logprob": -0.6620416457997617,
+          "matched_per_token_logprob": -0.6114941820686246,
+          "mi_contribution_per_token": 0.050547463731137054,
+          "rank": 1,
+          "reasoning_tokens": 81,
+          "retrieved_correctly": 1,
+          "source_index": 35
+        },
+        {
+          "marginal_per_token_logprob": -0.5461600330516704,
+          "matched_per_token_logprob": -0.4658787671257468,
+          "mi_contribution_per_token": 0.0802812659259236,
+          "rank": 1,
+          "reasoning_tokens": 51,
+          "retrieved_correctly": 1,
+          "source_index": 36
+        },
+        {
+          "marginal_per_token_logprob": -0.5566899181523701,
+          "matched_per_token_logprob": -0.4794381339595003,
+          "mi_contribution_per_token": 0.07725178419286982,
+          "rank": 1,
+          "reasoning_tokens": 53,
+          "retrieved_correctly": 1,
+          "source_index": 37
+        },
+        {
+          "marginal_per_token_logprob": -0.633466698617992,
+          "matched_per_token_logprob": -0.5965807115709459,
+          "mi_contribution_per_token": 0.03688598704704604,
+          "rank": 1,
+          "reasoning_tokens": 111,
+          "retrieved_correctly": 1,
+          "source_index": 38
+        },
+        {
+          "marginal_per_token_logprob": -0.44145093990653594,
+          "matched_per_token_logprob": -0.4161772080409674,
+          "mi_contribution_per_token": 0.025273731865568527,
+          "rank": 1,
+          "reasoning_tokens": 162,
+          "retrieved_correctly": 1,
+          "source_index": 39
+        },
+        {
+          "marginal_per_token_logprob": -0.5348960173924429,
+          "matched_per_token_logprob": -0.45461475147920494,
+          "mi_contribution_per_token": 0.08028126591323792,
+          "rank": 1,
+          "reasoning_tokens": 51,
+          "retrieved_correctly": 1,
+          "source_index": 40
+        },
+        {
+          "marginal_per_token_logprob": -0.658367658534706,
+          "matched_per_token_logprob": -0.6037763977050781,
+          "mi_contribution_per_token": 0.05459126082962795,
+          "rank": 1,
+          "reasoning_tokens": 75,
+          "retrieved_correctly": 1,
+          "source_index": 41
+        },
+        {
+          "marginal_per_token_logprob": -0.6034507126361665,
+          "matched_per_token_logprob": -0.49846751873309797,
+          "mi_contribution_per_token": 0.10498319390306848,
+          "rank": 1,
+          "reasoning_tokens": 39,
+          "retrieved_correctly": 1,
+          "source_index": 42
+        },
+        {
+          "marginal_per_token_logprob": -0.4868223584246129,
+          "matched_per_token_logprob": -0.4228482246398926,
+          "mi_contribution_per_token": 0.06397413378472033,
+          "rank": 1,
+          "reasoning_tokens": 64,
+          "retrieved_correctly": 1,
+          "source_index": 43
+        },
+        {
+          "marginal_per_token_logprob": -0.6005282203757137,
+          "matched_per_token_logprob": -0.5726755362789647,
+          "mi_contribution_per_token": 0.027852684096749014,
+          "rank": 1,
+          "reasoning_tokens": 147,
+          "retrieved_correctly": 1,
+          "source_index": 44
+        },
+        {
+          "marginal_per_token_logprob": -0.52569802717497,
+          "matched_per_token_logprob": -0.46720739092145647,
+          "mi_contribution_per_token": 0.058490636253513584,
+          "rank": 1,
+          "reasoning_tokens": 70,
+          "retrieved_correctly": 1,
+          "source_index": 45
+        },
+        {
+          "marginal_per_token_logprob": -0.5503153246700475,
+          "matched_per_token_logprob": -0.5032538929204832,
+          "mi_contribution_per_token": 0.04706143174956434,
+          "rank": 1,
+          "reasoning_tokens": 87,
+          "retrieved_correctly": 1,
+          "source_index": 46
+        },
+        {
+          "marginal_per_token_logprob": -0.49357459864881226,
+          "matched_per_token_logprob": -0.45047623483758226,
+          "mi_contribution_per_token": 0.04309836381123,
+          "rank": 1,
+          "reasoning_tokens": 95,
+          "retrieved_correctly": 1,
+          "source_index": 47
+        },
+        {
+          "marginal_per_token_logprob": -0.5692156887941368,
+          "matched_per_token_logprob": -0.5131287770728542,
+          "mi_contribution_per_token": 0.05608691172128255,
+          "rank": 1,
+          "reasoning_tokens": 73,
+          "retrieved_correctly": 1,
+          "source_index": 48
+        },
+        {
+          "marginal_per_token_logprob": -0.6524016822778649,
+          "matched_per_token_logprob": -0.6042329227223115,
+          "mi_contribution_per_token": 0.04816875955555333,
+          "rank": 1,
+          "reasoning_tokens": 85,
+          "retrieved_correctly": 1,
+          "source_index": 49
+        },
+        {
+          "marginal_per_token_logprob": -0.46431595585021707,
+          "matched_per_token_logprob": -0.4082290440389555,
+          "mi_contribution_per_token": 0.056086911811261575,
+          "rank": 1,
+          "reasoning_tokens": 73,
+          "retrieved_correctly": 1,
+          "source_index": 50
+        },
+        {
+          "marginal_per_token_logprob": -0.5473710387161637,
+          "matched_per_token_logprob": -0.511768042522928,
+          "mi_contribution_per_token": 0.0356029961932357,
+          "rank": 1,
+          "reasoning_tokens": 115,
+          "retrieved_correctly": 1,
+          "source_index": 51
+        },
+        {
+          "marginal_per_token_logprob": -0.5678959707265584,
+          "matched_per_token_logprob": -0.5373411605607218,
+          "mi_contribution_per_token": 0.03055481016583661,
+          "rank": 1,
+          "reasoning_tokens": 134,
+          "retrieved_correctly": 1,
+          "source_index": 52
+        },
+        {
+          "marginal_per_token_logprob": -0.48669146828165466,
+          "matched_per_token_logprob": -0.4355121612548828,
+          "mi_contribution_per_token": 0.05117930702677187,
+          "rank": 1,
+          "reasoning_tokens": 80,
+          "retrieved_correctly": 1,
+          "source_index": 53
+        },
+        {
+          "marginal_per_token_logprob": -0.5075557892312695,
+          "matched_per_token_logprob": -0.4529645284016927,
+          "mi_contribution_per_token": 0.054591260829576826,
+          "rank": 1,
+          "reasoning_tokens": 75,
+          "retrieved_correctly": 1,
+          "source_index": 54
+        },
+        {
+          "marginal_per_token_logprob": -0.635094779096612,
+          "matched_per_token_logprob": -0.5730592554265802,
+          "mi_contribution_per_token": 0.062035523670031845,
+          "rank": 1,
+          "reasoning_tokens": 66,
+          "retrieved_correctly": 1,
+          "source_index": 55
+        },
+        {
+          "marginal_per_token_logprob": -0.5967529114693199,
+          "matched_per_token_logprob": -0.5390860866492903,
+          "mi_contribution_per_token": 0.057666824820029605,
+          "rank": 1,
+          "reasoning_tokens": 71,
+          "retrieved_correctly": 1,
+          "source_index": 56
+        },
+        {
+          "marginal_per_token_logprob": -0.6414606495450614,
+          "matched_per_token_logprob": -0.6205711364746094,
+          "mi_contribution_per_token": 0.02088951307045206,
+          "rank": 1,
+          "reasoning_tokens": 196,
+          "retrieved_correctly": 1,
+          "source_index": 57
+        },
+        {
+          "marginal_per_token_logprob": -0.6076955286006414,
+          "matched_per_token_logprob": -0.5242315593518709,
+          "mi_contribution_per_token": 0.08346396924877042,
+          "rank": 2,
+          "reasoning_tokens": 38,
+          "retrieved_correctly": 0,
+          "source_index": 58
+        },
+        {
+          "marginal_per_token_logprob": -0.5241505674632683,
+          "matched_per_token_logprob": -0.45916097126309835,
+          "mi_contribution_per_token": 0.06498959620016992,
+          "rank": 1,
+          "reasoning_tokens": 63,
+          "retrieved_correctly": 1,
+          "source_index": 59
+        }
+      ],
+      "prompt_count": 60,
+      "reasoning_tokens": {
+        "max": 196,
+        "mean": 85.21666666666667,
+        "median": 80.5,
+        "min": 38
+      },
+      "recall_at_k": {
+        "1": 0.9833333333333333,
+        "2": 1,
+        "4": 1,
+        "60": 1,
+        "8": 1
+      },
+      "retrieval_accuracy": 0.9833333333333333
+    }
+  },
+  "identity_sha256": "35def7c346ba97fb8678fc34572770a051193cee7219131703d03b7b06273a2a",
+  "paired_difference": {
+    "bootstrap": {
+      "samples": 20000,
+      "seed": 20260729,
+      "unit": "exact initial-state identity"
+    },
+    "left_label": "step0",
+    "metrics": {
+      "mi_est_per_token": {
+        "paired_prompt_bootstrap_95": [
+          0.004345088407444731,
+          0.013404466424950929
+        ],
+        "right_minus_left": 0.00883616424511971
+      },
+      "retrieval_accuracy": {
+        "paired_prompt_bootstrap_95": [
+          -0.05,
+          0.05
+        ],
+        "right_minus_left": 0.0
+      }
+    },
+    "right_label": "step50"
+  },
+  "paper": "arXiv:2604.06268",
+  "prompt_count": 60,
+  "specs": {
+    "step0": {
+      "available_unique_first_turns": 90,
+      "model_path": "/mnt/bn/themis/cache/hub/models--Qwen--Qwen2.5-3B-Instruct/snapshots/aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "selected_episode_length_mean": 43.78333333333333,
+      "selected_reasoning_characters_mean": 422.6166666666667,
+      "selected_success_rate": 0.23333333333333334,
+      "validation_path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/validation/0_0000.jsonl",
+      "validation_sha256": "f27e9d461f38ff91d7b3fa51a5ba93598e5aac8079d8a8b12ff3468414b12e6d"
+    },
+    "step50": {
+      "available_unique_first_turns": 92,
+      "model_path": "/mnt/bn/themis/wyy/new_idea/runs/lexiflux_seed1_step50_merged_hf",
+      "selected_episode_length_mean": 29.2,
+      "selected_reasoning_characters_mean": 365.76666666666665,
+      "selected_success_rate": 0.5833333333333334,
+      "validation_path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/validation/50_0000.jsonl",
+      "validation_sha256": "a6411ad3933a449f6b7c04d69ccd06f839ce80074da3574b10c1eaf69d80b4e0"
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "metric_status": "diagnostic_agentic_analogue_not_original_NRFR",
+  "pairing": "exact turn-0 input SHA-256 + collector-order sibling slot; prompt/task hash bootstrap",
+  "bootstrap_samples": 200,
+  "runs": [
+    {
+      "label": "real",
+      "run_dir": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_smoke_n1018186_gflux_gmean_smoke2_0727",
+      "base_step": 1,
+      "steps": {
+        "1": {
+          "trajectories": 32,
+          "prompts": 8,
+          "success_rate": 0.0,
+          "mean_length": 8.0,
+          "valid_action_rate": 0.953125,
+          "oracle_complete_rate": 0.8125,
+          "oracle_complete_success_rate": null,
+          "oracle_complete_failure_rate": 0.8125,
+          "mean_best_progress_complete": 1.0769230769230769,
+          "mean_net_progress_complete": 0.9230769230769231,
+          "mean_optimal_action_rate_complete": 0.15865384615384615,
+          "mean_negative_capped_regret_complete": -0.8846153846153846
+        },
+        "2": {
+          "trajectories": 32,
+          "prompts": 8,
+          "success_rate": 0.0,
+          "mean_length": 8.0,
+          "valid_action_rate": 0.95703125,
+          "oracle_complete_rate": 0.875,
+          "oracle_complete_success_rate": null,
+          "oracle_complete_failure_rate": 0.875,
+          "mean_best_progress_complete": 0.7857142857142857,
+          "mean_net_progress_complete": 0.35714285714285715,
+          "mean_optimal_action_rate_complete": 0.13392857142857142,
+          "mean_negative_capped_regret_complete": -0.9553571428571429
+        }
+      },
+      "comparisons_to_base": {},
+      "failures": [
+        "step 2: pair keys differ from base base=32 current=32 intersection=0"
+      ]
+    },
+    {
+      "label": "shuffle",
+      "run_dir": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_shuffled_b025_q3i_smoke_n1018192_gflux_gmean_smoke2_0727",
+      "base_step": 1,
+      "steps": {
+        "1": {
+          "trajectories": 32,
+          "prompts": 8,
+          "success_rate": 0.0,
+          "mean_length": 8.0,
+          "valid_action_rate": 0.953125,
+          "oracle_complete_rate": 0.8125,
+          "oracle_complete_success_rate": null,
+          "oracle_complete_failure_rate": 0.8125,
+          "mean_best_progress_complete": 1.0769230769230769,
+          "mean_net_progress_complete": 0.9230769230769231,
+          "mean_optimal_action_rate_complete": 0.15865384615384615,
+          "mean_negative_capped_regret_complete": -0.8846153846153846
+        },
+        "2": {
+          "trajectories": 32,
+          "prompts": 8,
+          "success_rate": 0.0,
+          "mean_length": 8.0,
+          "valid_action_rate": 0.9609375,
+          "oracle_complete_rate": 0.84375,
+          "oracle_complete_success_rate": null,
+          "oracle_complete_failure_rate": 0.84375,
+          "mean_best_progress_complete": 1.2592592592592593,
+          "mean_net_progress_complete": 0.7777777777777778,
+          "mean_optimal_action_rate_complete": 0.18055555555555555,
+          "mean_negative_capped_regret_complete": -0.9027777777777778
+        }
+      },
+      "comparisons_to_base": {},
+      "failures": [
+        "step 2: pair keys differ from base base=32 current=32 intersection=0"
+      ]
+    }
+  ],
+  "failures": [
+    "real: step 2: pair keys differ from base base=32 current=32 intersection=0",
+    "shuffle: step 2: pair keys differ from base base=32 current=32 intersection=0"
+  ],
+  "passed": false
+}

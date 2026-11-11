@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "pairing": "multiset of canonical complete trajectories after exact-copy collapse; distributed row order and UUIDs ignored",
+  "behavior_fields": [
+    "input",
+    "output",
+    "audit_turn",
+    "audit_episode_reward",
+    "audit_episode_length",
+    "audit_action_valid",
+    "audit_exact_regret",
+    "audit_exact_hstar_before",
+    "audit_exact_hstar_after",
+    "audit_state_hash_before",
+    "audit_state_hash_after",
+    "audit_core_state_hash_before",
+    "audit_core_state_hash_after",
+    "audit_outcome",
+    "audit_raw_quality",
+    "audit_response_tokens",
+    "audit_exact_planner_status_before",
+    "audit_exact_planner_status_after",
+    "audit_exact_oracle_transition_valid"
+  ],
+  "left": {
+    "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_pilot50_gflux_gmean_s0_retry1_0727/rollouts/1.jsonl",
+    "loss_rows": 5888,
+    "behavior_rows": 5707,
+    "duplicate_loss_rows": 181,
+    "trajectories": 128
+  },
+  "right": {
+    "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_shuffled_b025_q3i_full_n1018192_pilot50_gflux_gmean_s0_retry1_0727/rollouts/1.jsonl",
+    "loss_rows": 5888,
+    "behavior_rows": 5707,
+    "duplicate_loss_rows": 181,
+    "trajectories": 128
+  },
+  "common_canonical_trajectories": 128,
+  "behavior_multiset_exact_match": true,
+  "trajectories_with_changed_process_signature": 128,
+  "failures": [],
+  "passed": true
+}

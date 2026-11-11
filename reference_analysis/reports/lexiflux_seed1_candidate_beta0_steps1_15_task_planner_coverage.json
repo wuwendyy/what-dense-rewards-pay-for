@@ -1,0 +1,1623 @@
+{
+  "analysis": "task_stratified_training_planner_coverage",
+  "evidence_boundary": "Training-rollout localization only. Same-step task schedules are matched, but stochastic trajectories come from changing policies; success differences are descriptive and cannot replace held-out matched endpoint inference.",
+  "protocol": {
+    "steps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "bootstrap_samples": 100000,
+    "circular_block_length": 3,
+    "seed": 20260728
+  },
+  "sources": {
+    "treatment": {
+      "run_dir": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728",
+      "source_files": [
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/1.jsonl",
+          "bytes": 26920059
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/2.jsonl",
+          "bytes": 28514433
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/3.jsonl",
+          "bytes": 30504631
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/4.jsonl",
+          "bytes": 29081104
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/5.jsonl",
+          "bytes": 29060790
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/6.jsonl",
+          "bytes": 27927409
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/7.jsonl",
+          "bytes": 24955900
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/8.jsonl",
+          "bytes": 28131291
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/9.jsonl",
+          "bytes": 28817200
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/10.jsonl",
+          "bytes": 23123425
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/11.jsonl",
+          "bytes": 26872010
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/12.jsonl",
+          "bytes": 27184251
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/13.jsonl",
+          "bytes": 23782789
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/14.jsonl",
+          "bytes": 29143998
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/15.jsonl",
+          "bytes": 24467796
+        }
+      ],
+      "duplicate_loss_rows": 2024
+    },
+    "control": {
+      "run_dir": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b0_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728",
+      "source_files": [
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b0_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/1.jsonl",
+          "bytes": 26899633
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b0_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/2.jsonl",
+          "bytes": 28489171
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b0_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/3.jsonl",
+          "bytes": 30289609
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b0_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/4.jsonl",
+          "bytes": 29365435
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b0_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/5.jsonl",
+          "bytes": 29013513
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b0_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/6.jsonl",
+          "bytes": 27832856
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b0_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/7.jsonl",
+          "bytes": 26341510
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b0_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/8.jsonl",
+          "bytes": 28252304
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b0_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/9.jsonl",
+          "bytes": 28843269
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b0_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/10.jsonl",
+          "bytes": 24199973
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b0_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/11.jsonl",
+          "bytes": 26679457
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b0_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/12.jsonl",
+          "bytes": 27277502
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b0_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/13.jsonl",
+          "bytes": 26113963
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b0_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/14.jsonl",
+          "bytes": 28949326
+        },
+        {
+          "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b0_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/15.jsonl",
+          "bytes": 24514265
+        }
+      ],
+      "duplicate_loss_rows": 1774
+    }
+  },
+  "per_step_task_counts": {
+    "place": {
+      "treatment": [
+        16,
+        24,
+        8,
+        24,
+        48,
+        16,
+        40,
+        24,
+        40,
+        32,
+        48,
+        24,
+        32,
+        32,
+        48
+      ],
+      "control": [
+        16,
+        24,
+        8,
+        24,
+        48,
+        16,
+        40,
+        24,
+        40,
+        32,
+        48,
+        24,
+        32,
+        32,
+        48
+      ]
+    },
+    "clean": {
+      "treatment": [
+        24,
+        40,
+        24,
+        8,
+        16,
+        24,
+        0,
+        24,
+        16,
+        8,
+        16,
+        16,
+        24,
+        24,
+        24
+      ],
+      "control": [
+        24,
+        40,
+        24,
+        8,
+        16,
+        24,
+        0,
+        24,
+        16,
+        8,
+        16,
+        16,
+        24,
+        24,
+        24
+      ]
+    },
+    "heat": {
+      "treatment": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        24,
+        24,
+        24,
+        24,
+        24,
+        40,
+        24,
+        16,
+        24,
+        8
+      ],
+      "control": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        24,
+        24,
+        24,
+        24,
+        24,
+        40,
+        24,
+        16,
+        24,
+        8
+      ]
+    },
+    "cool": {
+      "treatment": [
+        16,
+        32,
+        32,
+        32,
+        8,
+        24,
+        32,
+        24,
+        24,
+        16,
+        16,
+        8,
+        8,
+        32,
+        16
+      ],
+      "control": [
+        16,
+        32,
+        32,
+        32,
+        8,
+        24,
+        32,
+        24,
+        24,
+        16,
+        16,
+        8,
+        8,
+        32,
+        16
+      ]
+    },
+    "two": {
+      "treatment": [
+        32,
+        24,
+        48,
+        16,
+        24,
+        32,
+        16,
+        24,
+        16,
+        40,
+        8,
+        48,
+        40,
+        16,
+        24
+      ],
+      "control": [
+        32,
+        24,
+        48,
+        16,
+        24,
+        32,
+        16,
+        24,
+        16,
+        40,
+        8,
+        48,
+        40,
+        16,
+        24
+      ]
+    },
+    "look": {
+      "treatment": [
+        40,
+        0,
+        0,
+        24,
+        0,
+        8,
+        16,
+        8,
+        8,
+        8,
+        0,
+        8,
+        8,
+        0,
+        8
+      ],
+      "control": [
+        40,
+        0,
+        0,
+        24,
+        0,
+        8,
+        16,
+        8,
+        8,
+        8,
+        0,
+        8,
+        8,
+        0,
+        8
+      ]
+    }
+  },
+  "average_oracle_row_coverage_across_arms": {
+    "place": 0.9993732624493976,
+    "clean": 0.8603507995623901,
+    "heat": 0.7189423604551973,
+    "cool": 0.6341347311076007,
+    "two": 0.8249948484540888,
+    "look": 1.0
+  },
+  "arms": {
+    "treatment": {
+      "place": {
+        "trajectories": 456,
+        "rows": 16240,
+        "success_rate": 0.5153508771929824,
+        "episode_length": 35.6140350877193,
+        "oracle_row_coverage": 0.9996305418719211,
+        "oracle_complete_trajectory_rate": 0.9978070175438597,
+        "planner_timeout_trajectory_rate": 0.0021929824561403508,
+        "process_eligible_row_rate": 0.9972290640394089,
+        "process_nonzero_row_rate": 0.19433497536945812
+      },
+      "clean": {
+        "trajectories": 288,
+        "rows": 13772,
+        "success_rate": 0.12152777777777778,
+        "episode_length": 47.81944444444444,
+        "oracle_row_coverage": 0.8622567528318327,
+        "oracle_complete_trajectory_rate": 0.7604166666666666,
+        "planner_timeout_trajectory_rate": 0.23958333333333334,
+        "process_eligible_row_rate": 0.7524687772291606,
+        "process_nonzero_row_rate": 0.19517862329363928
+      },
+      "heat": {
+        "trajectories": 312,
+        "rows": 14439,
+        "success_rate": 0.14743589743589744,
+        "episode_length": 46.27884615384615,
+        "oracle_row_coverage": 0.7166701295103539,
+        "oracle_complete_trajectory_rate": 0.46794871794871795,
+        "planner_timeout_trajectory_rate": 0.532051282051282,
+        "process_eligible_row_rate": 0.43555647898053884,
+        "process_nonzero_row_rate": 0.09405083454532863
+      },
+      "cool": {
+        "trajectories": 320,
+        "rows": 14908,
+        "success_rate": 0.165625,
+        "episode_length": 46.5875,
+        "oracle_row_coverage": 0.6365038905285753,
+        "oracle_complete_trajectory_rate": 0.46875,
+        "planner_timeout_trajectory_rate": 0.53125,
+        "process_eligible_row_rate": 0.44103836866112156,
+        "process_nonzero_row_rate": 0.08109739737053931
+      },
+      "two": {
+        "trajectories": 408,
+        "rows": 19799,
+        "success_rate": 0.0784313725490196,
+        "episode_length": 48.52696078431372,
+        "oracle_row_coverage": 0.8429213596646296,
+        "oracle_complete_trajectory_rate": 0.6911764705882353,
+        "planner_timeout_trajectory_rate": 0.3088235294117647,
+        "process_eligible_row_rate": 0.6828627708470125,
+        "process_nonzero_row_rate": 0.2098085761907167
+      },
+      "look": {
+        "trajectories": 136,
+        "rows": 5346,
+        "success_rate": 0.3602941176470588,
+        "episode_length": 39.30882352941177,
+        "oracle_row_coverage": 1.0,
+        "oracle_complete_trajectory_rate": 1.0,
+        "planner_timeout_trajectory_rate": 0.0,
+        "process_eligible_row_rate": 1.0,
+        "process_nonzero_row_rate": 0.12981668537224092
+      }
+    },
+    "control": {
+      "place": {
+        "trajectories": 456,
+        "rows": 16968,
+        "success_rate": 0.45394736842105265,
+        "episode_length": 37.21052631578947,
+        "oracle_row_coverage": 0.9991159830268741,
+        "oracle_complete_trajectory_rate": 0.9956140350877193,
+        "planner_timeout_trajectory_rate": 0.0043859649122807015,
+        "process_eligible_row_rate": 0.9943422913719944,
+        "process_nonzero_row_rate": 0.18216643092880716
+      },
+      "clean": {
+        "trajectories": 288,
+        "rows": 13825,
+        "success_rate": 0.0798611111111111,
+        "episode_length": 48.00347222222222,
+        "oracle_row_coverage": 0.8584448462929476,
+        "oracle_complete_trajectory_rate": 0.7638888888888888,
+        "planner_timeout_trajectory_rate": 0.2361111111111111,
+        "process_eligible_row_rate": 0.7568896925858951,
+        "process_nonzero_row_rate": 0.19949367088607595
+      },
+      "heat": {
+        "trajectories": 312,
+        "rows": 14721,
+        "success_rate": 0.13141025641025642,
+        "episode_length": 47.18269230769231,
+        "oracle_row_coverage": 0.7212145914000407,
+        "oracle_complete_trajectory_rate": 0.4807692307692308,
+        "planner_timeout_trajectory_rate": 0.5192307692307693,
+        "process_eligible_row_rate": 0.4626044426329733,
+        "process_nonzero_row_rate": 0.09313226003668229
+      },
+      "cool": {
+        "trajectories": 320,
+        "rows": 14947,
+        "success_rate": 0.140625,
+        "episode_length": 46.709375,
+        "oracle_row_coverage": 0.6317655716866261,
+        "oracle_complete_trajectory_rate": 0.45625,
+        "planner_timeout_trajectory_rate": 0.54375,
+        "process_eligible_row_rate": 0.4265738944269753,
+        "process_nonzero_row_rate": 0.0855021074463103
+      },
+      "two": {
+        "trajectories": 408,
+        "rows": 20033,
+        "success_rate": 0.04411764705882353,
+        "episode_length": 49.10049019607843,
+        "oracle_row_coverage": 0.8070683372435481,
+        "oracle_complete_trajectory_rate": 0.6764705882352942,
+        "planner_timeout_trajectory_rate": 0.3235294117647059,
+        "process_eligible_row_rate": 0.6705436030549593,
+        "process_nonzero_row_rate": 0.18604302900214645
+      },
+      "look": {
+        "trajectories": 136,
+        "rows": 5284,
+        "success_rate": 0.39705882352941174,
+        "episode_length": 38.85294117647059,
+        "oracle_row_coverage": 1.0,
+        "oracle_complete_trajectory_rate": 1.0,
+        "planner_timeout_trajectory_rate": 0.0,
+        "process_eligible_row_rate": 1.0,
+        "process_nonzero_row_rate": 0.12604087812263437
+      }
+    }
+  },
+  "comparisons": {
+    "place": {
+      "success_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.5153508771929824,
+        "control": 0.45394736842105265,
+        "treatment_minus_control": 0.06140350877192979,
+        "paired_step_mean_difference": 0.07152777777777779,
+        "paired_step_circular_block_95": [
+          0.021666666666666667,
+          0.12458333333333334
+        ]
+      },
+      "episode_length": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 35.6140350877193,
+        "control": 37.21052631578947,
+        "treatment_minus_control": -1.596491228070171,
+        "paired_step_mean_difference": -2.2190277777777783,
+        "paired_step_circular_block_95": [
+          -3.473194444444445,
+          -0.9531944444444453
+        ]
+      },
+      "oracle_row_coverage": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.9996305418719211,
+        "control": 0.9991159830268741,
+        "treatment_minus_control": 0.0005145588450470306,
+        "paired_step_mean_difference": 0.0005852216748768457,
+        "paired_step_circular_block_95": [
+          0.0,
+          0.0017556650246305372
+        ]
+      },
+      "oracle_complete_trajectory_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.9978070175438597,
+        "control": 0.9956140350877193,
+        "treatment_minus_control": 0.002192982456140413,
+        "paired_step_mean_difference": 0.0020833333333333333,
+        "paired_step_circular_block_95": [
+          0.0,
+          0.00625
+        ]
+      },
+      "planner_timeout_trajectory_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.0021929824561403508,
+        "control": 0.0043859649122807015,
+        "treatment_minus_control": -0.0021929824561403508,
+        "paired_step_mean_difference": -0.0020833333333333333,
+        "paired_step_circular_block_95": [
+          -0.00625,
+          0.0
+        ]
+      },
+      "process_eligible_row_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.9972290640394089,
+        "control": 0.9943422913719944,
+        "treatment_minus_control": 0.00288677266741455,
+        "paired_step_mean_difference": 0.003305418719211817,
+        "paired_step_circular_block_95": [
+          0.0,
+          0.00991625615763545
+        ]
+      },
+      "process_nonzero_row_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.19433497536945812,
+        "control": 0.18216643092880716,
+        "treatment_minus_control": 0.012168544440650964,
+        "paired_step_mean_difference": 0.0178347505495614,
+        "paired_step_circular_block_95": [
+          0.004710201864897329,
+          0.031697168172001494
+        ]
+      }
+    },
+    "clean": {
+      "success_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.12152777777777778,
+        "control": 0.0798611111111111,
+        "treatment_minus_control": 0.04166666666666667,
+        "paired_step_mean_difference": 0.0494047619047619,
+        "paired_step_circular_block_95": [
+          0.01964285714285714,
+          0.08482142857142858
+        ]
+      },
+      "episode_length": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 47.81944444444444,
+        "control": 48.00347222222222,
+        "treatment_minus_control": -0.18402777777777857,
+        "paired_step_mean_difference": -0.3982142857142854,
+        "paired_step_circular_block_95": [
+          -1.2434523809523808,
+          0.31845238095238165
+        ]
+      },
+      "oracle_row_coverage": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.8622567528318327,
+        "control": 0.8584448462929476,
+        "treatment_minus_control": 0.0038119065388850792,
+        "paired_step_mean_difference": 0.005288185877144029,
+        "paired_step_circular_block_95": [
+          -0.005727701711376336,
+          0.01654603637367317
+        ]
+      },
+      "oracle_complete_trajectory_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.7604166666666666,
+        "control": 0.7638888888888888,
+        "treatment_minus_control": -0.00347222222222221,
+        "paired_step_mean_difference": -0.010714285714285716,
+        "paired_step_circular_block_95": [
+          -0.03601190476190476,
+          0.011607142857142847
+        ]
+      },
+      "planner_timeout_trajectory_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.23958333333333334,
+        "control": 0.2361111111111111,
+        "treatment_minus_control": 0.0034722222222222376,
+        "paired_step_mean_difference": 0.010714285714285714,
+        "paired_step_circular_block_95": [
+          -0.011904761904761904,
+          0.03601190476190476
+        ]
+      },
+      "process_eligible_row_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.7524687772291606,
+        "control": 0.7568896925858951,
+        "treatment_minus_control": -0.0044209153567345005,
+        "paired_step_mean_difference": -0.017321194327904105,
+        "paired_step_circular_block_95": [
+          -0.042500678431407465,
+          0.006597778851115556
+        ]
+      },
+      "process_nonzero_row_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.19517862329363928,
+        "control": 0.19949367088607595,
+        "treatment_minus_control": -0.004315047592436672,
+        "paired_step_mean_difference": -0.006309559760129416,
+        "paired_step_circular_block_95": [
+          -0.01801702515112427,
+          0.006086862690431856
+        ]
+      }
+    },
+    "heat": {
+      "success_rate": {
+        "active_steps": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.14743589743589744,
+        "control": 0.13141025641025642,
+        "treatment_minus_control": 0.016025641025641024,
+        "paired_step_mean_difference": 0.013244047619047622,
+        "paired_step_circular_block_95": [
+          -0.05208333333333333,
+          0.08095238095238096
+        ]
+      },
+      "episode_length": {
+        "active_steps": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 46.27884615384615,
+        "control": 47.18269230769231,
+        "treatment_minus_control": -0.9038461538461533,
+        "paired_step_mean_difference": -1.0209821428571426,
+        "paired_step_circular_block_95": [
+          -2.6351264880952368,
+          0.4031250000000003
+        ]
+      },
+      "oracle_row_coverage": {
+        "active_steps": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.7166701295103539,
+        "control": 0.7212145914000407,
+        "treatment_minus_control": -0.004544461889686824,
+        "paired_step_mean_difference": 0.002045164959341781,
+        "paired_step_circular_block_95": [
+          -0.022689023573963202,
+          0.026349970514508908
+        ]
+      },
+      "oracle_complete_trajectory_rate": {
+        "active_steps": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.46794871794871795,
+        "control": 0.4807692307692308,
+        "treatment_minus_control": -0.01282051282051283,
+        "paired_step_mean_difference": -0.010714285714285707,
+        "paired_step_circular_block_95": [
+          -0.029464285714285703,
+          0.00863095238095239
+        ]
+      },
+      "planner_timeout_trajectory_rate": {
+        "active_steps": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.532051282051282,
+        "control": 0.5192307692307693,
+        "treatment_minus_control": 0.012820512820512775,
+        "paired_step_mean_difference": 0.010714285714285718,
+        "paired_step_circular_block_95": [
+          -0.008333333333333335,
+          0.029166666666666667
+        ]
+      },
+      "process_eligible_row_rate": {
+        "active_steps": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.43555647898053884,
+        "control": 0.4626044426329733,
+        "treatment_minus_control": -0.027047963652434448,
+        "paired_step_mean_difference": -0.022376402150330432,
+        "paired_step_circular_block_95": [
+          -0.048407195122046505,
+          -0.0018872061438350099
+        ]
+      },
+      "process_nonzero_row_rate": {
+        "active_steps": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.09405083454532863,
+        "control": 0.09313226003668229,
+        "treatment_minus_control": 0.0009185745086463387,
+        "paired_step_mean_difference": 0.00820687524005122,
+        "paired_step_circular_block_95": [
+          -0.004916544635491795,
+          0.021019228082444972
+        ]
+      }
+    },
+    "cool": {
+      "success_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.165625,
+        "control": 0.140625,
+        "treatment_minus_control": 0.024999999999999994,
+        "paired_step_mean_difference": 0.019444444444444445,
+        "paired_step_circular_block_95": [
+          -0.025,
+          0.05763888888888889
+        ]
+      },
+      "episode_length": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 46.5875,
+        "control": 46.709375,
+        "treatment_minus_control": -0.12187500000000284,
+        "paired_step_mean_difference": -0.15902777777777763,
+        "paired_step_circular_block_95": [
+          -1.44375,
+          0.9625
+        ]
+      },
+      "oracle_row_coverage": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.6365038905285753,
+        "control": 0.6317655716866261,
+        "treatment_minus_control": 0.004738318841949196,
+        "paired_step_mean_difference": -0.0002333442557831707,
+        "paired_step_circular_block_95": [
+          -0.03124569613867954,
+          0.026516575732214723
+        ]
+      },
+      "oracle_complete_trajectory_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.46875,
+        "control": 0.45625,
+        "treatment_minus_control": 0.012500000000000011,
+        "paired_step_mean_difference": 0.011111111111111112,
+        "paired_step_circular_block_95": [
+          -0.003472222222222221,
+          0.02569444444444445
+        ]
+      },
+      "planner_timeout_trajectory_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.53125,
+        "control": 0.54375,
+        "treatment_minus_control": -0.012499999999999956,
+        "paired_step_mean_difference": -0.011111111111111115,
+        "paired_step_circular_block_95": [
+          -0.02569444444444445,
+          0.003472222222222214
+        ]
+      },
+      "process_eligible_row_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.44103836866112156,
+        "control": 0.4265738944269753,
+        "treatment_minus_control": 0.014464474234146263,
+        "paired_step_mean_difference": 0.012891902471672765,
+        "paired_step_circular_block_95": [
+          -0.0020329499794877323,
+          0.024304733861078672
+        ]
+      },
+      "process_nonzero_row_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.08109739737053931,
+        "control": 0.0855021074463103,
+        "treatment_minus_control": -0.004404710075770993,
+        "paired_step_mean_difference": -0.007862048613491336,
+        "paired_step_circular_block_95": [
+          -0.020657560112728464,
+          0.00589354980543908
+        ]
+      }
+    },
+    "two": {
+      "success_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.0784313725490196,
+        "control": 0.04411764705882353,
+        "treatment_minus_control": 0.034313725490196074,
+        "paired_step_mean_difference": 0.056527777777777774,
+        "paired_step_circular_block_95": [
+          -0.020000000000000004,
+          0.15916666666666668
+        ]
+      },
+      "episode_length": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 48.52696078431372,
+        "control": 49.10049019607843,
+        "treatment_minus_control": -0.5735294117647101,
+        "paired_step_mean_difference": -0.9340277777777781,
+        "paired_step_circular_block_95": [
+          -2.682638888888889,
+          0.3854513888888803
+        ]
+      },
+      "oracle_row_coverage": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.8429213596646296,
+        "control": 0.8070683372435481,
+        "treatment_minus_control": 0.03585302242108146,
+        "paired_step_mean_difference": 0.04130170631102222,
+        "paired_step_circular_block_95": [
+          0.018922527447004792,
+          0.06500022395979016
+        ]
+      },
+      "oracle_complete_trajectory_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.6911764705882353,
+        "control": 0.6764705882352942,
+        "treatment_minus_control": 0.014705882352941124,
+        "paired_step_mean_difference": 0.021111111111111115,
+        "paired_step_circular_block_95": [
+          -0.001388888888888884,
+          0.046944444444444455
+        ]
+      },
+      "planner_timeout_trajectory_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.3088235294117647,
+        "control": 0.3235294117647059,
+        "treatment_minus_control": -0.01470588235294118,
+        "paired_step_mean_difference": -0.0211111111111111,
+        "paired_step_circular_block_95": [
+          -0.04638888888888888,
+          0.0011111111111111285
+        ]
+      },
+      "process_eligible_row_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.6828627708470125,
+        "control": 0.6705436030549593,
+        "treatment_minus_control": 0.01231916779205322,
+        "paired_step_mean_difference": 0.02350945844465999,
+        "paired_step_circular_block_95": [
+          -0.0015953469229376275,
+          0.05043742400626918
+        ]
+      },
+      "process_nonzero_row_rate": {
+        "active_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "treatment": 0.2098085761907167,
+        "control": 0.18604302900214645,
+        "treatment_minus_control": 0.02376554718857024,
+        "paired_step_mean_difference": 0.03297959600038572,
+        "paired_step_circular_block_95": [
+          0.010648757786270405,
+          0.051415407981310085
+        ]
+      }
+    },
+    "look": {
+      "success_rate": {
+        "active_steps": [
+          1,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10,
+          12,
+          13,
+          15
+        ],
+        "treatment": 0.3602941176470588,
+        "control": 0.39705882352941174,
+        "treatment_minus_control": -0.03676470588235292,
+        "paired_step_mean_difference": -0.04791666666666667,
+        "paired_step_circular_block_95": [
+          -0.1,
+          -0.010416666666666668
+        ]
+      },
+      "episode_length": {
+        "active_steps": [
+          1,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10,
+          12,
+          13,
+          15
+        ],
+        "treatment": 39.30882352941177,
+        "control": 38.85294117647059,
+        "treatment_minus_control": 0.45588235294118107,
+        "paired_step_mean_difference": 1.191666666666667,
+        "paired_step_circular_block_95": [
+          -1.191666666666666,
+          4.45
+        ]
+      },
+      "oracle_row_coverage": {
+        "active_steps": [
+          1,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10,
+          12,
+          13,
+          15
+        ],
+        "treatment": 1.0,
+        "control": 1.0,
+        "treatment_minus_control": 0.0,
+        "paired_step_mean_difference": 0.0,
+        "paired_step_circular_block_95": [
+          0.0,
+          0.0
+        ]
+      },
+      "oracle_complete_trajectory_rate": {
+        "active_steps": [
+          1,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10,
+          12,
+          13,
+          15
+        ],
+        "treatment": 1.0,
+        "control": 1.0,
+        "treatment_minus_control": 0.0,
+        "paired_step_mean_difference": 0.0,
+        "paired_step_circular_block_95": [
+          0.0,
+          0.0
+        ]
+      },
+      "planner_timeout_trajectory_rate": {
+        "active_steps": [
+          1,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10,
+          12,
+          13,
+          15
+        ],
+        "treatment": 0.0,
+        "control": 0.0,
+        "treatment_minus_control": 0.0,
+        "paired_step_mean_difference": 0.0,
+        "paired_step_circular_block_95": [
+          0.0,
+          0.0
+        ]
+      },
+      "process_eligible_row_rate": {
+        "active_steps": [
+          1,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10,
+          12,
+          13,
+          15
+        ],
+        "treatment": 1.0,
+        "control": 1.0,
+        "treatment_minus_control": 0.0,
+        "paired_step_mean_difference": 0.0,
+        "paired_step_circular_block_95": [
+          0.0,
+          0.0
+        ]
+      },
+      "process_nonzero_row_rate": {
+        "active_steps": [
+          1,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10,
+          12,
+          13,
+          15
+        ],
+        "treatment": 0.12981668537224092,
+        "control": 0.12604087812263437,
+        "treatment_minus_control": 0.00377580724960655,
+        "paired_step_mean_difference": -0.019189753239509187,
+        "paired_step_circular_block_95": [
+          -0.06275004998830946,
+          0.01369680014603084
+        ]
+      }
+    }
+  }
+}

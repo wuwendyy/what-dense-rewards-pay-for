@@ -1,0 +1,744 @@
+{
+  "analysis": "latent_state_multistep_cycle_recovery_diagnostic",
+  "scope": "Matched training-step behavioral diagnostic. Reaching a lower exact h* after a revisit is compatible with recovery but does not prove the revisit caused success.",
+  "treatment": "candidate",
+  "control": "beta0",
+  "max_step": 15,
+  "bootstrap": {
+    "samples": 100000,
+    "circular_block_length": 3,
+    "seed": 20260728
+  },
+  "cumulative": {
+    "candidate": {
+      "trajectories": 1920,
+      "actions": 84504,
+      "full": {
+        "multistep_cycles": 9356,
+        "multistep_cycles_per_100_actions": 11.071665246615545,
+        "success_multistep_cycles_per_100_success_actions": 6.515812431842966,
+        "failure_multistep_cycles_per_100_failure_actions": 11.75374149659864,
+        "trajectory_any_multistep_cycle_rate": 0.846875,
+        "success_rate_among_cycle_trajectories": 0.14268142681426815,
+        "mean_length_among_cycle_trajectories": 47.583640836408364,
+        "event_eventual_success_rate": 0.07663531423685335,
+        "event_later_lower_exact_hstar_rate": 0.48878348929624404,
+        "hstar_recovery_observable_events": 7801,
+        "positive_raw_process_actor_mass_events": 0,
+        "positive_effective_process_actor_mass_events": 0,
+        "max_abs_raw_process_actor_mass": 8.673617379884035e-19,
+        "max_abs_effective_process_actor_mass": 2.168404344971009e-19
+      },
+      "core": {
+        "multistep_cycles": 17352,
+        "multistep_cycles_per_100_actions": 20.533939221811984,
+        "success_multistep_cycles_per_100_success_actions": 14.985459832788077,
+        "failure_multistep_cycles_per_100_failure_actions": 21.364625850340136,
+        "trajectory_any_multistep_cycle_rate": 0.9255208333333333,
+        "success_rate_among_cycle_trajectories": 0.18007878446820483,
+        "mean_length_among_cycle_trajectories": 46.36015756893641,
+        "event_eventual_success_rate": 0.09503227293683725,
+        "event_later_lower_exact_hstar_rate": 0.5184700206753963,
+        "hstar_recovery_observable_events": 14510,
+        "positive_raw_process_actor_mass_events": 0,
+        "positive_effective_process_actor_mass_events": 0,
+        "max_abs_raw_process_actor_mass": 1.734723475976807e-18,
+        "max_abs_effective_process_actor_mass": 4.336808689942018e-19
+      }
+    },
+    "beta0": {
+      "trajectories": 1920,
+      "actions": 85778,
+      "full": {
+        "multistep_cycles": 8442,
+        "multistep_cycles_per_100_actions": 9.84168434796801,
+        "success_multistep_cycles_per_100_success_actions": 5.066463281760732,
+        "failure_multistep_cycles_per_100_failure_actions": 10.413838120104439,
+        "trajectory_any_multistep_cycle_rate": 0.8421875,
+        "success_rate_among_cycle_trajectories": 0.10575139146567718,
+        "mean_length_among_cycle_trajectories": 48.1713048855906,
+        "event_eventual_success_rate": 0.055081734186211796,
+        "event_later_lower_exact_hstar_rate": 0.465932154247608,
+        "hstar_recovery_observable_events": 6898,
+        "positive_raw_process_actor_mass_events": 0,
+        "positive_effective_process_actor_mass_events": 0,
+        "max_abs_raw_process_actor_mass": 6.505213034913027e-19,
+        "max_abs_effective_process_actor_mass": 0.0
+      },
+      "core": {
+        "multistep_cycles": 16228,
+        "multistep_cycles_per_100_actions": 18.91860383781389,
+        "success_multistep_cycles_per_100_success_actions": 12.90041403355851,
+        "failure_multistep_cycles_per_100_failure_actions": 19.63968668407311,
+        "trajectory_any_multistep_cycle_rate": 0.9286458333333333,
+        "success_rate_among_cycle_trajectories": 0.14582164890633764,
+        "mean_length_among_cycle_trajectories": 47.026920919798094,
+        "event_eventual_success_rate": 0.07296031550406705,
+        "event_later_lower_exact_hstar_rate": 0.4966991747936984,
+        "hstar_recovery_observable_events": 13330,
+        "positive_raw_process_actor_mass_events": 0,
+        "positive_effective_process_actor_mass_events": 0,
+        "max_abs_raw_process_actor_mass": 1.5178830414797062e-18,
+        "max_abs_effective_process_actor_mass": 0.0
+      }
+    }
+  },
+  "paired_step_differences": {
+    "full.multistep_cycles_per_100_actions": {
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "mean_treatment_minus_control": 1.2591790359259434,
+      "circular_block_bootstrap_95": [
+        0.05440096726499396,
+        2.376441725470856
+      ],
+      "per_step_differences": [
+        0.0,
+        -1.4336016096579485,
+        -0.9928648395606121,
+        -0.7918095433735868,
+        0.3154630877907447,
+        1.0320643156141287,
+        1.2120037840456543,
+        1.7166387830865393,
+        3.751625767899524,
+        1.2962452479840767,
+        1.2948122875920713,
+        2.6457971794710105,
+        3.5747473646507313,
+        3.637694593129554,
+        1.6288691202172636
+      ]
+    },
+    "full.success_multistep_cycles_per_100_success_actions": {
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "mean_treatment_minus_control": 1.2187991723036098,
+      "circular_block_bootstrap_95": [
+        0.07445201714816317,
+        2.3494179038880914
+      ],
+      "per_step_differences": [
+        0.0,
+        -3.1918564527260176,
+        3.050308698575707,
+        -1.0707377728654324,
+        2.232513412288692,
+        -0.5850741348966704,
+        0.3072196620583716,
+        2.300397079340348,
+        4.240845717787651,
+        0.1875963192016421,
+        0.7614757614757615,
+        4.212842902872888,
+        4.223594613953079,
+        2.4323888236506894,
+        -0.8195270461625599
+      ]
+    },
+    "full.failure_multistep_cycles_per_100_failure_actions": {
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "mean_treatment_minus_control": 1.4645273182424556,
+      "circular_block_bootstrap_95": [
+        0.07850842727197987,
+        2.728571430738279
+      ],
+      "per_step_differences": [
+        0.0,
+        -1.66145092460882,
+        -1.0707112113137942,
+        -0.919955406911928,
+        0.15986895986896066,
+        1.166317260656884,
+        1.583956077474454,
+        1.911495817934254,
+        3.9070649596965374,
+        2.2996333158721836,
+        2.0892857142857153,
+        2.541353383458647,
+        3.5034520102883437,
+        4.320291777188329,
+        2.137308039747065
+      ]
+    },
+    "full.trajectory_any_multistep_cycle_rate": {
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "mean_treatment_minus_control": 0.0046875,
+      "circular_block_bootstrap_95": [
+        -0.014583333333333334,
+        0.025
+      ],
+      "per_step_differences": [
+        0.0,
+        -0.0625,
+        -0.0078125,
+        -0.0234375,
+        0.0,
+        0.015625,
+        -0.046875,
+        0.0546875,
+        0.078125,
+        -0.0390625,
+        -0.046875,
+        0.0234375,
+        0.046875,
+        0.046875,
+        0.03125
+      ]
+    },
+    "full.success_rate_among_cycle_trajectories": {
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "mean_treatment_minus_control": 0.03700802934944102,
+      "circular_block_bootstrap_95": [
+        -0.003648512338695931,
+        0.07637204286493678
+      ],
+      "per_step_differences": [
+        0.0,
+        -0.07320997586484312,
+        0.03319333423655331,
+        -0.03528528528528528,
+        -0.008620689655172417,
+        0.007305194805194801,
+        0.035714285714285726,
+        0.08929136349256564,
+        0.06191451990632318,
+        0.0941625412541254,
+        0.10563819364033133,
+        0.0829822311778714,
+        0.08457481262144906,
+        0.11986658328121742,
+        -0.042406669083001086
+      ]
+    },
+    "full.mean_length_among_cycle_trajectories": {
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "mean_treatment_minus_control": -0.5954268657408467,
+      "circular_block_bootstrap_95": [
+        -1.2962720195825053,
+        0.1150986214604103
+      ],
+      "per_step_differences": [
+        0.0,
+        1.2156805382871383,
+        -0.4974935645576508,
+        0.376876876876878,
+        0.5948275862068968,
+        -0.3788961038961034,
+        -0.7919254658385029,
+        -1.2718285352736416,
+        -0.5995316159250592,
+        -2.3447813531353177,
+        -0.4968379798699587,
+        -1.8558344019051063,
+        -2.177014897751455,
+        -1.8569939545549303,
+        1.1523498852241119
+      ]
+    },
+    "full.event_eventual_success_rate": {
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "mean_treatment_minus_control": 0.018543988622215925,
+      "circular_block_bootstrap_95": [
+        -0.0008064975586107995,
+        0.03766753315260919
+      ],
+      "per_step_differences": [
+        0.0,
+        -0.024196379441812924,
+        0.02474616474944315,
+        -0.008815923304983878,
+        0.014305197591566648,
+        -0.0029498525073746312,
+        -0.0019344570770353647,
+        0.05211230823423664,
+        0.034215963635207736,
+        0.04467159833358948,
+        0.054346046816172874,
+        0.04260259179265658,
+        0.04502932188542731,
+        0.053154253154253164,
+        -0.04912700452810788
+      ]
+    },
+    "full.event_later_lower_exact_hstar_rate": {
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "mean_treatment_minus_control": 0.019052927638165042,
+      "circular_block_bootstrap_95": [
+        -0.003919241112639667,
+        0.046335034246800584
+      ],
+      "per_step_differences": [
+        0.0,
+        -0.07394957983193279,
+        0.0036912820303073857,
+        0.0732866269083049,
+        0.05717445080799122,
+        -0.06488267472067927,
+        0.0395287958115183,
+        0.016718677739908316,
+        -0.037624414369302306,
+        0.012153705164834605,
+        0.009799713223676398,
+        0.013115217268463653,
+        0.049748357332587756,
+        0.13269409640531815,
+        0.05433966080147934
+      ]
+    },
+    "core.multistep_cycles_per_100_actions": {
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "mean_treatment_minus_control": 1.651005639102941,
+      "circular_block_bootstrap_95": [
+        0.1821323723832672,
+        3.0101733477474815
+      ],
+      "per_step_differences": [
+        0.0,
+        -1.9252557406856319,
+        -0.6065790572838026,
+        -0.8443901588990421,
+        0.6536178084698214,
+        1.0164824072124468,
+        1.5974070458572456,
+        2.0498693983842067,
+        5.286200146823688,
+        2.777735262644743,
+        2.1745282395101917,
+        2.687359975561815,
+        3.909522169231849,
+        4.524043859679445,
+        1.4645432300371404
+      ]
+    },
+    "core.success_multistep_cycles_per_100_success_actions": {
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "mean_treatment_minus_control": 1.822693540303011,
+      "circular_block_bootstrap_95": [
+        -0.2737710484970298,
+        3.620337444087579
+      ],
+      "per_step_differences": [
+        0.0,
+        -7.268559597752144,
+        2.8485848768262123,
+        -0.3260569218016025,
+        2.4374936734487296,
+        2.1548857221898494,
+        0.6912442396313363,
+        5.404691021396177,
+        8.803431898268729,
+        -0.702966592921376,
+        2.8442728442728438,
+        4.840400745573158,
+        3.351621151155312,
+        3.79716198893839,
+        -1.5358019446804505
+      ]
+    },
+    "core.failure_multistep_cycles_per_100_failure_actions": {
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "mean_treatment_minus_control": 1.8967670550471702,
+      "circular_block_bootstrap_95": [
+        0.20811793136776327,
+        3.4883241630205544
+      ],
+      "per_step_differences": [
+        0.0,
+        -2.0753911806543357,
+        -0.6285441005670549,
+        -1.0952062430323295,
+        0.5084357084357087,
+        0.9112508735150229,
+        1.9945096843068484,
+        2.0075860727484915,
+        5.195353247984826,
+        4.69530295093417,
+        2.7470238095238066,
+        2.5643394199785163,
+        4.109110599702181,
+        5.411140583554374,
+        2.106594399277327
+      ]
+    },
+    "core.trajectory_any_multistep_cycle_rate": {
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "mean_treatment_minus_control": -0.003125,
+      "circular_block_bootstrap_95": [
+        -0.016666666666666666,
+        0.009895833333333333
+      ],
+      "per_step_differences": [
+        0.0,
+        -0.046875,
+        -0.0078125,
+        0.0078125,
+        -0.0234375,
+        0.0390625,
+        -0.0546875,
+        0.0078125,
+        0.0390625,
+        0.03125,
+        -0.0078125,
+        -0.015625,
+        0.015625,
+        0.03125,
+        -0.0625
+      ]
+    },
+    "core.success_rate_among_cycle_trajectories": {
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "mean_treatment_minus_control": 0.03473561873494128,
+      "circular_block_bootstrap_95": [
+        -0.003449345193110973,
+        0.07238542105947326
+      ],
+      "per_step_differences": [
+        0.0,
+        -0.07191994996873047,
+        0.02405949256342957,
+        -0.016867633112044443,
+        -0.02163934426229508,
+        0.04499104313077029,
+        0.018035426731078885,
+        0.08023457283753166,
+        0.04533333333333334,
+        0.15805422647527909,
+        0.09568303636100248,
+        0.02903811252268601,
+        0.06385154880187024,
+        0.12419179309903336,
+        -0.05201137748882573
+      ]
+    },
+    "core.mean_length_among_cycle_trajectories": {
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "mean_treatment_minus_control": -0.6807210351036214,
+      "circular_block_bootstrap_95": [
+        -1.4432279231832434,
+        0.11979470303151535
+      ],
+      "per_step_differences": [
+        0.0,
+        1.3258286429018113,
+        -0.35395575553055636,
+        -0.19665356997696648,
+        1.0650491803278683,
+        -1.560975609756099,
+        -0.6380837359098237,
+        -0.9126349460215906,
+        -0.2189999999999941,
+        -4.443540669856461,
+        -0.6098073301463103,
+        -0.5399274047186964,
+        -2.923874926943313,
+        -2.032008194097692,
+        1.8287687931735022
+      ]
+    },
+    "core.event_eventual_success_rate": {
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "mean_treatment_minus_control": 0.019430364404875885,
+      "circular_block_bootstrap_95": [
+        -0.001064285980504453,
+        0.03959734766409742
+      ],
+      "per_step_differences": [
+        0.0,
+        -0.03272522039627186,
+        0.019499297694786415,
+        -0.006994819043142499,
+        0.006779054976875601,
+        0.01466129070288369,
+        0.0014622612158546322,
+        0.0662537294071864,
+        0.044933496214075844,
+        0.03668869136015038,
+        0.08372758356011445,
+        0.0283852314598068,
+        0.011164013436541526,
+        0.0611115277881947,
+        -0.04349067230391779
+      ]
+    },
+    "core.event_later_lower_exact_hstar_rate": {
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "mean_treatment_minus_control": 0.019697467355066296,
+      "circular_block_bootstrap_95": [
+        0.0004281925916858831,
+        0.03852703388074521
+      ],
+      "per_step_differences": [
+        0.0,
+        -0.08181023412238614,
+        0.0541232522931695,
+        0.03726937108345407,
+        0.04430072315459138,
+        -0.021006916428144784,
+        0.07698916276242163,
+        0.0273862287534421,
+        -0.017994636396603036,
+        0.010509667733025196,
+        0.0198999900551049,
+        -0.017837837837837878,
+        0.01183214464464466,
+        0.12967981006660573,
+        0.022121284564507127
+      ]
+    }
+  }
+}

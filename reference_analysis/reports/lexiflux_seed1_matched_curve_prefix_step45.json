@@ -1,0 +1,91 @@
+{
+  "analysis": "equal_checkpoint_matched_development_curve",
+  "checkpoints": [
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    35,
+    40,
+    45
+  ],
+  "checkpoint_weighting": "equal",
+  "left_mean_success": 0.3090277777777778,
+  "right_mean_success": 0.3758680555555556,
+  "right_minus_left_curve_delta": 0.06684027777777778,
+  "game_identity_cluster_bootstrap_95": [
+    0.033252018828670744,
+    0.10093080628721177
+  ],
+  "game_identity_cluster_sign_flip_two_sided_p": 0.00012999870001299986,
+  "unique_game_identity_clusters": 139,
+  "occurrences": 1152,
+  "per_checkpoint": {
+    "5": {
+      "left_rate": 0.2265625,
+      "right_rate": 0.2578125,
+      "delta": 0.03125,
+      "gains": 13,
+      "losses": 9
+    },
+    "10": {
+      "left_rate": 0.2890625,
+      "right_rate": 0.3515625,
+      "delta": 0.0625,
+      "gains": 17,
+      "losses": 9
+    },
+    "15": {
+      "left_rate": 0.3125,
+      "right_rate": 0.4453125,
+      "delta": 0.1328125,
+      "gains": 27,
+      "losses": 10
+    },
+    "20": {
+      "left_rate": 0.3203125,
+      "right_rate": 0.4765625,
+      "delta": 0.15625,
+      "gains": 26,
+      "losses": 6
+    },
+    "25": {
+      "left_rate": 0.3046875,
+      "right_rate": 0.3359375,
+      "delta": 0.03125,
+      "gains": 14,
+      "losses": 10
+    },
+    "30": {
+      "left_rate": 0.265625,
+      "right_rate": 0.3671875,
+      "delta": 0.1015625,
+      "gains": 23,
+      "losses": 10
+    },
+    "35": {
+      "left_rate": 0.2890625,
+      "right_rate": 0.359375,
+      "delta": 0.0703125,
+      "gains": 21,
+      "losses": 12
+    },
+    "40": {
+      "left_rate": 0.4296875,
+      "right_rate": 0.4375,
+      "delta": 0.0078125,
+      "gains": 14,
+      "losses": 13
+    },
+    "45": {
+      "left_rate": 0.34375,
+      "right_rate": 0.3515625,
+      "delta": 0.0078125,
+      "gains": 15,
+      "losses": 14
+    }
+  },
+  "interpretation_boundary": "This is a development learning-curve/sample-efficiency diagnostic. It is not a sealed endpoint, and a partially observed curve is not a fully prospective performance claim."
+}

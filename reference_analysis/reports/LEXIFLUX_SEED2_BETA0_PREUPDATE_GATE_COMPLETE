@@ -1,0 +1,4 @@
+candidate=/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018189_seed2_samplerfix_sequential_matched_pilot50_0728
+control=/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b0_q3i_full_n1018189_seed2_samplerfix_sequential_matched_pilot50_0728
+step=1
+completed_utc=2026-07-29T00:57:01Z

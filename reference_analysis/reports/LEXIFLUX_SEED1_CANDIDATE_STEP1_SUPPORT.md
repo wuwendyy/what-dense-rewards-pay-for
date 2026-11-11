@@ -1,0 +1,9 @@
+# Rollout sampling-support audit
+
+Gate: **PASS**.
+
+| arm | rows | prompt-turn peers | action-diverse | rate | mixed-outcome prompts | nonzero outcome-adv rows |
+|---|---:|---:|---:|---:|---:|---:|
+| lexiflux_seed1_candidate | 5888 | 773 | 773 | 1.0000 | 6 | 1977 |
+
+This checks sampled support, not algorithm quality. A fixed per-request `SamplingParams.seed` can make all repeated requests for an identical prompt produce the same action.

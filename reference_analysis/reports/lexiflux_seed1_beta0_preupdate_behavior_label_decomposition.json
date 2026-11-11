@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "strict_gate_is_not_overridden": true,
+  "behavior_fields": [
+    "input",
+    "output",
+    "audit_turn",
+    "audit_episode_reward",
+    "audit_episode_length",
+    "audit_action_valid",
+    "audit_state_hash_before",
+    "audit_state_hash_after",
+    "audit_core_state_hash_before",
+    "audit_core_state_hash_after",
+    "audit_outcome",
+    "audit_response_tokens"
+  ],
+  "planner_label_fields": [
+    "audit_exact_regret",
+    "audit_exact_hstar_before",
+    "audit_exact_hstar_after",
+    "audit_raw_quality",
+    "audit_exact_planner_status_before",
+    "audit_exact_planner_status_after",
+    "audit_exact_oracle_transition_valid"
+  ],
+  "left": {
+    "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/1.jsonl",
+    "loss_rows": 5888,
+    "unique_rows": 5665,
+    "duplicate_rows": 223,
+    "trajectories": 128,
+    "status_after": {
+      "exact": 5111,
+      "timeout": 525,
+      "goal": 29
+    },
+    "valid_rows": 5112
+  },
+  "right": {
+    "path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b0_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/1.jsonl",
+    "loss_rows": 5888,
+    "unique_rows": 5665,
+    "duplicate_rows": 223,
+    "trajectories": 128,
+    "status_after": {
+      "exact": 5110,
+      "timeout": 526,
+      "goal": 29
+    },
+    "valid_rows": 5111
+  },
+  "behavior_multiset_exact_match": true,
+  "common_behavior_trajectories": 128,
+  "planner_label_changed_trajectories": 1,
+  "planner_label_changed_turns": 6,
+  "oracle_transition_valid_disagreement_turns": 5,
+  "examples": [
+    {
+      "left_uid": "6e026a9a-050d-41d4-8960-da28fb30a7ca",
+      "right_uid": "ebd7e4e0-15cd-4d68-bede-9f2e22eda8f6",
+      "differing_turns": [
+        {
+          "turn": 34,
+          "differences": {
+            "audit_exact_regret": [
+              1.0,
+              null
+            ],
+            "audit_exact_hstar_before": [
+              8.0,
+              null
+            ],
+            "audit_exact_hstar_after": [
+              8.0,
+              null
+            ],
+            "audit_raw_quality": [
+              0.5,
+              0.0
+            ],
+            "audit_exact_planner_status_after": [
+              "exact",
+              "timeout"
+            ],
+            "audit_exact_oracle_transition_valid": [
+              true,
+              false
+            ]
+          }
+        },
+        {
+          "turn": 35,
+          "differences": {
+            "audit_exact_regret": [
+              1.0,
+              null
+            ],
+            "audit_exact_hstar_before": [
+              8.0,
+              null
+            ],
+            "audit_exact_hstar_after": [
+              8.0,
+              null
+            ],
+            "audit_raw_quality": [
+              0.5,
+              0.0
+            ],
+            "audit_exact_planner_status_before": [
+              "exact",
+              "timeout"
+            ],
+            "audit_exact_planner_status_after": [
+              "exact",
+              "timeout"
+            ],
+            "audit_exact_oracle_transition_valid": [
+              true,
+              false
+            ]
+          }
+        },
+        {
+          "turn": 36,
+          "differences": {
+            "audit_exact_regret": [
+              1.0,
+              null
+            ],
+            "audit_exact_hstar_before": [
+              8.0,
+              null
+            ],
+            "audit_exact_hstar_after": [
+              8.0,
+              null
+            ],
+            "audit_raw_quality": [
+              0.5,
+              0.0
+            ],
+            "audit_exact_planner_status_before": [
+              "exact",
+              "timeout"
+            ],
+            "audit_exact_planner_status_after": [
+              "exact",
+              "timeout"
+            ],
+            "audit_exact_oracle_transition_valid": [
+              true,
+              false
+            ]
+          }
+        },
+        {
+          "turn": 37,
+          "differences": {
+            "audit_exact_hstar_after": [
+              null,
+              8.0
+            ],
+            "audit_exact_planner_status_before": [
+              "exact",
+              "timeout"
+            ],
+            "audit_exact_planner_status_after": [
+              "timeout",
+              "exact"
+            ]
+          }
+        },
+        {
+          "turn": 38,
+          "differences": {
+            "audit_exact_regret": [
+              null,
+              1.0
+            ],
+            "audit_exact_hstar_before": [
+              null,
+              8.0
+            ],
+            "audit_exact_hstar_after": [
+              null,
+              8.0
+            ],
+            "audit_raw_quality": [
+              0.0,
+              0.5
+            ],
+            "audit_exact_planner_status_before": [
+              "timeout",
+              "exact"
+            ],
+            "audit_exact_planner_status_after": [
+              "timeout",
+              "exact"
+            ],
+            "audit_exact_oracle_transition_valid": [
+              false,
+              true
+            ]
+          }
+        },
+        {
+          "turn": 39,
+          "differences": {
+            "audit_exact_regret": [
+              null,
+              1.0
+            ],
+            "audit_exact_hstar_before": [
+              null,
+              8.0
+            ],
+            "audit_raw_quality": [
+              0.0,
+              0.5
+            ],
+            "audit_exact_planner_status_before": [
+              "timeout",
+              "exact"
+            ],
+            "audit_exact_oracle_transition_valid": [
+              false,
+              true
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "all_128_sampled_behaviors_match": true,
+    "strict_failure_localized_to_planner_evidence": true,
+    "trajectory_and_row_counts_match": true,
+    "planner_support_rates_nearly_equal": true
+  },
+  "interpretation": "The strict evidence gate remains failed. Sampled behavior, state transitions, outcomes, and response lengths match exactly for all 128 trajectories; only asynchronous exact-planner availability differs on six turns of one trajectory. This is a nuisance-label realization, not a behavior-protocol difference.",
+  "passed": true
+}

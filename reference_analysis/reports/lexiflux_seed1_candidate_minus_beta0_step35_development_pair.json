@@ -1,0 +1,77 @@
+{
+  "matched_identity": {
+    "cluster_bootstrap_95_interval": [
+      -0.015151515151515152,
+      0.15328467153284672
+    ],
+    "clusters": 86,
+    "delta": 0.0703125,
+    "exact_two_sided_mcnemar_p": 0.16275565745308995,
+    "gains": 21,
+    "left_successes": 37,
+    "losses": 12,
+    "pairs": 128,
+    "right_successes": 46
+  },
+  "raw": {
+    "left_rate": 0.2890625,
+    "left_successes": 37,
+    "right_rate": 0.359375,
+    "right_successes": 46,
+    "warning": "advancing schedules are not raw-paired"
+  },
+  "task_counts": {
+    "left": {
+      "clean": 29,
+      "cool": 24,
+      "heat": 17,
+      "look": 8,
+      "place": 26,
+      "two": 24
+    },
+    "right": {
+      "clean": 29,
+      "cool": 24,
+      "heat": 17,
+      "look": 8,
+      "place": 26,
+      "two": 24
+    }
+  },
+  "task_standardized": {
+    "pooled": {
+      "bootstrap_95_interval": [
+        -0.0390625,
+        0.1796875
+      ],
+      "delta": 0.0703125,
+      "left_rate": 0.2890625,
+      "right_rate": 0.359375,
+      "weights": {
+        "clean": 0.2265625,
+        "cool": 0.1875,
+        "heat": 0.1328125,
+        "look": 0.0625,
+        "place": 0.203125,
+        "two": 0.1875
+      }
+    },
+    "right_target": {
+      "bootstrap_95_interval": [
+        -0.0390625,
+        0.1796875
+      ],
+      "delta": 0.0703125,
+      "left_rate": 0.2890625,
+      "right_rate": 0.359375,
+      "weights": {
+        "clean": 0.2265625,
+        "cool": 0.1875,
+        "heat": 0.1328125,
+        "look": 0.0625,
+        "place": 0.203125,
+        "two": 0.1875
+      }
+    }
+  }
+}

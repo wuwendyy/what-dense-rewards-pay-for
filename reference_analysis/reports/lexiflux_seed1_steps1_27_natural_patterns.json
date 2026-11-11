@@ -1,0 +1,1928 @@
+{
+  "motif_mechanism": {
+    "examine>look": {
+      "seed1_candidate": {
+        "failure": {
+          "both_actions_admissible_rate": 0.35,
+          "both_transitions_exact_optimal_rate": 0.0,
+          "exact_pair_coverage": 0.925,
+          "second_transition_exact_optimal_rate": 0.0,
+          "trajectories": 40
+        },
+        "first_occurrence_per_trajectory": true,
+        "motif": "examine>look",
+        "prefix_turns": 5,
+        "success": {
+          "both_actions_admissible_rate": 0.3,
+          "both_transitions_exact_optimal_rate": 0.0,
+          "exact_pair_coverage": 1.0,
+          "second_transition_exact_optimal_rate": 0.0,
+          "trajectories": 10
+        }
+      }
+    },
+    "go>examine": {
+      "seed1_candidate": {
+        "failure": {
+          "both_actions_admissible_rate": 0.6340956340956341,
+          "both_transitions_exact_optimal_rate": 0.0,
+          "exact_pair_coverage": 0.7962577962577962,
+          "second_transition_exact_optimal_rate": 0.0,
+          "trajectories": 481
+        },
+        "first_occurrence_per_trajectory": true,
+        "motif": "go>examine",
+        "prefix_turns": 5,
+        "success": {
+          "both_actions_admissible_rate": 0.6527777777777778,
+          "both_transitions_exact_optimal_rate": 0.0,
+          "exact_pair_coverage": 0.9652777777777778,
+          "second_transition_exact_optimal_rate": 0.0,
+          "trajectories": 144
+        }
+      }
+    },
+    "go>look": {
+      "seed1_candidate": {
+        "failure": {
+          "both_actions_admissible_rate": 0.5591836734693878,
+          "both_transitions_exact_optimal_rate": 0.0,
+          "exact_pair_coverage": 0.8612244897959184,
+          "second_transition_exact_optimal_rate": 0.0,
+          "trajectories": 245
+        },
+        "first_occurrence_per_trajectory": true,
+        "motif": "go>look",
+        "prefix_turns": 5,
+        "success": {
+          "both_actions_admissible_rate": 0.5972222222222222,
+          "both_transitions_exact_optimal_rate": 0.0,
+          "exact_pair_coverage": 0.9861111111111112,
+          "second_transition_exact_optimal_rate": 0.0,
+          "trajectories": 72
+        }
+      }
+    },
+    "go>take": {
+      "seed1_candidate": {
+        "failure": {
+          "both_actions_admissible_rate": 0.8805147058823529,
+          "both_transitions_exact_optimal_rate": 0.6555819477434679,
+          "exact_pair_coverage": 0.7738970588235294,
+          "second_transition_exact_optimal_rate": 0.7102137767220903,
+          "trajectories": 544
+        },
+        "first_occurrence_per_trajectory": true,
+        "motif": "go>take",
+        "prefix_turns": 5,
+        "success": {
+          "both_actions_admissible_rate": 0.9607329842931938,
+          "both_transitions_exact_optimal_rate": 0.8879781420765027,
+          "exact_pair_coverage": 0.9581151832460733,
+          "second_transition_exact_optimal_rate": 0.9016393442622951,
+          "trajectories": 382
+        }
+      }
+    },
+    "look>open": {
+      "seed1_candidate": {
+        "failure": {
+          "both_actions_admissible_rate": 0.4523809523809524,
+          "both_transitions_exact_optimal_rate": 0.0,
+          "exact_pair_coverage": 0.6428571428571429,
+          "second_transition_exact_optimal_rate": 0.07407407407407407,
+          "trajectories": 42
+        },
+        "first_occurrence_per_trajectory": true,
+        "motif": "look>open",
+        "prefix_turns": 5,
+        "success": {
+          "both_actions_admissible_rate": 0.75,
+          "both_transitions_exact_optimal_rate": 0.0,
+          "exact_pair_coverage": 0.875,
+          "second_transition_exact_optimal_rate": 0.42857142857142855,
+          "trajectories": 8
+        }
+      }
+    },
+    "open>take": {
+      "seed1_candidate": {
+        "failure": {
+          "both_actions_admissible_rate": 0.8269230769230769,
+          "both_transitions_exact_optimal_rate": 0.3709677419354839,
+          "exact_pair_coverage": 0.5961538461538461,
+          "second_transition_exact_optimal_rate": 0.3709677419354839,
+          "trajectories": 104
+        },
+        "first_occurrence_per_trajectory": true,
+        "motif": "open>take",
+        "prefix_turns": 5,
+        "success": {
+          "both_actions_admissible_rate": 0.84,
+          "both_transitions_exact_optimal_rate": 0.7391304347826086,
+          "exact_pair_coverage": 0.92,
+          "second_transition_exact_optimal_rate": 0.7391304347826086,
+          "trajectories": 50
+        }
+      }
+    },
+    "take>go": {
+      "seed1_candidate": {
+        "failure": {
+          "both_actions_admissible_rate": 0.7472222222222222,
+          "both_transitions_exact_optimal_rate": 0.24354243542435425,
+          "exact_pair_coverage": 0.7527777777777778,
+          "second_transition_exact_optimal_rate": 0.2730627306273063,
+          "trajectories": 360
+        },
+        "first_occurrence_per_trajectory": true,
+        "motif": "take>go",
+        "prefix_turns": 5,
+        "success": {
+          "both_actions_admissible_rate": 0.87890625,
+          "both_transitions_exact_optimal_rate": 0.6352459016393442,
+          "exact_pair_coverage": 0.953125,
+          "second_transition_exact_optimal_rate": 0.680327868852459,
+          "trajectories": 256
+        }
+      }
+    }
+  },
+  "motif_screen": {
+    "candidates": [
+      "examine>examine",
+      "examine>go",
+      "examine>inventory",
+      "examine>look",
+      "examine>open",
+      "examine>take",
+      "go>examine",
+      "go>go",
+      "go>inventory",
+      "go>look",
+      "go>move",
+      "go>open",
+      "go>take",
+      "inventory>examine",
+      "inventory>go",
+      "inventory>inventory",
+      "inventory>look",
+      "inventory>take",
+      "look>examine",
+      "look>go",
+      "look>inventory",
+      "look>look",
+      "look>open",
+      "move>go",
+      "move>inventory",
+      "move>move",
+      "open>examine",
+      "open>go",
+      "open>inventory",
+      "open>look",
+      "open>open",
+      "open>take",
+      "take>examine",
+      "take>go",
+      "take>inventory",
+      "take>look",
+      "take>move"
+    ],
+    "eligible_trajectories": 3421,
+    "minimum_global_presence": 34,
+    "support": {
+      "examine>examine": 134,
+      "examine>go": 340,
+      "examine>inventory": 79,
+      "examine>look": 50,
+      "examine>open": 103,
+      "examine>take": 40,
+      "go>examine": 625,
+      "go>go": 1951,
+      "go>inventory": 480,
+      "go>look": 317,
+      "go>move": 107,
+      "go>open": 1809,
+      "go>take": 926,
+      "inventory>examine": 51,
+      "inventory>go": 577,
+      "inventory>inventory": 106,
+      "inventory>look": 66,
+      "inventory>take": 39,
+      "look>examine": 71,
+      "look>go": 220,
+      "look>inventory": 42,
+      "look>look": 115,
+      "look>open": 50,
+      "move>go": 42,
+      "move>inventory": 60,
+      "move>move": 39,
+      "open>examine": 61,
+      "open>go": 1323,
+      "open>inventory": 153,
+      "open>look": 61,
+      "open>open": 69,
+      "open>take": 154,
+      "take>examine": 109,
+      "take>go": 616,
+      "take>inventory": 44,
+      "take>look": 40,
+      "take>move": 157
+    }
+  },
+  "passed": true,
+  "runs": {
+    "seed1_candidate": {
+      "coverage": {
+        "early_prefix_eligible_rate": 0.9898726851851852,
+        "mixed_prompt_groups": 216,
+        "oracle_complete_failure_rate": 0.6593851132686084,
+        "oracle_complete_success_rate": 0.9441056910569106,
+        "success_rate": 0.2847222222222222,
+        "trajectories": 3456,
+        "updates": 27
+      },
+      "duplicate_loss_rows": 3004,
+      "failures": [],
+      "features": {
+        "admissible_action_rate": {
+          "conservative_envelope_95ci": [
+            0.03376958990831344,
+            0.05880321421084846
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "admissible_action_rate",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            0.03497706880427954,
+            0.057732459080664635
+          ],
+          "success_minus_failure": 0.04610623896901212,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            0.03376958990831344,
+            0.05880321421084846
+          ]
+        },
+        "core_state_revisit_rate": {
+          "conservative_envelope_95ci": [
+            -0.21847768373098464,
+            -0.17785901829674372
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "core_state_revisit_rate",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.2140705560835755,
+            -0.18148631724670544
+          ],
+          "success_minus_failure": -0.19760989946431667,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            -0.21847768373098464,
+            -0.17785901829674372
+          ]
+        },
+        "early_admissible_action_rate": {
+          "conservative_envelope_95ci": [
+            0.001945267689477654,
+            0.03589683179981684
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "early_admissible_action_rate",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            0.0036914442700157033,
+            0.032637526022834346
+          ],
+          "success_minus_failure": 0.018525132275132278,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            0.001945267689477654,
+            0.03589683179981684
+          ]
+        },
+        "early_bigram:examine>examine": {
+          "conservative_envelope_95ci": [
+            -0.015403311465167133,
+            0.027946306897684542
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:examine>examine",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.015403311465167133,
+            0.027946306897684542
+          ],
+          "success_minus_failure": 0.005665784832451499,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.010178038887922944,
+            0.02447334007289859
+          ]
+        },
+        "early_bigram:examine>go": {
+          "conservative_envelope_95ci": [
+            -0.0552189217500514,
+            0.011168838822657763
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:examine>go",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.049628957606930604,
+            0.005056483493789874
+          ],
+          "success_minus_failure": -0.022409611992945323,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.0552189217500514,
+            0.011168838822657763
+          ]
+        },
+        "early_bigram:examine>inventory": {
+          "conservative_envelope_95ci": [
+            -0.014559979517635413,
+            0.015862385272596532
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:examine>inventory",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.013481746031746032,
+            0.013181852835177957
+          ],
+          "success_minus_failure": 1.2849803525754126e-19,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.014559979517635413,
+            0.015862385272596532
+          ]
+        },
+        "early_bigram:examine>look": {
+          "conservative_envelope_95ci": [
+            -0.028446420503138566,
+            -0.004223909054873424
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:examine>look",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.02844047521877787,
+            -0.004223909054873424
+          ],
+          "success_minus_failure": -0.015090388007054673,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.028446420503138566,
+            -0.004281435819412277
+          ]
+        },
+        "early_bigram:examine>open": {
+          "conservative_envelope_95ci": [
+            -0.022630656435406363,
+            0.008214970417422248
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:examine>open",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.021983798527583365,
+            0.007122804165595525
+          ],
+          "success_minus_failure": -0.006977513227513227,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.022630656435406363,
+            0.008214970417422248
+          ]
+        },
+        "early_bigram:examine>take": {
+          "conservative_envelope_95ci": [
+            -0.01058312447786132,
+            0.012760039243714705
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:examine>take",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.01058312447786132,
+            0.012760039243714705
+          ],
+          "success_minus_failure": 0.0013007054673721346,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.00931718426501035,
+            0.011936900079599187
+          ]
+        },
+        "early_bigram:go>examine": {
+          "conservative_envelope_95ci": [
+            -0.09252659342004056,
+            -0.005787073202486735
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:go>examine",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.08568051718886216,
+            -0.014318147211716922
+          ],
+          "success_minus_failure": -0.049988977072310405,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.09252659342004056,
+            -0.005787073202486735
+          ]
+        },
+        "early_bigram:go>go": {
+          "conservative_envelope_95ci": [
+            -0.09392716756513926,
+            0.014962266370848453
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:go>go",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.09392716756513926,
+            0.014962266370848453
+          ],
+          "success_minus_failure": -0.03961640211640211,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.08926379686489981,
+            0.01011602760911421
+          ]
+        },
+        "early_bigram:go>inventory": {
+          "conservative_envelope_95ci": [
+            -0.05454451538254922,
+            0.02089225625497939
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:go>inventory",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.05242696402220504,
+            0.020798382989559463
+          ],
+          "success_minus_failure": -0.01721781305114638,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.05454451538254922,
+            0.02089225625497939
+          ]
+        },
+        "early_bigram:go>look": {
+          "conservative_envelope_95ci": [
+            -0.06585545071075025,
+            -0.018103875473550638
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:go>look",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.06145266054791482,
+            -0.019848005287825456
+          ],
+          "success_minus_failure": -0.04056437389770723,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.06585545071075025,
+            -0.018103875473550638
+          ]
+        },
+        "early_bigram:go>move": {
+          "conservative_envelope_95ci": [
+            -0.0031757101982423847,
+            0.03969344043830345
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:go>move",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.0031757101982423847,
+            0.03969344043830345
+          ],
+          "success_minus_failure": 0.017724867724867727,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.002912415660822262,
+            0.039401493658210926
+          ]
+        },
+        "early_bigram:go>open": {
+          "conservative_envelope_95ci": [
+            -0.025164360953351773,
+            0.06888565206506289
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:go>open",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.021353441224936546,
+            0.06888565206506289
+          ],
+          "success_minus_failure": 0.021428571428571436,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.025164360953351773,
+            0.06766956723473189
+          ]
+        },
+        "early_bigram:go>take": {
+          "conservative_envelope_95ci": [
+            0.048040954728864556,
+            0.15454290206648688
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:go>take",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            0.048040954728864556,
+            0.15273539455131582
+          ],
+          "success_minus_failure": 0.10124559082892416,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            0.053019331585845354,
+            0.15454290206648688
+          ]
+        },
+        "early_bigram:inventory>examine": {
+          "conservative_envelope_95ci": [
+            -0.006968121998162051,
+            0.012381242740998834
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:inventory>examine",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.006729351387431447,
+            0.011683544723606493
+          ],
+          "success_minus_failure": 0.0022927689594356266,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.006968121998162051,
+            0.012381242740998834
+          ]
+        },
+        "early_bigram:inventory>go": {
+          "conservative_envelope_95ci": [
+            -0.03698212528419695,
+            0.04495668330027937
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:inventory>go",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.033448711215255326,
+            0.04005281203976436
+          ],
+          "success_minus_failure": 0.002987213403880074,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.03698212528419695,
+            0.04495668330027937
+          ]
+        },
+        "early_bigram:inventory>inventory": {
+          "conservative_envelope_95ci": [
+            -0.023691378298044106,
+            0.008446489172592114
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:inventory>inventory",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.02341326530612245,
+            0.00797461950850559
+          ],
+          "success_minus_failure": -0.008101851851851851,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.023691378298044106,
+            0.008446489172592114
+          ]
+        },
+        "early_bigram:inventory>look": {
+          "conservative_envelope_95ci": [
+            -0.024116359558085745,
+            0.0033522591797806316
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:inventory>look",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.021592455576213844,
+            0.0008546536397969361
+          ],
+          "success_minus_failure": -0.010108024691358025,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.024116359558085745,
+            0.0033522591797806316
+          ]
+        },
+        "early_bigram:inventory>take": {
+          "conservative_envelope_95ci": [
+            -0.026423229991907316,
+            0.007697108157896886
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:inventory>take",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.023586634485813968,
+            0.0036693454818454746
+          ],
+          "success_minus_failure": -0.009402557319223986,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.026423229991907316,
+            0.007697108157896886
+          ]
+        },
+        "early_bigram:look>examine": {
+          "conservative_envelope_95ci": [
+            -0.027110832567137876,
+            0.0026456758629377105
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:look>examine",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.025968747864999656,
+            0.0025782097612426333
+          ],
+          "success_minus_failure": -0.01121031746031746,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.027110832567137876,
+            0.0026456758629377105
+          ]
+        },
+        "early_bigram:look>go": {
+          "conservative_envelope_95ci": [
+            -0.05274304572001464,
+            0.004951515897956125
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:look>go",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.05274304572001464,
+            0.0030431198300916507
+          ],
+          "success_minus_failure": -0.022464726631393296,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.04955911392993216,
+            0.004951515897956125
+          ]
+        },
+        "early_bigram:look>inventory": {
+          "conservative_envelope_95ci": [
+            -0.018960548031648948,
+            0.005084835336003557
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:look>inventory",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.01589310983827493,
+            0.0044185778980555075
+          ],
+          "success_minus_failure": -0.005577601410934744,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.018960548031648948,
+            0.005084835336003557
+          ]
+        },
+        "early_bigram:look>look": {
+          "conservative_envelope_95ci": [
+            -0.017636341485025697,
+            0.013042187182015988
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:look>look",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.017636341485025697,
+            0.013042187182015988
+          ],
+          "success_minus_failure": -0.0019841269841269836,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.013213762917228285,
+            0.011168936754302606
+          ]
+        },
+        "early_bigram:look>open": {
+          "conservative_envelope_95ci": [
+            -0.019103295806109703,
+            -0.0030245229701751524
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:look>open",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.019103295806109703,
+            -0.003436603212713659
+          ],
+          "success_minus_failure": -0.010725308641975309,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.018848375796849334,
+            -0.0030245229701751524
+          ]
+        },
+        "early_bigram:move>go": {
+          "conservative_envelope_95ci": [
+            -0.010644363272947368,
+            0.01615764361300074
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:move>go",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.010644363272947368,
+            0.01615764361300074
+          ],
+          "success_minus_failure": 0.0029100529100529104,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.009086731754262667,
+            0.015569800581522927
+          ]
+        },
+        "early_bigram:move>inventory": {
+          "conservative_envelope_95ci": [
+            -0.026397431657848323,
+            0.008141024427789124
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:move>inventory",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.025627580325354442,
+            0.008141024427789124
+          ],
+          "success_minus_failure": -0.008719135802469136,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.026397431657848323,
+            0.007062276090693771
+          ]
+        },
+        "early_bigram:move>move": {
+          "conservative_envelope_95ci": [
+            -0.002169831193097215,
+            0.02152910520260075
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:move>move",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.002169831193097215,
+            0.02152910520260075
+          ],
+          "success_minus_failure": 0.009799382716049384,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.001241190080683436,
+            0.02127566622979467
+          ]
+        },
+        "early_bigram:open>examine": {
+          "conservative_envelope_95ci": [
+            -0.01611262509553297,
+            0.015045141262246499
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:open>examine",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.013940678992836072,
+            0.01196840882694541
+          ],
+          "success_minus_failure": -0.0013888888888888885,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.01611262509553297,
+            0.015045141262246499
+          ]
+        },
+        "early_bigram:open>go": {
+          "conservative_envelope_95ci": [
+            -0.08816435068745807,
+            0.010554894690158603
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:open>go",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.08816435068745807,
+            0.00814431925604487
+          ],
+          "success_minus_failure": -0.03984788359788359,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.08670099667774085,
+            0.010554894690158603
+          ]
+        },
+        "early_bigram:open>inventory": {
+          "conservative_envelope_95ci": [
+            -0.017996265786960824,
+            0.024477435895927803
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:open>inventory",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.015897129799507446,
+            0.02339348544973544
+          ],
+          "success_minus_failure": 0.002590388007054675,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.017996265786960824,
+            0.024477435895927803
+          ]
+        },
+        "early_bigram:open>look": {
+          "conservative_envelope_95ci": [
+            -0.029113722121341744,
+            0.010581430896851448
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:open>look",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.029113722121341744,
+            0.010581430896851448
+          ],
+          "success_minus_failure": -0.008289241622574954,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.02717730354866277,
+            0.010553729662029616
+          ]
+        },
+        "early_bigram:open>open": {
+          "conservative_envelope_95ci": [
+            -0.006692114041332209,
+            0.031087227031951485
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:open>open",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.0028191125897547914,
+            0.02598467741569257
+          ],
+          "success_minus_failure": 0.010361552028218694,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.006692114041332209,
+            0.031087227031951485
+          ]
+        },
+        "early_bigram:open>take": {
+          "conservative_envelope_95ci": [
+            0.003507659547419275,
+            0.06637521645021645
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:open>take",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            0.005874200092950095,
+            0.06637521645021645
+          ],
+          "success_minus_failure": 0.03249559082892416,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            0.003507659547419275,
+            0.06201506454854666
+          ]
+        },
+        "early_bigram:take>examine": {
+          "conservative_envelope_95ci": [
+            -0.007199964787677185,
+            0.032126240929057824
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:take>examine",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.006690411601533818,
+            0.03069377777279331
+          ],
+          "success_minus_failure": 0.01128747795414462,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.007199964787677185,
+            0.032126240929057824
+          ]
+        },
+        "early_bigram:take>go": {
+          "conservative_envelope_95ci": [
+            0.06655560430560431,
+            0.15854652764532604
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:take>go",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            0.07288838222022366,
+            0.15542782278401204
+          ],
+          "success_minus_failure": 0.11215828924162258,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            0.06655560430560431,
+            0.15854652764532604
+          ]
+        },
+        "early_bigram:take>inventory": {
+          "conservative_envelope_95ci": [
+            -0.004902332196710455,
+            0.027656319537160648
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:take>inventory",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.004739295718287315,
+            0.026232115325316063
+          ],
+          "success_minus_failure": 0.009865520282186948,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.004902332196710455,
+            0.027656319537160648
+          ]
+        },
+        "early_bigram:take>look": {
+          "conservative_envelope_95ci": [
+            -0.020353022295384972,
+            0.010521026592455162
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:take>look",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.020353022295384972,
+            0.010521026592455162
+          ],
+          "success_minus_failure": -0.004585537918871252,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.019562830054762233,
+            0.009222513507858514
+          ]
+        },
+        "early_bigram:take>move": {
+          "conservative_envelope_95ci": [
+            -0.015334638748465747,
+            0.03203135286372611
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_bigram:take>move",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.011438132945485888,
+            0.027275126464873293
+          ],
+          "success_minus_failure": 0.008840388007054674,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.015334638748465747,
+            0.03203135286372611
+          ]
+        },
+        "early_go_action_rate": {
+          "conservative_envelope_95ci": [
+            -0.030714604591836732,
+            0.005667456335410242
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_go_action_rate",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.030714604591836732,
+            0.005667456335410242
+          ],
+          "success_minus_failure": -0.012647707231040563,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.029390182436611,
+            0.004511749903213312
+          ]
+        },
+        "early_observation_action_rate": {
+          "conservative_envelope_95ci": [
+            -0.051621655328798186,
+            -0.009188322859186656
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "early_observation_action_rate",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.051621655328798186,
+            -0.009188322859186656
+          ],
+          "success_minus_failure": -0.030460758377425047,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.04837243752369288,
+            -0.01335616131897597
+          ]
+        },
+        "early_state_revisit_rate": {
+          "conservative_envelope_95ci": [
+            -0.039878460081472486,
+            -0.0030839584428029934
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "early_state_revisit_rate",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.036055102391255284,
+            -0.00351811622515694
+          ],
+          "success_minus_failure": -0.02131393298059965,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.039878460081472486,
+            -0.0030839584428029934
+          ]
+        },
+        "early_state_self_loop_rate": {
+          "conservative_envelope_95ci": [
+            -0.03713262979610449,
+            -0.0007736854406609939
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "early_state_self_loop_rate",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.033854675980963374,
+            -0.002190300636383591
+          ],
+          "success_minus_failure": -0.019146825396825398,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.03713262979610449,
+            -0.0007736854406609939
+          ]
+        },
+        "early_transformation_action_rate": {
+          "conservative_envelope_95ci": [
+            0.020850977834055998,
+            0.05531551547448245
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "early_transformation_action_rate",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            0.02090862349724579,
+            0.053387195369526574
+          ],
+          "success_minus_failure": 0.038035714285714284,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            0.020850977834055998,
+            0.05531551547448245
+          ]
+        },
+        "early_unique_action_rate": {
+          "conservative_envelope_95ci": [
+            0.007777612804564951,
+            0.03704799948825682
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "early_unique_action_rate",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            0.007923049500144113,
+            0.03582094604812035
+          ],
+          "success_minus_failure": 0.022145061728395057,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            0.007777612804564951,
+            0.03704799948825682
+          ]
+        },
+        "early_verb_rate:clean": {
+          "conservative_envelope_95ci": [
+            0.0009301248923341948,
+            0.005031477370822543
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "early_verb_rate:clean",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            0.0011309860482654603,
+            0.004634975038402457
+          ],
+          "success_minus_failure": 0.002777777777777778,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            0.0009301248923341948,
+            0.005031477370822543
+          ]
+        },
+        "early_verb_rate:close": {
+          "conservative_envelope_95ci": [
+            -0.001138224006463667,
+            0.0029533845514950158
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_verb_rate:close",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.001138224006463667,
+            0.002930779341224504
+          ],
+          "success_minus_failure": 0.000548941798941799,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.0010753575942836506,
+            0.0029533845514950158
+          ]
+        },
+        "early_verb_rate:cool": {
+          "conservative_envelope_95ci": [
+            -0.0019249830781926586,
+            0.0018592858005208595
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_verb_rate:cool",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.0019249830781926586,
+            0.0018592858005208595
+          ],
+          "success_minus_failure": 6.83421516754849e-05,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.0017122334004024149,
+            0.0016442645545784557
+          ]
+        },
+        "early_verb_rate:examine": {
+          "conservative_envelope_95ci": [
+            -0.01863404138776659,
+            0.0062631228769357925
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_verb_rate:examine",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.01863404138776659,
+            0.0062631228769357925
+          ],
+          "success_minus_failure": -0.006082451499118167,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.018174271622390555,
+            0.006005673098436647
+          ]
+        },
+        "early_verb_rate:go": {
+          "conservative_envelope_95ci": [
+            -0.030973457161361947,
+            0.006628820975151243
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_verb_rate:go",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.030973457161361947,
+            0.006628820975151243
+          ],
+          "success_minus_failure": -0.012647707231040563,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.029671545899583276,
+            0.0044203744031487855
+          ]
+        },
+        "early_verb_rate:heat": {
+          "conservative_envelope_95ci": [
+            -0.002558198115781533,
+            0.006458669514317347
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_verb_rate:heat",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.002558198115781533,
+            0.006458669514317347
+          ],
+          "success_minus_failure": 0.0022597001763668433,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.0021621674562682216,
+            0.006413421354926458
+          ]
+        },
+        "early_verb_rate:inventory": {
+          "conservative_envelope_95ci": [
+            -0.02062420169495641,
+            0.005157969892948599
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_verb_rate:inventory",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.01926507846728435,
+            0.004209024582813472
+          ],
+          "success_minus_failure": -0.007493386243386243,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.02062420169495641,
+            0.005157969892948599
+          ]
+        },
+        "early_verb_rate:look": {
+          "conservative_envelope_95ci": [
+            -0.026804074669951036,
+            -0.007570861678004544
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "early_verb_rate:look",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.02537347629407093,
+            -0.00917344104308391
+          ],
+          "success_minus_failure": -0.016884920634920635,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.026804074669951036,
+            -0.007570861678004544
+          ]
+        },
+        "early_verb_rate:move": {
+          "conservative_envelope_95ci": [
+            0.001963933933933934,
+            0.020615539489833457
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "early_verb_rate:move",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            0.0045168625914315565,
+            0.01786273327166792
+          ],
+          "success_minus_failure": 0.011234567901234569,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            0.001963933933933934,
+            0.020615539489833457
+          ]
+        },
+        "early_verb_rate:open": {
+          "conservative_envelope_95ci": [
+            -0.015897580421694337,
+            0.01062283942615158
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "early_verb_rate:open",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.014655333084994103,
+            0.010193821245752126
+          ],
+          "success_minus_failure": -0.0025220458553791895,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            -0.015897580421694337,
+            0.01062283942615158
+          ]
+        },
+        "early_verb_rate:take": {
+          "conservative_envelope_95ci": [
+            0.012778218520609827,
+            0.034952024796885584
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "early_verb_rate:take",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            0.013153024671407026,
+            0.03483231151964918
+          ],
+          "success_minus_failure": 0.023668430335097003,
+          "successful_trajectories": 674,
+          "task_cluster_95ci": [
+            0.012778218520609827,
+            0.034952024796885584
+          ]
+        },
+        "episode_length": {
+          "conservative_envelope_95ci": [
+            -23.943122721892102,
+            -21.281142946828254
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "episode_length",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -23.808979090165238,
+            -21.41501880196523
+          ],
+          "success_minus_failure": -22.603902116402118,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            -23.943122721892102,
+            -21.281142946828254
+          ]
+        },
+        "exact_mean_regret": {
+          "conservative_envelope_95ci": [
+            -0.2882527384286225,
+            -0.24734880539189383
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 812,
+          "feature": "exact_mean_regret",
+          "mixed_prompt_groups": 185,
+          "step_cluster_95ci": [
+            -0.286067947213766,
+            -0.25146683629124467
+          ],
+          "success_minus_failure": -0.26826965852986134,
+          "successful_trajectories": 616,
+          "task_cluster_95ci": [
+            -0.2882527384286225,
+            -0.24734880539189383
+          ]
+        },
+        "exact_optimal_action_rate": {
+          "conservative_envelope_95ci": [
+            0.21482064752928007,
+            0.25271449404884616
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 812,
+          "feature": "exact_optimal_action_rate",
+          "mixed_prompt_groups": 185,
+          "step_cluster_95ci": [
+            0.2176545596231584,
+            0.25208369940813313
+          ],
+          "success_minus_failure": 0.23377822287198788,
+          "successful_trajectories": 616,
+          "task_cluster_95ci": [
+            0.21482064752928007,
+            0.25271449404884616
+          ]
+        },
+        "exact_regret_ge2_rate": {
+          "conservative_envelope_95ci": [
+            -0.04108418999441463,
+            -0.02724954087411235
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 812,
+          "feature": "exact_regret_ge2_rate",
+          "mixed_prompt_groups": 185,
+          "step_cluster_95ci": [
+            -0.03941825779522371,
+            -0.02911491001130912
+          ],
+          "success_minus_failure": -0.034291521457959294,
+          "successful_trajectories": 616,
+          "task_cluster_95ci": [
+            -0.04108418999441463,
+            -0.02724954087411235
+          ]
+        },
+        "go_action_rate": {
+          "conservative_envelope_95ci": [
+            -0.03869289113330785,
+            -0.006840259451074745
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "go_action_rate",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.03769106828962184,
+            -0.006840259451074745
+          ],
+          "success_minus_failure": -0.022784794606126632,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            -0.03869289113330785,
+            -0.006927622621312905
+          ]
+        },
+        "observation_action_rate": {
+          "conservative_envelope_95ci": [
+            -0.0891043003190299,
+            -0.06286831274040036
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "observation_action_rate",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.0891043003190299,
+            -0.06289123103063551
+          ],
+          "success_minus_failure": -0.07551691753376835,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            -0.08852719692166715,
+            -0.06286831274040036
+          ]
+        },
+        "protocol_valid_rate": {
+          "conservative_envelope_95ci": [
+            0.004243108608000752,
+            0.012571040430547126
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "protocol_valid_rate",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            0.0047040861863030655,
+            0.012281184306722003
+          ],
+          "success_minus_failure": 0.00848631657488881,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            0.004243108608000752,
+            0.012571040430547126
+          ]
+        },
+        "repeated_action_rate": {
+          "conservative_envelope_95ci": [
+            -0.21726042055523814,
+            -0.18113222187705252
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "repeated_action_rate",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.21450178167815281,
+            -0.18484838316036348
+          ],
+          "success_minus_failure": -0.1993826792824606,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            -0.21726042055523814,
+            -0.18113222187705252
+          ]
+        },
+        "state_revisit_rate": {
+          "conservative_envelope_95ci": [
+            -0.2068688289644561,
+            -0.16869672147993217
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "state_revisit_rate",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.2047105867298486,
+            -0.17188965935158806
+          ],
+          "success_minus_failure": -0.1873067132142402,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            -0.2068688289644561,
+            -0.16869672147993217
+          ]
+        },
+        "state_self_loop_rate": {
+          "conservative_envelope_95ci": [
+            -0.13900318028313718,
+            -0.10334523903549268
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "state_self_loop_rate",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.1372004485843334,
+            -0.10522383201097794
+          ],
+          "success_minus_failure": -0.12044821115393303,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            -0.13900318028313718,
+            -0.10334523903549268
+          ]
+        },
+        "transformation_action_rate": {
+          "conservative_envelope_95ci": [
+            0.08174152728139093,
+            0.10801903958170468
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "transformation_action_rate",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            0.0818265774829933,
+            0.10793746032765719
+          ],
+          "success_minus_failure": 0.09469653447888457,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            0.08174152728139093,
+            0.10801903958170468
+          ]
+        },
+        "unique_action_rate": {
+          "conservative_envelope_95ci": [
+            0.18157580117003508,
+            0.21724862827962965
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "unique_action_rate",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            0.18488556229760914,
+            0.21419295156137078
+          ],
+          "success_minus_failure": 0.19938267928246056,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            0.18157580117003508,
+            0.21724862827962965
+          ]
+        },
+        "verb_rate:clean": {
+          "conservative_envelope_95ci": [
+            0.004887152926700601,
+            0.010244306608740037
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "verb_rate:clean",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            0.005297330835186431,
+            0.009869280122612551
+          ],
+          "success_minus_failure": 0.007460080129677066,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            0.004887152926700601,
+            0.010244306608740037
+          ]
+        },
+        "verb_rate:close": {
+          "conservative_envelope_95ci": [
+            -0.002593945701407465,
+            0.002098926734545462
+          ],
+          "direction_stable": false,
+          "failed_trajectories": 1040,
+          "feature": "verb_rate:close",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.002593945701407465,
+            0.002098926734545462
+          ],
+          "success_minus_failure": -0.0004251233752367468,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            -0.002312820797933297,
+            0.001552504969550156
+          ]
+        },
+        "verb_rate:cool": {
+          "conservative_envelope_95ci": [
+            0.0016828731892995043,
+            0.00829480358553605
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "verb_rate:cool",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            0.003071053437403561,
+            0.00641197850842569
+          ],
+          "success_minus_failure": 0.004711166627479538,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            0.0016828731892995043,
+            0.00829480358553605
+          ]
+        },
+        "verb_rate:examine": {
+          "conservative_envelope_95ci": [
+            -0.025503994021444123,
+            -0.009469603385513527
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "verb_rate:examine",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.02441749992212611,
+            -0.010953004206479383
+          ],
+          "success_minus_failure": -0.017269467421984243,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            -0.025503994021444123,
+            -0.009469603385513527
+          ]
+        },
+        "verb_rate:go": {
+          "conservative_envelope_95ci": [
+            -0.038446667703598614,
+            -0.007101690602632034
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "verb_rate:go",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.038446667703598614,
+            -0.007101690602632034
+          ],
+          "success_minus_failure": -0.022784794606126632,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            -0.03830072488991446,
+            -0.007133625394887664
+          ]
+        },
+        "verb_rate:heat": {
+          "conservative_envelope_95ci": [
+            0.004410980862709754,
+            0.01379124081124346
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "verb_rate:heat",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            0.006073890384642917,
+            0.01157523178434608
+          ],
+          "success_minus_failure": 0.00870735468849106,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            0.004410980862709754,
+            0.01379124081124346
+          ]
+        },
+        "verb_rate:inventory": {
+          "conservative_envelope_95ci": [
+            -0.04755431929285747,
+            -0.029524950946099384
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "verb_rate:inventory",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.04755431929285747,
+            -0.029524950946099384
+          ],
+          "success_minus_failure": -0.03848759616042055,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            -0.04644198384578169,
+            -0.03108717902939118
+          ]
+        },
+        "verb_rate:look": {
+          "conservative_envelope_95ci": [
+            -0.027062569816775538,
+            -0.012808448831665984
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "verb_rate:look",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            -0.025501468984210487,
+            -0.014406589610410104
+          ],
+          "success_minus_failure": -0.01975985395136357,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            -0.027062569816775538,
+            -0.012808448831665984
+          ]
+        },
+        "verb_rate:move": {
+          "conservative_envelope_95ci": [
+            0.02817022221681701,
+            0.04469563753313797
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "verb_rate:move",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            0.028566059851797995,
+            0.04412583210061968
+          ],
+          "success_minus_failure": 0.03641189050989243,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            0.02817022221681701,
+            0.04469563753313797
+          ]
+        },
+        "verb_rate:open": {
+          "conservative_envelope_95ci": [
+            0.005763702156453936,
+            0.015520510956097253
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "verb_rate:open",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            0.00601451220918985,
+            0.015053653116804679
+          ],
+          "success_minus_failure": 0.01046736922441476,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            0.005763702156453936,
+            0.015520510956097253
+          ]
+        },
+        "verb_rate:take": {
+          "conservative_envelope_95ci": [
+            0.021955956389298016,
+            0.03283539746451423
+          ],
+          "direction_stable": true,
+          "failed_trajectories": 1040,
+          "feature": "verb_rate:take",
+          "mixed_prompt_groups": 216,
+          "step_cluster_95ci": [
+            0.02225728369117371,
+            0.03252286308415225
+          ],
+          "success_minus_failure": 0.02736379667416646,
+          "successful_trajectories": 688,
+          "task_cluster_95ci": [
+            0.021955956389298016,
+            0.03283539746451423
+          ]
+        }
+      },
+      "rollout_files": [
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/1.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/10.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/11.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/12.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/13.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/14.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/15.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/16.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/17.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/18.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/19.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/2.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/20.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/21.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/22.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/23.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/24.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/25.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/26.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/27.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/3.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/4.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/5.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/6.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/7.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/8.jsonl",
+        "runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/rollouts/9.jsonl"
+      ],
+      "run_dir": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728"
+    }
+  },
+  "schema_version": 1,
+  "scope": {
+    "bootstrap": 5000,
+    "max_step": 27,
+    "prefix_turns": 5,
+    "training_seed_replications": 1,
+    "uncertainty": "envelope of separate update-cluster and task-instruction-cluster percentile bootstraps"
+  },
+  "stable_early_features": [
+    "early_transformation_action_rate",
+    "early_observation_action_rate",
+    "early_verb_rate:take",
+    "early_unique_action_rate",
+    "early_state_revisit_rate",
+    "early_state_self_loop_rate",
+    "early_admissible_action_rate",
+    "early_verb_rate:look",
+    "early_verb_rate:move",
+    "early_verb_rate:clean"
+  ],
+  "stable_full_features": [
+    "episode_length",
+    "exact_mean_regret",
+    "exact_optimal_action_rate",
+    "repeated_action_rate",
+    "unique_action_rate",
+    "core_state_revisit_rate",
+    "state_revisit_rate",
+    "state_self_loop_rate",
+    "transformation_action_rate",
+    "observation_action_rate",
+    "admissible_action_rate",
+    "verb_rate:inventory",
+    "verb_rate:move",
+    "exact_regret_ge2_rate",
+    "verb_rate:take",
+    "go_action_rate"
+  ],
+  "stable_motifs": [
+    "early_bigram:take>go",
+    "early_bigram:go>take",
+    "early_bigram:go>examine",
+    "early_bigram:go>look",
+    "early_bigram:open>take",
+    "early_bigram:examine>look",
+    "early_bigram:look>open"
+  ]
+}

@@ -1,0 +1,6 @@
+lexiflux=/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728
+beta0=/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b0_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728
+node=1018186
+seed=1
+request_seed=unset
+completed_utc=2026-07-29T04:44:03Z

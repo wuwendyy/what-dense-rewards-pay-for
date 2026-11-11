@@ -1,0 +1,28 @@
+{
+  "analysis": "ragen2_first_turn_input_dependence",
+  "chance_retrieval_accuracy": 0.02,
+  "checkpoints": {},
+  "identity_sha256": "711691234c2398dd04f65c49685b1793c57410f96df34b1fa2a7868dbe897f60",
+  "paper": "arXiv:2604.06268",
+  "prompt_count": 50,
+  "specs": {
+    "step20": {
+      "available_unique_first_turns": 83,
+      "model_path": "/mnt/bn/themis/wyy/new_idea/runs/lexiflux_seed1_step20_merged_hf",
+      "selected_episode_length_mean": 37.56,
+      "selected_reasoning_characters_mean": 388.2,
+      "selected_success_rate": 0.4,
+      "validation_path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/validation/20_0000.jsonl",
+      "validation_sha256": "a6bf3f4a849b86e12664ef19889ad6a3a25afc8a9b05d041c54a40d29c41cfe8"
+    },
+    "step25": {
+      "available_unique_first_turns": 86,
+      "model_path": "/mnt/bn/themis/wyy/new_idea/runs/lexiflux_seed1_step25_merged_hf",
+      "selected_episode_length_mean": 39.5,
+      "selected_reasoning_characters_mean": 406.1,
+      "selected_success_rate": 0.3,
+      "validation_path": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728/validation/25_0000.jsonl",
+      "validation_sha256": "ffab47e467562c4f5d095739df9a58a7b1fa7a04ff28cc057468b47c58a15824"
+    }
+  }
+}

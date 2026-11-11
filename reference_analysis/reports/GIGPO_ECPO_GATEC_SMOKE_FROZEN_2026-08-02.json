@@ -1,0 +1,67 @@
+{
+  "artifact": "gigpo_ecpo_gatec_mechanism_smoke_freeze",
+  "schema_version": 1,
+  "created_utc": "2026-08-02T15:43:03Z",
+  "status": "frozen_before_gateb3_outcome",
+  "result_agnostic": true,
+  "launch_authorized": false,
+  "outcome_evaluation_run": false,
+  "arms": [
+    "gigpo_parent",
+    "gigpo_sg_v3",
+    "ecpo_independent_reproduction"
+  ],
+  "training_seed": 0,
+  "updates": 2,
+  "train_prompt_groups": 8,
+  "rollouts_per_group": 4,
+  "max_actions": 8,
+  "validation_before_training": false,
+  "validation_frequency": -1,
+  "save_frequency": -1,
+  "maximum_attempts_per_arm": 1,
+  "worker_candidates_in_order": [
+    1027709,
+    1027710,
+    1027712
+  ],
+  "reserved_workers": [
+    1018223,
+    1018195,
+    1018194,
+    1018193
+  ],
+  "required_gateb3_decision": "AUTHORIZE_GIGPO_GATEC_PROTOCOL",
+  "required_gateb3_completion_marker": "reports/SG_PROGPO_GATEB3_FORMAL_ANALYSIS_COMPLETE",
+  "mandatory_integrity": [
+    "exact_two_rollout_updates",
+    "planner_metadata_absent",
+    "all_evidence_identities_reconstruct",
+    "registered_mechanism_branch_exercised",
+    "no_validation_jsonl",
+    "two_matching_runtime_diagnostics",
+    "no_fatal_runtime_pattern",
+    "clean_runner_exit"
+  ],
+  "sha256": {
+    "/usr/local/bin/mlx": "738507d5c0c976a1765e37b75587887bf4a8a43fd79f570023ac0ef576dd0b2a",
+    "harness/_start_gatec_smoke_ecpo.sh": "a61491c4188e7db51bca4692efbd69435d20d726b910926e65b829132b336bc2",
+    "harness/_start_gatec_smoke_parent.sh": "c27a424185341d22270c7be178a29eceb22ef14e4799bebdea1ce7b86c9f7aa3",
+    "harness/_start_gatec_smoke_sg.sh": "c24384c78284c977365e05842be145194fe5b3c88a14fa97c101ee91ac2dffe7",
+    "harness/agentic_ecpo_candidate.py": "352ba15caadf2bd777e8492892d7bc5188b908b6891fe9bc8b85d61c27a0c7fb",
+    "harness/agentic_gigpo_sg_candidate.py": "c0f14c06ca25a32de47954c4fe264eb4bed3d0c6f3d32f1dc5b07169311797ad",
+    "harness/authorize_gigpo_ecpo_gatec_smoke_candidate.py": "dbfc3479ba74e577da00df48d366df9a8889c1fd187ff755b91320c7cf054323",
+    "harness/launch_gigpo_ecpo_gatec_smoke_cell_candidate.sh": "ea4c5e6fc934aef52c826ccb5a28802b2fdbb4aa4edcc58e9b6be8f227a3951d",
+    "harness/probe_gatec_worker_idle_candidate.sh": "e8adad659c891cbd3373836f603fa313323413a610fd1d4da948229ac65bcd43",
+    "harness/run_gigpo_ecpo_gatec_candidate.sh": "1557cefcf7830630cb06d3fb936b928d0e3e3e9746bfb5d0c0bb872e5cc2be46",
+    "harness/run_gigpo_ecpo_gatec_smokes_after_gateb3_candidate.sh": "0f1af9734cbcba48107325d67da9e0dd6b4a392eadea0bdad7517cea3b9d429f",
+    "harness/validate_ecpo_arm_structure.py": "d4a4e0720947449205150e8e0bcc0c2e97e2c3f6cdb1687ad083e7096a202c3f",
+    "harness/validate_ecpo_evidence.py": "57b3643607eb957587997e5161cdf57468f584057a281648d521f77c6966537c",
+    "harness/validate_gatec_smoke_frozen.py": "c953558c1a53e39738ac01916a4e66ed33b3118d25a26c0b2edef4cd17429615",
+    "harness/validate_gigpo_ecpo_gatec_smoke.py": "684616a4ea951b54a65f81bcf8e25a475be39c024b22b099a25d2a7d23f00cf6",
+    "harness/validate_gigpo_sg_arm_structure.py": "76c36da25695255a9b75132715e92d5ca19c2b0f3abfcc63ab66b4d3193980f5",
+    "harness/validate_gigpo_sg_evidence.py": "f2030e4ee945d9c31d1a147526371cff07761bdca154e215c027546c48ab1a7c",
+    "harness/validate_model_snapshot_pin.py": "ba0717b797e5d7485e53137ceb6b281b6f969194f18c6724e0866655cf3b1cf8",
+    "reports/QWEN2_5_1_5B_LOCAL_SNAPSHOT_PIN_2026-08-02.json": "8e32579cf831abcfe8bf19eca3743b3ff5f780bcb4a5df6653a4d39c7e4e1d63"
+  }
+}

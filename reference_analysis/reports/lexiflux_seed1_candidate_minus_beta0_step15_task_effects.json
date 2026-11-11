@@ -1,0 +1,113 @@
+{
+  "analysis": "single_checkpoint_task_stratified_matched_effects",
+  "tasks": {
+    "place": {
+      "pairs": 43,
+      "identity_clusters": 27,
+      "left_successes": 24,
+      "right_successes": 36,
+      "left_rate": 0.5581395348837209,
+      "right_rate": 0.8372093023255814,
+      "delta": 0.27906976744186046,
+      "gains": 13,
+      "losses": 1,
+      "identity_cluster_bootstrap_95": [
+        0.11363636363636363,
+        0.45454545454545453
+      ],
+      "exact_mcnemar_two_sided_p": 0.0018310546875,
+      "holm_six_task_adjusted_p": 0.010986328125
+    },
+    "clean": {
+      "pairs": 24,
+      "identity_clusters": 17,
+      "left_successes": 6,
+      "right_successes": 8,
+      "left_rate": 0.25,
+      "right_rate": 0.3333333333333333,
+      "delta": 0.08333333333333333,
+      "gains": 6,
+      "losses": 4,
+      "identity_cluster_bootstrap_95": [
+        -0.19047619047619047,
+        0.3076923076923077
+      ],
+      "exact_mcnemar_two_sided_p": 0.75390625,
+      "holm_six_task_adjusted_p": 1.0
+    },
+    "heat": {
+      "pairs": 12,
+      "identity_clusters": 10,
+      "left_successes": 1,
+      "right_successes": 2,
+      "left_rate": 0.08333333333333333,
+      "right_rate": 0.16666666666666666,
+      "delta": 0.08333333333333333,
+      "gains": 2,
+      "losses": 1,
+      "identity_cluster_bootstrap_95": [
+        -0.18181818181818182,
+        0.38461538461538464
+      ],
+      "exact_mcnemar_two_sided_p": 1.0,
+      "holm_six_task_adjusted_p": 1.0
+    },
+    "cool": {
+      "pairs": 20,
+      "identity_clusters": 12,
+      "left_successes": 1,
+      "right_successes": 1,
+      "left_rate": 0.05,
+      "right_rate": 0.05,
+      "delta": 0.0,
+      "gains": 1,
+      "losses": 1,
+      "identity_cluster_bootstrap_95": [
+        0.0,
+        0.0
+      ],
+      "exact_mcnemar_two_sided_p": 1.0,
+      "holm_six_task_adjusted_p": 1.0
+    },
+    "two": {
+      "pairs": 17,
+      "identity_clusters": 12,
+      "left_successes": 4,
+      "right_successes": 5,
+      "left_rate": 0.23529411764705882,
+      "right_rate": 0.29411764705882354,
+      "delta": 0.058823529411764705,
+      "gains": 4,
+      "losses": 3,
+      "identity_cluster_bootstrap_95": [
+        -0.19047619047619047,
+        0.3333333333333333
+      ],
+      "exact_mcnemar_two_sided_p": 1.0,
+      "holm_six_task_adjusted_p": 1.0
+    },
+    "look": {
+      "pairs": 12,
+      "identity_clusters": 8,
+      "left_successes": 4,
+      "right_successes": 5,
+      "left_rate": 0.3333333333333333,
+      "right_rate": 0.4166666666666667,
+      "delta": 0.08333333333333333,
+      "gains": 1,
+      "losses": 0,
+      "identity_cluster_bootstrap_95": [
+        0.0,
+        0.3
+      ],
+      "exact_mcnemar_two_sided_p": 1.0,
+      "holm_six_task_adjusted_p": 1.0
+    }
+  },
+  "heterogeneity": {
+    "max_minus_min_task_delta": 0.27906976744186046,
+    "identity_cluster_sign_flip_two_sided_p": 0.43203567964320355,
+    "interpretation": "A non-significant interaction does not establish equal effects; small task strata have low resolution."
+  },
+  "interpretation_boundary": "Task-stratified development evidence localizes an observed matched effect. It is not a sealed endpoint or a claim of cross-domain scope."
+}

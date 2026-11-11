@@ -1,0 +1,464 @@
+{
+  "generated_utc": "2026-07-28T13:01:58.286863+00:00",
+  "groups": {
+    "all:all_valid": {
+      "absolute_process_actor_mass": 1.3536183631300711,
+      "effective_process_row_rates": {
+        "negative": 0.08302991361462127,
+        "positive": 0.12093953023488256,
+        "zero": 0.7960305561504962
+      },
+      "loss_measure_weighted_effective_mean": 0.0045612462633565064,
+      "negative_absolute_mass_fraction": 0.4040478018535082,
+      "positive_absolute_mass_fraction": 0.5959521981465036,
+      "raw_potential_row_rates": {
+        "progress": 0.12093953023488256,
+        "regression": 0.08302991361462127,
+        "zero": 0.7960305561504962
+      },
+      "rows": 14007,
+      "signed_process_actor_mass": 0.2597653147875854,
+      "state_self_loop_rate": 0.45077461269365315,
+      "trajectories": 332,
+      "verb_counts": {
+        "assemble": 1,
+        "check": 6,
+        "clean": 22,
+        "close": 152,
+        "cool": 63,
+        "examine": 2499,
+        "go": 4772,
+        "heat": 3,
+        "inspect": 1,
+        "inventory": 2277,
+        "look": 1223,
+        "move": 1216,
+        "open": 661,
+        "pick": 2,
+        "put": 2,
+        "return": 1,
+        "scrub": 1,
+        "take": 1035,
+        "use": 70
+      },
+      "zero_raw_negative_effective_row_rate": 0.0
+    },
+    "all:first_go": {
+      "absolute_process_actor_mass": 0.17293005841206915,
+      "effective_process_row_rates": {
+        "negative": 0.06474820143884892,
+        "positive": 0.17396991497710923,
+        "zero": 0.7612818835840418
+      },
+      "loss_measure_weighted_effective_mean": 0.012639879757371115,
+      "negative_absolute_mass_fraction": 0.2713673964969624,
+      "positive_absolute_mass_fraction": 0.7286326035030379,
+      "raw_potential_row_rates": {
+        "progress": 0.17396991497710923,
+        "regression": 0.06474820143884892,
+        "zero": 0.7612818835840418
+      },
+      "rows": 1529,
+      "signed_process_actor_mass": 0.07907489895736734,
+      "state_self_loop_rate": 0.07652060170045781,
+      "trajectories": 332,
+      "verb_counts": {
+        "go": 1529
+      },
+      "zero_raw_negative_effective_row_rate": 0.0
+    },
+    "all:first_info": {
+      "absolute_process_actor_mass": 0.043067717128694054,
+      "effective_process_row_rates": {
+        "negative": 0.0,
+        "positive": 0.03407350689127105,
+        "zero": 0.9659264931087289
+      },
+      "loss_measure_weighted_effective_mean": 0.004112587062858265,
+      "negative_absolute_mass_fraction": 0.0,
+      "positive_absolute_mass_fraction": 1.0,
+      "raw_potential_row_rates": {
+        "progress": 0.03407350689127105,
+        "regression": 0.0,
+        "zero": 0.9659264931087289
+      },
+      "rows": 2612,
+      "signed_process_actor_mass": 0.043067717128694054,
+      "state_self_loop_rate": 0.40811638591117916,
+      "trajectories": 329,
+      "verb_counts": {
+        "examine": 1042,
+        "inventory": 395,
+        "look": 679,
+        "open": 496
+      },
+      "zero_raw_negative_effective_row_rate": 0.0
+    },
+    "all:manipulation": {
+      "absolute_process_actor_mass": 0.8045370304814731,
+      "effective_process_row_rates": {
+        "negative": 0.3039406944986344,
+        "positive": 0.3573936792820913,
+        "zero": 0.33866562621927426
+      },
+      "loss_measure_weighted_effective_mean": 0.006586681219564182,
+      "negative_absolute_mass_fraction": 0.4556029365499828,
+      "positive_absolute_mass_fraction": 0.5443970634500089,
+      "raw_potential_row_rates": {
+        "progress": 0.3573936792820913,
+        "regression": 0.3039406944986344,
+        "zero": 0.33866562621927426
+      },
+      "rows": 2563,
+      "signed_process_actor_mass": 0.07143816318034156,
+      "state_self_loop_rate": 0.296137339055794,
+      "trajectories": 327,
+      "verb_counts": {
+        "clean": 22,
+        "close": 152,
+        "cool": 63,
+        "heat": 3,
+        "move": 1216,
+        "put": 2,
+        "take": 1035,
+        "use": 70
+      },
+      "zero_raw_negative_effective_row_rate": 0.0
+    },
+    "all:repeat_info": {
+      "absolute_process_actor_mass": 0.02793202100003614,
+      "effective_process_row_rates": {
+        "negative": 0.0,
+        "positive": 0.01457509881422925,
+        "zero": 0.9854249011857708
+      },
+      "loss_measure_weighted_effective_mean": 0.0017267494355795562,
+      "negative_absolute_mass_fraction": 0.0,
+      "positive_absolute_mass_fraction": 1.0,
+      "raw_potential_row_rates": {
+        "progress": 0.01457509881422925,
+        "regression": 0.0,
+        "zero": 0.9854249011857708
+      },
+      "rows": 4048,
+      "signed_process_actor_mass": 0.02793202100003614,
+      "state_self_loop_rate": 0.9414525691699605,
+      "trajectories": 317,
+      "verb_counts": {
+        "examine": 1457,
+        "inventory": 1882,
+        "look": 544,
+        "open": 165
+      },
+      "zero_raw_negative_effective_row_rate": 0.0
+    },
+    "failure:all_valid": {
+      "absolute_process_actor_mass": 1.1512041344314046,
+      "effective_process_row_rates": {
+        "negative": 0.08514308114464916,
+        "positive": 0.106703253626029,
+        "zero": 0.8081536652293219
+      },
+      "loss_measure_weighted_effective_mean": 0.002551996671467882,
+      "negative_absolute_mass_fraction": 0.44250588719147244,
+      "positive_absolute_mass_fraction": 0.5574941128085328,
+      "raw_potential_row_rates": {
+        "progress": 0.106703253626029,
+        "regression": 0.08514308114464916,
+        "zero": 0.8081536652293219
+      },
+      "rows": 12755,
+      "signed_process_actor_mass": 0.1323749207412827,
+      "state_self_loop_rate": 0.4523716189729518,
+      "trajectories": 271,
+      "verb_counts": {
+        "assemble": 1,
+        "check": 4,
+        "clean": 14,
+        "close": 148,
+        "cool": 48,
+        "examine": 2291,
+        "go": 4422,
+        "heat": 3,
+        "inspect": 1,
+        "inventory": 2135,
+        "look": 1021,
+        "move": 1072,
+        "open": 625,
+        "pick": 2,
+        "put": 2,
+        "return": 1,
+        "scrub": 1,
+        "take": 929,
+        "use": 35
+      },
+      "zero_raw_negative_effective_row_rate": 0.0
+    },
+    "failure:first_go": {
+      "absolute_process_actor_mass": 0.1257711350640845,
+      "effective_process_row_rates": {
+        "negative": 0.06268436578171091,
+        "positive": 0.1364306784660767,
+        "zero": 0.8008849557522124
+      },
+      "loss_measure_weighted_effective_mean": 0.008320939093029904,
+      "negative_absolute_mass_fraction": 0.315919262325643,
+      "positive_absolute_mass_fraction": 0.6840807376743563,
+      "raw_potential_row_rates": {
+        "progress": 0.1364306784660767,
+        "regression": 0.06268436578171091,
+        "zero": 0.8008849557522124
+      },
+      "rows": 1356,
+      "signed_process_actor_mass": 0.04630408664147548,
+      "state_self_loop_rate": 0.0803834808259587,
+      "trajectories": 271,
+      "verb_counts": {
+        "go": 1356
+      },
+      "zero_raw_negative_effective_row_rate": 0.0
+    },
+    "failure:first_info": {
+      "absolute_process_actor_mass": 0.039085796199353505,
+      "effective_process_row_rates": {
+        "negative": 0.0,
+        "positive": 0.03529411764705882,
+        "zero": 0.9647058823529412
+      },
+      "loss_measure_weighted_effective_mean": 0.004250073601042404,
+      "negative_absolute_mass_fraction": 0.0,
+      "positive_absolute_mass_fraction": 1.0,
+      "raw_potential_row_rates": {
+        "progress": 0.03529411764705882,
+        "regression": 0.0,
+        "zero": 0.9647058823529412
+      },
+      "rows": 2295,
+      "signed_process_actor_mass": 0.039085796199353505,
+      "state_self_loop_rate": 0.40305010893246185,
+      "trajectories": 271,
+      "verb_counts": {
+        "examine": 923,
+        "inventory": 344,
+        "look": 567,
+        "open": 461
+      },
+      "zero_raw_negative_effective_row_rate": 0.0
+    },
+    "failure:manipulation": {
+      "absolute_process_actor_mass": 0.7023625538901088,
+      "effective_process_row_rates": {
+        "negative": 0.3305197689915593,
+        "positive": 0.33140826299422477,
+        "zero": 0.3380719680142159
+      },
+      "loss_measure_weighted_effective_mean": 0.0004056050824137092,
+      "negative_absolute_mass_fraction": 0.4972332156002019,
+      "positive_absolute_mass_fraction": 0.5027667843997854,
+      "raw_potential_row_rates": {
+        "progress": 0.33140826299422477,
+        "regression": 0.3305197689915593,
+        "zero": 0.3380719680142159
+      },
+      "rows": 2251,
+      "signed_process_actor_mass": 0.0038865715142023674,
+      "state_self_loop_rate": 0.2909817858729454,
+      "trajectories": 266,
+      "verb_counts": {
+        "clean": 14,
+        "close": 148,
+        "cool": 48,
+        "heat": 3,
+        "move": 1072,
+        "put": 2,
+        "take": 929,
+        "use": 35
+      },
+      "zero_raw_negative_effective_row_rate": 0.0
+    },
+    "failure:repeat_info": {
+      "absolute_process_actor_mass": 0.02742698595366474,
+      "effective_process_row_rates": {
+        "negative": 0.0,
+        "positive": 0.015356102727032035,
+        "zero": 0.984643897272968
+      },
+      "loss_measure_weighted_effective_mean": 0.0018196375604469575,
+      "negative_absolute_mass_fraction": 0.0,
+      "positive_absolute_mass_fraction": 1.0,
+      "raw_potential_row_rates": {
+        "progress": 0.015356102727032035,
+        "regression": 0.0,
+        "zero": 0.984643897272968
+      },
+      "rows": 3777,
+      "signed_process_actor_mass": 0.02742698595366474,
+      "state_self_loop_rate": 0.939369870267408,
+      "trajectories": 270,
+      "verb_counts": {
+        "examine": 1368,
+        "inventory": 1791,
+        "look": 454,
+        "open": 164
+      },
+      "zero_raw_negative_effective_row_rate": 0.0
+    },
+    "success:all_valid": {
+      "absolute_process_actor_mass": 0.20241422869867784,
+      "effective_process_row_rates": {
+        "negative": 0.06150159744408946,
+        "positive": 0.2659744408945687,
+        "zero": 0.6725239616613419
+      },
+      "loss_measure_weighted_effective_mean": 0.02507983641079905,
+      "negative_absolute_mass_fraction": 0.18532253175753405,
+      "positive_absolute_mass_fraction": 0.8146774682424671,
+      "raw_potential_row_rates": {
+        "progress": 0.2659744408945687,
+        "regression": 0.06150159744408946,
+        "zero": 0.6725239616613419
+      },
+      "rows": 1252,
+      "signed_process_actor_mass": 0.12739039404630334,
+      "state_self_loop_rate": 0.43450479233226835,
+      "trajectories": 61,
+      "verb_counts": {
+        "check": 2,
+        "clean": 8,
+        "close": 4,
+        "cool": 15,
+        "examine": 208,
+        "go": 350,
+        "inventory": 142,
+        "look": 202,
+        "move": 144,
+        "open": 36,
+        "take": 106,
+        "use": 35
+      },
+      "zero_raw_negative_effective_row_rate": 0.0
+    },
+    "success:first_go": {
+      "absolute_process_actor_mass": 0.04715892334798489,
+      "effective_process_row_rates": {
+        "negative": 0.08092485549132948,
+        "positive": 0.4682080924855491,
+        "zero": 0.4508670520231214
+      },
+      "loss_measure_weighted_effective_mean": 0.04741023199106775,
+      "negative_absolute_mass_fraction": 0.15254918911022766,
+      "positive_absolute_mass_fraction": 0.8474508108897726,
+      "raw_potential_row_rates": {
+        "progress": 0.4682080924855491,
+        "regression": 0.08092485549132948,
+        "zero": 0.4508670520231214
+      },
+      "rows": 173,
+      "signed_process_actor_mass": 0.032770812315891955,
+      "state_self_loop_rate": 0.046242774566473986,
+      "trajectories": 61,
+      "verb_counts": {
+        "go": 173
+      },
+      "zero_raw_negative_effective_row_rate": 0.0
+    },
+    "success:first_info": {
+      "absolute_process_actor_mass": 0.003981920929340556,
+      "effective_process_row_rates": {
+        "negative": 0.0,
+        "positive": 0.025236593059936908,
+        "zero": 0.9747634069400631
+      },
+      "loss_measure_weighted_effective_mean": 0.0031214279608243758,
+      "negative_absolute_mass_fraction": 0.0,
+      "positive_absolute_mass_fraction": 1.0,
+      "raw_potential_row_rates": {
+        "progress": 0.025236593059936908,
+        "regression": 0.0,
+        "zero": 0.9747634069400631
+      },
+      "rows": 317,
+      "signed_process_actor_mass": 0.003981920929340556,
+      "state_self_loop_rate": 0.444794952681388,
+      "trajectories": 58,
+      "verb_counts": {
+        "examine": 119,
+        "inventory": 51,
+        "look": 112,
+        "open": 35
+      },
+      "zero_raw_negative_effective_row_rate": 0.0
+    },
+    "success:manipulation": {
+      "absolute_process_actor_mass": 0.1021744765913659,
+      "effective_process_row_rates": {
+        "negative": 0.11217948717948718,
+        "positive": 0.5448717948717948,
+        "zero": 0.34294871794871795
+      },
+      "loss_measure_weighted_effective_mean": 0.053455648533621836,
+      "negative_absolute_mass_fraction": 0.1694302044907784,
+      "positive_absolute_mass_fraction": 0.8305697955092217,
+      "raw_potential_row_rates": {
+        "progress": 0.5448717948717948,
+        "regression": 0.11217948717948718,
+        "zero": 0.34294871794871795
+      },
+      "rows": 312,
+      "signed_process_actor_mass": 0.06755159166613921,
+      "state_self_loop_rate": 0.3333333333333333,
+      "trajectories": 61,
+      "verb_counts": {
+        "clean": 8,
+        "close": 4,
+        "cool": 15,
+        "move": 144,
+        "take": 106,
+        "use": 35
+      },
+      "zero_raw_negative_effective_row_rate": 0.0
+    },
+    "success:repeat_info": {
+      "absolute_process_actor_mass": 0.0005050350463713997,
+      "effective_process_row_rates": {
+        "negative": 0.0,
+        "positive": 0.0036900369003690036,
+        "zero": 0.996309963099631
+      },
+      "loss_measure_weighted_effective_mean": 0.0004577509336951792,
+      "negative_absolute_mass_fraction": 0.0,
+      "positive_absolute_mass_fraction": 1.0,
+      "raw_potential_row_rates": {
+        "progress": 0.0036900369003690036,
+        "regression": 0.0,
+        "zero": 0.996309963099631
+      },
+      "rows": 271,
+      "signed_process_actor_mass": 0.0005050350463713997,
+      "state_self_loop_rate": 0.9704797047970479,
+      "trajectories": 47,
+      "verb_counts": {
+        "examine": 89,
+        "inventory": 91,
+        "look": 90,
+        "open": 1
+      },
+      "zero_raw_negative_effective_row_rate": 0.0
+    }
+  },
+  "limitations": [
+    "Action classes are lexical proxies, not necessity labels.",
+    "Success association is not action-level causality.",
+    "The audit does not yet include independent training seeds."
+  ],
+  "max_step": 4,
+  "run": "/mnt/bn/themis/wyy/new_idea/runs/agentic_alfworld_exactregret_progress_flux_global_complete_b025_q3i_full_n1018186_seed1_samplerfix_sequential_matched_pilot50_0728",
+  "schema_version": 1,
+  "steps": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "unique_behavior_rows": 23827
+}
