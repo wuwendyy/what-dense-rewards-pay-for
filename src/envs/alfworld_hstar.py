@@ -72,7 +72,7 @@ class World:
     def __init__(self, facts: Iterable):
         self.agent_loc = None
         self.rec_loc: dict[str, str] = {}
-        self.in_rec: dict[str, str] = {}
+        self.in_rec: dict[str, set] = {}   # PDDL allows an object in several receptacles
         self.otype: dict[str, str] = {}
         self.rtype: dict[str, str] = {}
         self.cancontain: set = set()
@@ -87,7 +87,7 @@ class World:
             elif name == "receptacleatlocation":
                 self.rec_loc[args[0]] = args[1]
             elif name == "inreceptacle":
-                self.in_rec[args[0]] = args[1]
+                self.in_rec.setdefault(args[0], set()).add(args[1])
             elif name == "objecttype":
                 self.otype[args[0]] = args[1]
             elif name == "receptacletype":
@@ -105,7 +105,7 @@ class World:
 
     def key(self) -> tuple:
         """Hashable true-state key (for cycle detection)."""
-        return (self.agent_loc, self.held, tuple(sorted(self.in_rec.items())),
+        return (self.agent_loc, self.held, tuple(sorted((o, tuple(sorted(r))) for o, r in self.in_rec.items())),
                 tuple(sorted(self.props["opened"])),
                 tuple(sorted(self.props["ishot"])), tuple(sorted(self.props["iscool"])),
                 tuple(sorted(self.props["isclean"])), tuple(sorted(self.props["istoggled"])))
@@ -130,7 +130,8 @@ def hstar(world: World, goal: GoalSpec, max_depth: int = 60) -> Optional[int]:
     openable = W.props["openable"]
 
     # initial dynamic state
-    place0 = tuple("H" if o == held0 else W.in_rec.get(o) for o in rel)
+    # place = (held?, frozenset of receptacles the object is in)
+    place0 = tuple((o == held0, frozenset(W.in_rec.get(o, ()))) for o in rel)
     attr0 = tuple(attr is not None and o in W.props[attr] for o in targets)
     opened0 = frozenset(W.props["opened"])
     toggled0 = any(l in W.props["istoggled"] for l in lamps)
@@ -141,15 +142,14 @@ def hstar(world: World, goal: GoalSpec, max_depth: int = 60) -> Optional[int]:
         if goal.task == "look_in_light":
             if not (h >= 0 and rel[h] in tset and tog):
                 return False
-            return any(W.in_rec.get(l) is not None and W.rec_loc.get(W.in_rec[l]) == loc for l in lamps)
+            return any(W.rec_loc.get(r) == loc for l in lamps for r in W.in_rec.get(l, ()))
         counts: dict = {}
         for i, o in enumerate(targets):
-            r = place[i]
-            if r is None or r == "H" or r not in goal_recs:
-                continue
             if attr is not None and not at[i]:
                 continue
-            counts[r] = counts.get(r, 0) + 1
+            for r in place[i][1]:
+                if r in goal_recs:
+                    counts[r] = counts.get(r, 0) + 1
         need = 2 if goal.task == "pick_two" else 1
         return any(c >= need for c in counts.values())
 
@@ -174,22 +174,24 @@ def hstar(world: World, goal: GoalSpec, max_depth: int = 60) -> Optional[int]:
         for r in here:
             if r in openable and r not in opened:
                 relevant = (r in goal_recs or holding_other or
-                            any(place[i] == r for i in range(len(rel))))
+                            any(r in place[i][1] for i in range(len(rel))))
                 if relevant:
                     succ.append((loc, h, place, at, opened | {r}, tog))
         accessible = [r for r in here if r not in openable or r in opened]
         # take (goal-type objects only)
         if h < 0:
             for i, o in enumerate(rel):
-                if o in tset and place[i] in accessible and o in W.props["pickupable"]:
-                    p = list(place); p[i] = "H"
-                    succ.append((loc, i, tuple(p), at, opened, tog))
+                if o in tset and o in W.props["pickupable"]:
+                    for r in place[i][1]:
+                        if r in accessible:
+                            p = list(place); p[i] = (True, place[i][1] - {r})
+                            succ.append((loc, i, tuple(p), at, opened, tog))
         else:
             o = rel[h]
             # put the held object into any accessible receptacle that can contain it
             for r in accessible:
                 if (W.rtype.get(r), W.otype.get(o)) in W.cancontain:
-                    p = list(place); p[h] = r
+                    p = list(place); p[h] = (False, place[h][1] | {r})
                     succ.append((loc, -1, tuple(p), at, opened, tog))
             # process
             if attr is not None and o in tset and loc in appl_locs and o in W.props[_ABLE[goal.task]]:
@@ -199,11 +201,8 @@ def hstar(world: World, goal: GoalSpec, max_depth: int = 60) -> Optional[int]:
                     succ.append((loc, h, place, tuple(a), opened, tog))
         # toggle a goal lamp here
         if lamps and not tog:
-            for l in lamps:
-                r = W.in_rec.get(l)
-                if r is not None and W.rec_loc.get(r) == loc:
-                    succ.append((loc, h, place, at, opened, True))
-                    break
+            if any(W.rec_loc.get(r) == loc for l in lamps for r in W.in_rec.get(l, ())):
+                succ.append((loc, h, place, at, opened, True))
         for n in succ:
             if n not in seen:
                 if is_goal(n):

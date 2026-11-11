@@ -1,0 +1,123 @@
+{
+ "n_states": 568,
+ "n_games": 159,
+ "agreement": 0.9806338028169014,
+ "ours_lower_than_fd": 0,
+ "ours_higher_than_fd_or_none": 11,
+ "held_states": 313,
+ "mean_time_ours_s": 0.004693404469691532,
+ "wall_s": 953.0482034683228,
+ "mismatches": [
+  {
+   "game": "/data/user_data/wendywu2/fluxpo_work/alfworld_data/json_2.1.1/train/pick_cool_then_place_in_recep-Pan-None-StoveBurner-20/trial_T20190907_014638_097425/game.tw-pddl",
+   "step": 2,
+   "ours": 4,
+   "fd": 2,
+   "won": false,
+   "t_ours": 0.0019009113311767578,
+   "held": "pan 1"
+  },
+  {
+   "game": "/data/user_data/wendywu2/fluxpo_work/alfworld_data/json_2.1.1/train/pick_clean_then_place_in_recep-Mug-None-CoffeeMachine-13/trial_T20190907_171959_889613/game.tw-pddl",
+   "step": 5,
+   "ours": 6,
+   "fd": 2,
+   "won": false,
+   "t_ours": 0.006742238998413086,
+   "held": null
+  },
+  {
+   "game": "/data/user_data/wendywu2/fluxpo_work/alfworld_data/json_2.1.1/train/pick_heat_then_place_in_recep-Mug-None-CoffeeMachine-16/trial_T20190908_181242_051846/game.tw-pddl",
+   "step": 0,
+   "ours": 6,
+   "fd": 4,
+   "won": false,
+   "t_ours": 0.010746479034423828,
+   "held": null
+  },
+  {
+   "game": "/data/user_data/wendywu2/fluxpo_work/alfworld_data/json_2.1.1/train/pick_cool_then_place_in_recep-Pot-None-StoveBurner-5/trial_T20190906_182110_576616/game.tw-pddl",
+   "step": 0,
+   "ours": 6,
+   "fd": 4,
+   "won": false,
+   "t_ours": 0.005509853363037109,
+   "held": null
+  },
+  {
+   "game": "/data/user_data/wendywu2/fluxpo_work/alfworld_data/json_2.1.1/train/pick_cool_then_place_in_recep-Pot-None-StoveBurner-5/trial_T20190906_182110_576616/game.tw-pddl",
+   "step": 6,
+   "ours": 6,
+   "fd": 4,
+   "won": false,
+   "t_ours": 0.0060694217681884766,
+   "held": null
+  },
+  {
+   "game": "/data/user_data/wendywu2/fluxpo_work/alfworld_data/json_2.1.1/train/pick_cool_then_place_in_recep-Pot-None-StoveBurner-5/trial_T20190906_182110_576616/game.tw-pddl",
+   "step": 9,
+   "ours": 6,
+   "fd": 4,
+   "won": false,
+   "t_ours": 0.0056993961334228516,
+   "held": null
+  },
+  {
+   "game": "/data/user_data/wendywu2/fluxpo_work/alfworld_data/json_2.1.1/train/pick_cool_then_place_in_recep-Pot-None-StoveBurner-5/trial_T20190906_182110_576616/game.tw-pddl",
+   "step": 12,
+   "ours": 4,
+   "fd": 2,
+   "won": false,
+   "t_ours": 0.003243684768676758,
+   "held": "pot 1"
+  },
+  {
+   "game": "/data/user_data/wendywu2/fluxpo_work/alfworld_data/json_2.1.1/train/pick_cool_then_place_in_recep-Mug-None-CoffeeMachine-24/trial_T20190907_190005_461857/game.tw-pddl",
+   "step": 2,
+   "ours": 6,
+   "fd": 4,
+   "won": false,
+   "t_ours": 0.0017516613006591797,
+   "held": null
+  },
+  {
+   "game": "/data/user_data/wendywu2/fluxpo_work/alfworld_data/json_2.1.1/train/pick_cool_then_place_in_recep-Mug-None-CoffeeMachine-24/trial_T20190907_190005_461857/game.tw-pddl",
+   "step": 3,
+   "ours": 5,
+   "fd": 3,
+   "won": false,
+   "t_ours": 0.001539468765258789,
+   "held": null
+  },
+  {
+   "game": "/data/user_data/wendywu2/fluxpo_work/alfworld_data/json_2.1.1/train/pick_two_obj_and_place-TissueBox-None-Drawer-427/trial_T20190909_061021_313805/game.tw-pddl",
+   "step": 24,
+   "ours": null,
+   "fd": 0,
+   "won": false,
+   "t_ours": 0.00703740119934082,
+   "held": "papertowelroll 1"
+  },
+  {
+   "game": "/data/user_data/wendywu2/fluxpo_work/alfworld_data/json_2.1.1/train/pick_cool_then_place_in_recep-Mug-None-CoffeeMachine-18/trial_T20190907_075222_975015/game.tw-pddl",
+   "step": 5,
+   "ours": 2,
+   "fd": 0,
+   "won": true,
+   "t_ours": 0.0007712841033935547,
+   "held": "mug 2"
+  }
+ ],
+ "hstar_hist": {
+  "0": 26,
+  "1": 54,
+  "2": 106,
+  "3": 67,
+  "4": 116,
+  "5": 60,
+  "6": 76,
+  "7": 26,
+  "8": 23,
+  "9": 14
+ }
+}

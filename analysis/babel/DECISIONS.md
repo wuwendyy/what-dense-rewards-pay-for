@@ -67,3 +67,9 @@
 - N5 **学出来/LLM estimator 的 outcome 共线性诊断**：控制轨迹 outcome 后，估计进度与真进度的偏相关；E6 加"同轨迹内/同锚点对比"训练目标作修正，她提出未测的 LOO 与 O→0 作基线。
 
 D5 里的 E8c（LLM checklist）与 E9（成功-失败对比状态价值）降为 N4/N5 下的候选 estimator，不单独作贡献主张。
+
+## D7 · 2026-11-11 · h* 标尺校验与修正；GPU 申请方式
+
+- 第一轮校验（`results/babel/env/hstar_validation.json`，159 个 train game、568 个状态）：快速 BFS 与 Fast Downward 一致 98.06%，11 处不一致全部是"我们更长"。原因：ALFWorld PDDL 允许一个物体同时 `inReceptacle` 多个容器（如锅跨两个灶眼），拿起时只删一条关系，于是"拿着锅冷却"即可满足目标；求解器原先每个物体只记一个容器。已改为集合语义（与环境的 won 判定一致），第二轮校验见 `hstar_validation_v2_seed{0,1}.json`。v1 结果保留作为 bug 记录。
+- GPU：改为 `--gres=gpu:N --constraint=VRAM_48GB|VRAM_80GB`（L40S/L40/A6000/6000Ada/A100-80/H100 任一），因为按单一型号排队等待明显更久（T1）。代价是同一比较内硬件可能不同；每次启动把 GPU 型号写进 `launches.log`，耗时统计按型号分开报。
+- WebShop 数据：Google Drive 拒绝自动下载；改用 HF 镜像 `HongbangYuan/webshop`（同名同集合文件），来源记录在 `results/babel/env/webshop_data.json`。
