@@ -160,6 +160,21 @@ def fx_compute_advantage(data, adv_estimator, *args, **kwargs):
     data.batch["returns"] = adv
     # ---- diagnostics
     diag = batch_diagnostics(groups, outs)
+    cyc_mass, cyc_n, gap = 0.0, 0, []
+    for g, ph, o in zip(groups, phis, outs):
+        for t, r, pt in zip(g, ph, o.progress_term):
+            sh = t.extras["state_hash"]
+            first = {}
+            for k, key in enumerate(sh):          # closed true-state cycles s_i == s_k, i < k
+                if key in first:
+                    cyc_mass += float(np.sum(pt[first[key]:k])); cyc_n += 1
+                first[key] = k
+            h = np.asarray(t.hstar, float)
+            if r.complete and np.all(np.isfinite(h)) and h[0] > 0:
+                est_net = (r.values[-1] - r.values[0]) / max(abs((est.goal_value if est.goal_value is not None else r.values.max()) - r.values[0]), 1e-9)
+                gap.append(est_net - (h[0] - h[-1]) / h[0])
+    diag.update(cycle_mass=cyc_mass, n_cycles=cyc_n,
+                proxy_true_gap=float(np.mean(gap)) if gap else None)
     trajs = [t for g in groups for t in g]
     h0 = [t.hstar for t in trajs]
     rep = []
