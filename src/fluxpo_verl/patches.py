@@ -129,6 +129,12 @@ def fx_compute_advantage(data, adv_estimator, *args, **kwargs):
     import torch
     from couplings import batch_diagnostics
     cfg = _STATE["config"].fx
+    if cfg.coupling == "native":
+        # baseline arms (e.g. GiGPO) use verl-agent's own advantage code unchanged;
+        # we only log the same diagnostics (with C0 as the reference decomposition).
+        data = _STATE["orig_compute_advantage"](data, adv_estimator, *args, **kwargs)
+        _diag_only(data)
+        return data
     if "response_mask" not in data.batch:
         from verl.trainer.ppo.ray_trainer import compute_response_mask
         data.batch["response_mask"] = compute_response_mask(data)
@@ -180,12 +186,29 @@ def fx_compute_advantage(data, adv_estimator, *args, **kwargs):
     return data
 
 
+def _diag_only(data):
+    from couplings import C0, batch_diagnostics
+    groups, _ = rows_to_groups(data)
+    outs = [C0()(g, _STATE["estimator"].phi_group(g)) for g in groups]
+    trajs = [t for g in groups for t in g]
+    d = batch_diagnostics(groups, outs)
+    adv = data.batch["advantages"]; m = data.batch["response_mask"]
+    a = (adv * m).sum(-1) / m.sum(-1).clamp(min=1)
+    d.update(step=_STATE["step"], success=float(np.mean([t.success for t in trajs])),
+             native_zero_adv_rate=float((a.abs() < 1e-9).float().mean().item()),
+             repeated_state_rate=float(np.mean([1 - len(set(t.extras["state_hash"])) / len(t.extras["state_hash"]) for t in trajs])),
+             invalid_rate=float(1 - np.mean([v for t in trajs for v in t.extras["valid"]])),
+             env_reset_s=_STATE.get("env_reset_s"), env_step_s=_STATE.get("env_step_s"))
+    _log(d)
+    _STATE["step"] += 1
+
+
 def _log(d):
     cfg = _STATE["config"].fx
     os.makedirs(cfg.log_dir, exist_ok=True)
     with open(os.path.join(cfg.log_dir, "fx_steps.jsonl"), "a") as f:
         f.write(json.dumps(d, default=lambda x: None) + "\n")
-    print("[fx] " + json.dumps({k: d[k] for k in ("step", "success", "frac_groups", "zero_advantage_rate",
+    print("[fx] " + json.dumps({k: d.get(k) for k in ("step", "success", "frac_groups", "zero_advantage_rate",
                                                      "progress_to_outcome_ratio", "min_success_failure_margin",
                                                      "complete_rate", "adv_time_s")}, default=str), flush=True)
 
@@ -204,7 +227,8 @@ def install(config):
     fx = config.fx
     _STATE["estimator"] = make_estimator(fx.estimator, seed=int(fx.get("seed", 0)))
     ckw = dict(fx.get("coupling_kwargs", {}) or {})
-    _STATE["coupling"] = make_coupling(fx.coupling, **ckw)
+    _STATE["coupling"] = None if fx.coupling == "native" else make_coupling(fx.coupling, **ckw)
+    _STATE["orig_compute_advantage"] = RT.compute_advantage
     RT.compute_advantage = fx_compute_advantage
     # resume: continue game schedule
     orig_load = RT.RayPPOTrainer._load_checkpoint

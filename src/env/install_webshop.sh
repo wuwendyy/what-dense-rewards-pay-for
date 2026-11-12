@@ -38,7 +38,7 @@ cd "$WORK/verl-agent"
 pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
 pip install "https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.4.post1/flash_attn-2.7.4.post1+cu12torch2.6cxx11abiFALSE-cp310-cp310-linux_x86_64.whl" || true
 pip install -e .
-pip install vllm==0.8.2 pytest scipy "numpy<2"
+pip install vllm==0.8.5 pytest scipy "numpy<2"   # 0.8.2 needs xgrammar==0.1.16, no longer installable
 python - <<PY
 import json, os
 d = "$WS/data"

@@ -21,10 +21,11 @@ ray stop --force >/dev/null 2>&1 || true
 TRAIN_N=${TRAIN_N:-16}; GROUP_N=${GROUP_N:-8}; VAL_N=${VAL_N:-64}
 cd $W/verl-agent
 python3 -m examples.data_preprocess.prepare --mode text --local_dir $RUN/data --train_data_size $TRAIN_N --val_data_size $VAL_N >/dev/null
+GIGPO_ARGS=(); [ "${ADV:-grpo}" = "gigpo" ] && GIGPO_ARGS=(algorithm.gamma=0.95 algorithm.gigpo.step_advantage_w=${GIGPO_W:-1.0} algorithm.gigpo.mode=mean_std_norm)
 CKW_ARGS=(); IFS=',' read -ra kv <<< "${CKW:-}"; for x in "${kv[@]}"; do [ -n "$x" ] && CKW_ARGS+=("+fx.coupling_kwargs.$x"); done
 echo "[launch] t_pre_python=$(date +%s)" >> $RUN/launches.log
 python3 -m fluxpo_verl.main \
-  algorithm.adv_estimator=grpo algorithm.use_kl_in_reward=False \
+  algorithm.adv_estimator=${ADV:-grpo} algorithm.use_kl_in_reward=False "${GIGPO_ARGS[@]}" \
   data.train_files=$RUN/data/text/train.parquet data.val_files=$RUN/data/text/test.parquet \
   data.train_batch_size=$TRAIN_N data.val_batch_size=$VAL_N \
   data.max_prompt_length=2048 data.max_response_length=512 data.filter_overlong_prompts=True \
