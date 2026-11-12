@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-11T19:05:40",
+ "generated": "2026-11-11T19:32:11",
  "T1_probes": [
   {
    "job": "11119857",
@@ -125,17 +125,6 @@
  ],
  "T1_run_jobs": [
   {
-   "job": "11120585",
-   "name": "fx_smoke_q15_E1C1_s0",
-   "state": "FAILED",
-   "submit": "2026-11-11T16:50:23",
-   "start": "2026-11-11T16:51:09",
-   "end": "2026-11-11T16:53:45",
-   "node": "babel-s9-16",
-   "tres": "billing=72,cpu=16,gres/gpu:a6000=2,gres/gpu=2,mem=96G,node=1",
-   "wait_min": 0.8
-  },
-  {
    "job": "11120761",
    "name": "fx_t3_q3b_E1C1",
    "state": "PENDING",
@@ -160,10 +149,10 @@
   {
    "job": "11120619",
    "name": "fx_smoke_q15_E1C1_s0",
-   "state": "RUNNING",
+   "state": "COMPLETED",
    "submit": "2026-11-11T17:58:12",
    "start": "2026-11-11T18:25:03",
-   "end": "Unknown",
+   "end": "2026-11-11T19:31:44",
    "node": "babel-u9-28",
    "tres": "billing=72,cpu=16,gres/gpu:a6000=2,gres/gpu=2,mem=96G,node=1",
    "wait_min": 26.9
@@ -171,10 +160,10 @@
   {
    "job": "11121318",
    "name": "fx_s0_collect",
-   "state": "RUNNING",
+   "state": "COMPLETED",
    "submit": "2026-11-11T17:59:04",
    "start": "2026-11-11T18:42:03",
-   "end": "Unknown",
+   "end": "2026-11-11T19:28:47",
    "node": "babel-s9-24",
    "tres": "billing=98,cpu=32,gres/gpu:a6000=1,gres/gpu=1,mem=200G,node=1",
    "wait_min": 43.0
@@ -210,6 +199,38 @@
      "actor/pg_loss": 0.022,
      "actor/kl_loss": 0.013,
      "actor/grad_norm": 0.215
+    },
+    {
+     "step": 5,
+     "timing_s/step": 914.683,
+     "timing_s/gen": 396.626,
+     "timing_s/old_log_prob": 88.753,
+     "timing_s/ref": 86.983,
+     "timing_s/update_actor": 337.695,
+     "timing_s/adv": 0.054,
+     "perf/max_memory_allocated_gb": 46.637,
+     "perf/max_memory_reserved_gb": 64.492,
+     "response_length/mean": 97.437,
+     "episode/success_rate": 0.094,
+     "actor/pg_loss": 0.034,
+     "actor/kl_loss": 0.011,
+     "actor/grad_norm": 0.264
+    },
+    {
+     "step": 6,
+     "timing_s/step": 1359.626,
+     "timing_s/gen": 459.023,
+     "timing_s/old_log_prob": 91.459,
+     "timing_s/ref": 89.407,
+     "timing_s/update_actor": 342.544,
+     "timing_s/adv": 0.061,
+     "perf/max_memory_allocated_gb": 46.637,
+     "perf/max_memory_reserved_gb": 64.492,
+     "response_length/mean": 93.846,
+     "episode/success_rate": 0.023,
+     "actor/pg_loss": 0.01,
+     "actor/kl_loss": 0.016,
+     "actor/grad_norm": 0.127
     }
    ],
    "fx": [
@@ -247,6 +268,13 @@
      "env_step_s": 97.90871953964233,
      "env_reset_s": 17.52155303955078,
      "turns": 50
+    },
+    {
+     "step": 5,
+     "success": 0.0234375,
+     "env_step_s": 158.61518049240112,
+     "env_reset_s": 16.889082431793213,
+     "turns": 50
     }
    ],
    "launches": [
@@ -257,12 +285,13 @@
     "[launch] 2026-11-11T18:25:10-05:00 job=11120619 restart=1 node=babel-u9-28 run=smoke_q15_E1C1_s0",
     "NVIDIA RTX A6000, 49140 MiB",
     "NVIDIA RTX A6000, 49140 MiB",
-    "[launch] t_pre_python=1794439617"
+    "[launch] t_pre_python=1794439617",
+    "[launch] exit rc=0 2026-11-11T19:31:40-05:00"
    ],
    "resumed": [
     "3"
    ],
-   "ckpt_gb": 19.5
+   "ckpt_gb": null
   }
  }
 }
