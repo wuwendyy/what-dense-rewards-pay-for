@@ -30,7 +30,10 @@ def _fx_manager_cls():
 
     class FxAlfWorldEnvironmentManager(AlfWorldEnvironmentManager):
         def reset(self, kwargs):
+            t0 = time.time()
             out, infos = super().reset(kwargs)
+            _STATE["env_reset_s"] = time.time() - t0
+            _STATE["env_step_s"] = 0.0
             self.fx_step = 0
             self.fx_before = [dict(h=i.get("fx_hstar"), s=i.get("fx_state_hash")) for i in infos]
             self.fx_rows = None
@@ -38,7 +41,9 @@ def _fx_manager_cls():
             return out, infos
 
         def step(self, text_actions):
+            t0 = time.time()
             nxt, rewards, dones, infos = super().step(text_actions)
+            _STATE["env_step_s"] = _STATE.get("env_step_s", 0.0) + time.time() - t0
             after = [dict(h=i.get("fx_hstar"), s=i.get("fx_state_hash")) for i in infos]
             n = len(infos)
             self.fx_rows = {
@@ -164,7 +169,9 @@ def fx_compute_advantage(data, adv_estimator, *args, **kwargs):
                 net_hstar_progress=float(np.nanmean([h[0] - h[-1] for h in h0])),
                 backtrack_rate=float(np.nanmean(np.concatenate([np.diff(h) > 0 for h in h0]))),
                 identical_groups=int(sum(len({tuple(t.actions) for t in g}) == 1 for g in groups if len(g) > 1)),
-                adv_time_s=time.time() - t0)
+                adv_time_s=time.time() - t0,
+                env_reset_s=_STATE.get("env_reset_s"), env_step_s=_STATE.get("env_step_s"),
+                turns=int(max(t.T for t in trajs)))
     _log(diag)
     if _STATE["step"] <= 1 and len(groups) > 1:
         assert diag["identical_groups"] < 0.5 * len(groups), \

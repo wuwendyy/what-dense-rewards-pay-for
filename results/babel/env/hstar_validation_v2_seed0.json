@@ -1,0 +1,33 @@
+{
+ "n_states": 568,
+ "n_games": 159,
+ "agreement": 0.9982394366197183,
+ "ours_lower_than_fd": 0,
+ "ours_higher_than_fd_or_none": 1,
+ "held_states": 313,
+ "mean_time_ours_s": 0.00558422820668825,
+ "wall_s": 895.3686928749084,
+ "mismatches": [
+  {
+   "game": "/data/user_data/wendywu2/fluxpo_work/alfworld_data/json_2.1.1/train/pick_two_obj_and_place-TissueBox-None-Drawer-427/trial_T20190909_061021_313805/game.tw-pddl",
+   "step": 24,
+   "ours": null,
+   "fd": 0,
+   "won": false,
+   "t_ours": 0.008391380310058594,
+   "held": "papertowelroll 1"
+  }
+ ],
+ "hstar_hist": {
+  "0": 26,
+  "1": 54,
+  "2": 106,
+  "3": 67,
+  "4": 116,
+  "5": 60,
+  "6": 76,
+  "7": 26,
+  "8": 23,
+  "9": 14
+ }
+}

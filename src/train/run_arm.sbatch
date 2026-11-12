@@ -3,6 +3,7 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --requeue
+#SBATCH --open-mode=append
 #SBATCH --signal=B:USR1@120
 #SBATCH --output=/data/user_data/%u/fluxpo_work/logs/arm_%x_%j.out
 # One job = one arm x seed (no arrays).  Resumable: checkpoints in $RUN/ckpt, trainer.resume_mode=auto.

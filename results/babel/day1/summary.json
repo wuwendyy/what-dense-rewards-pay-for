@@ -1,0 +1,268 @@
+{
+ "generated": "2026-11-11T19:05:40",
+ "T1_probes": [
+  {
+   "job": "11119857",
+   "name": "fx_t1_1xL40S",
+   "state": "COMPLETED",
+   "submit": "2026-11-11T15:41:35",
+   "start": "2026-11-11T15:43:32",
+   "end": "2026-11-11T15:43:33",
+   "node": "babel-q9-32",
+   "tres": "billing=28,cpu=4,gres/gpu:l40s=1,gres/gpu=1,mem=32G,node=1",
+   "wait_min": 1.9
+  },
+  {
+   "job": "11119858",
+   "name": "fx_t1_4xL40S",
+   "state": "COMPLETED",
+   "submit": "2026-11-11T15:41:36",
+   "start": "2026-11-11T16:08:28",
+   "end": "2026-11-11T16:08:29",
+   "node": "babel-o5-32",
+   "tres": "billing=76,cpu=4,gres/gpu:l40s=4,gres/gpu=4,mem=32G,node=1",
+   "wait_min": 26.9
+  },
+  {
+   "job": "11119859",
+   "name": "fx_t1_4xA6000",
+   "state": "COMPLETED",
+   "submit": "2026-11-11T15:41:36",
+   "start": "2026-11-11T16:04:29",
+   "end": "2026-11-11T16:04:31",
+   "node": "babel-t9-32",
+   "tres": "billing=76,cpu=4,gres/gpu:a6000=4,gres/gpu=4,mem=32G,node=1",
+   "wait_min": 22.9
+  },
+  {
+   "job": "11119860",
+   "name": "fx_t1_4xRTXPRO6000",
+   "state": "PENDING",
+   "submit": "2026-11-11T15:41:36",
+   "start": "Unknown",
+   "end": "Unknown",
+   "node": "None assigned",
+   "tres": "",
+   "wait_min": null
+  },
+  {
+   "job": "11119861",
+   "name": "fx_t1_2xRTXPRO6000",
+   "state": "COMPLETED",
+   "submit": "2026-11-11T15:41:36",
+   "start": "2026-11-11T16:43:09",
+   "end": "2026-11-11T16:43:11",
+   "node": "babel-l9-28",
+   "tres": "billing=44,cpu=4,gres/gpu:rtx_pro_6000=2,gres/gpu=2,mem=32G,node=1",
+   "wait_min": 61.5
+  },
+  {
+   "job": "11119862",
+   "name": "fx_t1_4xA100_80",
+   "state": "PENDING",
+   "submit": "2026-11-11T15:41:37",
+   "start": "Unknown",
+   "end": "Unknown",
+   "node": "None assigned",
+   "tres": "",
+   "wait_min": null
+  },
+  {
+   "job": "11119863",
+   "name": "fx_t1_8xA100_80",
+   "state": "PENDING",
+   "submit": "2026-11-11T15:41:37",
+   "start": "Unknown",
+   "end": "Unknown",
+   "node": "None assigned",
+   "tres": "",
+   "wait_min": null
+  },
+  {
+   "job": "11119864",
+   "name": "fx_t1_8xH100",
+   "state": "PENDING",
+   "submit": "2026-11-11T15:41:37",
+   "start": "Unknown",
+   "end": "Unknown",
+   "node": "None assigned",
+   "tres": "",
+   "wait_min": null
+  },
+  {
+   "job": "11119957",
+   "name": "fx_t1_2xL40S",
+   "state": "COMPLETED",
+   "submit": "2026-11-11T15:54:19",
+   "start": "2026-11-11T15:59:29",
+   "end": "2026-11-11T15:59:30",
+   "node": "babel-o5-28",
+   "tres": "billing=44,cpu=4,gres/gpu:l40s=2,gres/gpu=2,mem=32G,node=1",
+   "wait_min": 5.2
+  },
+  {
+   "job": "11119958",
+   "name": "fx_t1_2xA6000",
+   "state": "COMPLETED",
+   "submit": "2026-11-11T15:54:20",
+   "start": "2026-11-11T16:04:29",
+   "end": "2026-11-11T16:04:31",
+   "node": "babel-t9-32",
+   "tres": "billing=44,cpu=4,gres/gpu:a6000=2,gres/gpu=2,mem=32G,node=1",
+   "wait_min": 10.2
+  },
+  {
+   "job": "11119959",
+   "name": "fx_t1_1xRTXPRO6000",
+   "state": "COMPLETED",
+   "submit": "2026-11-11T15:54:20",
+   "start": "2026-11-11T16:06:30",
+   "end": "2026-11-11T16:06:31",
+   "node": "babel-l9-32",
+   "tres": "billing=28,cpu=4,gres/gpu:rtx_pro_6000=1,gres/gpu=1,mem=32G,node=1",
+   "wait_min": 12.2
+  }
+ ],
+ "T1_run_jobs": [
+  {
+   "job": "11120585",
+   "name": "fx_smoke_q15_E1C1_s0",
+   "state": "FAILED",
+   "submit": "2026-11-11T16:50:23",
+   "start": "2026-11-11T16:51:09",
+   "end": "2026-11-11T16:53:45",
+   "node": "babel-s9-16",
+   "tres": "billing=72,cpu=16,gres/gpu:a6000=2,gres/gpu=2,mem=96G,node=1",
+   "wait_min": 0.8
+  },
+  {
+   "job": "11120761",
+   "name": "fx_t3_q3b_E1C1",
+   "state": "PENDING",
+   "submit": "2026-11-11T17:15:50",
+   "start": "Unknown",
+   "end": "Unknown",
+   "node": "None assigned",
+   "tres": "",
+   "wait_min": null
+  },
+  {
+   "job": "11120762",
+   "name": "fx_t3_q3_4b_E1C1",
+   "state": "PENDING",
+   "submit": "2026-11-11T17:15:50",
+   "start": "Unknown",
+   "end": "Unknown",
+   "node": "None assigned",
+   "tres": "",
+   "wait_min": null
+  },
+  {
+   "job": "11120619",
+   "name": "fx_smoke_q15_E1C1_s0",
+   "state": "RUNNING",
+   "submit": "2026-11-11T17:58:12",
+   "start": "2026-11-11T18:25:03",
+   "end": "Unknown",
+   "node": "babel-u9-28",
+   "tres": "billing=72,cpu=16,gres/gpu:a6000=2,gres/gpu=2,mem=96G,node=1",
+   "wait_min": 26.9
+  },
+  {
+   "job": "11121318",
+   "name": "fx_s0_collect",
+   "state": "RUNNING",
+   "submit": "2026-11-11T17:59:04",
+   "start": "2026-11-11T18:42:03",
+   "end": "Unknown",
+   "node": "babel-s9-24",
+   "tres": "billing=98,cpu=32,gres/gpu:a6000=1,gres/gpu=1,mem=200G,node=1",
+   "wait_min": 43.0
+  },
+  {
+   "job": "11121319",
+   "name": "fx_s0_collect",
+   "state": "RUNNING",
+   "submit": "2026-11-11T17:59:04",
+   "start": "2026-11-11T18:56:02",
+   "end": "Unknown",
+   "node": "babel-w5-24",
+   "tres": "billing=98,cpu=32,gres/gpu:l40=1,gres/gpu=1,mem=200G,node=1",
+   "wait_min": 57.0
+  }
+ ],
+ "runs": {
+  "smoke_q15_E1C1_s0": {
+   "run_id": "smoke_q15_E1C1_s0",
+   "steps": [
+    {
+     "step": 4,
+     "timing_s/step": 1260.979,
+     "timing_s/gen": 702.851,
+     "timing_s/old_log_prob": 97.77,
+     "timing_s/ref": 94.123,
+     "timing_s/update_actor": 362.482,
+     "timing_s/adv": 0.054,
+     "perf/max_memory_allocated_gb": 46.206,
+     "perf/max_memory_reserved_gb": 64.492,
+     "response_length/mean": 94.199,
+     "episode/success_rate": 0.094,
+     "actor/pg_loss": 0.022,
+     "actor/kl_loss": 0.013,
+     "actor/grad_norm": 0.215
+    }
+   ],
+   "fx": [
+    {
+     "step": 0,
+     "success": 0.109375,
+     "env_step_s": null,
+     "env_reset_s": null,
+     "turns": null
+    },
+    {
+     "step": 1,
+     "success": 0.0859375,
+     "env_step_s": null,
+     "env_reset_s": null,
+     "turns": null
+    },
+    {
+     "step": 2,
+     "success": 0.09375,
+     "env_step_s": null,
+     "env_reset_s": null,
+     "turns": null
+    },
+    {
+     "step": 3,
+     "success": 0.09375,
+     "env_step_s": 377.2628936767578,
+     "env_reset_s": 30.753958225250244,
+     "turns": 50
+    },
+    {
+     "step": 4,
+     "success": 0.09375,
+     "env_step_s": 97.90871953964233,
+     "env_reset_s": 17.52155303955078,
+     "turns": 50
+    }
+   ],
+   "launches": [
+    "[launch] 2026-11-11T16:54:12-05:00 job=11120619 restart=0 node=babel-s9-16 run=smoke_q15_E1C1_s0",
+    "NVIDIA RTX A6000, 49140 MiB",
+    "NVIDIA RTX A6000, 49140 MiB",
+    "[launch] t_pre_python=1794434059",
+    "[launch] 2026-11-11T18:25:10-05:00 job=11120619 restart=1 node=babel-u9-28 run=smoke_q15_E1C1_s0",
+    "NVIDIA RTX A6000, 49140 MiB",
+    "NVIDIA RTX A6000, 49140 MiB",
+    "[launch] t_pre_python=1794439617"
+   ],
+   "resumed": [
+    "3"
+   ],
+   "ckpt_gb": 19.5
+  }
+ }
+}

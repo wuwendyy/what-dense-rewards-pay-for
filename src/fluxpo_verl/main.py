@@ -26,7 +26,8 @@ def run_ppo(config):
     from omegaconf import OmegaConf
     from verl.trainer.constants_ppo import get_ppo_ray_runtime_env
     if not ray.is_initialized():
-        rt = OmegaConf.to_container(get_ppo_ray_runtime_env())
+        rt = get_ppo_ray_runtime_env()
+        rt = OmegaConf.to_container(rt) if not isinstance(rt, dict) else {k: (dict(v) if isinstance(v, dict) else v) for k, v in rt.items()}
         rt.setdefault("env_vars", {})["PYTHONPATH"] = config.fx.src_path + ":" + os.environ.get("PYTHONPATH", "")
         ray.init(runtime_env=rt, num_cpus=config.ray_init.get("num_cpus", None))
     ray.get(FxTaskRunner.remote().run.remote(config))

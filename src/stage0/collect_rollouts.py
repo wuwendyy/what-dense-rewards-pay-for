@@ -23,34 +23,50 @@ import time
 
 from envs.alfworld_env import AlfworldTextEnv, game_manifest, gamefile
 
-_ENV = None
+_ENVS = {}
 
 
 def _worker_init():
-    global _ENV
-    _ENV = AlfworldTextEnv(compute_hstar=True)
+    global _ENVS
+    _ENVS = {}
 
 
-def _reset(gf):
-    return _ENV.reset(gf)
+def _reset_many(pairs):
+    out = []
+    for i, gf in pairs:
+        if i not in _ENVS:
+            _ENVS[i] = AlfworldTextEnv(compute_hstar=True)
+        out.append((i, _ENVS[i].reset(gf)))
+    return out
 
 
-def _step(cmd):
-    return _ENV.step(cmd)
+def _step_many(pairs):
+    return [(i, _ENVS[i].step(c)) for i, c in pairs]
 
 
 class EnvPool:
-    """One process per environment instance (state lives in the process)."""
+    """P worker processes; env i lives in process i % P (state stays in the process)."""
 
-    def __init__(self, n):
+    def __init__(self, n_envs, n_procs):
         ctx = mp.get_context("spawn")
-        self.procs = [ctx.Pool(1, initializer=_worker_init) for _ in range(n)]
+        self.P = max(1, min(n_envs, n_procs))
+        self.procs = [ctx.Pool(1, initializer=_worker_init) for _ in range(self.P)]
+
+    def _scatter(self, fn, pairs):
+        buckets = [[] for _ in range(self.P)]
+        for i, x in pairs:
+            buckets[i % self.P].append((i, x))
+        futs = [p.apply_async(fn, (b,)) for p, b in zip(self.procs, buckets) if b]
+        out = {}
+        for f in futs:
+            out.update(dict(f.get()))
+        return out
 
     def reset(self, gfs):
-        return [p.apply_async(_reset, (g,)) for p, g in zip(self.procs, gfs)]
+        return self._scatter(_reset_many, list(enumerate(gfs)))
 
     def step(self, idx_cmds):
-        return {i: self.procs[i].apply_async(_step, (c,)) for i, c in idx_cmds}
+        return self._scatter(_step_many, list(idx_cmds))
 
     def close(self):
         for p in self.procs:
@@ -88,11 +104,11 @@ def main():
     # NOTE: no per-request seed -> the G rollouts of a game differ (old seed-1 incident).
     sp = SamplingParams(temperature=a.temperature, top_p=1.0, max_tokens=a.max_tokens)
 
-    pool = EnvPool(min(N, a.env_procs or N))
-    assert len(pool.procs) == N, "one env process per rollout"
+    pool = EnvPool(N, a.env_procs or max(1, len(os.sched_getaffinity(0)) - 2))
     gfs = [gamefile("rl_train", g) for g in games for _ in range(a.group)]
     t0 = time.time()
-    first = [r.get() for r in pool.reset(gfs)]
+    res0 = pool.reset(gfs)
+    first = [res0[i] for i in range(N)]
     mem = SimpleMemory(); mem.reset(N)
     task = [f["obs"][f["obs"].find("Your task is to: ") + 17:].strip() for f in first]
     rec = [dict(group_id=games[i // a.group], traj_id=f"{games[i // a.group]}#{i % a.group}",
@@ -123,14 +139,14 @@ def main():
         texts = [o.outputs[0].text for o in outs]
         ntok = [len(o.outputs[0].token_ids) for o in outs]
         acts, valids = alfworld_projection(list(texts), [cur[i]["admissible"] for i in active])
-        futs = pool.step(list(zip(active, acts)))
+        stepped = pool.step(list(zip(active, acts)))
         all_actions = [None] * N
         for i, act in zip(active, acts):
             all_actions[i] = act
         mem.store({"text_obs": [cur[i]["obs"] for i in range(N)],
                    "action": [all_actions[i] if all_actions[i] is not None else "" for i in range(N)]})
         for j, i in enumerate(active):
-            nxt = futs[i].get()
+            nxt = stepped[i]
             r = rec[i]
             r["actions"].append(acts[j]); r["raw_responses"].append(texts[j]); r["valid"].append(int(valids[j]))
             r["action_tokens"].append(max(1, ntok[j])); r["observations"].append(nxt["obs"])

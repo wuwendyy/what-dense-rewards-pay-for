@@ -15,8 +15,9 @@ export PIP_CACHE_DIR=$WORK/pip_cache HF_HOME=/data/user_data/$USER/hf_home
 WS=$WORK/verl-agent/agent_system/environments/env_package/webshop/webshop
 cd "$WS"
 pip install -r requirements.txt
-pip install "numpy<2" huggingface_hub
-conda install -y -c conda-forge openjdk=11 faiss-cpu mkl || true
+pip install "numpy<2" "spacy>=3.7,<3.8" "thinc>=8.2,<8.3" huggingface_hub
+# faiss/mkl skipped: the conda solve pulled numpy 2 into the env (BM25 search uses Lucene/Java only)
+conda install -y -c conda-forge openjdk=11 "numpy=1.26.4" || true
 mkdir -p data
 python - <<'PY'
 from huggingface_hub import hf_hub_download
