@@ -204,3 +204,17 @@ def test_make_estimator_specs():
     for spec in ["E1", "E2", "E3", "E4", "E4f", "E5", "E5a", "E6", "E7", "E1~shuffle",
                  "E3~chrono", "E1+state0.5", "E1+flip0.9/0.3"]:
         assert make_estimator(spec) is not None
+
+
+def test_error_type_noise_controls_each_type():
+    from estimators import ErrorTypeNoise
+    rng = np.random.default_rng(9)
+    g = [t for i in range(40) for t in random_group(rng, gid=f"g{i}")]
+    e = ErrorTypeNoise(ExactPlanner(), fn=1.0, fpi=0.0, fpb=0.0)
+    for t, r in zip(g, e.phi_group(g)):
+        d = -np.diff(np.asarray(t.hstar)); dn = r.deltas()
+        assert np.all(dn[d > 0] == 0) and np.allclose(dn[d <= 0], d[d <= 0])
+    e = ErrorTypeNoise(ExactPlanner(), fn=0.0, fpi=0.0, fpb=1.0)
+    for t, r in zip(g, e.phi_group(g)):
+        d = -np.diff(np.asarray(t.hstar)); dn = r.deltas()
+        assert np.all(dn[d < 0] == 1.0)

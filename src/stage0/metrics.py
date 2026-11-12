@@ -44,12 +44,12 @@ def per_group_records(groups: Sequence[Sequence[Trajectory]], est: Estimator,
     recs = []
     for g, rs in zip(groups, phis):
         h_list = [np.asarray(t.hstar, float) if t.hstar is not None else np.full(t.T + 1, np.nan) for t in g]
-        dt, de, cyc_v, states_phi, states_h = [], [], [], [], []
+        dt, de, cyc_v, states_phi, states_h, oc = [], [], [], [], [], []
         for t, r, h in zip(g, rs, h_list):
             d_true = h[:-1] - h[1:]
             d_est = r.deltas()
             ok = np.isfinite(d_true) & np.isfinite(d_est)
-            dt.append(d_true[ok]); de.append(d_est[ok])
+            dt.append(d_true[ok]); de.append(d_est[ok]); oc.append(np.full(int(ok.sum()), float(t.success)))
             oks = np.isfinite(h) & np.isfinite(r.values)
             states_phi.append(r.values[oks]); states_h.append(h[oks])
             sh = t.extras.get("state_hash")
@@ -73,6 +73,7 @@ def per_group_records(groups: Sequence[Sequence[Trajectory]], est: Estimator,
                   "all_success" if all(t.success for t in g) else "mixed"),
             d_true=np.concatenate(dt) if dt else np.zeros(0),
             d_est=np.concatenate(de) if de else np.zeros(0),
+            outc=np.concatenate(oc) if oc else np.zeros(0),
             cyc=np.asarray(cyc_v, float),
             states=[(a, b) for a, b in zip(states_phi, states_h) if a.size],
             n_states=sum(t.T + 1 for t in g),
@@ -123,8 +124,17 @@ def summarize(recs: Sequence[dict], delta_scale: float) -> dict:
         p, rc = out["event_precision"], out["event_recall"]
         out["event_f1"] = 2 * p * rc / (p + rc) if p and rc else 0.0
         out["event_backpay"] = float(np.mean(dt[flag] < 0)) if flag.any() else None
+        out["event_inertpay"] = float(np.mean(dt[flag] == 0)) if flag.any() else None
         out["firing_rate"] = float(np.mean(flag))
         out["base_rate"] = float(np.mean(true))
+    oc = np.concatenate([r["outc"] for r in recs])
+    if dt.size > 3 and np.std(de) > 0:
+        # partial correlation of estimated and true progress, controlling for trajectory outcome
+        X = np.c_[np.ones_like(oc), oc]
+        res = lambda y: y - X @ np.linalg.lstsq(X, y, rcond=None)[0]
+        a_, b_ = res(de.astype(float)), res(dt.astype(float))
+        out["partial_corr_given_outcome"] = float(np.corrcoef(a_, b_)[0, 1]) if np.std(a_) > 0 and np.std(b_) > 0 else None
+        out["corr_with_outcome"] = float(np.corrcoef(de, oc)[0, 1]) if np.std(oc) > 0 else None
     rhos = []
     for r in recs:
         phi = np.concatenate([a for a, _ in r["states"]]) if r["states"] else np.zeros(0)
@@ -180,3 +190,26 @@ def bootstrap(recs: Sequence[dict], delta_scale: float, keys: Sequence[str], n_b
                 draws[k].append(s[k])
     return {k: ([float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))] if v else None)
             for k, v in draws.items()}
+
+
+def coupling_fidelity(groups, phis, est, coupling) -> dict:
+    """How the coupled progress term treats true progress (N2).
+
+    neg_on_progress  P(progress term < 0 | dTrue > 0)  ("silence/normalisation makes progress negative")
+    pos_on_backward  P(progress term > 0 | dTrue < 0)
+    sign_agree       P(sign(progress term) == sign(dTrue)) over moving transitions
+    Uses complete trajectories with complete h* only."""
+    neg = pos = n_p = n_b = agree = n_m = 0
+    for g, ph in zip(groups, phis):
+        o = coupling(g, ph, delta_scale=est.delta_scale, goal_value=est.goal_value)
+        for t, r, pt in zip(g, ph, o.progress_term):
+            h = np.asarray(t.hstar, float)
+            if not (r.complete and np.all(np.isfinite(h))):
+                continue
+            dtr = h[:-1] - h[1:]
+            n_p += int(np.sum(dtr > 0)); neg += int(np.sum((dtr > 0) & (pt < -1e-12)))
+            n_b += int(np.sum(dtr < 0)); pos += int(np.sum((dtr < 0) & (pt > 1e-12)))
+            mv = dtr != 0
+            n_m += int(mv.sum()); agree += int(np.sum(_sgn(pt[mv]) == _sgn(dtr[mv])))
+    return {"neg_on_progress": neg / n_p if n_p else None, "pos_on_backward": pos / n_b if n_b else None,
+            "sign_agree": agree / n_m if n_m else None}

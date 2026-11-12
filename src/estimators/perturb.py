@@ -200,3 +200,37 @@ class Placebo(_Wrapper):
                                                        {**r.meta, "placebo": self.kind})
                         for r, d in zip(rs, ds)])
         return out
+
+
+class ErrorTypeNoise(_Wrapper):
+    """Detector-style errors with separately controlled types (DECISIONS D6/N1).
+
+    On the base deltas d (true progress events are d > 0):
+      fn  - each true event is dropped (paid 0) with prob fn          (missed progress)
+      fpi - each inert transition (d == 0) is paid +unit w.p. fpi      (ProGPO-style inert pay)
+      fpb - each backward transition (d < 0) is paid +unit w.p. fpb    (BEACON-described-style)
+    Non-flagged backward moves keep their negative delta.  Path-dependent (re-integrated).
+    """
+    state_based = False
+
+    def __init__(self, base: Estimator, fn: float, fpi: float, fpb: float, seed: int = 0):
+        super().__init__(base)
+        self.fn, self.fpi, self.fpb, self.seed = fn, fpi, fpb, seed
+        self.name = f"{base.name}+err({fn:g}/{fpi:g}/{fpb:g})"
+
+    def phi_group(self, group):
+        out = []
+        unit = self.delta_scale
+        for t, r in zip(group, self.base.phi_group(group)):
+            if not r.complete:
+                out.append(r)
+                continue
+            d = r.deltas()
+            rng = np.random.default_rng(_seed(self.seed, "err", t.group_id, t.traj_id))
+            u = rng.random(len(d))
+            dn = d.copy()
+            dn[(d > 0) & (u < self.fn)] = 0.0
+            dn[(d == 0) & (u < self.fpi)] = unit
+            dn[(d < 0) & (u < self.fpb)] = unit
+            out.append(PhiResult(_integrate(r.values[0], dn), None, {**r.meta, "noise": "errtype"}))
+        return out

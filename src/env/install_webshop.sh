@@ -28,8 +28,8 @@ for f in ["items_shuffle.json", "items_ins_v2.json", "items_shuffle_1000.json",
     shutil.copy(p, f"data/{f}")
     print("got", f, flush=True)
 PY
-python -m spacy download en_core_web_lg
-python -m spacy download en_core_web_sm
+pip install https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.7.1/en_core_web_lg-3.7.1-py3-none-any.whl \
+            https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.7.1/en_core_web_sm-3.7.1-py3-none-any.whl
 cd search_engine
 mkdir -p resources resources_100 resources_1k resources_100k indexes
 python convert_product_file_format.py

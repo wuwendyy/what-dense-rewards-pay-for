@@ -33,8 +33,11 @@ python3 -m fluxpo_verl.main \
   actor_rollout_ref.model.use_remove_padding=True actor_rollout_ref.model.enable_gradient_checkpointing=True \
   actor_rollout_ref.actor.ppo_mini_batch_size=${MINI:-256} actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=${MICRO:-16} \
   actor_rollout_ref.actor.use_kl_loss=True actor_rollout_ref.actor.kl_loss_coef=0.01 actor_rollout_ref.actor.kl_loss_type=low_var_kl \
-  actor_rollout_ref.actor.loss_agg_mode=${AGG:-token-mean} \
-  actor_rollout_ref.actor.fsdp_config.param_offload=False actor_rollout_ref.actor.fsdp_config.optimizer_offload=False \
+  actor_rollout_ref.actor.loss_agg_mode=${AGG:-seq-mean-token-sum-norm} \
+  actor_rollout_ref.actor.use_dynamic_bsz=${DYN:-True} actor_rollout_ref.actor.ppo_max_token_len_per_gpu=${MAXTOK:-24576} \
+  actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=${DYN:-True} actor_rollout_ref.rollout.log_prob_max_token_len_per_gpu=${MAXTOK:-24576} \
+  actor_rollout_ref.ref.log_prob_use_dynamic_bsz=${DYN:-True} actor_rollout_ref.ref.log_prob_max_token_len_per_gpu=${MAXTOK:-24576} \
+  actor_rollout_ref.actor.fsdp_config.param_offload=${PARAM_OFF:-False} actor_rollout_ref.actor.fsdp_config.optimizer_offload=${OPT_OFF:-False} \
   actor_rollout_ref.actor.use_invalid_action_penalty=False \
   actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=${MICRO:-16} actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=${MICRO:-16} \
   actor_rollout_ref.rollout.tensor_model_parallel_size=${TP:-1} actor_rollout_ref.rollout.name=vllm \
