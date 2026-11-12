@@ -1,0 +1,32 @@
+{
+ "env": "fluxpo-wst",
+ "cloned_from": "fluxpo",
+ "python": "3.12.16",
+ "torch": "2.8.0+cu128",
+ "cuda": "12.8",
+ "java": "openjdk version \"11.0.30-internal\" 2026-01-20",
+ "vllm": "0.11.0",
+ "transformers": "4.57.3",
+ "numpy": "2.2.6",
+ "spacy": "3.8.18",
+ "thinc": "8.3.14",
+ "gym": "0.24.0",
+ "pyserini": "0.17.0",
+ "ray": "2.50.0",
+ "flash_attn": "2.8.3",
+ "verl": "0.3.1.dev0",
+ "en_core_web_sm": "3.8.0",
+ "faiss-cpu": "1.16.0",
+ "onnxruntime": "1.31.1",
+ "pyjnius": "1.9.0",
+ "selenium": "4.2.0",
+ "thefuzz": "0.19.0",
+ "rank-bm25": "0.2.2",
+ "skipped": [
+  "nmslib",
+  "lightgbm",
+  "Cython",
+  "en_core_web_lg",
+  "webshop requirements.txt pins (torch 2.6, numpy 1.26, spacy 3.7.2, transformers 4.51, ...)"
+ ]
+}
