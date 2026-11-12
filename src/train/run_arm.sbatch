@@ -17,7 +17,7 @@ python3 -c "import json,os,sys; ks='RUN_ID MODEL EST COUPLING CKW SEED STEPS NGP
 source /data/user_data/$U/miniconda3/etc/profile.d/conda.sh && conda activate ${CONDA_ENV:-fluxpo}
 export ALFWORLD_DATA=$W/alfworld_data HF_HOME=/data/user_data/$U/hf_home PYTHONPATH=$SRC:$PYTHONPATH
 export VLLM_WORKER_MULTIPROC_METHOD=spawn VLLM_USE_V1=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
-export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True RAY_worker_register_timeout_seconds=600 WANDB_MODE=offline RAY_TMPDIR=/tmp/ray_$SLURM_JOB_ID
+export RAY_worker_register_timeout_seconds=600 WANDB_MODE=offline RAY_TMPDIR=/tmp/ray_$SLURM_JOB_ID
 ray stop --force >/dev/null 2>&1 || true
 TRAIN_N=${TRAIN_N:-16}; GROUP_N=${GROUP_N:-8}; VAL_N=${VAL_N:-64}
 cd $W/verl-agent
