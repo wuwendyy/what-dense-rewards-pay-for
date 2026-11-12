@@ -59,4 +59,12 @@ trap 'echo "[launch] USR1 (preempt warning) $(date -Is)" >> $RUN/launches.log; k
 wait $PID; rc=$?
 echo "[launch] exit rc=$rc $(date -Is)" | tee -a $RUN/launches.log
 ray stop --force >/dev/null 2>&1 || true
+if [ "$rc" = "0" ] && [ -f $RUN/ckpt/latest_checkpointed_iteration.txt ]; then
+  LAST=$(cat $RUN/ckpt/latest_checkpointed_iteration.txt)
+  if [ "$LAST" = "$STEPS" ]; then
+    python3 scripts/model_merger.py merge --backend fsdp --local_dir $RUN/ckpt/global_step_$LAST/actor \
+      --target_dir $RUN/final_hf >> $RUN/launches.log 2>&1 && echo "[launch] merged step $LAST -> final_hf" >> $RUN/launches.log \
+      && [ "${KEEP_CKPT:-0}" = "0" ] && rm -rf $RUN/ckpt && echo "[launch] removed resume ckpt" >> $RUN/launches.log
+  fi
+fi
 exit $rc

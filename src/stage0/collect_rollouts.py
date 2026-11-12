@@ -86,6 +86,9 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--env-procs", type=int, default=None)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--split", default="rl_train", choices=["rl_train", "dev", "valid_seen", "valid_unseen"])
+    ap.add_argument("--all-games", action="store_true", help="every game of the split (evaluation)")
+    ap.add_argument("--sealed", action="store_true", help="do not print success; write sha256 only")
     a = ap.parse_args()
 
     from vllm import LLM, SamplingParams
@@ -96,7 +99,14 @@ def main():
 
     man = game_manifest()
     rng = random.Random(a.seed)
-    games = rng.sample(man["rl_train"], a.n_games)
+    if a.split == "valid_unseen":
+        import glob as _g
+        from envs.alfworld_env import ALF
+        pool = sorted(os.path.relpath(os.path.dirname(x), f"{ALF}/json_2.1.1/valid_unseen")
+                      for x in _g.glob(f"{ALF}/json_2.1.1/valid_unseen/*/*/game.tw-pddl"))
+    else:
+        pool = man[a.split]
+    games = sorted(pool) if a.all_games else rng.sample(pool, a.n_games)
     N = len(games) * a.group
     tok = AutoTokenizer.from_pretrained(a.model)
     llm = LLM(a.model, tensor_parallel_size=a.tp, gpu_memory_utilization=0.85, max_model_len=4096,
@@ -105,7 +115,7 @@ def main():
     sp = SamplingParams(temperature=a.temperature, top_p=1.0, max_tokens=a.max_tokens)
 
     pool = EnvPool(N, a.env_procs or max(1, len(os.sched_getaffinity(0)) - 2))
-    gfs = [gamefile("rl_train", g) for g in games for _ in range(a.group)]
+    gfs = [gamefile(a.split, g) for g in games for _ in range(a.group)]
     t0 = time.time()
     res0 = pool.reset(gfs)
     first = [res0[i] for i in range(N)]
@@ -156,8 +166,9 @@ def main():
                 r["success"] = True
             if nxt["done"]:
                 done[i] = True
-        print(f"step {step} active {len(active)} success {sum(r['success'] for r in rec)} "
-              f"t={time.time() - t0:.0f}s", flush=True)
+        print(f"step {step} active {len(active)} "
+              + ("" if a.sealed else f"success {sum(r['success'] for r in rec)} ")
+              + f"t={time.time() - t0:.0f}s", flush=True)
     pool.close()
     # rollout diversity assertion: the G rollouts of a game must not all be identical
     for g in games:
@@ -171,8 +182,13 @@ def main():
         for r in rec:
             f.write(json.dumps(r) + "\n")
     meta = dict(model=a.model, n_games=len(games), group=a.group, temperature=a.temperature,
-                success_rate=sum(r["success"] for r in rec) / N, wall_s=time.time() - t0,
-                identical_groups=n_ident, split="rl_train")
+                wall_s=time.time() - t0, identical_groups=n_ident, split=a.split)
+    if a.sealed:
+        import hashlib
+        meta["sha256"] = hashlib.sha256(open(a.out, "rb").read()).hexdigest()
+        meta["sealed"] = True
+    else:
+        meta["success_rate"] = sum(r["success"] for r in rec) / N
     json.dump(meta, open(a.out + ".meta.json", "w"), indent=1)
     print(json.dumps(meta))
 
