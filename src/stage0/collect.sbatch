@@ -12,4 +12,4 @@ export ALFWORLD_DATA=/data/user_data/$USER/fluxpo_work/alfworld_data HF_HOME=/da
 export VLLM_WORKER_MULTIPROC_METHOD=spawn TOKENIZERS_PARALLELISM=false
 cd /data/user_data/$USER/FluxPO/src
 nvidia-smi --query-gpu=name,memory.total --format=csv
-python -m stage0.collect_rollouts --model "$1" --n-games "$2" --group "$3" --max-steps "$4" --out "$5"
+python -m stage0.collect_rollouts --model "$1" --n-games "$2" --group "$3" --max-steps "$4" --out "$5" "${@:6}"

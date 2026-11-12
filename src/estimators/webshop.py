@@ -81,8 +81,21 @@ def match(title: str, task_t: set[str]) -> float:
     return len(tt & task_t) / len(tt) if tt else 0.0
 
 
+_GROUPS = {"color", "size", "style", "fit type", "flavor", "flavor name", "pattern", "material", "scent", "capacity",
+           "item package quantity", "number of items", "size name", "color name", "style name", "pattern name"}
+
+
 def _wanted(opts: list[str], task_low: str) -> set[str]:
-    return {o for o in opts if len(o) > 0 and re.search(r"(?<![a-z0-9])" + re.escape(o) + r"(?![a-z0-9])", task_low)}
+    """Option values on the page that the instruction names (word-bounded; '-' counts as a word char
+    so 'large' does not match 'x-large'); option-group headers ('color', 'size', ...) are excluded."""
+    out = set()
+    for o in opts:
+        if not o or o in _GROUPS:
+            continue
+        hits = [m for m in re.finditer(r"(?<![a-z0-9-])" + re.escape(o) + r"(?![a-z0-9-])", task_low)]
+        if hits and not all(task_low[m.end():m.end() + 2].lstrip().startswith(":") for m in hits):
+            out.add(o)
+    return out
 
 
 def _click_target(a: str) -> str | None:

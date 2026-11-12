@@ -25,10 +25,11 @@ import numpy as np
 _STATE = {"manager": None, "config": None, "estimator": None, "coupling": None, "step": 0}
 
 
-def _fx_manager_cls():
-    from agent_system.environments.env_manager import AlfWorldEnvironmentManager
+def _fx_manager_cls(kind="alfworld"):
+    from agent_system.environments.env_manager import AlfWorldEnvironmentManager, WebshopEnvironmentManager
+    Base = WebshopEnvironmentManager if kind == "webshop" else AlfWorldEnvironmentManager
 
-    class FxAlfWorldEnvironmentManager(AlfWorldEnvironmentManager):
+    class FxAlfWorldEnvironmentManager(Base):
         def reset(self, kwargs):
             t0 = time.time()
             out, infos = super().reset(kwargs)
@@ -55,6 +56,7 @@ def _fx_manager_cls():
                 "fx_next_obs": np.array(list(nxt["anchor"]), dtype=object),
                 "fx_cmd": np.array([i.get("fx_cmd") for i in infos], dtype=object),
                 "fx_task": np.array(list(self.tasks), dtype=object),
+                "fx_score": np.array([float(i.get("fx_score", np.nan) or 0.0) for i in infos], dtype=np.float64),
             }
             self.fx_before = after
             self.fx_step += 1
@@ -76,6 +78,8 @@ def _wrap_to_list_of_dict(orig):
 
 def _make_envs(config):
     from functools import partial
+    if "webshop" in config.env.env_name.lower():
+        return _make_ws_envs(config)
     from agent_system.environments.env_package.alfworld import alfworld_projection
     from fluxpo_verl.envs import FxAlfworldEnvs
     fx = config.fx
@@ -90,6 +94,24 @@ def _make_envs(config):
     tr_m, va_m = M(tr, proj, config), M(va, proj, config)
     _STATE["train_envs"] = tr
     return tr_m, va_m
+
+
+def _make_ws_envs(config):
+    from functools import partial
+    from agent_system.environments.env_package.webshop import webshop_projection
+    from fluxpo_verl.webshop_envs import FxWebshopEnvs
+    fx = config.fx
+    ws_dir = fx.get("ws_dir", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
+        __import__("agent_system").__file__))), "agent_system/environments/env_package/webshop/webshop"))
+    group_n = config.env.rollout.n if config.env.rollout.n > 0 else 1
+    cpus = config.env.resources_per_worker.get("num_cpus", 0.1)
+    tr = FxWebshopEnvs(fx.src_path, ws_dir, config.env.seed, config.data.train_batch_size, group_n, "train", num_cpus=cpus)
+    va = FxWebshopEnvs(fx.src_path, ws_dir, config.env.seed + 1000, config.data.val_batch_size, 1,
+                       fx.get("val_split", "dev"), num_cpus=cpus, fixed=True)
+    M = _fx_manager_cls("webshop")
+    proj = partial(webshop_projection)
+    _STATE["train_envs"] = tr
+    return M(tr, proj, config), M(va, proj, config)
 
 
 # ------------------------------------------------------------------ advantage
@@ -121,6 +143,8 @@ def rows_to_groups(data):
                         hstar=np.asarray(h, dtype=np.float64), action_tokens=[max(1.0, x) for x in toks],
                         extras={"state_hash": sh, "valid": [bool(nt["is_action_valid"][r]) for r in reps],
                                 "row_keys": [(u, t, s) for s in ss]})
+        if _STATE.get("outcome") == "score" and "fx_score" in nt:
+            tr.extras["outcome"] = float(np.nanmax([nt["fx_score"][r] for r in reps]))
         groups[u].append(tr)
     return list(groups.values()), rows
 
@@ -237,6 +261,7 @@ def install(config):
     from couplings import make_coupling
     from estimators import make_estimator
     _STATE["config"] = config
+    _STATE["outcome"] = config.fx.get("outcome", "won")
     E.make_envs = _make_envs
     RL.to_list_of_dict = _wrap_to_list_of_dict(RL.to_list_of_dict)
     fx = config.fx

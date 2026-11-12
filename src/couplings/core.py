@@ -69,7 +69,9 @@ class CouplingOutput:
 
 # ------------------------------------------------------------------ helpers
 def outcomes(group: Sequence[Trajectory]) -> np.ndarray:
-    return np.array([1.0 if t.success else 0.0 for t in group])
+    """Binary success, or a graded outcome in [0, 1] when extras['outcome'] is set (WebShop score arm)."""
+    return np.array([float(t.extras["outcome"]) if "outcome" in t.extras else (1.0 if t.success else 0.0)
+                     for t in group])
 
 
 def outcome_advantage(group: Sequence[Trajectory], norm: str = "mean") -> np.ndarray:

@@ -13,7 +13,8 @@ U=$USER; W=/data/user_data/$U/fluxpo_work; SRC=/data/user_data/$U/FluxPO/src
 RUN=$W/runs/$RUN_ID; mkdir -p $RUN/ckpt $RUN/fx $RUN/data
 echo "[launch] $(date -Is) job=$SLURM_JOB_ID restart=${SLURM_RESTART_COUNT:-0} node=$(hostname) run=$RUN_ID" | tee -a $RUN/launches.log
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | tee -a $RUN/launches.log
-source /data/user_data/$U/miniconda3/etc/profile.d/conda.sh && conda activate fluxpo
+python3 -c "import json,os,sys; ks='RUN_ID MODEL EST COUPLING CKW SEED STEPS NGPU ADV GIGPO_W MAXTOK DYN GPU_MEM VAL_N TEST_FREQ SAVE_FREQ ENV_NAME CONDA_ENV MAX_STEPS PROMPT_LEN FX_EXTRA'.split(); d={k:os.environ.get(k) for k in ks}; d['git']=sys.argv[1]; d['job']=os.environ.get('SLURM_JOB_ID'); json.dump(d,open(sys.argv[2],'w'),indent=1)" "$(git -C $SRC rev-parse HEAD 2>/dev/null)" $RUN/fx/config.json
+source /data/user_data/$U/miniconda3/etc/profile.d/conda.sh && conda activate ${CONDA_ENV:-fluxpo}
 export ALFWORLD_DATA=$W/alfworld_data HF_HOME=/data/user_data/$U/hf_home PYTHONPATH=$SRC:$PYTHONPATH
 export VLLM_WORKER_MULTIPROC_METHOD=spawn VLLM_USE_V1=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True RAY_worker_register_timeout_seconds=600 WANDB_MODE=offline RAY_TMPDIR=/tmp/ray_$SLURM_JOB_ID
@@ -28,7 +29,7 @@ python3 -m fluxpo_verl.main \
   algorithm.adv_estimator=${ADV:-grpo} algorithm.use_kl_in_reward=False "${GIGPO_ARGS[@]}" \
   data.train_files=$RUN/data/text/train.parquet data.val_files=$RUN/data/text/test.parquet \
   data.train_batch_size=$TRAIN_N data.val_batch_size=$VAL_N \
-  data.max_prompt_length=2048 data.max_response_length=512 data.filter_overlong_prompts=True \
+  data.max_prompt_length=${PROMPT_LEN:-2048} data.max_response_length=512 data.filter_overlong_prompts=True \
   data.truncation=error data.return_raw_chat=True +data.seed=$SEED \
   actor_rollout_ref.model.path=$MODEL actor_rollout_ref.actor.optim.lr=${LR:-1e-6} \
   actor_rollout_ref.model.use_remove_padding=True actor_rollout_ref.model.enable_gradient_checkpointing=True \
@@ -46,7 +47,7 @@ python3 -m fluxpo_verl.main \
   actor_rollout_ref.rollout.enforce_eager=False actor_rollout_ref.rollout.free_cache_engine=False \
   actor_rollout_ref.rollout.val_kwargs.temperature=0.4 actor_rollout_ref.rollout.val_kwargs.do_sample=True \
   actor_rollout_ref.ref.fsdp_config.param_offload=True \
-  env.env_name=alfworld/AlfredTWEnv env.seed=$SEED env.max_steps=${MAX_STEPS:-50} env.rollout.n=$GROUP_N \
+  env.env_name=${ENV_NAME:-alfworld/AlfredTWEnv} env.seed=$SEED env.max_steps=${MAX_STEPS:-50} env.rollout.n=$GROUP_N \
   env.resources_per_worker.num_cpus=${ENV_CPU:-0.1} \
   trainer.critic_warmup=0 trainer.logger=['console'] trainer.project_name=fluxpo trainer.experiment_name=$RUN_ID \
   trainer.n_gpus_per_node=$NGPU trainer.nnodes=1 trainer.val_before_train=${VAL_BEFORE:-False} \
@@ -54,7 +55,7 @@ python3 -m fluxpo_verl.main \
   trainer.save_freq=${SAVE_FREQ:-5} trainer.default_local_dir=$RUN/ckpt trainer.resume_mode=auto \
   trainer.max_actor_ckpt_to_keep=1 trainer.rollout_data_dir=$RUN/rollouts \
   +fx.src_path=$SRC +fx.log_dir=$RUN/fx "+fx.estimator='$EST'" +fx.coupling=$COUPLING +fx.seed=$SEED +fx.val_split=dev \
-  "${CKW_ARGS[@]}" &
+  "${CKW_ARGS[@]}" ${FX_EXTRA:-} &
 PID=$!
 trap 'echo "[launch] USR1 (preempt warning) $(date -Is)" >> $RUN/launches.log; kill -TERM $PID' USR1
 wait $PID; rc=$?
