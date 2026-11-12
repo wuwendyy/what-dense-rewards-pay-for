@@ -81,3 +81,51 @@ D5 里的 E8c（LLM checklist）与 E9（成功-失败对比状态价值）降�
 - coupling：C1（局部加性，唯一对进展不误判符号的）、C2、C8；基线 C5（ProCredit 式）、C6（Tev 式）、native GiGPO，各自在 dev 上调强度。C3 不进训练（混合组 70% 真实进展得负 credit，且 all-fail 组无作用）。
 - 新增 Stage 0 发现（N2 已得到离线证据）：即使用精确 E1，轨迹级/归一化 coupling（C2/C5/C6/C7）把 26–63% 的真实进展步记为负 credit；这把她 GiGPO 的"沉默=负"几何推广到所有 coupling。训练阶段要检验的是：这种误符号是否转化为训练损失。
 - 训练配置：loss_agg_mode=seq-mean-token-sum-norm + dynamic bsz（所有臂相同）。在这种聚合下每个 token 的全局权重恒定，C1 的 token 度量循环零和精确成立；Adam 对损失尺度近似不变，故不改学习率。宿主内存按每 GPU 80 GB 申请（96 GB/2GPU 时 raylet 被 OOM 杀掉，`logs/arm_fx_t3_*_11122008/11`）。
+
+## D9 · 2026-11-11 · Stage 1 首次提交失败与修复（不影响预注册内容）
+
+- 首批 14 个作业（11122181–94）中两个失败，其余在开训前取消并重新提交（11122694–708）。日志移至 `fluxpo_work/logs/superseded/`。
+  1. **显存溢出（OOM）**：在 46 GB 的 L40/L40S 上第一次 actor update 就溢出（`torch.OutOfMemoryError`，试图再分配 6.4 GB）。原因：dynamic bsz 每 GPU 上限 24576 token 时，152k 词表的 fp32 logits 与反传缓冲过大。修复：`ppo/log_prob_max_token_len_per_gpu` 改为 12288，并设 `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`。动态批的 token 上限只改变微批切分，不改变损失或梯度：在 seq-mean-token-sum-norm 下，每个 token 的全局权重保持不变。因此这不是 PREREG 偏离。
+  2. **Hydra 解析失败**：Hydra 不接受未加引号的 `+fx.estimator=E1~shuffle`（`~`、`+`、`/` 都不行）。现在加上引号：`'+fx.estimator=...'`。已验证 `E1~shuffle`、`E1+err.75/0/0`、`E1+flip.95/.25` 均能正确解析。
+- 4B 用 2 GPU、96 GB 宿主内存时 OOM（t3_q3_4b_2gpu，11122012）。4B 若要跑，需要 ≥4 GPU 或 ≥160 GB 宿主内存。它只属于可选确认项，按 PREREG 预算砍序第 1 项处理。
+
+## D10 · 2026-11-11 · Stage 4（WebShop，探索性）设计
+
+**目的**：回答 Wendy 的问题——progress 设计能否用到"更开放"的环境。这里没有 planner，只有环境奖励函数可以作为标尺。
+
+**标尺**：Φ_env(s) = "此刻购买"时 WebShop 奖励函数给出的分数，按页面状态计算：
+- 搜索结果页：取当页商品中的最大值
+- 商品页：按当前商品与已选选项计算
+- 购买后：等于最终分数
+
+Φ_env 读取隐藏的目标属性，所以只用于审计与诊断，与 ALFWorld 中 h* 的角色相同。
+
+**无 planner estimator**（只读指令文本、页面文本和自身动作）：
+- **W3**（阶段规则，E3 的类比）：开始 0 → 结果页 .2 + .2·标题匹配 → 商品页 .5 + .2·标题匹配 + .3·已选中的指令选项比例。它是状态函数。
+- **W2**（证书，E2 的类比）：只在强匹配事件上记分，precision 高、recall 低。
+
+**冒烟数据（8×4）的初步观察**：
+- W3 的偏相关为 .39–.48。
+- 位置 placebo（chrono）在 WebShop 上很强（偏相关 .35；对标尺本身 X~chrono 为 .76）。原因是 WebShop 的进展大多是"搜索 → 点商品"这种时间上单调的步骤。
+- 因此 WebShop 的关键对照是 **chrono placebo**，不是 shuffle。完整审计等 128×8 采样完成后再下结论。
+
+**目标划分**（WebShop session 编号）：
+- train：1500–6909
+- dev：500–627（每次评估用）
+- test：0–499（WebShop 标准测试集，只在训练结束时评一次）
+
+verl-agent 原本在 500+ 上训练；这里把 500–1499 留出来，避免 dev 与 train 重叠。
+
+**结果定义**：沿用 verl-agent 的二值 won（score == 1）。另设一个"分级结果"臂，o = task score ∈ [0,1]（`+fx.outcome=score`），它是稠密终端奖励这一最常见替代方案的基线。
+
+**臂**（1.5B，2 seeds）：
+- C0（二值）
+- C0-graded
+- W3·C1(.25)
+- W3~chrono·C1(.25)
+- W3~shuffle·C1(.25)
+- 若时间允许：native GiGPO
+
+全部标记为**探索性**，不进入 PREREG 的主要比较。
+
+**环境**：训练需要把 web_agent_site 装进训练用的 py3.12 环境，在克隆出的 `fluxpo-wst` 中进行。安装脚本为 `src/env/install_webshop_train.sh`。
