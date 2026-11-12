@@ -16,7 +16,7 @@ nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | tee -a $RUN/lau
 source /data/user_data/$U/miniconda3/etc/profile.d/conda.sh && conda activate fluxpo
 export ALFWORLD_DATA=$W/alfworld_data HF_HOME=/data/user_data/$U/hf_home PYTHONPATH=$SRC:$PYTHONPATH
 export VLLM_WORKER_MULTIPROC_METHOD=spawn VLLM_USE_V1=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
-export RAY_worker_register_timeout_seconds=600 WANDB_MODE=offline RAY_TMPDIR=/tmp/ray_$SLURM_JOB_ID
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True RAY_worker_register_timeout_seconds=600 WANDB_MODE=offline RAY_TMPDIR=/tmp/ray_$SLURM_JOB_ID
 ray stop --force >/dev/null 2>&1 || true
 TRAIN_N=${TRAIN_N:-16}; GROUP_N=${GROUP_N:-8}; VAL_N=${VAL_N:-64}
 cd $W/verl-agent
@@ -35,9 +35,9 @@ python3 -m fluxpo_verl.main \
   actor_rollout_ref.actor.ppo_mini_batch_size=${MINI:-256} actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=${MICRO:-16} \
   actor_rollout_ref.actor.use_kl_loss=True actor_rollout_ref.actor.kl_loss_coef=0.01 actor_rollout_ref.actor.kl_loss_type=low_var_kl \
   actor_rollout_ref.actor.loss_agg_mode=${AGG:-seq-mean-token-sum-norm} \
-  actor_rollout_ref.actor.use_dynamic_bsz=${DYN:-True} actor_rollout_ref.actor.ppo_max_token_len_per_gpu=${MAXTOK:-24576} \
-  actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=${DYN:-True} actor_rollout_ref.rollout.log_prob_max_token_len_per_gpu=${MAXTOK:-24576} \
-  actor_rollout_ref.ref.log_prob_use_dynamic_bsz=${DYN:-True} actor_rollout_ref.ref.log_prob_max_token_len_per_gpu=${MAXTOK:-24576} \
+  actor_rollout_ref.actor.use_dynamic_bsz=${DYN:-True} actor_rollout_ref.actor.ppo_max_token_len_per_gpu=${MAXTOK:-12288} \
+  actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=${DYN:-True} actor_rollout_ref.rollout.log_prob_max_token_len_per_gpu=${MAXTOK:-12288} \
+  actor_rollout_ref.ref.log_prob_use_dynamic_bsz=${DYN:-True} actor_rollout_ref.ref.log_prob_max_token_len_per_gpu=${MAXTOK:-12288} \
   actor_rollout_ref.actor.fsdp_config.param_offload=${PARAM_OFF:-False} actor_rollout_ref.actor.fsdp_config.optimizer_offload=${OPT_OFF:-False} \
   actor_rollout_ref.actor.use_invalid_action_penalty=False \
   actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=${MICRO:-16} actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=${MICRO:-16} \
@@ -53,7 +53,7 @@ python3 -m fluxpo_verl.main \
   trainer.test_freq=${TEST_FREQ:-10} trainer.total_training_steps=$STEPS trainer.total_epochs=1000 \
   trainer.save_freq=${SAVE_FREQ:-5} trainer.default_local_dir=$RUN/ckpt trainer.resume_mode=auto \
   trainer.max_actor_ckpt_to_keep=1 trainer.rollout_data_dir=$RUN/rollouts \
-  +fx.src_path=$SRC +fx.log_dir=$RUN/fx +fx.estimator=$EST +fx.coupling=$COUPLING +fx.seed=$SEED +fx.val_split=dev \
+  +fx.src_path=$SRC +fx.log_dir=$RUN/fx "+fx.estimator='$EST'" +fx.coupling=$COUPLING +fx.seed=$SEED +fx.val_split=dev \
   "${CKW_ARGS[@]}" &
 PID=$!
 trap 'echo "[launch] USR1 (preempt warning) $(date -Is)" >> $RUN/launches.log; kill -TERM $PID' USR1

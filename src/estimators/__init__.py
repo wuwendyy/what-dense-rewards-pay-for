@@ -4,6 +4,7 @@ from .group_based import GroupMonteCarlo, HindsightDistance
 from .learned import FrozenLLMScore, RidgeEnsembleValue, score_trajectories_vllm
 from .perturb import PLACEBOS, ErrorTypeNoise, EventFlip, Placebo, StateNoise
 from .rule_based import ExactPlanner, StageRules, SubgoalCertificate
+from .webshop import WebCertificate, WebStageRules
 
 
 def make_estimator(spec: str, **kw) -> Estimator:
@@ -34,6 +35,8 @@ def make_estimator(spec: str, **kw) -> Estimator:
         "E5a": lambda: GroupMonteCarlo(anchor="abstract"),
         "E6": lambda: RidgeEnsembleValue(seed=kw.get("seed", 0)),
         "E7": lambda: FrozenLLMScore(),
+        "W2": lambda: WebCertificate(),
+        "W3": lambda: WebStageRules(),
     }
     if spec not in table:
         raise KeyError(f"unknown estimator {spec!r}")
@@ -43,5 +46,5 @@ def make_estimator(spec: str, **kw) -> Estimator:
 __all__ = [
     "Estimator", "ExactPlanner", "SubgoalCertificate", "StageRules", "HindsightDistance",
     "GroupMonteCarlo", "RidgeEnsembleValue", "FrozenLLMScore", "score_trajectories_vllm",
-    "StateNoise", "EventFlip", "ErrorTypeNoise", "Placebo", "PLACEBOS", "make_estimator", "group_by", "nan_result",
+    "WebStageRules", "WebCertificate", "StateNoise", "EventFlip", "ErrorTypeNoise", "Placebo", "PLACEBOS", "make_estimator", "group_by", "nan_result",
 ]
