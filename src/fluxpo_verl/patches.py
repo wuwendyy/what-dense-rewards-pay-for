@@ -101,8 +101,9 @@ def _make_ws_envs(config):
     from agent_system.environments.env_package.webshop import webshop_projection
     from fluxpo_verl.webshop_envs import FxWebshopEnvs
     fx = config.fx
-    ws_dir = fx.get("ws_dir", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
-        __import__("agent_system").__file__))), "agent_system/environments/env_package/webshop/webshop"))
+    import agent_system
+    ws_dir = fx.get("ws_dir", os.path.join(list(agent_system.__path__)[0],
+                                           "environments/env_package/webshop/webshop"))
     group_n = config.env.rollout.n if config.env.rollout.n > 0 else 1
     cpus = config.env.resources_per_worker.get("num_cpus", 0.1)
     tr = FxWebshopEnvs(fx.src_path, ws_dir, config.env.seed, config.data.train_batch_size, group_n, "train", num_cpus=cpus)
