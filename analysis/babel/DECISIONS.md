@@ -73,3 +73,11 @@ D5 里的 E8c（LLM checklist）与 E9（成功-失败对比状态价值）降�
 - 第一轮校验（`results/babel/env/hstar_validation.json`，159 个 train game、568 个状态）：快速 BFS 与 Fast Downward 一致 98.06%，11 处不一致全部是"我们更长"。原因：ALFWorld PDDL 允许一个物体同时 `inReceptacle` 多个容器（如锅跨两个灶眼），拿起时只删一条关系，于是"拿着锅冷却"即可满足目标；求解器原先每个物体只记一个容器。已改为集合语义（与环境的 won 判定一致），第二轮校验见 `hstar_validation_v2_seed{0,1}.json`。v1 结果保留作为 bug 记录。
 - GPU：改为 `--gres=gpu:N --constraint=VRAM_48GB|VRAM_80GB`（L40S/L40/A6000/6000Ada/A100-80/H100 任一），因为按单一型号排队等待明显更久（T1）。代价是同一比较内硬件可能不同；每次启动把 GPU 型号写进 `launches.log`，耗时统计按型号分开报。
 - WebShop 数据：Google Drive 拒绝自动下载；改用 HF 镜像 `HongbangYuan/webshop`（同名同集合文件），来源记录在 `results/babel/env/webshop_data.json`。
+
+## D8 · 2026-11-11 · Stage 0 结论与进入训练的集合（证据：`analysis/babel/STAGE0_REPORT.md`, `results/babel/stage0/*.json`）
+
+- 进入训练：**E3**（主无 planner estimator；偏相关 .56 [.50,.60]，all-fail 排序 τ .75）、**E2**（高 precision/低 recall 对照，服务 N1）、E1 仅作参照上界与噪声源。
+- 不进入训练：E4/E5（all-fail 组零信号）、E6/E7（偏相关 ≤ .18，C1 符号一致率 .34/.37 低于 shuffle placebo 的 .78——基本是 outcome 的影子）。它们的"质量 → 收益"位置由 Stage 3 的受控噪声剂量覆盖，不再单独花训练预算。
+- coupling：C1（局部加性，唯一对进展不误判符号的）、C2、C8；基线 C5（ProCredit 式）、C6（Tev 式）、native GiGPO，各自在 dev 上调强度。C3 不进训练（混合组 70% 真实进展得负 credit，且 all-fail 组无作用）。
+- 新增 Stage 0 发现（N2 已得到离线证据）：即使用精确 E1，轨迹级/归一化 coupling（C2/C5/C6/C7）把 26–63% 的真实进展步记为负 credit；这把她 GiGPO 的"沉默=负"几何推广到所有 coupling。训练阶段要检验的是：这种误符号是否转化为训练损失。
+- 训练配置：loss_agg_mode=seq-mean-token-sum-norm + dynamic bsz（所有臂相同）。在这种聚合下每个 token 的全局权重恒定，C1 的 token 度量循环零和精确成立；Adam 对损失尺度近似不变，故不改学习率。宿主内存按每 GPU 80 GB 申请（96 GB/2GPU 时 raylet 被 OOM 杀掉，`logs/arm_fx_t3_*_11122008/11`）。

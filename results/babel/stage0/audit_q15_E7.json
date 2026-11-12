@@ -1,0 +1,80 @@
+{
+ "rollouts": "/data/user_data/wendywu2/fluxpo_work/stage0/rollouts_q15_llm3b.jsonl",
+ "n_groups": 128,
+ "n_traj": 1024,
+ "success_rate": 0.0625,
+ "hstar_coverage": 0.9959249561982007,
+ "group_kinds": {
+  "all_fail": 92,
+  "mixed": 36,
+  "all_success": 0
+ },
+ "estimators": {
+  "E7": {
+   "coverage_state": 1.0,
+   "complete_traj_rate": 1.0,
+   "n_transitions": 49566,
+   "sign_agreement": 0.3751765323003672,
+   "sign_agreement_moving": 0.6828257056290863,
+   "spearman_delta": 0.1865444094719881,
+   "event_precision": 0.13662951109149102,
+   "event_recall": 0.6994350282485876,
+   "event_f1": 0.22860308374111352,
+   "event_backpay": 0.04591104734576758,
+   "event_inertpay": 0.8174594415627414,
+   "firing_rate": 0.36561352540047615,
+   "base_rate": 0.07141992494855344,
+   "partial_corr_given_outcome": 0.1799711459972304,
+   "corr_with_outcome": 0.012376471652127255,
+   "spearman_state_within": 0.4295618011162711,
+   "n_cycles": 40083,
+   "cycle_violation_mean": 0.40097224382493135,
+   "cycle_violation_rate": 0.8301274854676546,
+   "calibration_mae": 0.04603285622698927,
+   "n_allfail_groups": 92,
+   "allfail_signal_rate": 1.0,
+   "allfail_rank_tau": 0.3646530318813165,
+   "coupled_sign_C1": 0.3720859579122192,
+   "ci95": {
+    "sign_agreement": [
+     0.36220433458180407,
+     0.38815959409500495
+    ],
+    "sign_agreement_moving": [
+     0.6566785819893558,
+     0.7161852688001606
+    ],
+    "spearman_delta": [
+     0.15740781668704482,
+     0.21536468876662146
+    ],
+    "event_precision": [
+     0.12003229910285936,
+     0.15279846001915323
+    ],
+    "event_recall": [
+     0.6736840913895231,
+     0.7279366510527425
+    ],
+    "event_f1": [
+     0.20574058672426554,
+     0.2516925358721833
+    ],
+    "allfail_rank_tau": [
+     0.28974545692771336,
+     0.42657939536961326
+    ],
+    "coupled_sign_C1": [
+     0.35873545605811263,
+     0.3856176759804469
+    ],
+    "partial_corr_given_outcome": [
+     0.12688805684176216,
+     0.2381897506834856
+    ]
+   },
+   "state_based": true,
+   "seconds": 10.0
+  }
+ }
+}
