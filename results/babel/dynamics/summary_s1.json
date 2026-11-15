@@ -1,0 +1,2281 @@
+{
+ "prefix": "s1_",
+ "runs": {
+  "s1_01_C0": {
+   "v:episode/success_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:val/success_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/entropy_loss": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/ppo_kl": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/kl_loss": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/pg_clipfrac": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/grad_norm": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:response_length/mean": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:response_length/clip_ratio": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:episode/length/mean": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:frac_groups/all_fail": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:frac_groups/mixed": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:zero_advantage_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:progress_to_outcome_ratio": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:min_success_failure_margin": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:cycle_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:proxy_true_gap": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:repeated_state_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:invalid_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:backtrack_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_neg_on_progress": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_pos_on_backward": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_positive_credit_share": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:noop_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:state_group_return_tied": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_cycle_progress_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_think_words": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_action_format_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_distinct_action_ratio": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "_meta": {
+    "n_steps": 0,
+    "last_step": 0,
+    "sources": {
+     "console": 0,
+     "fx_steps": 0,
+     "traj": 0,
+     "gen": 0,
+     "val": 0
+    },
+    "dev": []
+   }
+  },
+  "s1_02_E1C1": {
+   "v:episode/success_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:val/success_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/entropy_loss": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/ppo_kl": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/kl_loss": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/pg_clipfrac": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/grad_norm": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:response_length/mean": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:response_length/clip_ratio": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:episode/length/mean": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:frac_groups/all_fail": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:frac_groups/mixed": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:zero_advantage_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:progress_to_outcome_ratio": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:min_success_failure_margin": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:cycle_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:proxy_true_gap": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:repeated_state_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:invalid_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:backtrack_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_neg_on_progress": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_pos_on_backward": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_positive_credit_share": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:noop_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:state_group_return_tied": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_cycle_progress_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_think_words": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_action_format_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_distinct_action_ratio": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "_meta": {
+    "n_steps": 0,
+    "last_step": 0,
+    "sources": {
+     "console": 0,
+     "fx_steps": 0,
+     "traj": 0,
+     "gen": 0,
+     "val": 0
+    },
+    "dev": []
+   }
+  },
+  "s1_03_E1shufC1": {
+   "v:episode/success_rate": {
+    "early": 0.08133333333333333,
+    "late": 0.0857,
+    "slope": 1.818181818181476e-05
+   },
+   "v:val/success_rate": {
+    "early": null,
+    "late": 0.078,
+    "slope": null
+   },
+   "v:actor/entropy_loss": {
+    "early": 1152.1603333333335,
+    "late": 1190.4690999999998,
+    "slope": 31.81031818181818
+   },
+   "v:actor/ppo_kl": {
+    "early": 0.001,
+    "late": 0.0010000000000000002,
+    "slope": 3.69854860735299e-20
+   },
+   "v:actor/kl_loss": {
+    "early": 0.029333333333333336,
+    "late": 0.0375,
+    "slope": 0.005509090909090908
+   },
+   "v:actor/pg_clipfrac": {
+    "early": 0.002,
+    "late": 0.0021,
+    "slope": 9.090909090909093e-05
+   },
+   "v:actor/grad_norm": {
+    "early": 0.7508888888888889,
+    "late": 0.757,
+    "slope": -0.0033181818181818186
+   },
+   "v:response_length/mean": {
+    "early": 99.26299999999999,
+    "late": 99.19019999999999,
+    "slope": 0.2829545454545461
+   },
+   "v:response_length/clip_ratio": {
+    "early": 0.0015555555555555557,
+    "late": 0.0017000000000000001,
+    "slope": 3.636363636363637e-05
+   },
+   "v:episode/length/mean": {
+    "early": 48.13455555555556,
+    "late": 48.0843,
+    "slope": -0.01770909090909202
+   },
+   "fx:frac_groups/all_fail": {
+    "early": 0.6944444444444444,
+    "late": 0.68125,
+    "slope": -0.004545454545454565
+   },
+   "fx:frac_groups/mixed": {
+    "early": 0.2916666666666667,
+    "late": 0.30625,
+    "slope": 0.0062499999999999995
+   },
+   "fx:zero_advantage_rate": {
+    "early": 0.6428953921247466,
+    "late": 0.6295011397363013,
+    "slope": -0.008094633064415713
+   },
+   "fx:progress_to_outcome_ratio": {
+    "early": 907.4855004786333,
+    "late": 816.741484799428,
+    "slope": 74.23686344668815
+   },
+   "fx:min_success_failure_margin": {
+    "early": 0.6859122151100197,
+    "late": 0.6723886315803629,
+    "slope": 0.0010921082877704419
+   },
+   "fx:cycle_mass": {
+    "early": 9.019662625954547,
+    "late": 8.61757107376764,
+    "slope": -0.06594871379646954
+   },
+   "fx:proxy_true_gap": {
+    "early": 9.667706510911864e-19,
+    "late": 2.2828523848175796e-18,
+    "slope": 6.89473730633691e-19
+   },
+   "fx:repeated_state_rate": {
+    "early": 0.7820370580385154,
+    "late": 0.7756813791772659,
+    "slope": -0.003148164279644234
+   },
+   "fx:invalid_rate": {
+    "early": 0.2087505778222302,
+    "late": 0.21850492408471606,
+    "slope": 0.00627525698650875
+   },
+   "fx:backtrack_rate": {
+    "early": 0.05813790411512122,
+    "late": 0.05886907468080231,
+    "slope": 0.0014809579456746692
+   },
+   "tr:vivo_neg_on_progress": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_pos_on_backward": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_positive_credit_share": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:noop_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:state_group_return_tied": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_cycle_progress_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_think_words": {
+    "early": 49.11620143050865,
+    "late": 48.651530917807094,
+    "slope": -0.2287304315194636
+   },
+   "gen:gen_action_format_rate": {
+    "early": 0.7556256197181256,
+    "late": 0.7573957646216768,
+    "slope": 0.0020640999817137995
+   },
+   "gen:gen_distinct_action_ratio": {
+    "early": 0.15130041881392184,
+    "late": 0.1566351899460833,
+    "slope": 0.0026219339119340416
+   },
+   "_meta": {
+    "n_steps": 11,
+    "last_step": 11,
+    "sources": {
+     "console": 11,
+     "fx_steps": 11,
+     "traj": 0,
+     "gen": 11,
+     "val": 0
+    },
+    "dev": [
+     [
+      10,
+      0.078
+     ]
+    ]
+   }
+  },
+  "s1_04_E3C1": {
+   "v:episode/success_rate": {
+    "early": 0.0895,
+    "late": 0.0895,
+    "slope": null
+   },
+   "v:val/success_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/entropy_loss": {
+    "early": 1006.8969999999999,
+    "late": 1006.8969999999999,
+    "slope": null
+   },
+   "v:actor/ppo_kl": {
+    "early": 0.001,
+    "late": 0.001,
+    "slope": null
+   },
+   "v:actor/kl_loss": {
+    "early": 0.009000000000000001,
+    "late": 0.009000000000000001,
+    "slope": null
+   },
+   "v:actor/pg_clipfrac": {
+    "early": 0.0025,
+    "late": 0.0025,
+    "slope": null
+   },
+   "v:actor/grad_norm": {
+    "early": 0.853,
+    "late": 0.853,
+    "slope": null
+   },
+   "v:response_length/mean": {
+    "early": 96.399,
+    "late": 96.399,
+    "slope": null
+   },
+   "v:response_length/clip_ratio": {
+    "early": 0.002,
+    "late": 0.002,
+    "slope": null
+   },
+   "v:episode/length/mean": {
+    "early": 48.004000000000005,
+    "late": 48.004000000000005,
+    "slope": null
+   },
+   "fx:frac_groups/all_fail": {
+    "early": 0.6875,
+    "late": 0.6875,
+    "slope": null
+   },
+   "fx:frac_groups/mixed": {
+    "early": 0.3125,
+    "late": 0.3125,
+    "slope": null
+   },
+   "fx:zero_advantage_rate": {
+    "early": 0.6619757911405146,
+    "late": 0.6619757911405146,
+    "slope": null
+   },
+   "fx:progress_to_outcome_ratio": {
+    "early": 0.05130208997387569,
+    "late": 0.05130208997387569,
+    "slope": null
+   },
+   "fx:min_success_failure_margin": {
+    "early": 0.703066724941725,
+    "late": 0.703066724941725,
+    "slope": null
+   },
+   "fx:cycle_mass": {
+    "early": -2.1615121095615786,
+    "late": -2.1615121095615786,
+    "slope": null
+   },
+   "fx:proxy_true_gap": {
+    "early": 0.04458705357142857,
+    "late": 0.04458705357142857,
+    "slope": null
+   },
+   "fx:repeated_state_rate": {
+    "early": 0.8146461654138113,
+    "late": 0.8146461654138113,
+    "slope": null
+   },
+   "fx:invalid_rate": {
+    "early": 0.19502382331714319,
+    "late": 0.19502382331714319,
+    "slope": null
+   },
+   "fx:backtrack_rate": {
+    "early": 0.051043676575850024,
+    "late": 0.051043676575850024,
+    "slope": null
+   },
+   "tr:vivo_neg_on_progress": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_pos_on_backward": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_positive_credit_share": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:noop_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:state_group_return_tied": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_cycle_progress_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_think_words": {
+    "early": 48.52739898734348,
+    "late": 48.52739898734348,
+    "slope": null
+   },
+   "gen:gen_action_format_rate": {
+    "early": 0.750827716833981,
+    "late": 0.750827716833981,
+    "slope": null
+   },
+   "gen:gen_distinct_action_ratio": {
+    "early": 0.13599568437123594,
+    "late": 0.13599568437123594,
+    "slope": null
+   },
+   "_meta": {
+    "n_steps": 2,
+    "last_step": 2,
+    "sources": {
+     "console": 2,
+     "fx_steps": 2,
+     "traj": 0,
+     "gen": 2,
+     "val": 0
+    },
+    "dev": []
+   }
+  },
+  "s1_05_E3shufC1": {
+   "v:episode/success_rate": {
+    "early": 0.08588888888888888,
+    "late": 0.10389999999999999,
+    "slope": 0.00023515016685205948
+   },
+   "v:val/success_rate": {
+    "early": null,
+    "late": 0.164,
+    "slope": null
+   },
+   "v:actor/entropy_loss": {
+    "early": 1168.2736666666667,
+    "late": 1631.7257999999997,
+    "slope": 23.200562625139053
+   },
+   "v:actor/ppo_kl": {
+    "early": 0.0011111111111111113,
+    "late": 0.0012000000000000001,
+    "slope": 4.2269187986651885e-06
+   },
+   "v:actor/kl_loss": {
+    "early": 0.04200000000000001,
+    "late": 0.1486,
+    "slope": 0.005031368186874306
+   },
+   "v:actor/pg_clipfrac": {
+    "early": 0.001888888888888889,
+    "late": 0.0021,
+    "slope": 4.004449388209167e-06
+   },
+   "v:actor/grad_norm": {
+    "early": 0.8351111111111111,
+    "late": 0.7034,
+    "slope": -0.00732413793103447
+   },
+   "v:response_length/mean": {
+    "early": 96.34144444444445,
+    "late": 112.06790000000001,
+    "slope": 0.7722620689655185
+   },
+   "v:response_length/clip_ratio": {
+    "early": 0.002111111111111111,
+    "late": 0.005599999999999999,
+    "slope": 0.00017463848720800893
+   },
+   "v:episode/length/mean": {
+    "early": 48.02433333333333,
+    "late": 47.489000000000004,
+    "slope": -0.009577308120132765
+   },
+   "fx:frac_groups/all_fail": {
+    "early": 0.6527777777777778,
+    "late": 0.68125,
+    "slope": 0.0021273637374861066
+   },
+   "fx:frac_groups/mixed": {
+    "early": 0.3472222222222222,
+    "late": 0.3,
+    "slope": -0.0028642936596217946
+   },
+   "fx:zero_advantage_rate": {
+    "early": 0.6274683178723005,
+    "late": 0.6688118681987045,
+    "slope": 0.0023433185509286955
+   },
+   "fx:progress_to_outcome_ratio": {
+    "early": 0.04177684913418477,
+    "late": 0.0350579620313172,
+    "slope": -0.0002156196228909714
+   },
+   "fx:min_success_failure_margin": {
+    "early": 0.7589264708398891,
+    "late": 0.8286127793253808,
+    "slope": 0.0035565706034659424
+   },
+   "fx:cycle_mass": {
+    "early": 4.610143828622652,
+    "late": 3.145626839065273,
+    "slope": -0.07956673636033083
+   },
+   "fx:proxy_true_gap": {
+    "early": 0.03547159144169479,
+    "late": 0.04884835440491814,
+    "slope": 0.0010423333003816483
+   },
+   "fx:repeated_state_rate": {
+    "early": 0.7789760520064108,
+    "late": 0.7797677068831008,
+    "slope": 0.0003527307944633999
+   },
+   "fx:invalid_rate": {
+    "early": 0.21547883595183012,
+    "late": 0.20194581328216038,
+    "slope": -0.0005477093818776408
+   },
+   "fx:backtrack_rate": {
+    "early": 0.05423068126638838,
+    "late": 0.05777990646403077,
+    "slope": 0.00015525009586781453
+   },
+   "tr:vivo_neg_on_progress": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_pos_on_backward": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_positive_credit_share": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:noop_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:state_group_return_tied": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_cycle_progress_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_think_words": {
+    "early": 46.880555955590296,
+    "late": 54.87205287418527,
+    "slope": 0.3826915853679431
+   },
+   "gen:gen_action_format_rate": {
+    "early": 0.7046965356988809,
+    "late": 0.7654303295158994,
+    "slope": 0.0028669405100931237
+   },
+   "gen:gen_distinct_action_ratio": {
+    "early": 0.16425234852483728,
+    "late": 0.1854824052427438,
+    "slope": 0.001212104739147519
+   },
+   "_meta": {
+    "n_steps": 30,
+    "last_step": 30,
+    "sources": {
+     "console": 30,
+     "fx_steps": 30,
+     "traj": 0,
+     "gen": 30,
+     "val": 0
+    },
+    "dev": [
+     [
+      10,
+      0.141
+     ],
+     [
+      20,
+      0.148
+     ],
+     [
+      30,
+      0.164
+     ]
+    ]
+   }
+  },
+  "s1_06_E3C2": {
+   "v:episode/success_rate": {
+    "early": 0.09633333333333333,
+    "late": 0.0984,
+    "slope": 0.0007515151515151545
+   },
+   "v:val/success_rate": {
+    "early": null,
+    "late": 0.148,
+    "slope": null
+   },
+   "v:actor/entropy_loss": {
+    "early": 1003.8723333333334,
+    "late": 1011.6896,
+    "slope": 15.380145454545486
+   },
+   "v:actor/ppo_kl": {
+    "early": 0.0007777777777777778,
+    "late": 0.0008,
+    "slope": 8.484848484848478e-05
+   },
+   "v:actor/kl_loss": {
+    "early": 0.025444444444444443,
+    "late": 0.029099999999999997,
+    "slope": 0.005460606060606059
+   },
+   "v:actor/pg_clipfrac": {
+    "early": 0.0034444444444444444,
+    "late": 0.0035000000000000005,
+    "slope": 0.00018787878787878792
+   },
+   "v:actor/grad_norm": {
+    "early": 1.001111111111111,
+    "late": 1.0050000000000001,
+    "slope": -0.00900606060606056
+   },
+   "v:response_length/mean": {
+    "early": 92.85822222222221,
+    "late": 93.12379999999999,
+    "slope": 0.007818181818183691
+   },
+   "v:response_length/clip_ratio": {
+    "early": 0.0008888888888888889,
+    "late": 0.0009000000000000001,
+    "slope": 1.8181818181818202e-05
+   },
+   "v:episode/length/mean": {
+    "early": 47.62411111111111,
+    "late": 47.5961,
+    "slope": -0.02983636363636231
+   },
+   "fx:frac_groups/all_fail": {
+    "early": 0.6875,
+    "late": 0.675,
+    "slope": -0.011363636363636354
+   },
+   "fx:frac_groups/mixed": {
+    "early": 0.3055555555555556,
+    "late": 0.31875,
+    "slope": 0.011742424242424256
+   },
+   "fx:zero_advantage_rate": {
+    "early": 0.30751874930079914,
+    "late": 0.31059525720900305,
+    "slope": -0.0017123050682474954
+   },
+   "fx:progress_to_outcome_ratio": {
+    "early": 0.6773979549503295,
+    "late": 0.6622174144755675,
+    "slope": -0.001219330392193224
+   },
+   "fx:min_success_failure_margin": {
+    "early": 0.75,
+    "late": 0.75,
+    "slope": -1.3407950685668991e-17
+   },
+   "fx:cycle_mass": {
+    "early": -8.888095238095318,
+    "late": -11.55392857142866,
+    "slope": -3.7563780663781716
+   },
+   "fx:proxy_true_gap": {
+    "early": 0.04630203830857947,
+    "late": 0.044917742215816764,
+    "slope": -0.0005148964274825518
+   },
+   "fx:repeated_state_rate": {
+    "early": 0.7804861802995983,
+    "late": 0.7770135676823879,
+    "slope": -0.0061104418799621685
+   },
+   "fx:invalid_rate": {
+    "early": 0.13582549831022164,
+    "late": 0.13354657884223578,
+    "slope": -0.0035530002662173136
+   },
+   "fx:backtrack_rate": {
+    "early": 0.05717461294125407,
+    "late": 0.05678718465042899,
+    "slope": 0.001324565378443421
+   },
+   "tr:vivo_neg_on_progress": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_pos_on_backward": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_positive_credit_share": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:noop_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:state_group_return_tied": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_cycle_progress_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_think_words": {
+    "early": 49.31529771701938,
+    "late": 49.59297847163323,
+    "slope": 0.11341212946685902
+   },
+   "gen:gen_action_format_rate": {
+    "early": 0.7586304164081512,
+    "late": 0.7653660589778625,
+    "slope": -0.002044313300392163
+   },
+   "gen:gen_distinct_action_ratio": {
+    "early": 0.146751911305922,
+    "late": 0.14633398819603866,
+    "slope": 0.0016379721379304111
+   },
+   "_meta": {
+    "n_steps": 10,
+    "last_step": 10,
+    "sources": {
+     "console": 10,
+     "fx_steps": 10,
+     "traj": 0,
+     "gen": 10,
+     "val": 0
+    },
+    "dev": [
+     [
+      10,
+      0.148
+     ]
+    ]
+   }
+  },
+  "s1_07_E3C8": {
+   "v:episode/success_rate": {
+    "early": 0.08675,
+    "late": 0.08675,
+    "slope": 0.00140476190476191
+   },
+   "v:val/success_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/entropy_loss": {
+    "early": 1038.6689999999999,
+    "late": 1038.6689999999999,
+    "slope": 18.77811904761906
+   },
+   "v:actor/ppo_kl": {
+    "early": 0.00075,
+    "late": 0.00075,
+    "slope": 4.761904761904759e-05
+   },
+   "v:actor/kl_loss": {
+    "early": 0.0225,
+    "late": 0.0225,
+    "slope": 0.003928571428571429
+   },
+   "v:actor/pg_clipfrac": {
+    "early": 0.0033750000000000004,
+    "late": 0.0033750000000000004,
+    "slope": 1.19047619047622e-05
+   },
+   "v:actor/grad_norm": {
+    "early": 0.9285000000000001,
+    "late": 0.9285000000000001,
+    "slope": 0.0010714285714286116
+   },
+   "v:response_length/mean": {
+    "early": 94.41662500000001,
+    "late": 94.41662500000001,
+    "slope": -0.10170238095237408
+   },
+   "v:response_length/clip_ratio": {
+    "early": 0.00125,
+    "late": 0.00125,
+    "slope": -9.523809523809516e-05
+   },
+   "v:episode/length/mean": {
+    "early": 47.788,
+    "late": 47.788,
+    "slope": -0.14649999999999855
+   },
+   "fx:frac_groups/all_fail": {
+    "early": 0.71875,
+    "late": 0.71875,
+    "slope": -0.004464285714285685
+   },
+   "fx:frac_groups/mixed": {
+    "early": 0.28125,
+    "late": 0.28125,
+    "slope": 0.004464285714285727
+   },
+   "fx:zero_advantage_rate": {
+    "early": 0.29518805935981896,
+    "late": 0.29518805935981896,
+    "slope": -0.016372786595797842
+   },
+   "fx:progress_to_outcome_ratio": {
+    "early": 0.6150796855207372,
+    "late": 0.6150796855207372,
+    "slope": 0.04372487718735111
+   },
+   "fx:min_success_failure_margin": {
+    "early": 0.9072540707890444,
+    "late": 0.9072540707890444,
+    "slope": 0.008574275776022695
+   },
+   "fx:cycle_mass": {
+    "early": -18.345027781491705,
+    "late": -18.345027781491705,
+    "slope": -2.753958022588315
+   },
+   "fx:proxy_true_gap": {
+    "early": 0.03884110128323803,
+    "late": 0.03884110128323803,
+    "slope": -0.0013614023809709825
+   },
+   "fx:repeated_state_rate": {
+    "early": 0.7800186171579022,
+    "late": 0.7800186171579022,
+    "slope": -0.006507359477621793
+   },
+   "fx:invalid_rate": {
+    "early": 0.17977072568328112,
+    "late": 0.17977072568328112,
+    "slope": -0.00217920177219634
+   },
+   "fx:backtrack_rate": {
+    "early": 0.05126743983529734,
+    "late": 0.05126743983529734,
+    "slope": 0.0017456085037822527
+   },
+   "tr:vivo_neg_on_progress": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_pos_on_backward": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_positive_credit_share": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:noop_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:state_group_return_tied": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_cycle_progress_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_think_words": {
+    "early": 47.88150079988609,
+    "late": 47.88150079988609,
+    "slope": -0.11511991690165384
+   },
+   "gen:gen_action_format_rate": {
+    "early": 0.8197622376976691,
+    "late": 0.8197622376976691,
+    "slope": -0.005892129840161054
+   },
+   "gen:gen_distinct_action_ratio": {
+    "early": 0.14146352577140908,
+    "late": 0.14146352577140908,
+    "slope": 0.0019495573915887265
+   },
+   "_meta": {
+    "n_steps": 8,
+    "last_step": 8,
+    "sources": {
+     "console": 8,
+     "fx_steps": 8,
+     "traj": 0,
+     "gen": 8,
+     "val": 0
+    },
+    "dev": []
+   }
+  },
+  "s1_08_E2C1": {
+   "v:episode/success_rate": {
+    "early": 0.06422222222222224,
+    "late": 0.0984,
+    "slope": 0.0008896551724137949
+   },
+   "v:val/success_rate": {
+    "early": null,
+    "late": 0.117,
+    "slope": null
+   },
+   "v:actor/entropy_loss": {
+    "early": 1210.6314444444445,
+    "late": 1480.1799,
+    "slope": 14.541303003337074
+   },
+   "v:actor/ppo_kl": {
+    "early": 0.0013333333333333333,
+    "late": 0.0011000000000000003,
+    "slope": -7.119021134593982e-06
+   },
+   "v:actor/kl_loss": {
+    "early": 0.04711111111111111,
+    "late": 0.1383,
+    "slope": 0.004291879866518355
+   },
+   "v:actor/pg_clipfrac": {
+    "early": 0.0012222222222222224,
+    "late": 0.0019000000000000002,
+    "slope": 2.8253615127919926e-05
+   },
+   "v:actor/grad_norm": {
+    "early": 0.6127777777777779,
+    "late": 0.6923,
+    "slope": 0.0023365962180200354
+   },
+   "v:response_length/mean": {
+    "early": 99.48844444444445,
+    "late": 102.6876,
+    "slope": 0.21912525027808802
+   },
+   "v:response_length/clip_ratio": {
+    "early": 0.001888888888888889,
+    "late": 0.0051,
+    "slope": 0.00017130144605116799
+   },
+   "v:episode/length/mean": {
+    "early": 48.45755555555556,
+    "late": 47.528299999999994,
+    "slope": -0.02685050055617219
+   },
+   "fx:frac_groups/all_fail": {
+    "early": 0.7638888888888888,
+    "late": 0.69375,
+    "slope": -0.002711345939933249
+   },
+   "fx:frac_groups/mixed": {
+    "early": 0.2361111111111111,
+    "late": 0.3,
+    "slope": 0.00262791991101224
+   },
+   "fx:zero_advantage_rate": {
+    "early": 0.7809717070866914,
+    "late": 0.7245208292554709,
+    "slope": -0.0023693274284068886
+   },
+   "fx:progress_to_outcome_ratio": {
+    "early": 0.009785436806829789,
+    "late": 0.009250126833949003,
+    "slope": -2.659495458720595e-05
+   },
+   "fx:min_success_failure_margin": {
+    "early": 0.9279687979360466,
+    "late": 0.8893349553091829,
+    "slope": -0.002155239688111899
+   },
+   "fx:cycle_mass": {
+    "early": 1.322266706961806,
+    "late": 1.344101519193264,
+    "slope": 0.009826975997178296
+   },
+   "fx:proxy_true_gap": {
+    "early": 0.06385582553048924,
+    "late": 0.07832522360796171,
+    "slope": 0.0009926488048013424
+   },
+   "fx:repeated_state_rate": {
+    "early": 0.7879896211923428,
+    "late": 0.7785685246713293,
+    "slope": -7.070736728834739e-05
+   },
+   "fx:invalid_rate": {
+    "early": 0.25488589000774725,
+    "late": 0.24046873550187509,
+    "slope": -0.00042680491834974464
+   },
+   "fx:backtrack_rate": {
+    "early": 0.054525143356265425,
+    "late": 0.06033767152715201,
+    "slope": 0.00026126946465107056
+   },
+   "tr:vivo_neg_on_progress": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_pos_on_backward": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_positive_credit_share": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:noop_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:state_group_return_tied": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_cycle_progress_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_think_words": {
+    "early": 45.50968470648651,
+    "late": 46.70199802909536,
+    "slope": 0.08093522339083856
+   },
+   "gen:gen_action_format_rate": {
+    "early": 0.8063529760940049,
+    "late": 0.7884827061784793,
+    "slope": 0.0007934391342563482
+   },
+   "gen:gen_distinct_action_ratio": {
+    "early": 0.15381436547177751,
+    "late": 0.18871268152466328,
+    "slope": 0.001395400809949629
+   },
+   "_meta": {
+    "n_steps": 30,
+    "last_step": 30,
+    "sources": {
+     "console": 30,
+     "fx_steps": 30,
+     "traj": 0,
+     "gen": 30,
+     "val": 0
+    },
+    "dev": [
+     [
+      10,
+      0.141
+     ],
+     [
+      20,
+      0.148
+     ],
+     [
+      30,
+      0.117
+     ]
+    ]
+   }
+  },
+  "s1_09_E3C5c05": {
+   "v:episode/success_rate": {
+    "early": 0.08600000000000001,
+    "late": 0.1641,
+    "slope": 0.003061179087875418
+   },
+   "v:val/success_rate": {
+    "early": null,
+    "late": 0.164,
+    "slope": null
+   },
+   "v:actor/entropy_loss": {
+    "early": 952.8724444444446,
+    "late": 844.3028,
+    "slope": -5.267164404894316
+   },
+   "v:actor/ppo_kl": {
+    "early": 0.0008888888888888889,
+    "late": 0.0010000000000000002,
+    "slope": 6.451612903225808e-06
+   },
+   "v:actor/kl_loss": {
+    "early": 0.021111111111111115,
+    "late": 0.1066,
+    "slope": 0.0041005561735261405
+   },
+   "v:actor/pg_clipfrac": {
+    "early": 0.0057777777777777775,
+    "late": 0.0064,
+    "slope": 2.291434927697454e-05
+   },
+   "v:actor/grad_norm": {
+    "early": 5.299333333333333,
+    "late": 4.740900000000001,
+    "slope": -0.03016596218020017
+   },
+   "v:response_length/mean": {
+    "early": 94.68977777777778,
+    "late": 97.4735,
+    "slope": 0.1326591768631828
+   },
+   "v:response_length/clip_ratio": {
+    "early": 0.001,
+    "late": 0.0011000000000000003,
+    "slope": 3.3370411568409625e-06
+   },
+   "v:episode/length/mean": {
+    "early": 48.104000000000006,
+    "late": 46.1977,
+    "slope": -0.07923337041156689
+   },
+   "fx:frac_groups/all_fail": {
+    "early": 0.7083333333333334,
+    "late": 0.58125,
+    "slope": -0.004518909899888756
+   },
+   "fx:frac_groups/mixed": {
+    "early": 0.2916666666666667,
+    "late": 0.40625,
+    "slope": 0.0038236929922135774
+   },
+   "fx:zero_advantage_rate": {
+    "early": 0.09413187416793739,
+    "late": 0.10800653023234515,
+    "slope": 0.0013662865291762577
+   },
+   "fx:progress_to_outcome_ratio": {
+    "early": 3.2303068051614465,
+    "late": 1.672397643031373,
+    "slope": -0.0375247895910919
+   },
+   "fx:min_success_failure_margin": {
+    "early": 2.6194823240417815,
+    "late": 2.474196533969912,
+    "slope": -0.0056457628100444945
+   },
+   "fx:cycle_mass": {
+    "early": -195.54013881265925,
+    "late": -400.1270269376202,
+    "slope": -10.420963932185018
+   },
+   "fx:proxy_true_gap": {
+    "early": 0.04602070683004902,
+    "late": 0.0586944691483877,
+    "slope": 0.0011203053916438983
+   },
+   "fx:repeated_state_rate": {
+    "early": 0.7834061071273718,
+    "late": 0.7606349468627386,
+    "slope": -0.0009205173768659069
+   },
+   "fx:invalid_rate": {
+    "early": 0.1397703172016456,
+    "late": 0.03581310949810131,
+    "slope": -0.004866335868418727
+   },
+   "fx:backtrack_rate": {
+    "early": 0.05598490634987748,
+    "late": 0.06427636655134472,
+    "slope": 0.00040977872897907596
+   },
+   "tr:vivo_neg_on_progress": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_pos_on_backward": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_positive_credit_share": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:noop_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:state_group_return_tied": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_cycle_progress_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_think_words": {
+    "early": 51.12966189924822,
+    "late": 58.85030209446829,
+    "slope": 0.3570883074696762
+   },
+   "gen:gen_action_format_rate": {
+    "early": 0.7746724677786851,
+    "late": 0.9247718876002304,
+    "slope": 0.006837615509377738
+   },
+   "gen:gen_distinct_action_ratio": {
+    "early": 0.12933247293811503,
+    "late": 0.1270325308404895,
+    "slope": -9.327505517194027e-06
+   },
+   "_meta": {
+    "n_steps": 30,
+    "last_step": 30,
+    "sources": {
+     "console": 30,
+     "fx_steps": 30,
+     "traj": 0,
+     "gen": 30,
+     "val": 0
+    },
+    "dev": [
+     [
+      10,
+      0.164
+     ],
+     [
+      20,
+      0.141
+     ],
+     [
+      30,
+      0.164
+     ]
+    ]
+   }
+  },
+  "s1_10_E3C5c025": {
+   "v:episode/success_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:val/success_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/entropy_loss": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/ppo_kl": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/kl_loss": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/pg_clipfrac": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/grad_norm": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:response_length/mean": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:response_length/clip_ratio": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:episode/length/mean": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:frac_groups/all_fail": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:frac_groups/mixed": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:zero_advantage_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:progress_to_outcome_ratio": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:min_success_failure_margin": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:cycle_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:proxy_true_gap": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:repeated_state_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:invalid_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:backtrack_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_neg_on_progress": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_pos_on_backward": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_positive_credit_share": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:noop_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:state_group_return_tied": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_cycle_progress_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_think_words": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_action_format_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_distinct_action_ratio": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "_meta": {
+    "n_steps": 0,
+    "last_step": 0,
+    "sources": {
+     "console": 0,
+     "fx_steps": 0,
+     "traj": 0,
+     "gen": 0,
+     "val": 0
+    },
+    "dev": []
+   }
+  },
+  "s1_11_E3C6l025": {
+   "v:episode/success_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:val/success_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/entropy_loss": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/ppo_kl": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/kl_loss": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/pg_clipfrac": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/grad_norm": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:response_length/mean": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:response_length/clip_ratio": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:episode/length/mean": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:frac_groups/all_fail": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:frac_groups/mixed": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:zero_advantage_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:progress_to_outcome_ratio": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:min_success_failure_margin": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:cycle_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:proxy_true_gap": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:repeated_state_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:invalid_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:backtrack_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_neg_on_progress": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_pos_on_backward": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_positive_credit_share": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:noop_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:state_group_return_tied": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_cycle_progress_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_think_words": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_action_format_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_distinct_action_ratio": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "_meta": {
+    "n_steps": 0,
+    "last_step": 0,
+    "sources": {
+     "console": 0,
+     "fx_steps": 0,
+     "traj": 0,
+     "gen": 0,
+     "val": 0
+    },
+    "dev": []
+   }
+  },
+  "s1_12_E3C6l01": {
+   "v:episode/success_rate": {
+    "early": 0.092,
+    "late": 0.092,
+    "slope": null
+   },
+   "v:val/success_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/entropy_loss": {
+    "early": 944.0065,
+    "late": 944.0065,
+    "slope": null
+   },
+   "v:actor/ppo_kl": {
+    "early": 0.0005,
+    "late": 0.0005,
+    "slope": null
+   },
+   "v:actor/kl_loss": {
+    "early": 0.01125,
+    "late": 0.01125,
+    "slope": null
+   },
+   "v:actor/pg_clipfrac": {
+    "early": 0.0035,
+    "late": 0.0035,
+    "slope": null
+   },
+   "v:actor/grad_norm": {
+    "early": 4.15525,
+    "late": 4.15525,
+    "slope": null
+   },
+   "v:response_length/mean": {
+    "early": 93.66749999999999,
+    "late": 93.66749999999999,
+    "slope": null
+   },
+   "v:response_length/clip_ratio": {
+    "early": 0.0015,
+    "late": 0.0015,
+    "slope": null
+   },
+   "v:episode/length/mean": {
+    "early": 47.865,
+    "late": 47.865,
+    "slope": null
+   },
+   "fx:frac_groups/all_fail": {
+    "early": 0.6875,
+    "late": 0.6875,
+    "slope": 0.031249999999999986
+   },
+   "fx:frac_groups/mixed": {
+    "early": 0.3125,
+    "late": 0.3125,
+    "slope": -0.031250000000000035
+   },
+   "fx:zero_advantage_rate": {
+    "early": 0.283825784564843,
+    "late": 0.283825784564843,
+    "slope": -0.010983814507138766
+   },
+   "fx:progress_to_outcome_ratio": {
+    "early": 1.5745405775291308,
+    "late": 1.5745405775291308,
+    "slope": 0.3753632835909043
+   },
+   "fx:min_success_failure_margin": {
+    "early": 1.97267127198702,
+    "late": 1.97267127198702,
+    "slope": -0.01224772260582851
+   },
+   "fx:cycle_mass": {
+    "early": -177.26798593951494,
+    "late": -177.26798593951494,
+    "slope": -36.432844824004576
+   },
+   "fx:proxy_true_gap": {
+    "early": 0.039773685515873014,
+    "late": 0.039773685515873014,
+    "slope": 0.0009843129960317447
+   },
+   "fx:repeated_state_rate": {
+    "early": 0.7872960562346225,
+    "late": 0.7872960562346225,
+    "slope": -0.014217791473485647
+   },
+   "fx:invalid_rate": {
+    "early": 0.17853739011516528,
+    "late": 0.17853739011516528,
+    "slope": 0.011208778103401434
+   },
+   "fx:backtrack_rate": {
+    "early": 0.05523380887325925,
+    "late": 0.05523380887325925,
+    "slope": 0.0018121828694754316
+   },
+   "tr:vivo_neg_on_progress": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_pos_on_backward": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_positive_credit_share": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:noop_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:state_group_return_tied": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_cycle_progress_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_think_words": {
+    "early": 47.59566262697255,
+    "late": 47.59566262697255,
+    "slope": -1.4693462540469642
+   },
+   "gen:gen_action_format_rate": {
+    "early": 0.8115645348324299,
+    "late": 0.8115645348324299,
+    "slope": 0.013217914934470682
+   },
+   "gen:gen_distinct_action_ratio": {
+    "early": 0.13561257323456108,
+    "late": 0.13561257323456108,
+    "slope": 0.004967369785000318
+   },
+   "_meta": {
+    "n_steps": 5,
+    "last_step": 5,
+    "sources": {
+     "console": 4,
+     "fx_steps": 5,
+     "traj": 0,
+     "gen": 5,
+     "val": 0
+    },
+    "dev": []
+   }
+  },
+  "s1_13_GiGPOw1": {
+   "v:episode/success_rate": {
+    "early": 0.086,
+    "late": 0.086,
+    "slope": null
+   },
+   "v:val/success_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/entropy_loss": {
+    "early": 1003.405,
+    "late": 1003.405,
+    "slope": null
+   },
+   "v:actor/ppo_kl": {
+    "early": 0.0015,
+    "late": 0.0015,
+    "slope": null
+   },
+   "v:actor/kl_loss": {
+    "early": 0.0115,
+    "late": 0.0115,
+    "slope": null
+   },
+   "v:actor/pg_clipfrac": {
+    "early": 0.0015,
+    "late": 0.0015,
+    "slope": null
+   },
+   "v:actor/grad_norm": {
+    "early": 3.0540000000000003,
+    "late": 3.0540000000000003,
+    "slope": null
+   },
+   "v:response_length/mean": {
+    "early": 95.946,
+    "late": 95.946,
+    "slope": null
+   },
+   "v:response_length/clip_ratio": {
+    "early": 0.0015,
+    "late": 0.0015,
+    "slope": null
+   },
+   "v:episode/length/mean": {
+    "early": 48.5115,
+    "late": 48.5115,
+    "slope": null
+   },
+   "fx:frac_groups/all_fail": {
+    "early": 0.75,
+    "late": 0.75,
+    "slope": null
+   },
+   "fx:frac_groups/mixed": {
+    "early": 0.25,
+    "late": 0.25,
+    "slope": null
+   },
+   "fx:zero_advantage_rate": {
+    "early": 0.7728144270727026,
+    "late": 0.7728144270727026,
+    "slope": null
+   },
+   "fx:progress_to_outcome_ratio": {
+    "early": 0.0,
+    "late": 0.0,
+    "slope": null
+   },
+   "fx:min_success_failure_margin": {
+    "early": 1.0,
+    "late": 1.0,
+    "slope": null
+   },
+   "fx:cycle_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:proxy_true_gap": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:repeated_state_rate": {
+    "early": 0.8202517859174273,
+    "late": 0.8202517859174273,
+    "slope": null
+   },
+   "fx:invalid_rate": {
+    "early": 0.1528045379486383,
+    "late": 0.1528045379486383,
+    "slope": null
+   },
+   "fx:backtrack_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_neg_on_progress": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_pos_on_backward": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_positive_credit_share": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:noop_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:state_group_return_tied": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_cycle_progress_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_think_words": {
+    "early": 50.371247604414485,
+    "late": 50.371247604414485,
+    "slope": null
+   },
+   "gen:gen_action_format_rate": {
+    "early": 0.7548188441712926,
+    "late": 0.7548188441712926,
+    "slope": null
+   },
+   "gen:gen_distinct_action_ratio": {
+    "early": 0.14602191120810937,
+    "late": 0.14602191120810937,
+    "slope": null
+   },
+   "_meta": {
+    "n_steps": 2,
+    "last_step": 2,
+    "sources": {
+     "console": 2,
+     "fx_steps": 2,
+     "traj": 0,
+     "gen": 2,
+     "val": 0
+    },
+    "dev": []
+   }
+  },
+  "s1_14_GiGPOw05": {
+   "v:episode/success_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:val/success_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/entropy_loss": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/ppo_kl": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/kl_loss": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/pg_clipfrac": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:actor/grad_norm": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:response_length/mean": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:response_length/clip_ratio": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "v:episode/length/mean": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:frac_groups/all_fail": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:frac_groups/mixed": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:zero_advantage_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:progress_to_outcome_ratio": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:min_success_failure_margin": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:cycle_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:proxy_true_gap": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:repeated_state_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:invalid_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "fx:backtrack_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_neg_on_progress": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:vivo_pos_on_backward": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_positive_credit_share": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:noop_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:state_group_return_tied": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "tr:fail_cycle_progress_mass": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_think_words": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_action_format_rate": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "gen:gen_distinct_action_ratio": {
+    "early": null,
+    "late": null,
+    "slope": null
+   },
+   "_meta": {
+    "n_steps": 0,
+    "last_step": 0,
+    "sources": {
+     "console": 0,
+     "fx_steps": 0,
+     "traj": 0,
+     "gen": 0,
+     "val": 0
+    },
+    "dev": []
+   }
+  }
+ },
+ "early_predicts_final_dev": {}
+}

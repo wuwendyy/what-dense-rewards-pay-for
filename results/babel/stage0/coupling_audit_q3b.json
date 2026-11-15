@@ -1,0 +1,1382 @@
+{
+ "E1": {
+  "C1": {
+   "all": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 1.0
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 1.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 1.0
+   }
+  },
+  "C2": {
+   "all": {
+    "neg_on_progress": 0.30101275318829707,
+    "pos_on_backward": 0.44141468682505397,
+    "sign_agree": 0.43791500664010624
+   },
+   "all_fail": {
+    "neg_on_progress": 0.3637670740474479,
+    "pos_on_backward": 0.48736141906873615,
+    "sign_agree": 0.5153861425451658
+   },
+   "mixed": {
+    "neg_on_progress": 0.24037292257803,
+    "pos_on_backward": 0.3748251748251748,
+    "sign_agree": 0.34924300744162173
+   }
+  },
+  "C3": {
+   "all": {
+    "neg_on_progress": 0.27756939234808703,
+    "pos_on_backward": 0.3212742980561555,
+    "sign_agree": 0.13401947764497565
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.5999189298743413,
+    "pos_on_backward": 0.8321678321678322,
+    "sign_agree": 0.31075186040544006
+   }
+  },
+  "C4": {
+   "all": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 1.0
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 1.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 1.0
+   }
+  },
+  "C5": {
+   "all": {
+    "neg_on_progress": 0.4111027756939235,
+    "pos_on_backward": 0.4114470842332613,
+    "sign_agree": 0.5887560867640549
+   },
+   "all_fail": {
+    "neg_on_progress": 0.3838964773544213,
+    "pos_on_backward": 0.4926829268292683,
+    "sign_agree": 0.5674012308914036
+   },
+   "mixed": {
+    "neg_on_progress": 0.43818402918524524,
+    "pos_on_backward": 0.2874125874125874,
+    "sign_agree": 0.6171413908134462
+   }
+  },
+  "C6": {
+   "all": {
+    "neg_on_progress": 0.4808702175543886,
+    "pos_on_backward": 0.3720302375809935,
+    "sign_agree": 0.4692341744134573
+   },
+   "all_fail": {
+    "neg_on_progress": 0.3756290438533429,
+    "pos_on_backward": 0.38625277161862526,
+    "sign_agree": 0.4703196347031963
+   },
+   "mixed": {
+    "neg_on_progress": 0.6157276043777867,
+    "pos_on_backward": 0.35454545454545455,
+    "sign_agree": 0.48011290736463946
+   }
+  },
+  "C7": {
+   "all": {
+    "neg_on_progress": 0.19879969992498125,
+    "pos_on_backward": 0.0550755939524838,
+    "sign_agree": 0.1873616644532979
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.419132549655452,
+    "pos_on_backward": 0.13566433566433567,
+    "sign_agree": 0.4205799332820118
+   }
+  },
+  "C8": {
+   "all": {
+    "neg_on_progress": 0.18979744936234058,
+    "pos_on_backward": 0.2967062634989201,
+    "sign_agree": 0.7185701637892873
+   },
+   "all_fail": {
+    "neg_on_progress": 0.3637670740474479,
+    "pos_on_backward": 0.48736141906873615,
+    "sign_agree": 0.5153861425451658
+   },
+   "mixed": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 1.0
+   }
+  }
+ },
+ "E2": {
+  "C1": {
+   "all": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0010799136069114472,
+    "sign_agree": 0.10723771580345286
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0004434589800443459,
+    "sign_agree": 0.0730593607305936
+   },
+   "mixed": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.002097902097902098,
+    "sign_agree": 0.1460097510905825
+   }
+  },
+  "C2": {
+   "all": {
+    "neg_on_progress": 0.2644411102775694,
+    "pos_on_backward": 0.31398488120950324,
+    "sign_agree": 0.33953076582558656
+   },
+   "all_fail": {
+    "neg_on_progress": 0.31272465851905107,
+    "pos_on_backward": 0.3574279379157428,
+    "sign_agree": 0.387929323009728
+   },
+   "mixed": {
+    "neg_on_progress": 0.21888933927847587,
+    "pos_on_backward": 0.24965034965034966,
+    "sign_agree": 0.28586091865537594
+   }
+  },
+  "C3": {
+   "all": {
+    "neg_on_progress": 0.15978994748687173,
+    "pos_on_backward": 0.23839092872570194,
+    "sign_agree": 0.17386011509517485
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.3453587353060397,
+    "pos_on_backward": 0.6174825174825175,
+    "sign_agree": 0.4031306132922761
+   }
+  },
+  "C4": {
+   "all": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0010799136069114472,
+    "sign_agree": 0.10723771580345286
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0004434589800443459,
+    "sign_agree": 0.0730593607305936
+   },
+   "mixed": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.002097902097902098,
+    "sign_agree": 0.1460097510905825
+   }
+  },
+  "C5": {
+   "all": {
+    "neg_on_progress": 0.43360840210052515,
+    "pos_on_backward": 0.33450323974082075,
+    "sign_agree": 0.5296591412129261
+   },
+   "all_fail": {
+    "neg_on_progress": 0.40546369518332137,
+    "pos_on_backward": 0.36762749445676274,
+    "sign_agree": 0.47270200516180266
+   },
+   "mixed": {
+    "neg_on_progress": 0.4620997162545602,
+    "pos_on_backward": 0.2818181818181818,
+    "sign_agree": 0.6040544008211445
+   }
+  },
+  "C6": {
+   "all": {
+    "neg_on_progress": 0.42273068267066766,
+    "pos_on_backward": 0.3512419006479482,
+    "sign_agree": 0.4348162903939796
+   },
+   "all_fail": {
+    "neg_on_progress": 0.31272465851905107,
+    "pos_on_backward": 0.3490022172949002,
+    "sign_agree": 0.38316458209251536
+   },
+   "mixed": {
+    "neg_on_progress": 0.5610052695581678,
+    "pos_on_backward": 0.3594405594405594,
+    "sign_agree": 0.5129586861688479
+   }
+  },
+  "C7": {
+   "all": {
+    "neg_on_progress": 0.19879969992498125,
+    "pos_on_backward": 0.0550755939524838,
+    "sign_agree": 0.1873616644532979
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.419132549655452,
+    "pos_on_backward": 0.13566433566433567,
+    "sign_agree": 0.4205799332820118
+   }
+  },
+  "C8": {
+   "all": {
+    "neg_on_progress": 0.16316579144786197,
+    "pos_on_backward": 0.21841252699784017,
+    "sign_agree": 0.2792164674634794
+   },
+   "all_fail": {
+    "neg_on_progress": 0.31272465851905107,
+    "pos_on_backward": 0.3574279379157428,
+    "sign_agree": 0.387929323009728
+   },
+   "mixed": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.002097902097902098,
+    "sign_agree": 0.1460097510905825
+   }
+  }
+ },
+ "E3": {
+  "C1": {
+   "all": {
+    "neg_on_progress": 0.007126781695423856,
+    "pos_on_backward": 0.008099352051835854,
+    "sign_agree": 0.5330898627711377
+   },
+   "all_fail": {
+    "neg_on_progress": 0.008626887131560028,
+    "pos_on_backward": 0.00753880266075388,
+    "sign_agree": 0.49990073456422474
+   },
+   "mixed": {
+    "neg_on_progress": 0.005674908796108634,
+    "pos_on_backward": 0.00909090909090909,
+    "sign_agree": 0.5696689761354888
+   }
+  },
+  "C2": {
+   "all": {
+    "neg_on_progress": 0.3355213803450863,
+    "pos_on_backward": 0.2815874730021598,
+    "sign_agree": 0.36797255422753433
+   },
+   "all_fail": {
+    "neg_on_progress": 0.40186915887850466,
+    "pos_on_backward": 0.30155210643015523,
+    "sign_agree": 0.4204883859440143
+   },
+   "mixed": {
+    "neg_on_progress": 0.27199027158492095,
+    "pos_on_backward": 0.25384615384615383,
+    "sign_agree": 0.3097254298178086
+   }
+  },
+  "C3": {
+   "all": {
+    "neg_on_progress": 0.24437359339834958,
+    "pos_on_backward": 0.19681425485961124,
+    "sign_agree": 0.12073926516157592
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.5281718686663964,
+    "pos_on_backward": 0.5097902097902098,
+    "sign_agree": 0.27995894277649475
+   }
+  },
+  "C4": {
+   "all": {
+    "neg_on_progress": 0.007126781695423856,
+    "pos_on_backward": 0.008099352051835854,
+    "sign_agree": 0.5330898627711377
+   },
+   "all_fail": {
+    "neg_on_progress": 0.008626887131560028,
+    "pos_on_backward": 0.00753880266075388,
+    "sign_agree": 0.49990073456422474
+   },
+   "mixed": {
+    "neg_on_progress": 0.005674908796108634,
+    "pos_on_backward": 0.00909090909090909,
+    "sign_agree": 0.5696689761354888
+   }
+  },
+  "C5": {
+   "all": {
+    "neg_on_progress": 0.4105401350337584,
+    "pos_on_backward": 0.36771058315334776,
+    "sign_agree": 0.5384019477644976
+   },
+   "all_fail": {
+    "neg_on_progress": 0.399352983465133,
+    "pos_on_backward": 0.3902439024390244,
+    "sign_agree": 0.48163589438157633
+   },
+   "mixed": {
+    "neg_on_progress": 0.4171057965139846,
+    "pos_on_backward": 0.334965034965035,
+    "sign_agree": 0.6130356684629202
+   }
+  },
+  "C6": {
+   "all": {
+    "neg_on_progress": 0.4939984996249062,
+    "pos_on_backward": 0.32181425485961124,
+    "sign_agree": 0.44710048694112436
+   },
+   "all_fail": {
+    "neg_on_progress": 0.38964773544212794,
+    "pos_on_backward": 0.32195121951219513,
+    "sign_agree": 0.4286281516775859
+   },
+   "mixed": {
+    "neg_on_progress": 0.6282934738548844,
+    "pos_on_backward": 0.3258741258741259,
+    "sign_agree": 0.48267898383371827
+   }
+  },
+  "C7": {
+   "all": {
+    "neg_on_progress": 0.19879969992498125,
+    "pos_on_backward": 0.0550755939524838,
+    "sign_agree": 0.1873616644532979
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.419132549655452,
+    "pos_on_backward": 0.13566433566433567,
+    "sign_agree": 0.4205799332820118
+   }
+  },
+  "C8": {
+   "all": {
+    "neg_on_progress": 0.21230307576894222,
+    "pos_on_backward": 0.1870950323974082,
+    "sign_agree": 0.4800796812749004
+   },
+   "all_fail": {
+    "neg_on_progress": 0.40186915887850466,
+    "pos_on_backward": 0.30155210643015523,
+    "sign_agree": 0.4204883859440143
+   },
+   "mixed": {
+    "neg_on_progress": 0.005674908796108634,
+    "pos_on_backward": 0.00909090909090909,
+    "sign_agree": 0.5696689761354888
+   }
+  }
+ },
+ "E4f": {
+  "C1": {
+   "all": {
+    "neg_on_progress": 0.011627906976744186,
+    "pos_on_backward": 0.013228941684665227,
+    "sign_agree": 0.2965914121292607
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.02513173895419538,
+    "pos_on_backward": 0.03426573426573427,
+    "sign_agree": 0.6635873749037722
+   }
+  },
+  "C2": {
+   "all": {
+    "neg_on_progress": 0.12940735183795948,
+    "pos_on_backward": 0.08072354211663067,
+    "sign_agree": 0.11254980079681275
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.27969193352249694,
+    "pos_on_backward": 0.20909090909090908,
+    "sign_agree": 0.26096997690531176
+   }
+  },
+  "C3": {
+   "all": {
+    "neg_on_progress": 0.26200300075018756,
+    "pos_on_backward": 0.1949244060475162,
+    "sign_agree": 0.17065073041168657
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.5662748277259829,
+    "pos_on_backward": 0.5048951048951049,
+    "sign_agree": 0.39568899153194764
+   }
+  },
+  "C4": {
+   "all": {
+    "neg_on_progress": 0.012190547636909228,
+    "pos_on_backward": 0.014848812095032398,
+    "sign_agree": 0.29559539619300573
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.0263477908390758,
+    "pos_on_backward": 0.038461538461538464,
+    "sign_agree": 0.6612779060816012
+   }
+  },
+  "C5": {
+   "all": {
+    "neg_on_progress": 0.20330082520630158,
+    "pos_on_backward": 0.16441684665226783,
+    "sign_agree": 0.2552014165559982
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.4146736927442238,
+    "pos_on_backward": 0.4230769230769231,
+    "sign_agree": 0.5822427508339748
+   }
+  },
+  "C6": {
+   "all": {
+    "neg_on_progress": 0.30870217554388596,
+    "pos_on_backward": 0.099622030237581,
+    "sign_agree": 0.2082779991146525
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.6672071341710579,
+    "pos_on_backward": 0.25804195804195806,
+    "sign_agree": 0.48293559148062615
+   }
+  },
+  "C7": {
+   "all": {
+    "neg_on_progress": 0.19879969992498125,
+    "pos_on_backward": 0.0550755939524838,
+    "sign_agree": 0.1873616644532979
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.419132549655452,
+    "pos_on_backward": 0.13566433566433567,
+    "sign_agree": 0.4205799332820118
+   }
+  },
+  "C8": {
+   "all": {
+    "neg_on_progress": 0.011627906976744186,
+    "pos_on_backward": 0.013228941684665227,
+    "sign_agree": 0.2861885790172643
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.02513173895419538,
+    "pos_on_backward": 0.03426573426573427,
+    "sign_agree": 0.6635873749037722
+   }
+  }
+ },
+ "E5": {
+  "C1": {
+   "all": {
+    "neg_on_progress": 0.09789947486871718,
+    "pos_on_backward": 0.11960043196544276,
+    "sign_agree": 0.17020805666223993
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.21159302796919335,
+    "pos_on_backward": 0.30979020979020977,
+    "sign_agree": 0.3946625609443161
+   }
+  },
+  "C2": {
+   "all": {
+    "neg_on_progress": 0.145536384096024,
+    "pos_on_backward": 0.140658747300216,
+    "sign_agree": 0.14220894200973883
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.3145520875557357,
+    "pos_on_backward": 0.36433566433566433,
+    "sign_agree": 0.32974082627662304
+   }
+  },
+  "C3": {
+   "all": {
+    "neg_on_progress": 0.25318829707426854,
+    "pos_on_backward": 0.17548596112311016,
+    "sign_agree": 0.17297476759628155
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.5472233481961897,
+    "pos_on_backward": 0.45454545454545453,
+    "sign_agree": 0.4010777521170131
+   }
+  },
+  "C4": {
+   "all": {
+    "neg_on_progress": 0.10802700675168792,
+    "pos_on_backward": 0.14632829373650108,
+    "sign_agree": 0.19134572819831783
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.23348196189704093,
+    "pos_on_backward": 0.37902097902097903,
+    "sign_agree": 0.44367462150372083
+   }
+  },
+  "C5": {
+   "all": {
+    "neg_on_progress": 0.21624156039009754,
+    "pos_on_backward": 0.1298596112311015,
+    "sign_agree": 0.2504426737494467
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.46736927442237536,
+    "pos_on_backward": 0.33636363636363636,
+    "sign_agree": 0.5807031049525276
+   }
+  },
+  "C6": {
+   "all": {
+    "neg_on_progress": 0.2882595648912228,
+    "pos_on_backward": 0.09341252699784017,
+    "sign_agree": 0.2032979194333776
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.6230239156870693,
+    "pos_on_backward": 0.24195804195804196,
+    "sign_agree": 0.47138824736977164
+   }
+  },
+  "C7": {
+   "all": {
+    "neg_on_progress": 0.19879969992498125,
+    "pos_on_backward": 0.0550755939524838,
+    "sign_agree": 0.1873616644532979
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.419132549655452,
+    "pos_on_backward": 0.13566433566433567,
+    "sign_agree": 0.4205799332820118
+   }
+  },
+  "C8": {
+   "all": {
+    "neg_on_progress": 0.09789947486871718,
+    "pos_on_backward": 0.11960043196544276,
+    "sign_agree": 0.17020805666223993
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.21159302796919335,
+    "pos_on_backward": 0.30979020979020977,
+    "sign_agree": 0.3946625609443161
+   }
+  }
+ },
+ "E6": {
+  "C1": {
+   "all": {
+    "neg_on_progress": 0.29257314328582146,
+    "pos_on_backward": 0.4535637149028078,
+    "sign_agree": 0.6413235945108455
+   },
+   "all_fail": {
+    "neg_on_progress": 0.33716750539180446,
+    "pos_on_backward": 0.4882483370288248,
+    "sign_agree": 0.5949970220369267
+   },
+   "mixed": {
+    "neg_on_progress": 0.2501013376570734,
+    "pos_on_backward": 0.4034965034965035,
+    "sign_agree": 0.6936104695919938
+   }
+  },
+  "C2": {
+   "all": {
+    "neg_on_progress": 0.35877719429857463,
+    "pos_on_backward": 0.44033477321814257,
+    "sign_agree": 0.4303895528995131
+   },
+   "all_fail": {
+    "neg_on_progress": 0.4532710280373832,
+    "pos_on_backward": 0.49401330376940134,
+    "sign_agree": 0.5094302163986499
+   },
+   "mixed": {
+    "neg_on_progress": 0.26428860964734496,
+    "pos_on_backward": 0.36153846153846153,
+    "sign_agree": 0.3394919168591224
+   }
+  },
+  "C3": {
+   "all": {
+    "neg_on_progress": 0.26406601650412603,
+    "pos_on_backward": 0.20491360691144708,
+    "sign_agree": 0.1914563966356795
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.5707336846372112,
+    "pos_on_backward": 0.5307692307692308,
+    "sign_agree": 0.4439312291506287
+   }
+  },
+  "C4": {
+   "all": {
+    "neg_on_progress": 0.291072768192048,
+    "pos_on_backward": 0.4519438444924406,
+    "sign_agree": 0.6428729526339088
+   },
+   "all_fail": {
+    "neg_on_progress": 0.3357296908698778,
+    "pos_on_backward": 0.48558758314855877,
+    "sign_agree": 0.596982330752432
+   },
+   "mixed": {
+    "neg_on_progress": 0.24726388325901905,
+    "pos_on_backward": 0.4034965034965035,
+    "sign_agree": 0.695406723120349
+   }
+  },
+  "C5": {
+   "all": {
+    "neg_on_progress": 0.5256939234808702,
+    "pos_on_backward": 0.36285097192224625,
+    "sign_agree": 0.5410579902611775
+   },
+   "all_fail": {
+    "neg_on_progress": 0.5212077641984184,
+    "pos_on_backward": 0.4443458980044346,
+    "sign_agree": 0.51320230295811
+   },
+   "mixed": {
+    "neg_on_progress": 0.5318200243210377,
+    "pos_on_backward": 0.23146853146853147,
+    "sign_agree": 0.5783936361303567
+   }
+  },
+  "C6": {
+   "all": {
+    "neg_on_progress": 0.6237809452363091,
+    "pos_on_backward": 0.30885529157667385,
+    "sign_agree": 0.4389110225763612
+   },
+   "all_fail": {
+    "neg_on_progress": 0.5672178289000719,
+    "pos_on_backward": 0.31574279379157427,
+    "sign_agree": 0.44649593011713323
+   },
+   "mixed": {
+    "neg_on_progress": 0.7085528982569923,
+    "pos_on_backward": 0.3020979020979021,
+    "sign_agree": 0.44059532974082627
+   }
+  },
+  "C7": {
+   "all": {
+    "neg_on_progress": 0.19879969992498125,
+    "pos_on_backward": 0.0550755939524838,
+    "sign_agree": 0.1873616644532979
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.419132549655452,
+    "pos_on_backward": 0.13566433566433567,
+    "sign_agree": 0.4205799332820118
+   }
+  },
+  "C8": {
+   "all": {
+    "neg_on_progress": 0.3522130532633158,
+    "pos_on_backward": 0.45653347732181426,
+    "sign_agree": 0.58311199645861
+   },
+   "all_fail": {
+    "neg_on_progress": 0.4532710280373832,
+    "pos_on_backward": 0.49401330376940134,
+    "sign_agree": 0.5094302163986499
+   },
+   "mixed": {
+    "neg_on_progress": 0.2501013376570734,
+    "pos_on_backward": 0.4034965034965035,
+    "sign_agree": 0.6936104695919938
+   }
+  }
+ },
+ "E1~shuffle": {
+  "C1": {
+   "all": {
+    "neg_on_progress": 0.09452363090772693,
+    "pos_on_backward": 0.14119870410367172,
+    "sign_agree": 0.1388888888888889
+   },
+   "all_fail": {
+    "neg_on_progress": 0.099568655643422,
+    "pos_on_backward": 0.13392461197339245,
+    "sign_agree": 0.11534643637085566
+   },
+   "mixed": {
+    "neg_on_progress": 0.08958248885285772,
+    "pos_on_backward": 0.15034965034965034,
+    "sign_agree": 0.16859122401847576
+   }
+  },
+  "C2": {
+   "all": {
+    "neg_on_progress": 0.4375468867216804,
+    "pos_on_backward": 0.46787257019438444,
+    "sign_agree": 0.4464364763169544
+   },
+   "all_fail": {
+    "neg_on_progress": 0.46872753414809487,
+    "pos_on_backward": 0.4722838137472284,
+    "sign_agree": 0.4653563629144332
+   },
+   "mixed": {
+    "neg_on_progress": 0.4061613295500608,
+    "pos_on_backward": 0.45944055944055945,
+    "sign_agree": 0.4239158326918142
+   }
+  },
+  "C3": {
+   "all": {
+    "neg_on_progress": 0.2213053263315829,
+    "pos_on_backward": 0.19978401727861772,
+    "sign_agree": 0.19909251881363435
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.4783137413862992,
+    "pos_on_backward": 0.5174825174825175,
+    "sign_agree": 0.46163715678727224
+   }
+  },
+  "C4": {
+   "all": {
+    "neg_on_progress": 0.09452363090772693,
+    "pos_on_backward": 0.14119870410367172,
+    "sign_agree": 0.1388888888888889
+   },
+   "all_fail": {
+    "neg_on_progress": 0.099568655643422,
+    "pos_on_backward": 0.13392461197339245,
+    "sign_agree": 0.11534643637085566
+   },
+   "mixed": {
+    "neg_on_progress": 0.08958248885285772,
+    "pos_on_backward": 0.15034965034965034,
+    "sign_agree": 0.16859122401847576
+   }
+  },
+  "C5": {
+   "all": {
+    "neg_on_progress": 0.44992498124531133,
+    "pos_on_backward": 0.5051295896328294,
+    "sign_agree": 0.5274457724656928
+   },
+   "all_fail": {
+    "neg_on_progress": 0.49496764917325664,
+    "pos_on_backward": 0.5108647450110865,
+    "sign_agree": 0.49791542584871945
+   },
+   "mixed": {
+    "neg_on_progress": 0.39481151195784353,
+    "pos_on_backward": 0.4951048951048951,
+    "sign_agree": 0.5683859379009495
+   }
+  },
+  "C6": {
+   "all": {
+    "neg_on_progress": 0.5388222055513878,
+    "pos_on_backward": 0.4273758099352052,
+    "sign_agree": 0.4852810978308986
+   },
+   "all_fail": {
+    "neg_on_progress": 0.5643421998562186,
+    "pos_on_backward": 0.387139689578714,
+    "sign_agree": 0.4762755608497121
+   },
+   "mixed": {
+    "neg_on_progress": 0.5172274017024726,
+    "pos_on_backward": 0.4853146853146853,
+    "sign_agree": 0.4944829355914806
+   }
+  },
+  "C7": {
+   "all": {
+    "neg_on_progress": 0.19879969992498125,
+    "pos_on_backward": 0.0550755939524838,
+    "sign_agree": 0.1873616644532979
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.419132549655452,
+    "pos_on_backward": 0.13566433566433567,
+    "sign_agree": 0.4205799332820118
+   }
+  },
+  "C8": {
+   "all": {
+    "neg_on_progress": 0.291072768192048,
+    "pos_on_backward": 0.34854211663066953,
+    "sign_agree": 0.33632138114209825
+   },
+   "all_fail": {
+    "neg_on_progress": 0.46872753414809487,
+    "pos_on_backward": 0.4722838137472284,
+    "sign_agree": 0.4653563629144332
+   },
+   "mixed": {
+    "neg_on_progress": 0.08958248885285772,
+    "pos_on_backward": 0.15034965034965034,
+    "sign_agree": 0.16859122401847576
+   }
+  }
+ },
+ "E1+err0.75/0/0": {
+  "C1": {
+   "all": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.5568835768038956
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.5830851697438951
+   },
+   "mixed": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.5288683602771362
+   }
+  },
+  "C2": {
+   "all": {
+    "neg_on_progress": 0.5391972993248312,
+    "pos_on_backward": 0.29562634989200864,
+    "sign_agree": 0.4546259406817176
+   },
+   "all_fail": {
+    "neg_on_progress": 0.5805176132278936,
+    "pos_on_backward": 0.30643015521064304,
+    "sign_agree": 0.4734961286480048
+   },
+   "mixed": {
+    "neg_on_progress": 0.4912849614916903,
+    "pos_on_backward": 0.2818181818181818,
+    "sign_agree": 0.43161406209905057
+   }
+  },
+  "C3": {
+   "all": {
+    "neg_on_progress": 0.30795198799699924,
+    "pos_on_backward": 0.3212742980561555,
+    "sign_agree": 0.09594953519256308
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.665585731657884,
+    "pos_on_backward": 0.8321678321678322,
+    "sign_agree": 0.2224788298691301
+   }
+  },
+  "C4": {
+   "all": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.5568835768038956
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.5830851697438951
+   },
+   "mixed": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.5288683602771362
+   }
+  },
+  "C5": {
+   "all": {
+    "neg_on_progress": 0.5339459864966242,
+    "pos_on_backward": 0.32937365010799136,
+    "sign_agree": 0.5499114652501107
+   },
+   "all_fail": {
+    "neg_on_progress": 0.595255212077642,
+    "pos_on_backward": 0.34988913525498894,
+    "sign_agree": 0.5145920190589637
+   },
+   "mixed": {
+    "neg_on_progress": 0.45926226185650587,
+    "pos_on_backward": 0.3006993006993007,
+    "sign_agree": 0.5989222478829869
+   }
+  },
+  "C6": {
+   "all": {
+    "neg_on_progress": 0.22843210802700675,
+    "pos_on_backward": 0.1363390928725702,
+    "sign_agree": 0.17762284196547146
+   },
+   "all_fail": {
+    "neg_on_progress": 0.11179007907979871,
+    "pos_on_backward": 0.005321507760532151,
+    "sign_agree": 0.05519158229104626
+   },
+   "mixed": {
+    "neg_on_progress": 0.3425212809079854,
+    "pos_on_backward": 0.34405594405594403,
+    "sign_agree": 0.3305106492173467
+   }
+  },
+  "C7": {
+   "all": {
+    "neg_on_progress": 0.19879969992498125,
+    "pos_on_backward": 0.0550755939524838,
+    "sign_agree": 0.1873616644532979
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.419132549655452,
+    "pos_on_backward": 0.13566433566433567,
+    "sign_agree": 0.4205799332820118
+   }
+  },
+  "C8": {
+   "all": {
+    "neg_on_progress": 0.31189047261815456,
+    "pos_on_backward": 0.18682505399568033,
+    "sign_agree": 0.4965692784417884
+   },
+   "all_fail": {
+    "neg_on_progress": 0.5805176132278936,
+    "pos_on_backward": 0.30643015521064304,
+    "sign_agree": 0.4734961286480048
+   },
+   "mixed": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.5288683602771362
+   }
+  }
+ },
+ "E1+err0/0.3/0": {
+  "C1": {
+   "all": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 1.0
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 1.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 1.0
+   }
+  },
+  "C2": {
+   "all": {
+    "neg_on_progress": 0.4645536384096024,
+    "pos_on_backward": 0.4173866090712743,
+    "sign_agree": 0.467352810978309
+   },
+   "all_fail": {
+    "neg_on_progress": 0.5017972681524083,
+    "pos_on_backward": 0.4062084257206208,
+    "sign_agree": 0.48560651181258685
+   },
+   "mixed": {
+    "neg_on_progress": 0.42359140656668015,
+    "pos_on_backward": 0.43006993006993005,
+    "sign_agree": 0.4429047985629972
+   }
+  },
+  "C3": {
+   "all": {
+    "neg_on_progress": 0.27756939234808703,
+    "pos_on_backward": 0.3212742980561555,
+    "sign_agree": 0.13247011952191234
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.5999189298743413,
+    "pos_on_backward": 0.8321678321678322,
+    "sign_agree": 0.3071593533487298
+   }
+  },
+  "C4": {
+   "all": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 1.0
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 1.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 1.0
+   }
+  },
+  "C5": {
+   "all": {
+    "neg_on_progress": 0.4960615153788447,
+    "pos_on_backward": 0.4136069114470842,
+    "sign_agree": 0.5377379371403276
+   },
+   "all_fail": {
+    "neg_on_progress": 0.5352264557872034,
+    "pos_on_backward": 0.38403547671840355,
+    "sign_agree": 0.532459797498511
+   },
+   "mixed": {
+    "neg_on_progress": 0.4511552492906364,
+    "pos_on_backward": 0.4552447552447552,
+    "sign_agree": 0.5473441108545035
+   }
+  },
+  "C6": {
+   "all": {
+    "neg_on_progress": 0.03075768942235559,
+    "pos_on_backward": 0.15523758099352053,
+    "sign_agree": 0.10070827799911465
+   },
+   "all_fail": {
+    "neg_on_progress": 0.041337167505391806,
+    "pos_on_backward": 0.21862527716186253,
+    "sign_agree": 0.14949374627754616
+   },
+   "mixed": {
+    "neg_on_progress": 0.019862180786380218,
+    "pos_on_backward": 0.057342657342657345,
+    "sign_agree": 0.04028740056453682
+   }
+  },
+  "C7": {
+   "all": {
+    "neg_on_progress": 0.19879969992498125,
+    "pos_on_backward": 0.0550755939524838,
+    "sign_agree": 0.1873616644532979
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.419132549655452,
+    "pos_on_backward": 0.13566433566433567,
+    "sign_agree": 0.4205799332820118
+   }
+  },
+  "C8": {
+   "all": {
+    "neg_on_progress": 0.2685671417854464,
+    "pos_on_backward": 0.25134989200863933,
+    "sign_agree": 0.7076139884904825
+   },
+   "all_fail": {
+    "neg_on_progress": 0.5017972681524083,
+    "pos_on_backward": 0.4062084257206208,
+    "sign_agree": 0.48560651181258685
+   },
+   "mixed": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 1.0
+   }
+  }
+ },
+ "E1+err0/0/0.3": {
+  "C1": {
+   "all": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.29211663066954646,
+    "sign_agree": 0.880256750774679
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.28337028824833704,
+    "sign_agree": 0.8731387730792138
+   },
+   "mixed": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.3090909090909091,
+    "sign_agree": 0.886579420066718
+   }
+  },
+  "C2": {
+   "all": {
+    "neg_on_progress": 0.38372093023255816,
+    "pos_on_backward": 0.5326673866090713,
+    "sign_agree": 0.46060203629924745
+   },
+   "all_fail": {
+    "neg_on_progress": 0.37814521926671457,
+    "pos_on_backward": 0.5458980044345898,
+    "sign_agree": 0.4989080802064721
+   },
+   "mixed": {
+    "neg_on_progress": 0.38832590190514793,
+    "pos_on_backward": 0.5160839160839161,
+    "sign_agree": 0.41904028740056454
+   }
+  },
+  "C3": {
+   "all": {
+    "neg_on_progress": 0.27756939234808703,
+    "pos_on_backward": 0.24190064794816415,
+    "sign_agree": 0.166555998229305
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.5999189298743413,
+    "pos_on_backward": 0.6265734265734266,
+    "sign_agree": 0.3861945085963562
+   }
+  },
+  "C4": {
+   "all": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.29211663066954646,
+    "sign_agree": 0.880256750774679
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.28337028824833704,
+    "sign_agree": 0.8731387730792138
+   },
+   "mixed": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.3090909090909091,
+    "sign_agree": 0.886579420066718
+   }
+  },
+  "C5": {
+   "all": {
+    "neg_on_progress": 0.4004126031507877,
+    "pos_on_backward": 0.5153887688984882,
+    "sign_agree": 0.5524568393094289
+   },
+   "all_fail": {
+    "neg_on_progress": 0.40833932422717467,
+    "pos_on_backward": 0.5463414634146342,
+    "sign_agree": 0.5298788961683542
+   },
+   "mixed": {
+    "neg_on_progress": 0.38346169436562627,
+    "pos_on_backward": 0.4699300699300699,
+    "sign_agree": 0.5848088273030536
+   }
+  },
+  "C6": {
+   "all": {
+    "neg_on_progress": 0.42441860465116277,
+    "pos_on_backward": 0.5329373650107991,
+    "sign_agree": 0.45683930942895085
+   },
+   "all_fail": {
+    "neg_on_progress": 0.3691588785046729,
+    "pos_on_backward": 0.5645232815964524,
+    "sign_agree": 0.5122096486003573
+   },
+   "mixed": {
+    "neg_on_progress": 0.5010133765707336,
+    "pos_on_backward": 0.4902097902097902,
+    "sign_agree": 0.3972286374133949
+   }
+  },
+  "C7": {
+   "all": {
+    "neg_on_progress": 0.19879969992498125,
+    "pos_on_backward": 0.0550755939524838,
+    "sign_agree": 0.1873616644532979
+   },
+   "all_fail": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "mixed": {
+    "neg_on_progress": 0.419132549655452,
+    "pos_on_backward": 0.13566433566433567,
+    "sign_agree": 0.4205799332820118
+   }
+  },
+  "C8": {
+   "all": {
+    "neg_on_progress": 0.2040510127531883,
+    "pos_on_backward": 0.4527537796976242,
+    "sign_agree": 0.6622399291722001
+   },
+   "all_fail": {
+    "neg_on_progress": 0.37814521926671457,
+    "pos_on_backward": 0.5458980044345898,
+    "sign_agree": 0.4989080802064721
+   },
+   "mixed": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.3090909090909091,
+    "sign_agree": 0.886579420066718
+   }
+  }
+ }
+}

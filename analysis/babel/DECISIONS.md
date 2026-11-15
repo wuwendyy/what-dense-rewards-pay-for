@@ -129,3 +129,35 @@ verl-agent 原本在 500+ 上训练；这里把 500–1499 留出来，避免 de
 全部标记为**探索性**，不进入 PREREG 的主要比较。
 
 **环境**：训练需要把 web_agent_site 装进训练用的 py3.12 环境，在克隆出的 `fluxpo-wst` 中进行。安装脚本为 `src/env/install_webshop_train.sh`。
+
+## D11 · 2026-11-15 · 第三次提交的崩溃原因；训练动态的完整记录与分析
+
+**崩溃原因**：`run_arm.sbatch` 启动时执行 `ray stop --force`。它会杀掉该用户在本节点上的**所有** Ray 进程，所以每当我的另一个 arm 被调度到同一节点，已在运行的 arm 就会被杀。证据：失败按节点和时间成簇，v9-32 在 02:27、x5-32 在 03:05、u9-28 在 05:29；报错是 Ray `actor_creation_task_done_ ... Broken pipe` 和 raylet 意外终止。
+
+**修复**（commit e2734b6）：
+- 删掉 `ray stop`，各 job 的 Ray 由 Slurm cgroup 回收。
+- `ray_init.num_cpus=48`，原先默认取全节点 CPU，会预启动 700 多个 Python worker。
+- 内存改为 96 GB/GPU。s3_E1err_fpb30 在第 25 步出现过一次 host OOM。
+
+受影响的 run 从各自最近的 checkpoint 续跑（`ONLY=` 过滤），训练数学没有任何改动，预注册不变。
+
+**训练动态记录**（只加日志，不改训练）：
+- `fx/traj/step_NNN.jsonl.gz`：逐轨迹、逐 turn 记录 h*、Φ、advantage、outcome advantage、合法性、token 数、动作、"Nothing happens"。
+- `fx/val/val_stepNNN.jsonl`：dev 上逐 game 的结果。只限 dev，不触及 sealed。
+
+**分析**：`python -m analysis.dynamics extract|report`，合并五个来源：
+- verl 控制台全部指标
+- fx_steps
+- 轨迹派生指标：in-vivo credit fidelity、失败轨迹正 credit 占比、GiGPO 式 state-group 打平率、按任务类型的成功率、cycle 上的 progress 质量、等成功长度膨胀
+- dev 逐 game 的 acquisition/retention
+- 生成文本指标：think 长度、action 格式、动作多样性
+
+产出 `analysis/babel/DYNAMICS_<stage>.md`、`analysis/babel/figs/dynamics_<stage>.png`、`results/babel/dynamics/`。
+
+理由：Wendy 要求把 summer 做过的监控全部覆盖并扩展，用来理解 agentic RL 的 dynamics，而不只看 endpoint。summer 已有的指标都已覆盖：cycle mass、重复状态、回溯、proxy-true gap、invalid、GiGPO 打平组、"Nothing happens" anchor、acquisition/retention、任务类型效应。
+
+新增两个关键量：
+- **in-vivo credit fidelity**：训练中真实 advantage 的符号与真实 Δh* 是否一致。它把 Stage 0 的离线 fidelity 搬到 on-policy 分布上。
+- **早期动态对最终 dev 成功的 Spearman 预测**：只作探索，n 为 run 数。
+
+更早的 run 没有 traj/val 转储，它们的这部分指标为空，不做补算。

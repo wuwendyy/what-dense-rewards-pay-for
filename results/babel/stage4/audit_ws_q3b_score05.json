@@ -1,0 +1,672 @@
+{
+ "rollouts": "/data/user_data/wendywu2/fluxpo_work/stage0/ws_q3B.jsonl",
+ "outcome": "score>=0.5",
+ "n_groups": 128,
+ "n_traj": 1024,
+ "success_rate": 0.08203125,
+ "mean_score": 0.06860289558531746,
+ "valid_action_rate": 0.9264869371873263,
+ "group_kinds": {
+  "all_fail": 85,
+  "mixed": 43,
+  "all_success": 0
+ },
+ "estimators": {
+  "X": {
+   "coverage_state": 1.0,
+   "complete_traj_rate": 1.0,
+   "n_transitions": 14392,
+   "sign_agreement": 1.0,
+   "sign_agreement_moving": 1.0,
+   "spearman_delta": 1.0,
+   "event_precision": 1.0,
+   "event_recall": 1.0,
+   "event_f1": 1.0,
+   "event_backpay": 0.0,
+   "event_inertpay": 0.0,
+   "firing_rate": 0.2501389660922735,
+   "base_rate": 0.2501389660922735,
+   "partial_corr_given_outcome": 1.0,
+   "corr_with_outcome": 0.04784225506993857,
+   "spearman_state_within": 1.0,
+   "n_cycles": 3954,
+   "cycle_violation_mean": 0.3345901751819809,
+   "cycle_violation_rate": 0.20182094081942337,
+   "calibration_mae": 0.0,
+   "n_allfail_groups": 85,
+   "allfail_signal_rate": 0.9882352941176471,
+   "allfail_rank_tau": 1.0,
+   "coupled_sign_C1": 1.0,
+   "ci95": {
+    "sign_agreement": [
+     1.0,
+     1.0
+    ],
+    "sign_agreement_moving": [
+     1.0,
+     1.0
+    ],
+    "spearman_delta": [
+     0.9999999999999999,
+     1.0
+    ],
+    "event_precision": [
+     1.0,
+     1.0
+    ],
+    "event_recall": [
+     1.0,
+     1.0
+    ],
+    "event_f1": [
+     1.0,
+     1.0
+    ],
+    "allfail_rank_tau": [
+     1.0,
+     1.0
+    ],
+    "coupled_sign_C1": [
+     1.0,
+     1.0
+    ],
+    "partial_corr_given_outcome": [
+     0.9999999999999999,
+     1.0
+    ]
+   }
+  },
+  "W3": {
+   "coverage_state": 1.0,
+   "complete_traj_rate": 1.0,
+   "n_transitions": 14392,
+   "sign_agreement": 0.7118538076709283,
+   "sign_agreement_moving": 0.7531956735496559,
+   "spearman_delta": 0.5345239058934081,
+   "event_precision": 0.5650666179959847,
+   "event_recall": 0.86,
+   "event_f1": 0.6820134376032603,
+   "event_backpay": 0.25187077933929547,
+   "event_inertpay": 0.18306260266471983,
+   "firing_rate": 0.3806976097832129,
+   "base_rate": 0.2501389660922735,
+   "partial_corr_given_outcome": 0.4949859423377858,
+   "corr_with_outcome": 0.06295862317103788,
+   "spearman_state_within": 0.7446854926397053,
+   "n_cycles": 3954,
+   "cycle_violation_mean": 0.2483485680564588,
+   "cycle_violation_rate": 0.21623672230652505,
+   "calibration_mae": 0.1693396280041889,
+   "n_allfail_groups": 85,
+   "allfail_signal_rate": 1.0,
+   "allfail_rank_tau": 0.6231668558205855,
+   "coupled_sign_C1": 0.7118538076709283,
+   "ci95": {
+    "sign_agreement": [
+     0.7003497168702123,
+     0.7226357475842395
+    ],
+    "sign_agreement_moving": [
+     0.7389018541776956,
+     0.7652308709825871
+    ],
+    "spearman_delta": [
+     0.5130057524056033,
+     0.5536374714710236
+    ],
+    "event_precision": [
+     0.549321582563314,
+     0.5793096130928207
+    ],
+    "event_recall": [
+     0.8462110171899224,
+     0.8727577333856474
+    ],
+    "event_f1": [
+     0.6682580399109415,
+     0.6930630703428285
+    ],
+    "allfail_rank_tau": [
+     0.5714051777929348,
+     0.66964043233833
+    ],
+    "coupled_sign_C1": [
+     0.7003497168702123,
+     0.7226357475842395
+    ],
+    "partial_corr_given_outcome": [
+     0.4690564487408472,
+     0.5229909858377966
+    ]
+   }
+  },
+  "W2": {
+   "coverage_state": 1.0,
+   "complete_traj_rate": 1.0,
+   "n_transitions": 14392,
+   "sign_agreement": 0.4360755975541968,
+   "sign_agreement_moving": 0.003687315634218289,
+   "spearman_delta": 0.04873424090688047,
+   "event_precision": 1.0,
+   "event_recall": 0.005555555555555556,
+   "event_f1": 0.011049723756906079,
+   "event_backpay": 0.0,
+   "event_inertpay": 0.0,
+   "firing_rate": 0.0013896609227348527,
+   "base_rate": 0.2501389660922735,
+   "partial_corr_given_outcome": 0.048949063446105154,
+   "corr_with_outcome": -6.5256047021111034e-21,
+   "spearman_state_within": 0.5035318231279609,
+   "n_cycles": 3954,
+   "cycle_violation_mean": 0.0,
+   "cycle_violation_rate": 0.0,
+   "calibration_mae": 0.283618119487184,
+   "n_allfail_groups": 85,
+   "allfail_signal_rate": 0.0,
+   "allfail_rank_tau": null,
+   "coupled_sign_C1": 0.4360755975541968,
+   "ci95": {
+    "sign_agreement": [
+     0.42364157760801535,
+     0.45069668154212567
+    ],
+    "sign_agreement_moving": [
+     0.0,
+     0.011351580991775818
+    ],
+    "spearman_delta": [
+     0.047760126217623426,
+     0.09628657945939975
+    ],
+    "event_precision": [
+     1.0,
+     1.0
+    ],
+    "event_recall": [
+     0.0,
+     0.01708904625123316
+    ],
+    "event_f1": [
+     0.0,
+     0.033602843128529965
+    ],
+    "allfail_rank_tau": null,
+    "coupled_sign_C1": [
+     0.42364157760801535,
+     0.45069668154212567
+    ],
+    "partial_corr_given_outcome": [
+     0.04798821823320296,
+     0.09659962540280266
+    ]
+   }
+  },
+  "W3~shuffle": {
+   "coverage_state": 1.0,
+   "complete_traj_rate": 1.0,
+   "n_transitions": 14392,
+   "sign_agreement": 0.33351862145636463,
+   "sign_agreement_moving": 0.34894296951819076,
+   "spearman_delta": -0.0024247042025740176,
+   "event_precision": 0.25168826428180324,
+   "event_recall": 0.38305555555555554,
+   "event_f1": 0.3037779491133385,
+   "event_backpay": 0.3237817119912393,
+   "event_inertpay": 0.4245300237269575,
+   "firing_rate": 0.3806976097832129,
+   "base_rate": 0.2501389660922735,
+   "partial_corr_given_outcome": -0.006558785177584041,
+   "corr_with_outcome": 0.06295862317103784,
+   "spearman_state_within": 0.009936367082229117,
+   "n_cycles": 3954,
+   "cycle_violation_mean": 1.8175398192331693,
+   "cycle_violation_rate": 0.9200809307030855,
+   "calibration_mae": 0.44362047495928997,
+   "n_allfail_groups": 85,
+   "allfail_signal_rate": 1.0,
+   "allfail_rank_tau": 0.016158259505982195,
+   "coupled_sign_C1": 0.33351862145636463,
+   "ci95": {
+    "sign_agreement": [
+     0.3262961184507955,
+     0.3411716861039854
+    ],
+    "sign_agreement_moving": [
+     0.3356514567119533,
+     0.3594120541033141
+    ],
+    "spearman_delta": [
+     -0.01973077888346736,
+     0.015825366793494552
+    ],
+    "event_precision": [
+     0.24108955308239277,
+     0.2628197665954116
+    ],
+    "event_recall": [
+     0.36415243585688967,
+     0.3988504166328034
+    ],
+    "event_f1": [
+     0.28998750526094275,
+     0.31543697949062477
+    ],
+    "allfail_rank_tau": [
+     -0.0587749652769425,
+     0.08280488214988677
+    ],
+    "coupled_sign_C1": [
+     0.3262961184507955,
+     0.3411716861039854
+    ],
+    "partial_corr_given_outcome": [
+     -0.024844270681824532,
+     0.012834554891450425
+    ]
+   }
+  },
+  "W3~chrono": {
+   "coverage_state": 1.0,
+   "complete_traj_rate": 1.0,
+   "n_transitions": 14392,
+   "sign_agreement": 0.3481795441912173,
+   "sign_agreement_moving": 0.6113569321533924,
+   "spearman_delta": 0.2683160762871218,
+   "event_precision": 0.3206692227256884,
+   "event_recall": 0.7666666666666667,
+   "event_f1": 0.45219955763086755,
+   "event_backpay": 0.2694318577901708,
+   "event_inertpay": 0.4098989194841408,
+   "firing_rate": 0.5980405780989438,
+   "base_rate": 0.2501389660922735,
+   "partial_corr_given_outcome": 0.37008274288865045,
+   "corr_with_outcome": 0.07126146425847574,
+   "spearman_state_within": 0.19387614278882487,
+   "n_cycles": 3954,
+   "cycle_violation_mean": 0.7565025618068173,
+   "cycle_violation_rate": 0.9979767324228629,
+   "calibration_mae": 0.054482409764378126,
+   "n_allfail_groups": 85,
+   "allfail_signal_rate": 0.17647058823529413,
+   "allfail_rank_tau": 0.01577887873331278,
+   "coupled_sign_C1": 0.3481795441912173,
+   "ci95": {
+    "sign_agreement": [
+     0.33580796255705886,
+     0.356297558708948
+    ],
+    "sign_agreement_moving": [
+     0.5992307568695208,
+     0.6235124621219251
+    ],
+    "spearman_delta": [
+     0.2544572021494205,
+     0.28426057729192544
+    ],
+    "event_precision": [
+     0.31116363842715133,
+     0.329193886258748
+    ],
+    "event_recall": [
+     0.7517143903703536,
+     0.7851595037899753
+    ],
+    "event_f1": [
+     0.4421574011083155,
+     0.4599443002090881
+    ],
+    "allfail_rank_tau": [
+     -0.10628375724596414,
+     0.12164408136808581
+    ],
+    "coupled_sign_C1": [
+     0.33580796255705886,
+     0.356297558708948
+    ],
+    "partial_corr_given_outcome": [
+     0.3491267970989952,
+     0.3963005929104133
+    ]
+   }
+  },
+  "X~shuffle": {
+   "coverage_state": 1.0,
+   "complete_traj_rate": 1.0,
+   "n_transitions": 14392,
+   "sign_agreement": 0.3692329071706504,
+   "sign_agreement_moving": 0.30186823992133727,
+   "spearman_delta": 0.008224022665861721,
+   "event_precision": 0.2586111111111111,
+   "event_recall": 0.2586111111111111,
+   "event_f1": 0.2586111111111111,
+   "event_backpay": 0.3258333333333333,
+   "event_inertpay": 0.41555555555555557,
+   "firing_rate": 0.2501389660922735,
+   "base_rate": 0.2501389660922735,
+   "partial_corr_given_outcome": 0.00044645077570747404,
+   "corr_with_outcome": 0.0478422550699385,
+   "spearman_state_within": 0.015061717528324688,
+   "n_cycles": 3954,
+   "cycle_violation_mean": 5.895506076006834,
+   "cycle_violation_rate": 0.8434496712190187,
+   "calibration_mae": 0.7579595004950721,
+   "n_allfail_groups": 85,
+   "allfail_signal_rate": 1.0,
+   "allfail_rank_tau": -0.03173592529362037,
+   "coupled_sign_C1": 0.3692329071706504,
+   "ci95": {
+    "sign_agreement": [
+     0.3621106828619641,
+     0.37757362169799574
+    ],
+    "sign_agreement_moving": [
+     0.2894751520731178,
+     0.3123574174665526
+    ],
+    "spearman_delta": [
+     -0.004990446222549262,
+     0.02643561460771394
+    ],
+    "event_precision": [
+     0.24417526860990127,
+     0.2719650359151851
+    ],
+    "event_recall": [
+     0.24417526860990127,
+     0.2719650359151851
+    ],
+    "event_f1": [
+     0.24417526860990127,
+     0.2719650359151851
+    ],
+    "allfail_rank_tau": [
+     -0.09481559826720777,
+     0.025737146575808004
+    ],
+    "coupled_sign_C1": [
+     0.3621106828619641,
+     0.37757362169799574
+    ],
+    "partial_corr_given_outcome": [
+     -0.016311242778470826,
+     0.01690967806998126
+    ]
+   }
+  },
+  "X~chrono": {
+   "coverage_state": 1.0,
+   "complete_traj_rate": 1.0,
+   "n_transitions": 14392,
+   "sign_agreement": 0.4442745969983324,
+   "sign_agreement_moving": 0.7400442477876106,
+   "spearman_delta": 0.5184226391033229,
+   "event_precision": 0.420491931693561,
+   "event_recall": 0.7455555555555555,
+   "event_f1": 0.5377141139937894,
+   "event_backpay": 0.16872943756854145,
+   "event_inertpay": 0.41077863073789755,
+   "firing_rate": 0.4435102834908282,
+   "base_rate": 0.2501389660922735,
+   "partial_corr_given_outcome": 0.6282307513823131,
+   "corr_with_outcome": 0.038441590714541896,
+   "spearman_state_within": 0.5041162129315766,
+   "n_cycles": 3954,
+   "cycle_violation_mean": 1.703936212348783,
+   "cycle_violation_rate": 0.9800202326757713,
+   "calibration_mae": 0.01141840464189292,
+   "n_allfail_groups": 85,
+   "allfail_signal_rate": 0.17647058823529413,
+   "allfail_rank_tau": 0.16676273149765264,
+   "coupled_sign_C1": 0.4442745969983324,
+   "ci95": {
+    "sign_agreement": [
+     0.4338115633116956,
+     0.4534226231814516
+    ],
+    "sign_agreement_moving": [
+     0.7276227447480864,
+     0.7515900334076562
+    ],
+    "spearman_delta": [
+     0.5013726865038879,
+     0.5315035152255052
+    ],
+    "event_precision": [
+     0.4091752675120077,
+     0.4323179585055487
+    ],
+    "event_recall": [
+     0.7257554540549896,
+     0.7635442257428852
+    ],
+    "event_f1": [
+     0.5278158046959909,
+     0.547416297150116
+    ],
+    "allfail_rank_tau": [
+     0.0710486369376559,
+     0.26475938176196995
+    ],
+    "coupled_sign_C1": [
+     0.4338115633116956,
+     0.4534226231814516
+    ],
+    "partial_corr_given_outcome": [
+     0.615757382628839,
+     0.6386783620996
+    ]
+   }
+  },
+  "X+state0.1": {
+   "coverage_state": 1.0,
+   "complete_traj_rate": 1.0,
+   "n_transitions": 14392,
+   "sign_agreement": 0.6578654808226793,
+   "sign_agreement_moving": 0.9948377581120944,
+   "spearman_delta": 0.9525265031865565,
+   "event_precision": 0.5890748031496063,
+   "event_recall": 0.9975,
+   "event_f1": 0.7407178217821783,
+   "event_backpay": 0.0054133858267716535,
+   "event_inertpay": 0.40551181102362205,
+   "firing_rate": 0.4235686492495831,
+   "base_rate": 0.2501389660922735,
+   "partial_corr_given_outcome": 0.9993260939814256,
+   "corr_with_outcome": 0.04767829869738533,
+   "spearman_state_within": 0.9444155645897139,
+   "n_cycles": 3954,
+   "cycle_violation_mean": 0.33459017518198103,
+   "cycle_violation_rate": 0.20182094081942337,
+   "calibration_mae": 0.0033559434877533435,
+   "n_allfail_groups": 85,
+   "allfail_signal_rate": 1.0,
+   "allfail_rank_tau": 0.8455718406622122,
+   "coupled_sign_C1": 0.6578654808226793,
+   "ci95": {
+    "sign_agreement": [
+     0.6421030739858721,
+     0.6713657873006502
+    ],
+    "sign_agreement_moving": [
+     0.9921066276896217,
+     0.9971733090282106
+    ],
+    "spearman_delta": [
+     0.9472628925068854,
+     0.957081716056891
+    ],
+    "event_precision": [
+     0.571957733905339,
+     0.6037238873555287
+    ],
+    "event_recall": [
+     0.995233787593985,
+     0.9991654824155962
+    ],
+    "event_f1": [
+     0.7272278378897523,
+     0.752213210009523
+    ],
+    "allfail_rank_tau": [
+     0.8264725295888704,
+     0.8668604212115474
+    ],
+    "coupled_sign_C1": [
+     0.6421030739858721,
+     0.6713657873006502
+    ],
+    "partial_corr_given_outcome": [
+     0.999272618176011,
+     0.9993690581805709
+    ]
+   }
+  },
+  "X+state0.3": {
+   "coverage_state": 1.0,
+   "complete_traj_rate": 1.0,
+   "n_transitions": 14392,
+   "sign_agreement": 0.6489021678710395,
+   "sign_agreement_moving": 0.9789823008849557,
+   "spearman_delta": 0.9363974921034122,
+   "event_precision": 0.5780459957592562,
+   "event_recall": 0.9844444444444445,
+   "event_f1": 0.7283937930325763,
+   "event_backpay": 0.01875713586690589,
+   "event_inertpay": 0.4031968683738379,
+   "firing_rate": 0.4260005558643691,
+   "base_rate": 0.2501389660922735,
+   "partial_corr_given_outcome": 0.9939627036887257,
+   "corr_with_outcome": 0.0471601222916785,
+   "spearman_state_within": 0.9180157549146857,
+   "n_cycles": 3954,
+   "cycle_violation_mean": 0.33459017518198103,
+   "cycle_violation_rate": 0.20182094081942337,
+   "calibration_mae": 0.012399164215958033,
+   "n_allfail_groups": 85,
+   "allfail_signal_rate": 1.0,
+   "allfail_rank_tau": 0.8023749185037801,
+   "coupled_sign_C1": 0.6489021678710395,
+   "ci95": {
+    "sign_agreement": [
+     0.632951696860565,
+     0.6630727383654845
+    ],
+    "sign_agreement_moving": [
+     0.9682707056867047,
+     0.9857292208355002
+    ],
+    "spearman_delta": [
+     0.9275626855664674,
+     0.9436590096471017
+    ],
+    "event_precision": [
+     0.5625147057765335,
+     0.5940978975841013
+    ],
+    "event_recall": [
+     0.9706726510729257,
+     0.9923576401115373
+    ],
+    "event_f1": [
+     0.714688665700683,
+     0.7423407825307261
+    ],
+    "allfail_rank_tau": [
+     0.7708170220293865,
+     0.8315463373254864
+    ],
+    "coupled_sign_C1": [
+     0.632951696860565,
+     0.6630727383654845
+    ],
+    "partial_corr_given_outcome": [
+     0.9934853809431621,
+     0.9943402616028622
+    ]
+   }
+  }
+ },
+ "couplings": {
+  "X": {
+   "C1": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 1.0
+   },
+   "C2": {
+    "neg_on_progress": 0.4338888888888889,
+    "pos_on_backward": 0.4248236331569665,
+    "sign_agree": 0.4969272369714848
+   },
+   "C5": {
+    "neg_on_progress": 0.49416666666666664,
+    "pos_on_backward": 0.37367724867724866,
+    "sign_agree": 0.5730088495575221
+   },
+   "C6": {
+    "neg_on_progress": 0.5372222222222223,
+    "pos_on_backward": 0.388668430335097,
+    "sign_agree": 0.5275319567354966
+   },
+   "C7": {
+    "neg_on_progress": 0.185,
+    "pos_on_backward": 0.009259259259259259,
+    "sign_agree": 0.0357669616519174
+   }
+  },
+  "W3": {
+   "C1": {
+    "neg_on_progress": 0.11361111111111111,
+    "pos_on_backward": 0.30423280423280424,
+    "sign_agree": 0.7531956735496559
+   },
+   "C2": {
+    "neg_on_progress": 0.41694444444444445,
+    "pos_on_backward": 0.45634920634920634,
+    "sign_agree": 0.487094395280236
+   },
+   "C5": {
+    "neg_on_progress": 0.5155555555555555,
+    "pos_on_backward": 0.3723544973544973,
+    "sign_agree": 0.5642822025565388
+   },
+   "C6": {
+    "neg_on_progress": 0.5686111111111111,
+    "pos_on_backward": 0.4018959435626102,
+    "sign_agree": 0.5243362831858407
+   },
+   "C7": {
+    "neg_on_progress": 0.185,
+    "pos_on_backward": 0.009259259259259259,
+    "sign_agree": 0.0357669616519174
+   }
+  },
+  "W2": {
+   "C1": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.003687315634218289
+   },
+   "C2": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "C5": {
+    "neg_on_progress": 0.25555555555555554,
+    "pos_on_backward": 0.032407407407407406,
+    "sign_agree": 0.16924778761061948
+   },
+   "C6": {
+    "neg_on_progress": 0.0,
+    "pos_on_backward": 0.0,
+    "sign_agree": 0.0
+   },
+   "C7": {
+    "neg_on_progress": 0.185,
+    "pos_on_backward": 0.009259259259259259,
+    "sign_agree": 0.0357669616519174
+   }
+  }
+ }
+}
