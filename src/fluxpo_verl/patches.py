@@ -213,7 +213,8 @@ def _dump_traj(groups, phis=None, outs=None):
                 rec = dict(step=_STATE["step"], group=gi, uid=t.group_id, game=t.extras.get("game"), task=t.task,
                            success=bool(t.success), outcome=t.extras.get("outcome"), T=t.T,
                            hstar=fl(t.hstar), state_hash=list(map(str, t.extras["state_hash"])),
-                           valid=t.extras["valid"], tokens=fl(t.action_tokens), actions=list(map(str, t.actions)))
+                           valid=t.extras["valid"], tokens=fl(t.action_tokens), actions=list(map(str, t.actions)),
+                           noop=[str(o).strip().lower().startswith("nothing happens") for o in t.observations[1:]])
                 if phis is not None:
                     r = phis[gi][ti]
                     rec.update(phi=fl(r.values), phi_complete=bool(r.complete))
