@@ -42,7 +42,8 @@ class _WSWorker:
     def reset(self, idx):
         obs, info = self.env.reset(session=idx)
         phi, h = self._phi_hash(obs)
-        info = dict(info or {}, available_actions=self.env.get_available_actions(), won=False,
+        self.idx = idx
+        info = dict(info or {}, available_actions=self.env.get_available_actions(), won=False, fx_game=f"ws{idx}",
                     fx_hstar=1.0 - phi, fx_state_hash=h, fx_cmd=None, fx_score=0.0, task_score=0.0)
         self.last = None
         return obs, info
@@ -52,7 +53,7 @@ class _WSWorker:
             return self.last
         obs, reward, done, info = self.env.step(action)
         phi, h = (float(reward), "DONE") if done else self._phi_hash(obs)
-        info = dict(info or {}, available_actions=self.env.get_available_actions(), task_score=reward,
+        info = dict(info or {}, available_actions=self.env.get_available_actions(), task_score=reward, fx_game=f"ws{self.idx}",
                     fx_hstar=1.0 - phi, fx_state_hash=h, fx_cmd=action, fx_score=float(reward))
         won = bool(done and reward == 1.0)
         info["won"] = won

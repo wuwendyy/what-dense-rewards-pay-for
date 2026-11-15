@@ -58,3 +58,24 @@ def test_fx_compute_advantage_runs_and_copies_share_advantage(tmp_path, est, cp,
     a = (adv * d.batch["response_mask"]).sum(-1) / d.batch["response_mask"].sum(-1)
     assert torch.isclose(a[-1], a[-2])            # padding copy gets the same advantage
     assert (tmp_path / "fx_steps.jsonl").exists()
+    import gzip, json
+    recs = [json.loads(x) for x in gzip.open(tmp_path / "traj" / "step_000.jsonl.gz", "rt")]
+    assert len(recs) == 12 and all(len(r["adv"]) == r["T"] == len(r["valid"]) for r in recs)
+    assert all(len(r["phi"]) == len(r["hstar"]) == r["T"] + 1 for r in recs)
+
+
+def test_val_track_writes_per_game_records(tmp_path):
+    P._STATE.update(config=OmegaConf.create({"fx": {"log_dir": str(tmp_path)}}), step=10)
+
+    class M:
+        pass
+    m = M()
+    m.fx_val = [dict(game=P._game({"extra.gamefile": f"/a/b/task{k}/trial_{k}/game.tw-pddl"}), won=False, T=0,
+                     done=False, invalid=0) for k in range(3)]
+    P._val_track(m, [dict(won=False, is_action_valid=False)] * 3, [False] * 3, [0] * 3)
+    P._val_track(m, [dict(won=True), dict(won=False), dict(won=False)], [True, False, False], [10, 0, 0])
+    P._val_track(m, [dict(won=False)] * 3, [True, True, False], [0, 0, 0])
+    import json
+    r = [json.loads(x) for x in open(tmp_path / "val" / "val_step010.jsonl")]
+    assert r[0]["game"] == "task0/trial_0" and r[0]["won"] and r[0]["T"] == 2 and r[0]["invalid"] == 1
+    assert (not r[1]["won"]) and r[1]["T"] == 3 and r[2]["T"] == 3

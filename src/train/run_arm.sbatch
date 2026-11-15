@@ -18,7 +18,7 @@ source /data/user_data/$U/miniconda3/etc/profile.d/conda.sh && conda activate ${
 export ALFWORLD_DATA=$W/alfworld_data HF_HOME=/data/user_data/$U/hf_home PYTHONPATH=$SRC:$PYTHONPATH
 export VLLM_WORKER_MULTIPROC_METHOD=spawn VLLM_USE_V1=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
 export RAY_worker_register_timeout_seconds=600 WANDB_MODE=offline RAY_TMPDIR=/tmp/ray_$SLURM_JOB_ID
-ray stop --force >/dev/null 2>&1 || true
+# NOTE: never `ray stop --force` here: it kills every Ray instance of this user on the node (other arms' jobs).
 TRAIN_N=${TRAIN_N:-16}; GROUP_N=${GROUP_N:-8}; VAL_N=${VAL_N:-64}
 cd $W/verl-agent
 python3 -m examples.data_preprocess.prepare --mode text --local_dir $RUN/data --train_data_size $TRAIN_N --val_data_size $VAL_N >/dev/null
@@ -49,6 +49,7 @@ python3 -m fluxpo_verl.main \
   actor_rollout_ref.ref.fsdp_config.param_offload=True \
   env.env_name=${ENV_NAME:-alfworld/AlfredTWEnv} env.seed=$SEED env.max_steps=${MAX_STEPS:-50} env.rollout.n=$GROUP_N \
   env.resources_per_worker.num_cpus=${ENV_CPU:-0.1} \
+  ray_init.num_cpus=${RAY_CPUS:-48} \
   trainer.critic_warmup=0 trainer.logger=['console'] trainer.project_name=fluxpo trainer.experiment_name=$RUN_ID \
   trainer.n_gpus_per_node=$NGPU trainer.nnodes=1 trainer.val_before_train=${VAL_BEFORE:-False} \
   trainer.test_freq=${TEST_FREQ:-10} trainer.total_training_steps=$STEPS trainer.total_epochs=1000 \
@@ -60,7 +61,6 @@ PID=$!
 trap 'echo "[launch] USR1 (preempt warning) $(date -Is)" >> $RUN/launches.log; kill -TERM $PID' USR1
 wait $PID; rc=$?
 echo "[launch] exit rc=$rc $(date -Is)" | tee -a $RUN/launches.log
-ray stop --force >/dev/null 2>&1 || true
 if [ "$rc" = "0" ] && [ -f $RUN/ckpt/latest_checkpointed_iteration.txt ]; then
   LAST=$(cat $RUN/ckpt/latest_checkpointed_iteration.txt)
   if [ "$LAST" = "$STEPS" ]; then

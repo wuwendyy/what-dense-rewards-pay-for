@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Stage 1 per PREREG_v1 §3: 1.5B, 30 steps, seed 0; dev eval at 10/20/30 on 128 dev games.
 set -u
+# ONLY="01_C0 02_E1C1" resubmits just those arms (resume from their checkpoints).
 cd "$(dirname "$0")"
 M=Qwen/Qwen2.5-1.5B-Instruct
 export VAL_N=128 TEST_FREQ=10 SAVE_FREQ=5 VAL_BEFORE=False TIME=2-00:00:00
-sub() { CKW="$4" ADV="${ADV:-grpo}" GIGPO_W="${GIGPO_W:-1.0}" ./submit_arm.sh "s1_$1" $M "$2" "$3" 0 30 2; }
+sub() { [ -n "${ONLY:-}" ] && ! [[ " $ONLY " == *" $1 "* ]] && return 0; CKW="$4" ADV="${ADV:-grpo}" GIGPO_W="${GIGPO_W:-1.0}" ./submit_arm.sh "s1_$1" $M "$2" "$3" 0 30 2; }
 sub 01_C0            E1          C0     ""
 sub 02_E1C1          E1          C1     "beta=0.25"
 sub 03_E1shufC1      E1~shuffle  C1     "beta=0.25"

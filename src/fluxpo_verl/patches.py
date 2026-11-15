@@ -38,7 +38,10 @@ def _fx_manager_cls(kind="alfworld"):
             self.fx_step = 0
             self.fx_before = [dict(h=i.get("fx_hstar"), s=i.get("fx_state_hash")) for i in infos]
             self.fx_rows = None
-            _STATE["manager"] = self
+            if getattr(self, "fx_split", "train") == "train":
+                _STATE["manager"] = self
+            else:
+                self.fx_val = [dict(game=_game(i), won=False, T=0, done=False, invalid=0) for i in infos]
             return out, infos
 
         def step(self, text_actions):
@@ -57,12 +60,46 @@ def _fx_manager_cls(kind="alfworld"):
                 "fx_cmd": np.array([i.get("fx_cmd") for i in infos], dtype=object),
                 "fx_task": np.array(list(self.tasks), dtype=object),
                 "fx_score": np.array([float(i.get("fx_score", np.nan) or 0.0) for i in infos], dtype=np.float64),
+                "fx_game": np.array([_game(i) for i in infos], dtype=object),
             }
+            if getattr(self, "fx_split", "train") != "train":
+                self.fx_rows = None
+                _val_track(self, infos, dones, rewards)
             self.fx_before = after
             self.fx_step += 1
             return nxt, rewards, dones, infos
 
     return FxAlfWorldEnvironmentManager
+
+
+def _game(info):
+    g = info.get("fx_game", info.get("extra.gamefile"))
+    if isinstance(g, str) and "/" in g:
+        g = "/".join(g.split("/")[-3:-1])       # <task dir>/<trial dir>
+    return None if g is None else str(g)
+
+
+def _val_track(m, infos, dones, rewards):
+    """Per-game dev-eval outcome (Q4 acquisition/retention over training).  Rewritten after every val
+    env step so the file is complete whenever validation ends; dev split only (never sealed)."""
+    for k, (i, d) in enumerate(zip(infos, dones)):
+        v = m.fx_val[k]
+        if v["done"]:
+            continue
+        v["T"] += 1
+        v["invalid"] += int(not bool(i.get("is_action_valid", True)))
+        v["won"] = v["won"] or bool(i.get("won", False))
+        if "fx_score" in i:
+            v["score"] = float(i.get("fx_score") or 0.0)
+        v["done"] = bool(d)
+    cfg = _STATE["config"].fx
+    d = os.path.join(cfg.log_dir, "val")
+    os.makedirs(d, exist_ok=True)
+    tmp = os.path.join(d, f".val_step{_STATE['step']:03d}.tmp")
+    with open(tmp, "w") as f:
+        for k, v in enumerate(m.fx_val):
+            f.write(json.dumps(dict(v, idx=k, step=_STATE["step"])) + "\n")
+    os.replace(tmp, os.path.join(d, f"val_step{_STATE['step']:03d}.jsonl"))
 
 
 def _wrap_to_list_of_dict(orig):
@@ -92,6 +129,7 @@ def _make_envs(config):
     M = _fx_manager_cls()
     proj = partial(alfworld_projection)
     tr_m, va_m = M(tr, proj, config), M(va, proj, config)
+    va_m.fx_split = "val"
     _STATE["train_envs"] = tr
     return tr_m, va_m
 
@@ -112,7 +150,9 @@ def _make_ws_envs(config):
     M = _fx_manager_cls("webshop")
     proj = partial(webshop_projection)
     _STATE["train_envs"] = tr
-    return M(tr, proj, config), M(va, proj, config)
+    tr_m, va_m = M(tr, proj, config), M(va, proj, config)
+    va_m.fx_split = "val"
+    return tr_m, va_m
 
 
 # ------------------------------------------------------------------ advantage
@@ -143,11 +183,47 @@ def rows_to_groups(data):
                         bool(float(nt["episode_rewards"][reps[0]]) > 0),
                         hstar=np.asarray(h, dtype=np.float64), action_tokens=[max(1.0, x) for x in toks],
                         extras={"state_hash": sh, "valid": [bool(nt["is_action_valid"][r]) for r in reps],
-                                "row_keys": [(u, t, s) for s in ss]})
+                                "row_keys": [(u, t, s) for s in ss],
+                                "game": str(nt["fx_game"][reps[0]]) if "fx_game" in nt else None,
+                                "row_adv": [float(_row_adv(data, rows[(u, t, s)][0])) for s in ss]
+                                if "advantages" in data.batch.keys() else None})
         if _STATE.get("outcome") == "score" and "fx_score" in nt:
             tr.extras["outcome"] = float(np.nanmax([nt["fx_score"][r] for r in reps]))
         groups[u].append(tr)
     return list(groups.values()), rows
+
+
+def _row_adv(data, r):
+    m = data.batch["response_mask"][r]
+    return float((data.batch["advantages"][r] * m).sum() / m.sum().clamp(min=1))
+
+
+def _dump_traj(groups, phis=None, outs=None):
+    """Per-trajectory, per-turn record of one training batch -> fx/traj/step_NNN.jsonl.gz
+    (training-dynamics analysis: per-game/task curves, advantage geometry, progress vs outcome)."""
+    import gzip
+    cfg = _STATE["config"].fx
+    d = os.path.join(cfg.log_dir, "traj")
+    os.makedirs(d, exist_ok=True)
+    fl = lambda a: None if a is None else [None if not np.isfinite(x) else round(float(x), 5) for x in np.asarray(a, float)]
+    tmp = os.path.join(d, f".step_{_STATE['step']:03d}.tmp")
+    with gzip.open(tmp, "wt") as f:
+        for gi, g in enumerate(groups):
+            for ti, t in enumerate(g):
+                rec = dict(step=_STATE["step"], group=gi, uid=t.group_id, game=t.extras.get("game"), task=t.task,
+                           success=bool(t.success), outcome=t.extras.get("outcome"), T=t.T,
+                           hstar=fl(t.hstar), state_hash=list(map(str, t.extras["state_hash"])),
+                           valid=t.extras["valid"], tokens=fl(t.action_tokens), actions=list(map(str, t.actions)))
+                if phis is not None:
+                    r = phis[gi][ti]
+                    rec.update(phi=fl(r.values), phi_complete=bool(r.complete))
+                if outs is not None:
+                    o = outs[gi]
+                    rec.update(adv=fl(o.advantages[ti]), outcome_adv=fl(o.outcome_adv[ti]))
+                if t.extras.get("row_adv") is not None:
+                    rec.update(adv_native=fl(t.extras["row_adv"]))
+                f.write(json.dumps(rec) + "\n")
+    os.replace(tmp, os.path.join(d, f"step_{_STATE['step']:03d}.jsonl.gz"))
 
 
 def fx_compute_advantage(data, adv_estimator, *args, **kwargs):
@@ -219,6 +295,7 @@ def fx_compute_advantage(data, adv_estimator, *args, **kwargs):
                 env_reset_s=_STATE.get("env_reset_s"), env_step_s=_STATE.get("env_step_s"),
                 turns=int(max(t.T for t in trajs)))
     _log(diag)
+    _safe(_dump_traj, groups, phis, outs)
     if _STATE["step"] <= 1 and len(groups) > 1:
         assert diag["identical_groups"] < 0.5 * len(groups), \
             f"rollout diversity assertion failed: {diag['identical_groups']}/{len(groups)} identical groups"
@@ -240,7 +317,16 @@ def _diag_only(data):
              invalid_rate=float(1 - np.mean([v for t in trajs for v in t.extras["valid"]])),
              env_reset_s=_STATE.get("env_reset_s"), env_step_s=_STATE.get("env_step_s"))
     _log(d)
+    _safe(_dump_traj, groups, [_STATE["estimator"].phi_group(g) for g in groups], outs)
     _STATE["step"] += 1
+
+
+def _safe(fn, *a):
+    """Logging must never kill a training run."""
+    try:
+        fn(*a)
+    except Exception as e:  # noqa: BLE001
+        print(f"[fx] logging error in {fn.__name__}: {e!r}", flush=True)
 
 
 def _log(d):
