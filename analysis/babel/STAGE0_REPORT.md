@@ -80,3 +80,46 @@ Couplings into Stage 1: C1, C2, C8 (ours / Wendy's line), plus baselines C5 (Pro
 - E4's precision and recall are computed only on the 14% of states it covers.
 - **E7 is one prompt and one judge model** (frozen Qwen2.5-3B, yes/no logprob). A better prompt or judge might do better; E8c (LLM checklist) is untested. The negative result is specific to this configuration.
 - The 3B rollout audit is pending. If its ranking differs, a new DECISIONS entry will say so.
+
+## Appendix A (2026-11-15): replication on Qwen2.5-3B rollouts
+
+Source: `results/babel/stage0/audit_q3b.json` and `coupling_audit_q3b.json`. Rollouts are 128 games × 8, rl_train, T=0.4, the same protocol as for 1.5B. Success is 16.2% (1.5B: 6.3%), and h* coverage is .995.
+
+| estimator | sign agree | event precision | event recall | partial corr \| outcome | all-fail rank τ |
+|---|---|---|---|---|---|
+| E3 (3B) | .876 | .810 | .619 | .596 | .735 |
+| E3 (1.5B) | .909 | .784 | .595 | .556 | .752 |
+| E2 (3B) | .827 | .991 | .182 | .292 | .578 |
+| E2 (1.5B) | .884 | .987 | .146 | .264 | .682 |
+| E6 (3B) | .222 | .184 | .707 | .274 | .23 |
+| E3~shuffle (3B) | .723 | .163 | .125 | .005 | .009 |
+
+The estimator ranking is unchanged on the stronger policy's state distribution:
+- E3 is the best planner-free estimator on the joint criterion.
+- E2 is the high-precision, low-recall certificate.
+- E6 stays at placebo level on sign.
+
+**Coupling fidelity** (E3 Φ, all turns; share of advantages with the wrong sign: negative on true progress / positive on true backward moves):
+
+| | C1 | C2 | C3 | C5 | C6 | C7 | C8 |
+|---|---|---|---|---|---|---|---|
+| 3B | .007/.008 | .336/.282 | .244/.197 | .411/.368 | .494/.322 | .199/.055 | .212/.187 |
+| 1.5B | .004/.007 | .326/.267 | .224/.179 | .384/.411 | .455/.280 | .184/.030 | .219/.184 |
+
+D8's conclusion holds: only C1 and C4 keep the progress sign, and normalising couplings mis-sign a third to a half of the turns.
+
+## Appendix B (2026-11-15): WebShop audit at 1.5B and 3B (Stage 4, exploratory)
+
+Source: `results/babel/stage4/audit_ws_q{15,3b}_{success,score05}.json`. Each is 128 goals × 8 rollouts, 15 turns. The instrument X = Φ_env, the score of buying the current item. Values below are for the 1.5B / 3B rollouts.
+
+| estimator | sign agree | precision | recall | partial corr \| won |
+|---|---|---|---|---|
+| W3 | .787 / .712 | .535 / .565 | .853 / .860 | .268 / .496 |
+| W2 | .657 / .436 | 1.0 / 1.0 | .004 / .006 | .060 / .049 |
+| W3~chrono | .294 / .348 | .258 / .321 | .795 / .767 | .225 / .372 |
+| W3~shuffle | .473 / .329 | .202 / .249 | .322 / .379 | −.004 / −.010 |
+
+- W3 beats both placebos on sign and precision.
+- On partial correlation, the chrono placebo gets most of the way: 3B .37 vs W3 .50. So in WebShop, **any position-monotone signal carries a lot of the outcome information**, and W3~chrono·C1 is the necessary control arm. It is in Stage 4: `src/train/launch_stage4.sh`.
+- W2 essentially never fires, so it is dropped.
+- [unverified cause] 3B WebShop success (1.0%, mean score .069) is lower than 1.5B (2.3%, .138). The invalid-action and format rates of the 3B samples have not been inspected yet. Treat this as a prompt/format issue until checked, not as a capability ordering.
