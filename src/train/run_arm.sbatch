@@ -18,6 +18,7 @@ source /data/user_data/$U/miniconda3/etc/profile.d/conda.sh && conda activate ${
 export ALFWORLD_DATA=$W/alfworld_data HF_HOME=/data/user_data/$U/hf_home PYTHONPATH=$SRC:$PYTHONPATH
 export VLLM_WORKER_MULTIPROC_METHOD=spawn VLLM_USE_V1=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
 export RAY_worker_register_timeout_seconds=600 WANDB_MODE=offline RAY_TMPDIR=/tmp/ray_$SLURM_JOB_ID
+export NCCL_P2P_DISABLE=1  # DDP-init BROADCAST hung 30 min on some L40S pairs (D12)
 # NOTE: never `ray stop --force` here: it kills every Ray instance of this user on the node (other arms' jobs).
 TRAIN_N=${TRAIN_N:-16}; GROUP_N=${GROUP_N:-8}; VAL_N=${VAL_N:-64}
 cd $W/verl-agent
@@ -58,9 +59,27 @@ python3 -m fluxpo_verl.main \
   +fx.src_path=$SRC +fx.log_dir=$RUN/fx "+fx.estimator='$EST'" +fx.coupling=$COUPLING +fx.seed=$SEED +fx.val_split=dev \
   "${CKW_ARGS[@]}" ${FX_EXTRA:-} &
 PID=$!
-trap 'echo "[launch] USR1 (preempt warning) $(date -Is)" >> $RUN/launches.log; kill -TERM $PID' USR1
+# Host-memory record for every run: cgroup total/anon/shmem/file (GB) and the largest processes, once a minute.
+( CG=/sys/fs/cgroup$(sed -n 's/^0:://p' /proc/self/cgroup | sed 's#/batch.*\|/task_.*##'); [ -f $CG/memory.current ] || CG=$(dirname $CG)
+  while sleep 60; do
+    python3 - "$CG" "$(ps -u $USER -o rss=,comm= --sort=-rss | head -3 | awk '{printf "%s:%.1f ",$2,$1/1048576}')" <<'PY' >> $RUN/fx/mem.jsonl 2>/dev/null
+import json,sys,time
+cg,top=sys.argv[1:3]; g=1024**3
+st=dict(l.split() for l in open(cg+"/memory.stat"))
+print(json.dumps(dict(t=int(time.time()),job=__import__("os").environ.get("SLURM_JOB_ID"),cur=round(int(open(cg+"/memory.current").read())/g,2),
+  **{k:round(int(st[k])/g,2) for k in("anon","shmem","file")},top=top.strip())))
+PY
+  done ) & MEMPID=$!
+PREEMPTED=0
+trap 'PREEMPTED=1; echo "[launch] USR1 (preempt warning) $(date -Is)" >> $RUN/launches.log; kill -TERM $PID' USR1
 wait $PID; rc=$?
+kill $MEMPID 2>/dev/null
 echo "[launch] exit rc=$rc $(date -Is)" | tee -a $RUN/launches.log
+# Crashes (bad node, transient NCCL/NVML) resume from the last checkpoint; bounded so a real bug cannot loop.
+if [ "$rc" != "0" ] && [ "$PREEMPTED" = "0" ] && [ "${SLURM_RESTART_COUNT:-0}" -lt "${MAX_RETRY:-3}" ]; then
+  echo "[launch] auto-requeue after rc=$rc on $(hostname)" | tee -a $RUN/launches.log
+  scontrol requeue $SLURM_JOB_ID && exit 0
+fi
 if [ "$rc" = "0" ] && [ -f $RUN/ckpt/latest_checkpointed_iteration.txt ]; then
   LAST=$(cat $RUN/ckpt/latest_checkpointed_iteration.txt)
   if [ "$LAST" = "$STEPS" ]; then

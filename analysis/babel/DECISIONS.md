@@ -161,3 +161,18 @@ verl-agent 原本在 500+ 上训练；这里把 500–1499 留出来，避免 de
 - **早期动态对最终 dev 成功的 Spearman 预测**：只作探索，n 为 run 数。
 
 更早的 run 没有 traj/val 转储，它们的这部分指标为空，不做补算。
+
+## D12 · 2026-11-18 · 第四轮提交的失败原因与修复（只改运行设施，不改训练逻辑和预注册设计）
+
+11/16–11/17 这一轮：Stage 1 完成 02/06/07/11/12/14，Stage 3 完成 E1err_fn75；其余失败，分三类。
+
+1. **宿主内存 OOM（s1_01、s1_03、s1_13）**：都在 step 10 前后被 cgroup 杀掉，上限 192G；完成的 run 里也有 5 个 MaxRSS 顶到 192G。
+   Ray 对象存储默认按**整机**内存的 30% 定大小（节点 515G–1T），但 `/dev/shm` 计入 Slurm cgroup，这是最可能的来源 [unverified：要看新的 `fx/mem.jsonl`]。
+   修复：对象存储上限 32G（`FX_RAY_STORE_GB`），`--mem` 升到每 GPU 128G，并每分钟记录 cgroup 的 anon/shmem/file 和最大进程。
+2. **WebShop OOM（Stage 4 全部，启动 4–6 分钟内）**：每个 rollout 槽一个进程，每个进程各载入商品库和索引（实测约 1.3 GB），训练 128 + 验证 128 = 256 槽约 330 GB。冒烟只有 32 槽，所以没暴露。
+   修复：每个 Ray worker 用一个 `SimServer` 承载多个槽（默认 6 worker），用 session 前缀隔离页面状态。逐步对照独立环境 48 步：观测、奖励、done、状态哈希、h* 全部一致。
+3. **NCCL 卡死（s3_fpi30、fpb30、flip95_25、s4_C0_s0）**：DDP 初始化的第一次 BROADCAST 卡满 30 分钟后超时，四例全在 babel-p5-16/24/28（L40S）。原因未确定 [unverified]；同节点也有成功的 run。
+   处理：`NCCL_P2P_DISABLE=1`，并排除这三个节点。**NVML Unknown Error（s1_04、s1_10 同在 babel-w9-18）**：排除该节点。
+
+另外：非抢占的非零退出自动 `scontrol requeue`，最多 3 次，从检查点继续，避免无人值守时整批停摆。
+按 2026-11-15 请求里写明的默认方案：Stage 1 未在 11/18 前完成，Stage 4 只跑 seed 0。

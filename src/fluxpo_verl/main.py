@@ -29,7 +29,10 @@ def run_ppo(config):
         rt = get_ppo_ray_runtime_env()
         rt = OmegaConf.to_container(rt) if not isinstance(rt, dict) else {k: (dict(v) if isinstance(v, dict) else v) for k, v in rt.items()}
         rt.setdefault("env_vars", {})["PYTHONPATH"] = config.fx.src_path + ":" + os.environ.get("PYTHONPATH", "")
-        ray.init(runtime_env=rt, num_cpus=config.ray_init.get("num_cpus", None))
+        # Ray sizes its store from the *node's* RAM (30%), but /dev/shm counts against the Slurm cgroup: cap it.
+        store_gb = float(os.environ.get("FX_RAY_STORE_GB", 32))
+        ray.init(runtime_env=rt, num_cpus=config.ray_init.get("num_cpus", None),
+                 object_store_memory=int(store_gb * 1024 ** 3))
     ray.get(FxTaskRunner.remote().run.remote(config))
 
 
