@@ -19,6 +19,8 @@ ks=['01_C0','02_E1C1','04_E3C1','05_E3shufC1']+[v for v in s['baselines'].values
 pf=[k for k,_ in s['pf_ranked'] if k!='04_E3C1']
 ks+=pf[:2] if s['tie_rule_three_pf'] else pf[:1]
 print(' '.join(dict.fromkeys(ks)))")
+# Secondary arms (D13): Stage-1-killed arms kept as labelled non-primary comparators; not in the Holm family.
+KEYS="$KEYS ${SECONDARY-02_E1C1 13_GiGPOw1}"; KEYS=$(echo $KEYS | tr ' ' '\n' | awk '!s[$0]++' | tr '\n' ' ')
 echo "Stage 2 arms: $KEYS"
 for seed in $SEEDS; do for k in $KEYS; do
   read -r EST COUP CKW ADV GW <<< "${SPEC[$k]}"; [ "$CKW" = "-" ] && CKW=""
