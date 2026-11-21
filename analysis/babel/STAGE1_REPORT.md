@@ -112,7 +112,31 @@ Since D12, every job logs host memory every minute (`fx/mem.jsonl`). Peak cgroup
 cache, shmem ~17 GB, and anon ≤ 73 GB. Jobs auto-requeue on crashes (at most 3 times), and finished resume checkpoints are
 deleted (`fluxpo_work` = 114 GB).
 
-## 5. Pending for this report
+## 5. End-of-run valid_seen and train-probe (unsealed, seed 0, game-paired bootstrap 10k)
 
-- valid_seen / train-probe of C0, E3·C1, E1~shuffle, E3·C5(.25), GiGPO(1) (jobs queued). The vs-C0 paired comparison will be
-  added to `EVAL_UNSEALED.md` when they land.
+valid_seen: 140 games × 4 attempts (T = .4). train-probe: 128 fixed train games × 2 attempts. Source: `analysis/babel/EVAL_UNSEALED.md`,
+`results/babel/eval/unsealed_summary.json`. C0 valid_seen = .139 (untrained base .082). Intervals cover games only, not seeds.
+
+| comparison | valid_seen diff [95% CI] | train-probe diff [95% CI] |
+|---|---|---|
+| E1·C1 − C0 | +.045 [+.011, +.080] | +.031 [−.012, +.074] |
+| E3·C1 − C0 | +.023 [−.009, +.055] | −.008 [−.055, +.039] |
+| GiGPO(1) − C0 | +.066 [+.027, +.107] | +.078 [+.027, +.129] |
+| E3·C2 − C0 | +.048 [+.014, +.084] | +.074 [+.027, +.121] |
+| E3·C5(.5) − C0 | +.023 [−.013, +.061] | −.004 [−.059, +.047] |
+| E3·C6(.25) − C0 | +.016 [−.023, +.057] | +.027 [−.023, +.078] |
+| E1~shuffle − C0 | **−.043 [−.079, −.007]** | −.043 [−.086, −.004] |
+| E3~shuffle − C0 | −.032 [−.068, +.002] | −.031 [−.070, +.008] |
+| **E1·C1 − E1~shuffle** | **+.087 [+.052, +.125]** | +.074 [+.039, +.113] |
+| **E3·C1 − E3~shuffle** | **+.055 [+.021, +.093]** | +.023 [−.020, +.066] |
+| GiGPO(1) − E3·C1 | +.043 [+.009, +.077] | +.086 [+.035, +.137] |
+| E1·C1 − E3·C1 | +.021 [−.016, +.059] | +.039 [−.004, +.082] |
+
+What this adds to the dev screen (still one training seed):
+- **The progress signal's content matters, not only its density.** A shuffled (random but equally dense) progress signal is *worse* than no progress
+  at all (E1~shuffle −.043 vs C0). The real estimator beats its own placebo by +.087 (E1) and +.055 (E3) on valid_seen.
+  This is the cleanest effect in Stage 1, and the main thing Stage 2 must confirm with 3 seeds.
+- **Most of each arm's "gain over its placebo" is the placebo being harmful.** E3·C1 is only +.023 [−.009, +.055] over C0.
+- **GiGPO(1) is the strongest arm on both splits.** It beats E3·C1 by +.043 (seen) and +.086 (probe).
+  This argues strongly for keeping it in Stage 2 despite the §6 kill flag (D13).
+- **E3·C2 beats C0 even though ~45% of its credit is mis-signed in vivo (§3).** This supports the "regulariser, not credit" hypothesis for C2.
