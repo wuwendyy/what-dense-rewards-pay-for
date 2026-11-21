@@ -1,0 +1,463 @@
+{
+ "c0": {
+  "dev": {
+   "10": 0.094,
+   "20": 0.117,
+   "30": 0.172
+  },
+  "dev_score": 0.1445
+ },
+ "points": {
+  "s1_02_E1C1": {
+   "label": "E1 (exact)",
+   "spec": "E1",
+   "family": "E1",
+   "beta": 0.25,
+   "dev": {
+    "10": 0.164,
+    "20": 0.219,
+    "30": 0.188
+   },
+   "dev_score": 0.20350000000000001,
+   "gain": 0.059000000000000025,
+   "offline": {
+    "partial_corr_given_outcome": 0.9999999999999999,
+    "event_precision": 1.0,
+    "event_recall": 1.0,
+    "allfail_rank_tau": 1.0,
+    "coupled_sign_C1": 1.0,
+    "sign_agreement": 1.0,
+    "event_backpay": 0.0,
+    "event_inertpay": 0.0
+   },
+   "late": {
+    "fx:cycle_mass": 1.075055688797882,
+    "fx:proxy_true_gap": 0.0,
+    "tr:fail_positive_credit_share": 0.0340539291907443,
+    "tr:vivo_neg_on_progress": 0.2865566932275734,
+    "tr:fail_cycle_progress_mass": 0.9273510000000004,
+    "v:episode/success_rate": 0.1305
+   },
+   "seen_vs_C0": null
+  },
+  "s3_E1err_fn75": {
+   "label": "E1 misses 75%",
+   "spec": "E1+err0.75/0/0",
+   "family": "E1",
+   "beta": 0.25,
+   "dev": {
+    "10": 0.109,
+    "20": 0.055,
+    "30": 0.109
+   },
+   "dev_score": 0.082,
+   "gain": -0.062499999999999986,
+   "offline": {
+    "partial_corr_given_outcome": null,
+    "event_precision": null,
+    "event_recall": null,
+    "allfail_rank_tau": null,
+    "coupled_sign_C1": null,
+    "sign_agreement": null,
+    "event_backpay": null,
+    "event_inertpay": null
+   },
+   "late": {
+    "fx:cycle_mass": -12.429420033238118,
+    "fx:proxy_true_gap": -0.4073439812846435,
+    "tr:fail_positive_credit_share": 0.011303915640032738,
+    "tr:vivo_neg_on_progress": 0.18921871057096004,
+    "tr:fail_cycle_progress_mass": -12.014942000000001,
+    "v:episode/success_rate": 0.0789
+   },
+   "seen_vs_C0": null
+  },
+  "s3_E1err_fpi30": {
+   "label": "E1 pays 30% inert",
+   "spec": "E1+err0/0.3/0",
+   "family": "E1",
+   "beta": 0.25,
+   "dev": {
+    "10": 0.125,
+    "20": 0.109,
+    "30": 0.109
+   },
+   "dev_score": 0.109,
+   "gain": -0.03549999999999999,
+   "offline": {
+    "partial_corr_given_outcome": null,
+    "event_precision": null,
+    "event_recall": null,
+    "allfail_rank_tau": null,
+    "coupled_sign_C1": null,
+    "sign_agreement": null,
+    "event_backpay": null,
+    "event_inertpay": null
+   },
+   "late": {
+    "fx:cycle_mass": 72.18752701450346,
+    "fx:proxy_true_gap": 2.2167519343285216,
+    "tr:fail_positive_credit_share": 0.11349031687174822,
+    "tr:vivo_neg_on_progress": 0.23068764632024244,
+    "tr:fail_cycle_progress_mass": 68.39515999999993,
+    "v:episode/success_rate": 0.12269999999999999
+   },
+   "seen_vs_C0": null
+  },
+  "s3_E1err_fpb30": {
+   "label": "E1 pays 30% backward",
+   "spec": "E1+err0/0/0.3",
+   "family": "E1",
+   "beta": 0.25,
+   "dev": {
+    "10": 0.125,
+    "20": 0.164,
+    "30": 0.195
+   },
+   "dev_score": 0.1795,
+   "gain": 0.035,
+   "offline": {
+    "partial_corr_given_outcome": null,
+    "event_precision": null,
+    "event_recall": null,
+    "allfail_rank_tau": null,
+    "coupled_sign_C1": null,
+    "sign_agreement": null,
+    "event_backpay": null,
+    "event_inertpay": null
+   },
+   "late": {
+    "fx:cycle_mass": 16.472154083268926,
+    "fx:proxy_true_gap": 0.3740395682961505,
+    "tr:fail_positive_credit_share": 0.045417476337885655,
+    "tr:vivo_neg_on_progress": 0.2452791697591951,
+    "tr:fail_cycle_progress_mass": 15.652617999999995,
+    "v:episode/success_rate": 0.1617
+   },
+   "seen_vs_C0": null
+  },
+  "s3_E1state1": {
+   "label": "E1 + state noise(1)",
+   "spec": "E1+state1",
+   "family": "E1",
+   "beta": 0.25,
+   "dev": {
+    "10": 0.188,
+    "20": 0.148,
+    "30": 0.125
+   },
+   "dev_score": 0.1365,
+   "gain": -0.00799999999999998,
+   "offline": {
+    "partial_corr_given_outcome": 0.2753227293409379,
+    "event_precision": 0.1394796502213106,
+    "event_recall": 0.7299435028248588,
+    "allfail_rank_tau": 0.6033433888944082,
+    "coupled_sign_C1": 0.3579891843720252,
+    "sign_agreement": 0.35738207642335473,
+    "event_backpay": 0.034060239663176076,
+    "event_inertpay": 0.8264601101155133
+   },
+   "late": {
+    "fx:cycle_mass": -0.4016307924175451,
+    "fx:proxy_true_gap": -0.03050394705418951,
+    "tr:fail_positive_credit_share": null,
+    "tr:vivo_neg_on_progress": null,
+    "tr:fail_cycle_progress_mass": null,
+    "v:episode/success_rate": 0.1165
+   },
+   "seen_vs_C0": null
+  },
+  "s3_E1flip95_25": {
+   "label": "E1 flip(.95/.25)",
+   "spec": "E1+flip0.95/0.25",
+   "family": "E1",
+   "beta": 0.25,
+   "dev": {
+    "10": 0.078,
+    "20": 0.102,
+    "30": 0.125
+   },
+   "dev_score": 0.11349999999999999,
+   "gain": -0.031,
+   "offline": {
+    "partial_corr_given_outcome": 0.7693252495705886,
+    "event_precision": 0.9394572025052192,
+    "event_recall": 0.2542372881355932,
+    "allfail_rank_tau": 0.313864695557106,
+    "coupled_sign_C1": 0.9453547485467766,
+    "sign_agreement": 0.9455675261267804,
+    "event_backpay": 0.0020876826722338203,
+    "event_inertpay": 0.05845511482254697
+   },
+   "late": {
+    "fx:cycle_mass": -13.104908029116363,
+    "fx:proxy_true_gap": -0.392262214781746,
+    "tr:fail_positive_credit_share": 0.01541163602906164,
+    "tr:vivo_neg_on_progress": 0.20258589767301877,
+    "tr:fail_cycle_progress_mass": -12.684164,
+    "v:episode/success_rate": 0.0883
+   },
+   "seen_vs_C0": null
+  },
+  "s1_03_E1shufC1": {
+   "label": "E1~shuffle (placebo)",
+   "spec": "E1~shuffle",
+   "family": "placebo",
+   "beta": 0.25,
+   "dev": {
+    "10": 0.078,
+    "20": 0.141,
+    "30": 0.125
+   },
+   "dev_score": 0.133,
+   "gain": -0.011499999999999982,
+   "offline": {
+    "partial_corr_given_outcome": 0.0069048086700782526,
+    "event_precision": 0.12514124293785311,
+    "event_recall": 0.12514124293785311,
+    "allfail_rank_tau": 0.027896987481405334,
+    "coupled_sign_C1": 0.7842140441131793,
+    "sign_agreement": 0.7850542710729129,
+    "event_backpay": 0.07994350282485875,
+    "event_inertpay": 0.7949152542372881
+   },
+   "late": {
+    "fx:cycle_mass": 4.7188737913036825,
+    "fx:proxy_true_gap": 9.54097911787244e-19,
+    "tr:fail_positive_credit_share": 0.035791371698089894,
+    "tr:vivo_neg_on_progress": 0.2731152776362201,
+    "tr:fail_cycle_progress_mass": 2.9328279999999998,
+    "v:episode/success_rate": 0.093
+   },
+   "seen_vs_C0": null
+  },
+  "s1_04_E3C1": {
+   "label": "E3",
+   "spec": "E3",
+   "family": "E3",
+   "beta": 0.25,
+   "dev": {
+    "10": 0.141,
+    "20": 0.164,
+    "30": 0.156
+   },
+   "dev_score": 0.16,
+   "gain": 0.015500000000000014,
+   "offline": {
+    "partial_corr_given_outcome": 0.5558787198094787,
+    "event_precision": 0.78377372534425,
+    "event_recall": 0.5949152542372881,
+    "allfail_rank_tau": 0.7524346522900061,
+    "coupled_sign_C1": 0.9087760516881697,
+    "sign_agreement": 0.9090909090909091,
+    "event_backpay": 0.0070710829921845925,
+    "event_inertpay": 0.2091551916635653
+   },
+   "late": {
+    "fx:cycle_mass": -0.556586819620408,
+    "fx:proxy_true_gap": 0.05294745139279465,
+    "tr:fail_positive_credit_share": 0.010000837490768666,
+    "tr:vivo_neg_on_progress": 0.24522389537381722,
+    "tr:fail_cycle_progress_mass": -0.45668799999999987,
+    "v:episode/success_rate": 0.10070000000000001
+   },
+   "seen_vs_C0": null
+  },
+  "s1_05_E3shufC1": {
+   "label": "E3~shuffle (placebo)",
+   "spec": "E3~shuffle",
+   "family": "placebo",
+   "beta": 0.25,
+   "dev": {
+    "10": 0.141,
+    "20": 0.148,
+    "30": 0.164
+   },
+   "dev_score": 0.156,
+   "gain": 0.01150000000000001,
+   "offline": {
+    "partial_corr_given_outcome": 0.00831730244311549,
+    "event_precision": 0.11747211895910781,
+    "event_recall": 0.08926553672316384,
+    "allfail_rank_tau": -0.04060009343716422,
+    "coupled_sign_C1": 0.8088023818686326,
+    "sign_agreement": 0.8090626639228503,
+    "event_backpay": 0.06245353159851301,
+    "event_inertpay": 0.8200743494423792
+   },
+   "late": {
+    "fx:cycle_mass": 3.145626839065273,
+    "fx:proxy_true_gap": 0.04884835440491814,
+    "tr:fail_positive_credit_share": null,
+    "tr:vivo_neg_on_progress": null,
+    "tr:fail_cycle_progress_mass": null,
+    "v:episode/success_rate": 0.10389999999999999
+   },
+   "seen_vs_C0": null
+  },
+  "s1_08_E2C1": {
+   "label": "E2",
+   "spec": "E2",
+   "family": "E2",
+   "beta": 0.25,
+   "dev": {
+    "10": 0.141,
+    "20": 0.148,
+    "30": 0.117
+   },
+   "dev_score": 0.1325,
+   "gain": -0.011999999999999983,
+   "offline": {
+    "partial_corr_given_outcome": 0.2637926851615167,
+    "event_precision": 0.9866666666666667,
+    "event_recall": 0.14632768361581922,
+    "allfail_rank_tau": 0.6819920292356809,
+    "coupled_sign_C1": 0.8835598403985985,
+    "sign_agreement": 0.8838114836783278,
+    "event_backpay": 0.0019047619047619048,
+    "event_inertpay": 0.011428571428571429
+   },
+   "late": {
+    "fx:cycle_mass": 1.344101519193264,
+    "fx:proxy_true_gap": 0.07832522360796171,
+    "tr:fail_positive_credit_share": null,
+    "tr:vivo_neg_on_progress": null,
+    "tr:fail_cycle_progress_mass": null,
+    "v:episode/success_rate": 0.0984
+   },
+   "seen_vs_C0": null
+  },
+  "s3_E3C1b010": {
+   "label": "E3 beta=.1",
+   "spec": "E3",
+   "family": "beta",
+   "beta": 0.1,
+   "dev": {
+    "10": 0.109,
+    "20": 0.117,
+    "30": 0.188
+   },
+   "dev_score": 0.1525,
+   "gain": 0.008000000000000007,
+   "offline": {
+    "partial_corr_given_outcome": 0.5558787198094787,
+    "event_precision": 0.78377372534425,
+    "event_recall": 0.5949152542372881,
+    "allfail_rank_tau": 0.7524346522900061,
+    "coupled_sign_C1": 0.9087760516881697,
+    "sign_agreement": 0.9090909090909091,
+    "event_backpay": 0.0070710829921845925,
+    "event_inertpay": 0.2091551916635653
+   },
+   "late": {
+    "fx:cycle_mass": -0.2930821870321996,
+    "fx:proxy_true_gap": 0.044787707781876976,
+    "tr:fail_positive_credit_share": null,
+    "tr:vivo_neg_on_progress": null,
+    "tr:fail_cycle_progress_mass": null,
+    "v:episode/success_rate": 0.11100000000000002
+   },
+   "seen_vs_C0": null
+  },
+  "s3_E3C1b050": {
+   "label": "E3 beta=.5",
+   "spec": "E3",
+   "family": "beta",
+   "beta": 0.5,
+   "dev": {
+    "10": 0.125,
+    "20": 0.141,
+    "30": 0.172
+   },
+   "dev_score": 0.15649999999999997,
+   "gain": 0.011999999999999983,
+   "offline": {
+    "partial_corr_given_outcome": 0.5558787198094787,
+    "event_precision": 0.78377372534425,
+    "event_recall": 0.5949152542372881,
+    "allfail_rank_tau": 0.7524346522900061,
+    "coupled_sign_C1": 0.9087760516881697,
+    "sign_agreement": 0.9090909090909091,
+    "event_backpay": 0.0070710829921845925,
+    "event_inertpay": 0.2091551916635653
+   },
+   "late": {
+    "fx:cycle_mass": -1.5938256510962137,
+    "fx:proxy_true_gap": 0.07140881696428572,
+    "tr:fail_positive_credit_share": null,
+    "tr:vivo_neg_on_progress": null,
+    "tr:fail_cycle_progress_mass": null,
+    "v:episode/success_rate": 0.1212
+   },
+   "seen_vs_C0": null
+  },
+  "s3_E3C1b075": {
+   "label": "E3 beta=.75",
+   "spec": "E3",
+   "family": "beta",
+   "beta": 0.75,
+   "dev": {
+    "10": 0.117,
+    "20": 0.18,
+    "30": 0.219
+   },
+   "dev_score": 0.1995,
+   "gain": 0.05500000000000002,
+   "offline": {
+    "partial_corr_given_outcome": 0.5558787198094787,
+    "event_precision": 0.78377372534425,
+    "event_recall": 0.5949152542372881,
+    "allfail_rank_tau": 0.7524346522900061,
+    "coupled_sign_C1": 0.9087760516881697,
+    "sign_agreement": 0.9090909090909091,
+    "event_backpay": 0.0070710829921845925,
+    "event_inertpay": 0.2091551916635653
+   },
+   "late": {
+    "fx:cycle_mass": -1.759871910070391,
+    "fx:proxy_true_gap": 0.07728998695661556,
+    "tr:fail_positive_credit_share": null,
+    "tr:vivo_neg_on_progress": null,
+    "tr:fail_cycle_progress_mass": null,
+    "v:episode/success_rate": 0.1491
+   },
+   "seen_vs_C0": null
+  }
+ },
+ "quality_gain_spearman": {
+  "partial_corr_given_outcome": {
+   "n": 7,
+   "spearman": 0.28571428571428575
+  },
+  "event_precision": {
+   "n": 7,
+   "spearman": 0.03571428571428572
+  },
+  "event_recall": {
+   "n": 7,
+   "spearman": 0.42857142857142866
+  },
+  "allfail_rank_tau": {
+   "n": 7,
+   "spearman": 0.4642857142857144
+  },
+  "coupled_sign_C1": {
+   "n": 7,
+   "spearman": 0.21428571428571433
+  },
+  "sign_agreement": {
+   "n": 7,
+   "spearman": 0.21428571428571433
+  },
+  "event_backpay": {
+   "n": 7,
+   "spearman": -0.10714285714285716
+  },
+  "event_inertpay": {
+   "n": 7,
+   "spearman": -0.03571428571428572
+  }
+ },
+ "note": "single seed (0); gain = dev score - C0 dev score; rank correlations descriptive only (PREREG \u00a73)"
+}
