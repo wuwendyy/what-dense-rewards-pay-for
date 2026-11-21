@@ -7,8 +7,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 0.075 | 0.079 | -0.0003 |
-| s3_E1err_fpb30 | 0.084 | 0.141 | 0.0035 |
-| s3_E1flip95_25 | 0.076 | 0.072 | -0.0002 |
+| s3_E1err_fpb30 | 0.084 | 0.162 | 0.0029 |
+| s3_E1err_fpi30 | 0.085 | 0.123 | 0.0010 |
+| s3_E1flip95_25 | 0.076 | 0.088 | 0.0002 |
 | s3_E1state1 | 0.089 | 0.117 | 0.0008 |
 | s3_E3C1b010 | 0.092 | 0.111 | 0.0004 |
 | s3_E3C1b050 | 0.102 | 0.121 | 0.0004 |
@@ -19,8 +20,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | – | 0.109 | – |
-| s3_E1err_fpb30 | – | 0.164 | – |
-| s3_E1flip95_25 | – | 0.102 | – |
+| s3_E1err_fpb30 | – | 0.195 | – |
+| s3_E1err_fpi30 | – | 0.109 | – |
+| s3_E1flip95_25 | – | 0.125 | – |
 | s3_E1state1 | – | 0.125 | – |
 | s3_E3C1b010 | – | 0.188 | – |
 | s3_E3C1b050 | – | 0.172 | – |
@@ -31,8 +33,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 1198.536 | 1812.501 | 31.1888 |
-| s3_E1err_fpb30 | 1092.740 | 1524.558 | 26.2246 |
-| s3_E1flip95_25 | 1171.693 | 1502.691 | 23.3676 |
+| s3_E1err_fpb30 | 1092.740 | 1467.609 | 18.4800 |
+| s3_E1err_fpi30 | 987.087 | 1160.208 | 9.7481 |
+| s3_E1flip95_25 | 1171.693 | 1666.681 | 23.0546 |
 | s3_E1state1 | 1144.495 | 1448.351 | 15.2199 |
 | s3_E3C1b010 | 1107.867 | 1604.627 | 25.1066 |
 | s3_E3C1b050 | 1184.896 | 1461.238 | 13.9742 |
@@ -44,7 +47,8 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 |---|---|---|---|
 | s3_E1err_fn75 | 0.001 | 0.001 | -0.0000 |
 | s3_E1err_fpb30 | 0.001 | 0.001 | 0.0000 |
-| s3_E1flip95_25 | 0.001 | 0.001 | -0.0000 |
+| s3_E1err_fpi30 | 0.001 | 0.001 | -0.0000 |
+| s3_E1flip95_25 | 0.001 | 0.001 | 0.0000 |
 | s3_E1state1 | 0.001 | 0.001 | 0.0000 |
 | s3_E3C1b010 | 0.001 | 0.001 | -0.0000 |
 | s3_E3C1b050 | 0.001 | 0.001 | 0.0000 |
@@ -55,8 +59,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 0.042 | 0.157 | 0.0058 |
-| s3_E1err_fpb30 | 0.032 | 0.116 | 0.0055 |
-| s3_E1flip95_25 | 0.033 | 0.102 | 0.0044 |
+| s3_E1err_fpb30 | 0.032 | 0.132 | 0.0051 |
+| s3_E1err_fpi30 | 0.023 | 0.101 | 0.0038 |
+| s3_E1flip95_25 | 0.033 | 0.139 | 0.0049 |
 | s3_E1state1 | 0.036 | 0.134 | 0.0050 |
 | s3_E3C1b010 | 0.037 | 0.128 | 0.0048 |
 | s3_E3C1b050 | 0.039 | 0.129 | 0.0044 |
@@ -68,6 +73,7 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 |---|---|---|---|
 | s3_E1err_fn75 | 0.001 | 0.002 | 0.0000 |
 | s3_E1err_fpb30 | 0.002 | 0.003 | 0.0000 |
+| s3_E1err_fpi30 | 0.004 | 0.005 | 0.0000 |
 | s3_E1flip95_25 | 0.002 | 0.002 | 0.0000 |
 | s3_E1state1 | 0.005 | 0.006 | 0.0001 |
 | s3_E3C1b010 | 0.002 | 0.003 | 0.0000 |
@@ -79,8 +85,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 0.669 | 0.691 | -0.0018 |
-| s3_E1err_fpb30 | 0.769 | 0.849 | 0.0056 |
-| s3_E1flip95_25 | 0.768 | 0.649 | -0.0069 |
+| s3_E1err_fpb30 | 0.769 | 0.947 | 0.0062 |
+| s3_E1err_fpi30 | 0.829 | 0.804 | -0.0031 |
+| s3_E1flip95_25 | 0.768 | 0.718 | -0.0031 |
 | s3_E1state1 | 0.789 | 0.861 | 0.0020 |
 | s3_E3C1b010 | 0.824 | 0.830 | -0.0014 |
 | s3_E3C1b050 | 1.000 | 0.838 | -0.0072 |
@@ -91,8 +98,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 99.306 | 114.568 | 0.7613 |
-| s3_E1err_fpb30 | 92.707 | 103.037 | 0.6067 |
-| s3_E1flip95_25 | 100.177 | 101.909 | 0.1393 |
+| s3_E1err_fpb30 | 92.707 | 102.252 | 0.4345 |
+| s3_E1err_fpi30 | 86.305 | 86.752 | 0.0855 |
+| s3_E1flip95_25 | 100.177 | 109.036 | 0.4524 |
 | s3_E1state1 | 98.188 | 106.691 | 0.4093 |
 | s3_E3C1b010 | 94.222 | 111.016 | 0.8414 |
 | s3_E3C1b050 | 98.165 | 107.866 | 0.4632 |
@@ -103,8 +111,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 0.001 | 0.008 | 0.0003 |
-| s3_E1err_fpb30 | 0.001 | 0.005 | 0.0003 |
-| s3_E1flip95_25 | 0.001 | 0.004 | 0.0002 |
+| s3_E1err_fpb30 | 0.001 | 0.006 | 0.0002 |
+| s3_E1err_fpi30 | 0.001 | 0.002 | 0.0001 |
+| s3_E1flip95_25 | 0.001 | 0.007 | 0.0003 |
 | s3_E1state1 | 0.001 | 0.006 | 0.0002 |
 | s3_E3C1b010 | 0.001 | 0.005 | 0.0002 |
 | s3_E3C1b050 | 0.001 | 0.005 | 0.0002 |
@@ -115,8 +124,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 48.313 | 48.268 | 0.0100 |
-| s3_E1err_fpb30 | 48.211 | 46.500 | -0.1062 |
-| s3_E1flip95_25 | 48.142 | 48.643 | 0.0317 |
+| s3_E1err_fpb30 | 48.211 | 45.959 | -0.0927 |
+| s3_E1err_fpi30 | 47.968 | 47.071 | -0.0275 |
+| s3_E1flip95_25 | 48.142 | 47.988 | 0.0021 |
 | s3_E1state1 | 47.970 | 47.132 | -0.0176 |
 | s3_E3C1b010 | 47.956 | 47.424 | -0.0160 |
 | s3_E3C1b050 | 47.507 | 46.991 | -0.0150 |
@@ -127,8 +137,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 0.764 | 0.713 | -0.0013 |
-| s3_E1err_fpb30 | 0.722 | 0.631 | -0.0064 |
-| s3_E1flip95_25 | 0.708 | 0.731 | 0.0002 |
+| s3_E1err_fpb30 | 0.722 | 0.581 | -0.0061 |
+| s3_E1err_fpi30 | 0.708 | 0.631 | -0.0027 |
+| s3_E1flip95_25 | 0.708 | 0.706 | -0.0002 |
 | s3_E1state1 | 0.694 | 0.613 | -0.0030 |
 | s3_E3C1b010 | 0.667 | 0.669 | 0.0004 |
 | s3_E3C1b050 | 0.646 | 0.637 | -0.0005 |
@@ -139,8 +150,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 0.236 | 0.287 | 0.0013 |
-| s3_E1err_fpb30 | 0.278 | 0.350 | 0.0050 |
-| s3_E1flip95_25 | 0.292 | 0.269 | -0.0002 |
+| s3_E1err_fpb30 | 0.278 | 0.381 | 0.0042 |
+| s3_E1err_fpi30 | 0.292 | 0.369 | 0.0027 |
+| s3_E1flip95_25 | 0.292 | 0.287 | -0.0001 |
 | s3_E1state1 | 0.306 | 0.388 | 0.0030 |
 | s3_E3C1b010 | 0.333 | 0.331 | -0.0004 |
 | s3_E3C1b050 | 0.354 | 0.344 | -0.0003 |
@@ -151,8 +163,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 0.744 | 0.694 | -0.0015 |
-| s3_E1err_fpb30 | 0.656 | 0.574 | -0.0059 |
-| s3_E1flip95_25 | 0.689 | 0.706 | -0.0002 |
+| s3_E1err_fpb30 | 0.656 | 0.526 | -0.0057 |
+| s3_E1err_fpi30 | 0.463 | 0.411 | -0.0020 |
+| s3_E1flip95_25 | 0.689 | 0.694 | -0.0000 |
 | s3_E1state1 | 0.202 | 0.166 | -0.0014 |
 | s3_E3C1b010 | 0.640 | 0.652 | 0.0006 |
 | s3_E3C1b050 | 0.627 | 0.640 | 0.0001 |
@@ -163,8 +176,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 0.088 | 0.037 | -0.0020 |
-| s3_E1err_fpb30 | 0.131 | 0.095 | -0.0023 |
-| s3_E1flip95_25 | 0.054 | 0.093 | 0.0015 |
+| s3_E1err_fpb30 | 0.131 | 0.062 | -0.0025 |
+| s3_E1err_fpi30 | 0.270 | 0.124 | -0.0062 |
+| s3_E1flip95_25 | 0.054 | 0.047 | 0.0001 |
 | s3_E1state1 | 0.166 | 0.079 | -0.0037 |
 | s3_E3C1b010 | 0.018 | 0.010 | -0.0002 |
 | s3_E3C1b050 | 0.072 | 0.059 | -0.0005 |
@@ -175,8 +189,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 0.717 | 0.842 | 0.0070 |
-| s3_E1err_fpb30 | 0.695 | 0.737 | 0.0046 |
-| s3_E1flip95_25 | 0.733 | 0.751 | 0.0009 |
+| s3_E1err_fpb30 | 0.695 | 0.792 | 0.0045 |
+| s3_E1err_fpi30 | 0.645 | 0.690 | 0.0031 |
+| s3_E1flip95_25 | 0.733 | 0.803 | 0.0037 |
 | s3_E1state1 | 0.760 | 0.794 | 0.0024 |
 | s3_E3C1b010 | 0.913 | 0.937 | 0.0012 |
 | s3_E3C1b050 | 0.548 | 0.624 | 0.0070 |
@@ -187,8 +202,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | -19.992 | -12.429 | 0.4097 |
-| s3_E1err_fpb30 | 23.105 | 19.825 | -0.2397 |
-| s3_E1flip95_25 | -20.950 | -17.811 | 0.1421 |
+| s3_E1err_fpb30 | 23.105 | 16.472 | -0.2587 |
+| s3_E1err_fpi30 | 148.649 | 72.188 | -3.6229 |
+| s3_E1flip95_25 | -20.950 | -13.105 | 0.3859 |
 | s3_E1state1 | 0.696 | -0.402 | -0.0368 |
 | s3_E3C1b010 | -0.507 | -0.293 | 0.0111 |
 | s3_E3C1b050 | -4.111 | -1.594 | 0.1219 |
@@ -199,8 +215,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | -0.415 | -0.407 | 0.0007 |
-| s3_E1err_fpb30 | 0.301 | 0.345 | 0.0039 |
-| s3_E1flip95_25 | -0.394 | -0.398 | -0.0015 |
+| s3_E1err_fpb30 | 0.301 | 0.374 | 0.0037 |
+| s3_E1err_fpi30 | 2.396 | 2.217 | -0.0064 |
+| s3_E1flip95_25 | -0.394 | -0.392 | 0.0006 |
 | s3_E1state1 | -0.053 | -0.031 | 0.0012 |
 | s3_E3C1b010 | 0.049 | 0.045 | 0.0000 |
 | s3_E3C1b050 | 0.047 | 0.071 | 0.0014 |
@@ -211,8 +228,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 0.799 | 0.804 | 0.0006 |
-| s3_E1err_fpb30 | 0.780 | 0.740 | -0.0026 |
-| s3_E1flip95_25 | 0.797 | 0.801 | 0.0000 |
+| s3_E1err_fpb30 | 0.780 | 0.731 | -0.0020 |
+| s3_E1err_fpi30 | 0.792 | 0.774 | -0.0005 |
+| s3_E1flip95_25 | 0.797 | 0.800 | 0.0004 |
 | s3_E1state1 | 0.777 | 0.759 | -0.0006 |
 | s3_E3C1b010 | 0.783 | 0.762 | -0.0008 |
 | s3_E3C1b050 | 0.771 | 0.762 | -0.0002 |
@@ -223,8 +241,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 0.194 | 0.347 | 0.0079 |
-| s3_E1err_fpb30 | 0.236 | 0.382 | 0.0089 |
-| s3_E1flip95_25 | 0.171 | 0.208 | 0.0032 |
+| s3_E1err_fpb30 | 0.236 | 0.350 | 0.0060 |
+| s3_E1err_fpi30 | 0.246 | 0.338 | 0.0042 |
+| s3_E1flip95_25 | 0.171 | 0.234 | 0.0019 |
 | s3_E1state1 | 0.205 | 0.204 | 0.0001 |
 | s3_E3C1b010 | 0.220 | 0.252 | 0.0015 |
 | s3_E3C1b050 | 0.310 | 0.224 | -0.0037 |
@@ -235,8 +254,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 0.049 | 0.045 | -0.0002 |
-| s3_E1err_fpb30 | 0.060 | 0.075 | 0.0011 |
-| s3_E1flip95_25 | 0.050 | 0.046 | -0.0001 |
+| s3_E1err_fpb30 | 0.060 | 0.080 | 0.0009 |
+| s3_E1err_fpi30 | 0.052 | 0.052 | -0.0000 |
+| s3_E1flip95_25 | 0.050 | 0.045 | -0.0002 |
 | s3_E1state1 | 0.057 | 0.061 | 0.0002 |
 | s3_E3C1b010 | 0.056 | 0.059 | 0.0001 |
 | s3_E3C1b050 | 0.058 | 0.058 | -0.0000 |
@@ -247,50 +267,63 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 0.191 | 0.189 | -0.0009 |
-| s3_E1flip95_25 | 0.213 | 0.209 | -0.0001 |
+| s3_E1err_fpb30 | – | 0.245 | 0.0240 |
+| s3_E1err_fpi30 | 0.225 | 0.231 | -0.0004 |
+| s3_E1flip95_25 | 0.213 | 0.203 | -0.0012 |
 
 ### pos adv on backward (`tr:vivo_pos_on_backward`)
 
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 0.047 | 0.033 | -0.0011 |
-| s3_E1flip95_25 | 0.040 | 0.039 | -0.0000 |
+| s3_E1err_fpb30 | – | 0.250 | -0.0014 |
+| s3_E1err_fpi30 | 0.046 | 0.054 | -0.0002 |
+| s3_E1flip95_25 | 0.040 | 0.030 | -0.0008 |
 
 ### failure +credit share (`tr:fail_positive_credit_share`)
 
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 0.022 | 0.011 | -0.0004 |
-| s3_E1flip95_25 | 0.016 | 0.025 | 0.0004 |
+| s3_E1err_fpb30 | – | 0.045 | -0.0047 |
+| s3_E1err_fpi30 | 0.239 | 0.113 | -0.0052 |
+| s3_E1flip95_25 | 0.016 | 0.015 | 0.0001 |
 
 ### 'Nothing happens' (`tr:noop_rate`)
 
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 0.420 | 0.455 | 0.0015 |
-| s3_E1flip95_25 | 0.414 | 0.437 | 0.0014 |
+| s3_E1err_fpb30 | – | 0.414 | -0.0044 |
+| s3_E1err_fpi30 | 0.431 | 0.448 | 0.0012 |
+| s3_E1flip95_25 | 0.414 | 0.470 | 0.0027 |
 
 ### state-group ties (`tr:state_group_return_tied`)
 
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 0.956 | 0.961 | 0.0004 |
-| s3_E1flip95_25 | 0.948 | 0.957 | 0.0005 |
+| s3_E1err_fpb30 | – | 0.946 | -0.0048 |
+| s3_E1err_fpi30 | 0.946 | 0.945 | 0.0001 |
+| s3_E1flip95_25 | 0.948 | 0.953 | 0.0003 |
 
 ### fail cycle prog mass (`tr:fail_cycle_progress_mass`)
 
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | -18.652 | -12.015 | 0.3532 |
-| s3_E1flip95_25 | -19.766 | -16.850 | 0.1266 |
+| s3_E1err_fpb30 | – | 15.653 | -0.3658 |
+| s3_E1err_fpi30 | 144.245 | 68.395 | -3.5419 |
+| s3_E1flip95_25 | -19.766 | -12.684 | 0.3401 |
 
 ### think words (`gen:gen_think_words`)
 
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 49.574 | 45.750 | -0.2104 |
-| s3_E1err_fpb30 | 44.621 | 39.767 | -0.3439 |
-| s3_E1flip95_25 | 51.734 | 49.619 | -0.1718 |
+| s3_E1err_fpb30 | 44.621 | 39.992 | -0.2526 |
+| s3_E1err_fpi30 | 40.653 | 36.553 | -0.1577 |
+| s3_E1flip95_25 | 51.734 | 51.132 | 0.0383 |
 | s3_E1state1 | 48.720 | 51.577 | 0.1267 |
 | s3_E3C1b010 | 46.260 | 50.995 | 0.2480 |
 | s3_E3C1b050 | 43.781 | 50.693 | 0.3204 |
@@ -301,8 +334,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 0.791 | 0.712 | -0.0038 |
-| s3_E1err_fpb30 | 0.797 | 0.827 | 0.0009 |
-| s3_E1flip95_25 | 0.803 | 0.774 | -0.0029 |
+| s3_E1err_fpb30 | 0.797 | 0.798 | 0.0002 |
+| s3_E1err_fpi30 | 0.817 | 0.806 | -0.0013 |
+| s3_E1flip95_25 | 0.803 | 0.716 | -0.0044 |
 | s3_E1state1 | 0.773 | 0.775 | 0.0004 |
 | s3_E3C1b010 | 0.759 | 0.812 | 0.0026 |
 | s3_E3C1b050 | 0.725 | 0.711 | -0.0011 |
@@ -313,8 +347,9 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 | run | early | late | slope/step |
 |---|---|---|---|
 | s3_E1err_fn75 | 0.142 | 0.188 | 0.0021 |
-| s3_E1err_fpb30 | 0.147 | 0.190 | 0.0029 |
-| s3_E1flip95_25 | 0.144 | 0.177 | 0.0023 |
+| s3_E1err_fpb30 | 0.147 | 0.201 | 0.0026 |
+| s3_E1err_fpi30 | 0.136 | 0.180 | 0.0022 |
+| s3_E1flip95_25 | 0.144 | 0.202 | 0.0028 |
 | s3_E1state1 | 0.154 | 0.186 | 0.0018 |
 | s3_E3C1b010 | 0.147 | 0.182 | 0.0018 |
 | s3_E3C1b050 | 0.161 | 0.186 | 0.0014 |
@@ -324,28 +359,28 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 
 | metric | n | rho | p |
 |---|---|---|---|
-| gen:gen_action_format_rate | 7 | -0.86 | 0.014 |
-| v:episode/success_rate | 7 | 0.82 | 0.023 |
-| v:actor/grad_norm | 7 | 0.82 | 0.023 |
-| fx:invalid_rate | 7 | 0.82 | 0.023 |
-| v:response_length/mean | 7 | -0.75 | 0.052 |
-| fx:proxy_true_gap | 7 | 0.75 | 0.052 |
-| v:episode/length/mean | 7 | -0.71 | 0.071 |
-| gen:gen_distinct_action_ratio | 7 | 0.71 | 0.071 |
-| fx:frac_groups/all_fail | 7 | -0.68 | 0.094 |
-| fx:frac_groups/mixed | 7 | 0.68 | 0.094 |
-| gen:gen_think_words | 7 | -0.68 | 0.094 |
-| fx:repeated_state_rate | 7 | -0.64 | 0.119 |
-| fx:backtrack_rate | 7 | 0.54 | 0.215 |
-| v:actor/entropy_loss | 7 | -0.50 | 0.253 |
-| fx:cycle_mass | 7 | 0.43 | 0.337 |
-| fx:zero_advantage_rate | 7 | -0.36 | 0.432 |
-| fx:min_success_failure_margin | 7 | -0.36 | 0.432 |
-| v:actor/pg_clipfrac | 7 | 0.27 | 0.558 |
-| v:actor/kl_loss | 7 | 0.21 | 0.645 |
-| v:response_length/clip_ratio | 7 | -0.09 | 0.846 |
-| fx:progress_to_outcome_ratio | 7 | -0.04 | 0.939 |
-| v:actor/ppo_kl | 7 | 0.02 | 0.967 |
+| fx:backtrack_rate | 8 | 0.76 | 0.029 |
+| gen:gen_distinct_action_ratio | 8 | 0.67 | 0.066 |
+| fx:repeated_state_rate | 8 | -0.65 | 0.081 |
+| gen:gen_action_format_rate | 8 | -0.63 | 0.096 |
+| v:episode/success_rate | 8 | 0.55 | 0.154 |
+| fx:frac_groups/all_fail | 8 | -0.45 | 0.265 |
+| fx:frac_groups/mixed | 8 | 0.45 | 0.265 |
+| v:episode/length/mean | 8 | -0.42 | 0.298 |
+| v:actor/grad_norm | 8 | 0.40 | 0.329 |
+| fx:proxy_true_gap | 8 | 0.39 | 0.346 |
+| fx:invalid_rate | 8 | 0.30 | 0.468 |
+| v:response_length/mean | 8 | -0.29 | 0.487 |
+| v:actor/entropy_loss | 8 | -0.27 | 0.526 |
+| fx:min_success_failure_margin | 8 | -0.25 | 0.545 |
+| fx:progress_to_outcome_ratio | 8 | -0.23 | 0.586 |
+| v:response_length/clip_ratio | 8 | 0.18 | 0.665 |
+| gen:gen_think_words | 8 | -0.14 | 0.733 |
+| v:actor/ppo_kl | 8 | -0.12 | 0.769 |
+| fx:cycle_mass | 8 | 0.08 | 0.843 |
+| v:actor/kl_loss | 8 | 0.07 | 0.865 |
+| fx:zero_advantage_rate | 8 | 0.07 | 0.865 |
+| v:actor/pg_clipfrac | 8 | -0.02 | 0.955 |
 
 ## Dev acquisition / retention between evaluations (per game, 1 sample each)
 
@@ -353,4 +388,7 @@ Figure: `analysis/babel/figs/dynamics_s3.png`. Per-run series: `results/babel/dy
 |---|---|---|---|---|---|
 | s3_E1err_fn75 | 10→20 | 5 | 12 | 2 | 0.14 |
 | s3_E1err_fn75 | 20→30 | 12 | 5 | 2 | 0.29 |
+| s3_E1err_fpi30 | 10→20 | 11 | 13 | 3 | 0.19 |
+| s3_E1err_fpi30 | 20→30 | 7 | 7 | 7 | 0.50 |
 | s3_E1flip95_25 | 10→20 | 11 | 8 | 2 | 0.20 |
+| s3_E1flip95_25 | 20→30 | 14 | 11 | 2 | 0.15 |

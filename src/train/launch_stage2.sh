@@ -23,6 +23,7 @@ print(' '.join(dict.fromkeys(ks)))")
 KEYS="$KEYS ${SECONDARY-02_E1C1 13_GiGPOw1}"; KEYS=$(echo $KEYS | tr ' ' '\n' | awk '!s[$0]++' | tr '\n' ' ')
 echo "Stage 2 arms: $KEYS"
 for seed in $SEEDS; do for k in $KEYS; do
+  [ -n "${ONLY:-}" ] && ! [[ " $ONLY " == *" $k "* ]] && continue
   read -r EST COUP CKW ADV GW <<< "${SPEC[$k]}"; [ "$CKW" = "-" ] && CKW=""
-  CKW="$CKW" ADV=$ADV GIGPO_W=$GW ./submit_arm.sh "s2_${k}_s$seed" $M "$EST" "$COUP" $seed 50 2
+  CKW="$CKW" ADV=$ADV GIGPO_W=$GW ./submit_arm.sh "s2_${k}_s$seed" $M "$EST" "$COUP" $seed 50 2 ${S2_SBATCH:-}
 done; done
