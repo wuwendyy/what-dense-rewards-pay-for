@@ -43,6 +43,16 @@ def main():
             run = re.sub(rf"^{split}_|_step30\.jsonl$", "", os.path.basename(p))
             if os.path.getsize(p):
                 out[split][run] = row(per_game(p), base)
+        c0 = f"{EVAL}/{split}_s1_01_C0_step30.jsonl"
+        if os.path.exists(c0) and os.path.getsize(c0):
+            c0pg = per_game(c0)
+            out[split + "_vs_C0"] = {}
+            for p in sorted(glob.glob(f"{EVAL}/{split}_s[0-9]_*_step30.jsonl")):
+                run = re.sub(rf"^{split}_|_step30\.jsonl$", "", os.path.basename(p))
+                if run != "s1_01_C0" and os.path.getsize(p):
+                    d = paired_diff(per_game(p), c0pg)
+                    d.pop("boot")
+                    out[split + "_vs_C0"][run] = d
     os.makedirs(os.path.dirname(OUT_J), exist_ok=True)
     json.dump(out, open(OUT_J, "w"), indent=1)
     L = ["# Unsealed end-of-run evaluation vs untrained 1.5B (auto-generated: `python -m analysis.eval_unsealed`)", "",
@@ -55,6 +65,13 @@ def main():
         for run, d in sorted(out[split].items(), key=lambda kv: -kv[1]["diff"]):
             L.append(f"| {run} | {d['n_games']} | {d['mean_b']:.3f} | {d['mean_a']:.3f} | {d['diff']:+.3f} | "
                      f"[{d['ci95'][0]:+.3f}, {d['ci95'][1]:+.3f}] | {d['retention']:.2f} | {d['acquisition']:.2f} |")
+        L.append("")
+    for split, title in (("seen", "valid_seen"), ("probe", "train-probe")):
+        if split + "_vs_C0" not in out:
+            continue
+        L += [f"## {title}: trained arm vs C0 (seed 0, game-paired)", "", "| run | arm | C0 | diff | 95% CI |", "|---|---|---|---|---|"]
+        for run, d in sorted(out[split + "_vs_C0"].items(), key=lambda kv: -kv[1]["diff"]):
+            L.append(f"| {run} | {d['mean_a']:.3f} | {d['mean_b']:.3f} | {d['diff']:+.3f} | [{d['ci95'][0]:+.3f}, {d['ci95'][1]:+.3f}] |")
         L.append("")
     open(OUT_M, "w").write("\n".join(L))
     print("wrote", OUT_M)

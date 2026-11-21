@@ -19,7 +19,8 @@
     "30": 0.188
    },
    "dev_score": 0.20350000000000001,
-   "gain": 0.059000000000000025,
+   "gain": 0.016000000000000014,
+   "gain_score": 0.059000000000000025,
    "offline": {
     "partial_corr_given_outcome": 0.9999999999999999,
     "event_precision": 1.0,
@@ -51,7 +52,8 @@
     "30": 0.109
    },
    "dev_score": 0.082,
-   "gain": -0.062499999999999986,
+   "gain": -0.06299999999999999,
+   "gain_score": -0.062499999999999986,
    "offline": {
     "partial_corr_given_outcome": null,
     "event_precision": null,
@@ -83,7 +85,8 @@
     "30": 0.109
    },
    "dev_score": 0.109,
-   "gain": -0.03549999999999999,
+   "gain": -0.06299999999999999,
+   "gain_score": -0.03549999999999999,
    "offline": {
     "partial_corr_given_outcome": null,
     "event_precision": null,
@@ -115,7 +118,8 @@
     "30": 0.195
    },
    "dev_score": 0.1795,
-   "gain": 0.035,
+   "gain": 0.02300000000000002,
+   "gain_score": 0.035,
    "offline": {
     "partial_corr_given_outcome": null,
     "event_precision": null,
@@ -147,7 +151,8 @@
     "30": 0.125
    },
    "dev_score": 0.1365,
-   "gain": -0.00799999999999998,
+   "gain": -0.046999999999999986,
+   "gain_score": -0.00799999999999998,
    "offline": {
     "partial_corr_given_outcome": 0.2753227293409379,
     "event_precision": 0.1394796502213106,
@@ -179,7 +184,8 @@
     "30": 0.125
    },
    "dev_score": 0.11349999999999999,
-   "gain": -0.031,
+   "gain": -0.046999999999999986,
+   "gain_score": -0.031,
    "offline": {
     "partial_corr_given_outcome": 0.7693252495705886,
     "event_precision": 0.9394572025052192,
@@ -211,7 +217,8 @@
     "30": 0.125
    },
    "dev_score": 0.133,
-   "gain": -0.011499999999999982,
+   "gain": -0.046999999999999986,
+   "gain_score": -0.011499999999999982,
    "offline": {
     "partial_corr_given_outcome": 0.0069048086700782526,
     "event_precision": 0.12514124293785311,
@@ -243,7 +250,8 @@
     "30": 0.156
    },
    "dev_score": 0.16,
-   "gain": 0.015500000000000014,
+   "gain": -0.015999999999999986,
+   "gain_score": 0.015500000000000014,
    "offline": {
     "partial_corr_given_outcome": 0.5558787198094787,
     "event_precision": 0.78377372534425,
@@ -275,7 +283,8 @@
     "30": 0.164
    },
    "dev_score": 0.156,
-   "gain": 0.01150000000000001,
+   "gain": -0.00799999999999998,
+   "gain_score": 0.01150000000000001,
    "offline": {
     "partial_corr_given_outcome": 0.00831730244311549,
     "event_precision": 0.11747211895910781,
@@ -307,7 +316,8 @@
     "30": 0.117
    },
    "dev_score": 0.1325,
-   "gain": -0.011999999999999983,
+   "gain": -0.05499999999999998,
+   "gain_score": -0.011999999999999983,
    "offline": {
     "partial_corr_given_outcome": 0.2637926851615167,
     "event_precision": 0.9866666666666667,
@@ -339,7 +349,8 @@
     "30": 0.188
    },
    "dev_score": 0.1525,
-   "gain": 0.008000000000000007,
+   "gain": 0.016000000000000014,
+   "gain_score": 0.008000000000000007,
    "offline": {
     "partial_corr_given_outcome": 0.5558787198094787,
     "event_precision": 0.78377372534425,
@@ -371,7 +382,8 @@
     "30": 0.172
    },
    "dev_score": 0.15649999999999997,
-   "gain": 0.011999999999999983,
+   "gain": 0.0,
+   "gain_score": 0.011999999999999983,
    "offline": {
     "partial_corr_given_outcome": 0.5558787198094787,
     "event_precision": 0.78377372534425,
@@ -403,7 +415,8 @@
     "30": 0.219
    },
    "dev_score": 0.1995,
-   "gain": 0.05500000000000002,
+   "gain": 0.047000000000000014,
+   "gain_score": 0.05500000000000002,
    "offline": {
     "partial_corr_given_outcome": 0.5558787198094787,
     "event_precision": 0.78377372534425,
@@ -428,35 +441,43 @@
  "quality_gain_spearman": {
   "partial_corr_given_outcome": {
    "n": 7,
-   "spearman": 0.28571428571428575
+   "spearman": 0.37062465833055064,
+   "spearman_devscore": 0.28571428571428575
   },
   "event_precision": {
    "n": 7,
-   "spearman": 0.03571428571428572
+   "spearman": -0.037062465833055065,
+   "spearman_devscore": 0.03571428571428572
   },
   "event_recall": {
    "n": 7,
-   "spearman": 0.42857142857142866
+   "spearman": 0.2594372608313854,
+   "spearman_devscore": 0.42857142857142866
   },
   "allfail_rank_tau": {
    "n": 7,
-   "spearman": 0.4642857142857144
+   "spearman": 0.18531232916527532,
+   "spearman_devscore": 0.4642857142857144
   },
   "coupled_sign_C1": {
    "n": 7,
-   "spearman": 0.21428571428571433
+   "spearman": 0.4076871241636057,
+   "spearman_devscore": 0.21428571428571433
   },
   "sign_agreement": {
    "n": 7,
-   "spearman": 0.21428571428571433
+   "spearman": 0.4076871241636057,
+   "spearman_devscore": 0.21428571428571433
   },
   "event_backpay": {
    "n": 7,
-   "spearman": -0.10714285714285716
+   "spearman": -0.07412493166611013,
+   "spearman_devscore": -0.10714285714285716
   },
   "event_inertpay": {
    "n": 7,
-   "spearman": -0.03571428571428572
+   "spearman": -0.07412493166611013,
+   "spearman_devscore": -0.03571428571428572
   }
  },
  "note": "single seed (0); gain = dev score - C0 dev score; rank correlations descriptive only (PREREG \u00a73)"

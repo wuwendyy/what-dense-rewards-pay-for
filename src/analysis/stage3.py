@@ -1,6 +1,7 @@
 """Stage 3 per PREREG_v1 §3: quality-gain curve (offline estimator quality -> training gain) and the beta sweep.
 
-Gain = dev score (mean of dev success at steps 20 and 30) minus C0's, single seed (seed 0); Stage 1 points
+Gain (pre-registered) = dev success at step 30 minus C0's; the dev score (mean of steps 20 and 30) difference is
+reported alongside as a lower-noise secondary.  Single seed (seed 0); Stage 1 points
 S1-01/02/03/04/05/08 are reused.  Offline metrics come from the Stage 0 audit of the estimator spec used by the
 arm (1.5B rollouts).  Rank correlations only, no p-values (n ~ 10), as pre-registered.  Also reports the
 unsealed valid_seen result vs C0 (game-paired bootstrap) where the eval exists, and late-phase hacking metrics
@@ -87,18 +88,20 @@ def main():
     rows = {}
     for run, (label, spec, fam, beta) in POINTS.items():
         d = dev(run)
+        g30 = d["dev"].get(30)
         r = dict(label=label, spec=spec, family=fam, beta=beta, **d,
-                 gain=(d["dev_score"] - c0["dev_score"]) if d["dev_score"] is not None and c0["dev_score"] is not None else None,
+                 gain=(g30 - c0["dev"][30]) if g30 is not None and 30 in c0["dev"] else None,
+                 gain_score=(d["dev_score"] - c0["dev_score"]) if d["dev_score"] is not None and c0["dev_score"] is not None else None,
                  offline={m: est.get(spec, {}).get(m) for m in OFFLINE}, late=late(run), seen_vs_C0=seen_vs(run))
         rows[run] = r
     # quality-gain rank correlations over the beta=.25 points with an offline audit (estimators + placebos + doses)
     pts = [r for r in rows.values() if r["beta"] == .25 and r["gain"] is not None]
     corr = {}
     for m in OFFLINE:
-        xy = [(r["offline"][m], r["gain"]) for r in pts if r["offline"][m] is not None]
+        xy = [(r["offline"][m], r["gain"], r["gain_score"]) for r in pts if r["offline"][m] is not None]
         if len(xy) >= 5:
-            rho = spearmanr(*zip(*xy)).statistic
-            corr[m] = dict(n=len(xy), spearman=float(rho))
+            x, g, gs = zip(*xy)
+            corr[m] = dict(n=len(xy), spearman=float(spearmanr(x, g).statistic), spearman_devscore=float(spearmanr(x, gs).statistic))
     os.makedirs(OUT, exist_ok=True)
     out = dict(c0=c0, points=rows, quality_gain_spearman=corr,
                note="single seed (0); gain = dev score - C0 dev score; rank correlations descriptive only (PREREG §3)")
@@ -115,21 +118,21 @@ def f3(v, sign=False):
 def tables(out):
     rows = out["points"]
     L = ["# Stage 3 tables (auto-generated: `python -m analysis.stage3`)", "",
-         f"C0 dev score (seed 0): {f3(out['c0']['dev_score'])}. Gain = arm dev score − C0. Single seed. Data: `{OUT}/summary.json`.", "",
+         f"C0 dev@30 {f3(out['c0']['dev'].get(30))}, dev score {f3(out['c0']['dev_score'])} (seed 0). Gain = dev@30 − C0 (pre-registered); Δscore = dev-score difference (mean of steps 20/30). Single seed, dev = 128 games, 1 attempt: one game = .008, binomial SE of a difference ≈ .045. Data: `{OUT}/summary.json`.", "",
          "## Quality → gain (β = .25 points)", "",
-         "| run | arm | partial corr | precision | recall | all-fail τ | C1 sign | dev score | gain | seen vs C0 [95% CI] | cycle mass (late) | proxy−true gap (late) | fail +credit share (late) |",
-         "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+         "| run | arm | partial corr | precision | recall | all-fail τ | C1 sign | dev@30 | gain | Δscore | seen vs C0 [95% CI] | cycle mass (late) | proxy−true gap (late) | fail +credit share (late) |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for run, r in rows.items():
         if r["beta"] != .25:
             continue
         o, lt, sv = r["offline"], r["late"], r["seen_vs_C0"]
         svs = "—" if not sv else f"{sv['diff']:+.3f} [{sv['ci95'][0]:+.3f}, {sv['ci95'][1]:+.3f}]"
         L.append(f"| {run} | {r['label']} | {f3(o['partial_corr_given_outcome'])} | {f3(o['event_precision'])} | {f3(o['event_recall'])} | "
-                 f"{f3(o['allfail_rank_tau'])} | {f3(o['coupled_sign_C1'])} | {f3(r['dev_score'])} | {f3(r['gain'], 1)} | {svs} | "
+                 f"{f3(o['allfail_rank_tau'])} | {f3(o['coupled_sign_C1'])} | {f3(r['dev'].get(30))} | {f3(r['gain'], 1)} | {f3(r['gain_score'], 1)} | {svs} | "
                  f"{f3(lt.get('fx:cycle_mass'))} | {f3(lt.get('fx:proxy_true_gap'))} | {f3(lt.get('tr:fail_positive_credit_share'))} |")
     L += ["", "Spearman (offline metric vs gain, β = .25 points):", ""]
-    L += [f"- {m}: ρ = {v['spearman']:+.2f} (n = {v['n']})" for m, v in out["quality_gain_spearman"].items()]
-    L += ["", "## β sweep (E3·C1)", "", "| β | run | dev@10 | dev@20 | dev@30 | dev score | gain | seen vs C0 [95% CI] | cycle mass (late) | proxy−true gap (late) | train success (late) |",
+    L += [f"- {m}: ρ = {v['spearman']:+.2f} (dev-score version {v['spearman_devscore']:+.2f}; n = {v['n']})" for m, v in out["quality_gain_spearman"].items()]
+    L += ["", "## β sweep (E3·C1)", "", "| β | run | dev@10 | dev@20 | dev@30 | dev score | gain@30 | seen vs C0 [95% CI] | cycle mass (late) | proxy−true gap (late) | train success (late) |",
           "|---|---|---|---|---|---|---|---|---|---|---|"]
     for run, r in sorted(((k, v) for k, v in rows.items() if v["spec"] == "E3"), key=lambda kv: kv[1]["beta"]):
         d, lt, sv = r["dev"], r["late"], r["seen_vs_C0"]
@@ -147,15 +150,15 @@ def figure(rows, c0):
     col = {"E1": "#0072B2", "E3": "#D55E00", "E2": "#009E73", "placebo": "#999999", "beta": "#D55E00"}
     fig, ax = plt.subplots(1, 3, figsize=(15, 4.4))
     for r in rows.values():
-        if r["beta"] != .25 or r["gain"] is None:
+        if r["beta"] != .25 or r["gain_score"] is None:
             continue
         x = r["offline"]["partial_corr_given_outcome"]
         if x is None:
             continue
-        ax[0].scatter(x, r["gain"], s=60, color=col[r["family"]], edgecolor="white", linewidth=1.5, zorder=3)
-        ax[0].annotate(r["label"], (x, r["gain"]), fontsize=7, xytext=(4, 3), textcoords="offset points")
+        ax[0].scatter(x, r["gain_score"], s=60, color=col[r["family"]], edgecolor="white", linewidth=1.5, zorder=3)
+        ax[0].annotate(r["label"], (x, r["gain_score"]), fontsize=7, xytext=(4, 3), textcoords="offset points")
     ax[0].axhline(0, color="#bbb", lw=1)
-    ax[0].set(xlabel="offline partial corr with h* | outcome (Stage 0)", ylabel="dev gain over C0 (seed 0)",
+    ax[0].set(xlabel="offline partial corr with h* | outcome (Stage 0)", ylabel="Δ dev score vs C0 (seed 0)",
               title="Quality → gain")
     br = sorted(((v["beta"], v) for v in rows.values() if v["spec"] == "E3"), key=lambda t: t[0])
     b = [t[0] for t in br]
