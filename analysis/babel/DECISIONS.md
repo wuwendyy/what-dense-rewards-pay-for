@@ -198,3 +198,11 @@ verl-agent 原本在 500+ 上训练；这里把 500–1499 留出来，避免 de
 - **3B 确认（PREREG §3 次要）：** C0、E3·C1、E3·C6(.25)（存活基线中 dev 最高），以及 GiGPO(1)（次要）× seed 1–2，50 步。用 4 GPU、8192 tokens/GPU、micro 4：Day-1 的 2-GPU 3B 测试在 update_actor 处 GPU OOM。nice=50。
 - **Stage 4 seed 1（WebShop 6 个臂）：** nice=100。
 预算估算：Stage 2 每个 run 约 15–20 小时（2 GPU）。按每人 24 GPU 上限，全部跑完约需 4–5 轮。11/29 冻结前跑不完的，按优先级（主 Stage 2 > 次要 Stage 2 > 3B > Stage 4 s1）在报告中标为未完成。
+
+## D15 · 2026-11-21 · 无人值守的评测提交（autopilot）
+
+11/19 上午 Stage 1/3/4 全部跑完，但会话已结束，结果闲置了约 40 小时才启动 Stage 2，评测也同样闲置。
+为此新增 `src/train/autopilot.sbatch`：1 个 CPU 的 preempt 作业，每 15 分钟检查一次。
+- 任何有 `final_hf` 却还没有评测的 run，自动提交 valid_seen + train-probe（未封存）评测。
+- 当 Stage 2 全部 18 个主臂 run 都到 step 50（PREREG §5.1 的条件），自动提交 sealed valid_unseen 评测（`--sealed`，只写 sha256）。
+它不读取、不打印任何封存结果。manifest 提交和解封仍由人工通过 `analysis.unseal` 完成（§5.2–5.3）。
