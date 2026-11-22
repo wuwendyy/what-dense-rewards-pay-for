@@ -77,9 +77,10 @@ class AlfworldTextEnv:
         return self._pack(st, done=bool(done or st["won"]))
 
     def _pack(self, st, done: bool) -> dict:
-        from envs.alfworld_hstar import World, hstar
+        from envs.alfworld_hstar import STATS, World, hstar
         w = World(st["facts"])
         h = None
+        capped0 = STATS["capped"]
         if self.compute_hstar:
             h = 0 if st["won"] else hstar(w, self.goal)
         return {
@@ -88,6 +89,7 @@ class AlfworldTextEnv:
             "won": bool(st["won"]),
             "done": done,
             "hstar": h,
+            "hstar_capped": STATS["capped"] > capped0,
             "state_hash": hashlib.sha1(json.dumps(w.key(), default=str).encode()).hexdigest()[:16],
         }
 

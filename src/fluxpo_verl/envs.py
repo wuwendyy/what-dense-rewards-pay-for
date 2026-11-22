@@ -70,7 +70,7 @@ class FxAlfworldEnvs:
 
     def _info(self, r, gf):
         return {"won": r["won"], "admissible_commands": r["admissible"], "extra.gamefile": gf,
-                "fx_hstar": r["hstar"], "fx_state_hash": r["state_hash"], "fx_cmd": r.get("cmd")}
+                "fx_hstar": r["hstar"], "fx_hstar_capped": r.get("hstar_capped", False), "fx_state_hash": r["state_hash"], "fx_cmd": r.get("cmd")}
 
     def reset(self):
         from envs.alfworld_env import gamefile

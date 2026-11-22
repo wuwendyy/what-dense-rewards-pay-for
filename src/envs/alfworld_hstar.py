@@ -111,8 +111,17 @@ class World:
                 tuple(sorted(self.props["isclean"])), tuple(sorted(self.props["istoggled"])))
 
 
-def hstar(world: World, goal: GoalSpec, max_depth: int = 60) -> Optional[int]:
-    """Exact shortest number of commands to reach the goal (None if > max_depth)."""
+MAX_STATES = int(__import__("os").environ.get("FX_HSTAR_MAX_STATES", 400_000))
+STATS = {"calls": 0, "capped": 0}
+
+
+def hstar(world: World, goal: GoalSpec, max_depth: int = 60, max_states: Optional[int] = None) -> Optional[int]:
+    """Exact shortest number of commands to reach the goal.
+
+    None if > max_depth, or if the breadth-first search exceeds ``max_states`` visited states (D16: an uncapped
+    search on a few ALFWorld states grew a single env worker to ~190 GB and OOM-killed Stage 2 jobs)."""
+    max_states = MAX_STATES if max_states is None else max_states
+    STATS["calls"] += 1
     W = world
     targets = sorted(o for o, t in W.otype.items() if t == goal.otype)
     held0 = W.held
@@ -209,4 +218,7 @@ def hstar(world: World, goal: GoalSpec, max_depth: int = 60) -> Optional[int]:
                     return d + 1
                 seen.add(n)
                 frontier.append((n, d + 1))
+        if len(seen) > max_states:
+            STATS["capped"] += 1
+            return None
     return None

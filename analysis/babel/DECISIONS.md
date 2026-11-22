@@ -206,3 +206,18 @@ verl-agent 原本在 500+ 上训练；这里把 500–1499 留出来，避免 de
 - 任何有 `final_hf` 却还没有评测的 run，自动提交 valid_seen + train-probe（未封存）评测。
 - 当 Stage 2 全部 18 个主臂 run 都到 step 50（PREREG §5.1 的条件），自动提交 sealed valid_unseen 评测（`--sealed`，只写 sha256）。
 它不读取、不打印任何封存结果。manifest 提交和解封仍由人工通过 `analysis.unseal` 完成（§5.2–5.3）。
+
+## D16 · 2026-11-22 · Stage 2 宿主 OOM 的真正原因：h* 搜索没有状态上限
+
+D12 之后 Stage 2 仍有 run 在 256G 处被杀（s2_06_E3C2_s2、s2_11_E3C6l025_s2）。逐分钟内存记录（`fx/mem.jsonl`）显示：
+是**单个 ALFWorld 环境 worker**（`ray::_Worker.step`）在 1–2 小时内从约 1 GB 涨到 170–190 GB 的 anon 内存，不是 Ray 对象存储，也不是共享内存。
+原因：精确 h* 的广度优先搜索（`envs/alfworld_hstar.py`）只有深度上限，没有状态数上限。状态里含"已打开的容器集合"和物体位置，在少数游戏状态上组合爆炸。
+D12 之前 192G 的 OOM 很可能也有一部分是这个原因 [unverified]。
+
+修复：
+- 搜索访问超过 40 万个状态（约 0.5 GB）就返回 None，并在 step info 里记 `fx_hstar_capped`。
+- h* 本来就允许 None（深度 > 60 时也是 None），E1 和各项仪器指标都按缺失处理。
+- 影响：只影响极少数状态上 E1 的进度信号和 h* 指标。h* 验证集上的单次求解平均耗时很短，说明正常状态远低于上限。
+
+正在运行的 job 仍用旧代码，被抢占或重排后会载入新代码，所以同一 arm 的不同 seed 可能新旧混用。
+由于上限只在旧代码会 OOM 的状态上生效，凡是用旧代码跑完的 run，都没有碰到过超限状态。
