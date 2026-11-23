@@ -5,7 +5,7 @@
   FLUXPO_UNSEAL=1 python -m analysis.unseal unseal
                                        # verifies hashes == committed manifest, then computes §4 statistics for
                                        # all primary arms at once -> results/babel/stage2/primary_endpoint.json
-Sealed files: fluxpo_work/eval/sealed_s2_<arm>_s<seed>.jsonl
+Sealed files: fluxpo_work/eval/sealed_s2_<arm>_s<seed>[_step50].jsonl (autopilot writes the _step50 form)
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ PRIMARY = [("04_E3C1", "01_C0"), ("04_E3C1", "05_E3shufC1")]          # H1a, H1b
 def _files():
     out = {}
     for p in sorted(glob.glob(f"{W}/eval/sealed_s2_*.jsonl")):
-        m = re.match(r"sealed_s2_(.+)_s(\d+)\.jsonl$", os.path.basename(p))
+        m = re.match(r"sealed_s2_(.+)_s(\d+)(?:_step50)?\.jsonl$", os.path.basename(p))
         if m:
             out.setdefault(m.group(1), {})[int(m.group(2))] = p
     return out
@@ -57,8 +57,12 @@ def unseal():
     for k in man:
         arm, s = k.rsplit("_s", 1)
         arms.setdefault(arm, {})[int(s)] = os.path.join(W, man[k]["path"])
-    seeds = sorted(set.intersection(*(set(v) for v in arms.values())))
-    paths = {a: [v[s] for s in seeds] for a, v in arms.items()}
+    # seeds: those every PRIMARY arm has (PREREG §5.1 requires all of them); a secondary arm (D13/D14) enters only
+    # if it has the same seeds, otherwise it is reported on the seeds it has, outside the primary family.
+    prim = {a for p in PRIMARY for a in p} | set(base)
+    seeds = sorted(set.intersection(*(set(arms[a]) for a in prim if a in arms)))
+    partial = {a: sorted(v) for a, v in arms.items() if not set(seeds) <= set(v)}
+    paths = {a: [v[s] for s in seeds] for a, v in arms.items() if set(seeds) <= set(v)}
     pairs = list(PRIMARY)
     best_base = None
     if base:
@@ -74,8 +78,15 @@ def unseal():
             r = paired_diff(pooled(paths[a]), pooled(paths["01_C0"]))
             r.pop("boot")
             secondary[f"{a} - 01_C0"] = r
+    for a, ss in partial.items():
+        common = [x for x in ss if x in arms.get("01_C0", {})]
+        if common:
+            from analysis.endpoint import paired_diff, pooled
+            r = paired_diff(pooled([arms[a][x] for x in common]), pooled([arms["01_C0"][x] for x in common]))
+            r.pop("boot")
+            secondary[f"{a} - 01_C0 (seeds {common})"] = r
     out = dict(seeds=seeds, primary=res, best_baseline=best_base, all_vs_C0_unadjusted=secondary,
-               manifest=MAN)
+               partial_seed_arms=partial, manifest=MAN)
     json.dump(out, open("results/babel/stage2/primary_endpoint.json", "w"), indent=1)
     print(json.dumps({k: {x: v[x] for x in ("diff", "ci95", "holm_lower", "beneficial")} for k, v in res.items()}, indent=1))
 

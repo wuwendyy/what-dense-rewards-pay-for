@@ -18,7 +18,7 @@ def per_game(path):
     acc = defaultdict(list)
     for line in open(path):
         r = json.loads(line)
-        acc[r.get("game", r["group_id"])].append(float(r["success"]))
+        acc[r["game"] if "game" in r else r["group_id"]].append(float(r["success"]))
     return {g: float(np.mean(v)) for g, v in acc.items()}
 
 
