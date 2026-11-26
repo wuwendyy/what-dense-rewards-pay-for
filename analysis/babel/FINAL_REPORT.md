@@ -1,7 +1,7 @@
 # FluxPO on Babel — final report
 
-**Status: DRAFT (2026-11-23).**
-- **Pending:** Stage 2 (pre-registered confirmation, 3 seeds × 6 primary arms, 50 steps) is 11/18 complete. The sealed valid_unseen primary endpoint has not been read, so every Stage 2 conclusion below is a placeholder.
+**Status: DRAFT (Stage 2 coverage updated 2026-11-26 ET).**
+- **Pending:** Stage 2 (pre-registered confirmation, 3 seeds × 6 primary arms, 50 steps) is 16/18 complete. C0 seed 2 and E3·C2 seed 2 are still training. The sealed valid_unseen evaluation is pending. Stage 2 comparisons below use the secondary unsealed endpoints.
 - **Final:** Stages 0, 1, 3 and 4 are final.
 
 Notation and conventions:
@@ -38,13 +38,15 @@ WebShop (Stage 4, exploratory; `STAGE4_REPORT.md`):
 - The planner-free W3 helps over C0 (+.059 [+.016, +.105] success), but **does not beat a chrono placebo that pays for turn count** (−.012 [−.059, +.035]).
 - On WebShop the gain comes from densifying the reward, not from W3's state content [single seed].
 
-Stage 2 placeholder: H1a (E3·C1 − C0) and H1b (E3·C1 − E3~shuffle) on sealed valid_unseen, 3 seeds, Holm. Partial unsealed Stage 2, step 50:
+Stage 2 placeholder: H1a (E3·C1 − C0) and H1b (E3·C1 − E3~shuffle) on sealed valid_unseen, 3 seeds, Holm. Unsealed valid_seen at step 50, matched seeds 1 and 3 (game-paired 95% CI):
 
-| arm (seeds) | valid_seen pooled |
+| comparison | Δ success [95% CI] |
 |---|---|
-| E3·C1 (1, 2) | .246 |
-| C0 (3) | .230 |
-| E3~shuffle (3) | .179 |
+| E3·C1 − C0 | +.059 [+.028, +.089] |
+| E3·C1 − E3~shuffle·C1 | +.091 [+.060, +.123] |
+| E3·C1 − E3·C6(.25) | −.002 [−.029, +.026] |
+
+See [Stage 2 tables](STAGE2_TABLES.md) for the unsealed comparisons and per-arm coverage. The late-training columns use the archived dynamics summaries.
 
 ## Q2. Which coupling is most robust to estimator error?
 
@@ -57,7 +59,7 @@ Stage 2 placeholder: H1a (E3·C1 − C0) and H1b (E3·C1 − E3~shuffle) on seal
   - C2/C5/C6/C8 give negative advantage to 41–47% of truly progressing steps, vs ≈ .26–.30 for C0 and C1, and positive advantage to 20–35% of backward steps.
   - They also remove most zero-advantage groups (zero-adv rate .09–.24 vs C0 .67) and cut policy entropy by 30–50%.
 - **Yet heavily mis-signed couplings do not train worse:**
-  - E3·C5(.5) is the only arm with all 3 Stage 2 seeds: valid_seen pooled .248 vs C0 .230 (C0 seed 3 only) [unverified].
+  - E3·C5(.5) is +.040 [+.008, +.073] over C0 on unsealed valid_seen (matched seeds 1 and 3, unadjusted).
   - E3·C2 beat C0 on valid_seen in Stage 1 (+.048 [+.014, +.084]).
   - Working interpretation: **C2/C5/C6 act as a dense, low-variance regulariser that sharpens the policy, not as credit assignment.** Their benefit, if any, does not depend on the estimator being right.
   - This predicts that E3~shuffle·C5 would match E3·C5. That arm is not in the design; it is proposed as the decisive follow-up.
@@ -100,5 +102,5 @@ GiGPO(1) was excluded from the primary Stage 2 family by the pre-registered inva
 
 ## Open items before freeze (11/29)
 
-1. Stage 2 completion (7 primary runs left), then `analysis.unseal manifest` → commit → `FLUXPO_UNSEAL=1 analysis.unseal unseal` → STAGE2_REPORT and the final Q1/Q2 answers.
+1. Stage 2 completion (2 primary runs left as of 11/26 ET), then `analysis.unseal manifest` → commit → `FLUXPO_UNSEAL=1 analysis.unseal unseal` → STAGE2_REPORT and the final Q1/Q2 answers.
 2. Secondary Stage 2 arms, 3B confirmation and WebShop seed 1 will be reported as far as they get; GPU queue permitting (`RUN_HYGIENE.md`).
