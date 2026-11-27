@@ -234,3 +234,12 @@ Wendy 11/26 在 README 和 RUN_HYGIENE 写明：课程汇报只用本轮 Babel �
 - 11/27 核对 11/26 18:00 之后的所有 FluxPO job（含 Stage 2 最后几个训练和全部 sealed 评测）：没有一个分到 H100，分到的都是 A6000、L40、L40S、6000Ada。
 - 从现在起，`submit_arm.sh` 和 `submit_eval.sh` 默认排除这三个 H100 节点，所有排队中的 fx_ job 也已用 `scontrol update ExcNodeList` 排除。
 - `analysis.unseal manifest` 跳过还没写完 meta 的 sealed 文件，避免与正在写入的评测竞争。
+
+## D19 · 2026-11-27 · 慢节点：E1~shuffle s3 改到别的节点
+
+`s2_03_E1shufC1_s3` 在 babel-s9-24（RTX A6000）上每步约 2,900 s，而同型号 GPU 上的 seed 1 约 940 s。逐项计时：update_actor 1,568 s vs 354 s，old_log_prob 324 vs 88，ref 230 vs 86，计算本身约慢 4 倍。
+按这个速度剩下 39 步约需 32 小时，会错过 11/29 冻结；而 PREREG §4 的 "signal content effective" 判定需要这个 placebo。
+处理：
+- 手动 requeue（从 ckpt 10 继续，restart 计数 2→3，低于 MaxBatchRequeue=5）。
+- 在这个 job、所有排队中的 fx_ job 和 `submit_arm.sh` 默认 exclude 里加入 babel-s9-24。
+原因未确认 [unverified]：可能是节点上的其他 job 争用资源。babel-u9-28 上我自己的两个 run 也偏慢（update_actor 1,415 s 和 526 s）。那里的 E2·C1 s1 是低优先级次要臂，所以没动。
