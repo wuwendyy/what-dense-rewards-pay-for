@@ -1,106 +1,149 @@
 # FluxPO on Babel — final report
 
-**Status: DRAFT (Stage 2 coverage updated 2026-11-26 ET).**
-- **Pending:** Stage 2 (pre-registered confirmation, 3 seeds × 6 primary arms, 50 steps) is 16/18 complete. C0 seed 2 and E3·C2 seed 2 are still training. The sealed valid_unseen evaluation is pending. Stage 2 comparisons below use the secondary unsealed endpoints.
-- **Final:** Stages 0, 1, 3 and 4 are final.
+**Status (2026-11-27 ET): the primary endpoint is unsealed and all pre-registered stages are reported.**
+- **Final:** Stages 0–4. The Stage 2 primary endpoint (sealed valid_unseen, 6 arms × 3 seeds, 50 steps) was unsealed per PREREG_v1 §5: manifest `2168c67`, unsealing `f8fde10`.
+- **Still running, reported as far as they get before the 11/29 freeze:**
+  - the secondary Stage 2 arms (D13/D14), including the E1~shuffle placebo that the "signal content effective" rule needs;
+  - the 3B confirmation;
+  - WebShop seed 1.
+- **Scope:** all numbers are Babel runs (Qwen2.5-1.5B-Instruct; 3B only in the Stage 0 replication). No training or sealed evaluation ran on H100 (D18, `RUN_HYGIENE.md`).
 
 Notation and conventions:
-- 1.5B = Qwen2.5-1.5B-Instruct (3B used in Stage 0 replication only).
 - Estimator·coupling(strength). C0 = outcome-only GRPO.
 - Intervals are 95% game-paired bootstrap (10k). "Seed-level" = separate training seeds.
-- [unverified] = single-seed, or not yet confirmed by the pre-registered endpoint.
+- [unverified] = single seed, or not confirmed by the pre-registered endpoint.
 
-Reports: `STAGE0_REPORT.md`, `STAGE1_REPORT.md`, `STAGE2_TABLES.md` (report pending), `STAGE3_REPORT.md`, `STAGE4_REPORT.md`, `DYNAMICS_s{1,2,3,4}.md`, `EVAL_UNSEALED.md`, `RUN_HYGIENE.md`, `DECISIONS.md` (D1–D16).
+Reports (in `analysis/babel/`):
+
+| | files |
+|---|---|
+| stage reports | `STAGE0_REPORT.md`, `STAGE1_REPORT.md`, `STAGE2_REPORT.md`, `STAGE3_REPORT.md`, `STAGE4_REPORT.md` |
+| Stage 2 tables | `STAGE2_TABLES.md`, `STAGE2_SECONDARY.md` |
+| dynamics and evals | `DYNAMICS_s{1,2,3,4}.md`, `EVAL_UNSEALED.md` |
+| process | `RUN_HYGIENE.md`, `DECISIONS.md` (D1–D18) |
+
+## Headline (pre-registered primary endpoint, sealed valid_unseen, seeds 1–3 pooled)
+
+| | comparison | diff [95% CI] | Holm lower bound | seed-level | verdict |
+|---|---|---|---|---|---|
+| H1a | E3·C1 − C0 | **+.071 [+.046, +.096]** | +.040 | +.149, +.035, +.028 | beneficial |
+| H1b | E3·C1 − E3~shuffle·C1 | **+.094 [+.067, +.121]** | +.063 | +.170, +.056, +.056 | beneficial |
+| H2 | E3·C1 − best baseline E3·C6(.25) | −.011 [−.034, +.013] | −.034 | +.097, −.086, −.043 | null |
+
+Pooled success: C0 .144, E3·C1 .215, E3~shuffle .121, E3·C6(.25) .226.
+H1b is positive on every seed; H1a is driven mostly by seed 1. Source: `results/babel/stage2/primary_endpoint.json`, `STAGE2_REPORT.md` §1.
 
 ## Q1. Which planner-free progress estimator is best?
 
-**Answer (offline: final; in training: provisional): E3, the state-based stage rules.**
+**Answer: E3, the state-based stage rules.** It is best offline, and in training its gain depends on its content.
 
-Stage 0 offline audit against the exact planner h*:
-- 1.5B (`results/babel/stage0/audit_q15.json`): E3 has the highest partial correlation with true progress given the outcome among the planner-free estimators, .56 [.50, .60], vs E2 .26, E6 .14, E7 (3B judge) .18. Its all-fail rank τ is .75 [.68, .82].
-- 3B (`audit_q3b.json`): the ranking replicates, with E3 at .60.
-- Learned values (E6) and a frozen LLM judge (E7) are at placebo level on what matters for coupling: C1-coupled sign agreement .34 and .37, vs .78 for the shuffle placebo.
-
-In training (1.5B, Stage 1, seed 0; `STAGE1_REPORT.md` §5):
-- E3·C1 beats its own shuffle placebo on valid_seen by +.055 [+.021, +.093].
-- But E3·C1 beats C0 only by +.023 [−.009, +.055]: the placebo is *worse than no progress*.
-- The exact-planner reference E1·C1 is +.045 [+.011, +.080] over C0 and +.087 [+.052, +.125] over its placebo.
-- E3 closes roughly half of the planner–outcome gap on valid_seen [unverified].
-
-What makes an estimator useful in training (Stage 3, the quality→gain curve; `STAGE3_REPORT.md`):
-- **Recall and "never pays inert steps" predict gain; precision does not.**
-  - Full-recall arms with no inert-pay: +.045 / +.066 over C0.
-  - Low-recall arms (E2, E2-like flip) are below C0 despite precision ≥ .94.
-  - An E1 variant that pays 30% of inert steps is hacked: cycle mass 72, proxy−true gap 2.2 per trajectory, no gain.
-- The overall offline partial correlation is a weak predictor across 10 arms (ρ = +.06 on dev gain). The coupled-sign metric is better (ρ = +.45).
-
-WebShop (Stage 4, exploratory; `STAGE4_REPORT.md`):
-- The planner-free W3 helps over C0 (+.059 [+.016, +.105] success), but **does not beat a chrono placebo that pays for turn count** (−.012 [−.059, +.035]).
-- On WebShop the gain comes from densifying the reward, not from W3's state content [single seed].
-
-Stage 2 placeholder: H1a (E3·C1 − C0) and H1b (E3·C1 − E3~shuffle) on sealed valid_unseen, 3 seeds, Holm. Unsealed valid_seen at step 50, matched seeds 1 and 3 (game-paired 95% CI):
-
-| comparison | Δ success [95% CI] |
-|---|---|
-| E3·C1 − C0 | +.059 [+.028, +.089] |
-| E3·C1 − E3~shuffle·C1 | +.091 [+.060, +.123] |
-| E3·C1 − E3·C6(.25) | −.002 [−.029, +.026] |
-
-See [Stage 2 tables](STAGE2_TABLES.md) for the unsealed comparisons and per-arm coverage. The late-training columns use the archived dynamics summaries.
+- **Offline** (Stage 0, scored against exact h*):
+  - At 1.5B, E3 has the highest outcome-controlled partial correlation among the planner-free estimators: .56 [.50, .60], vs E2 .26, E6 (learned value) .14 and E7 (frozen 3B judge) .18. All-fail rank τ is .75 [.68, .82].
+  - The ranking replicates on 3B rollouts (E3 .60).
+  - E6/E7 are at placebo level on C1-coupled sign agreement (.34 / .37 vs .78 for the shuffle placebo).
+  - Sources: `results/babel/stage0/audit_q15.json`, `audit_q3b.json`.
+- **In training** (Stage 2, sealed):
+  - E3·C1 beats outcome-only GRPO by +.071 [+.046, +.096] (Holm-adjusted lower bound +.040).
+  - It beats its own shuffle placebo by +.094 [+.067, +.121] (Holm lower bound +.063), on every seed.
+  - The shuffled signal has the same density and the same coupling, and it lands *below* C0 (−.023 [−.044, −.003]). **What the signal says matters, not that there is one.**
+  - The pre-registered "signal content effective" rule also requires a positive lower bound against the E1~shuffle placebo. Those runs have not finished, so the rule is not yet established [unverified].
+- **Mechanism (Q4):**
+  - On the train-probe, E3·C1's gain is **acquisition**: games the untrained model could not solve, +.070 [+.027, +.115] vs C0.
+  - Retention moves +.037 [−.093, +.167], which is uninformative.
+  - The "progress acts as stabilisation, not credit" hypothesis is not supported for E3·C1 (`STAGE2_SECONDARY.md`).
+- **Planner-free vs exact planner** (secondary, unadjusted, on different seeds): E3·C1 at +.071 (3 seeds) is not below the exact-planner E1·C1 at +.038 [+.007, +.069] (seeds 2–3) [unverified].
+- **What makes an estimator useful in training** (Stage 3, single seed, `STAGE3_REPORT.md`):
+  - Recall, and never paying for "nothing happened" steps, go with gain. Precision alone does not: E2 and an E2-like detector, with precision ≥ .94 and recall ≤ .25, are below C0.
+  - Across 10 arms, the overall offline partial correlation is a weak predictor of gain (ρ = +.06). The coupled-sign metric is better (ρ = +.45).
+- **WebShop** (Stage 4, exploratory, seed 0):
+  - The planner-free W3 helps over C0 (+.059 [+.016, +.105] success).
+  - It does not beat a chrono placebo that pays for turn count (−.012 [−.059, +.035]).
+  - There the gain comes from densifying the reward, not from W3's state content [single seed].
 
 ## Q2. Which coupling is most robust to estimator error?
 
-**Answer (provisional): C1 (potential-difference shaping with the outcome-order guard) is the only coupling whose credit stays sign-correct. It is robust to estimator noise *that does not pay inert steps*, but not to inert-pay errors.**
+**Answer: C1 (bounded additive potential-difference shaping, β < ½), in the sense that its credit stays sign-faithful to true progress. It tolerates missed progress and back-pay, but not inert-pay or a content-free signal.**
+**C5/C6 train as well or better, but their credit is ~46% mis-signed. Whether *their* gain survives estimator error was not tested.**
 
-- **Offline (Stage 0 coupling audit, both model sizes):**
-  - C1's mis-signed share is ≈ .007.
-  - C2/C5/C6 put 30–50% of credit on the wrong sign for every planner-free estimator.
-- **In vivo (Stage 1 per-trajectory dynamics, `STAGE1_REPORT.md` §3, replicated in Stage 2 late-phase metrics in `STAGE2_TABLES.md`):**
-  - C2/C5/C6/C8 give negative advantage to 41–47% of truly progressing steps, vs ≈ .26–.30 for C0 and C1, and positive advantage to 20–35% of backward steps.
-  - They also remove most zero-advantage groups (zero-adv rate .09–.24 vs C0 .67) and cut policy entropy by 30–50%.
-- **Yet heavily mis-signed couplings do not train worse:**
-  - E3·C5(.5) is +.040 [+.008, +.073] over C0 on unsealed valid_seen (matched seeds 1 and 3, unadjusted).
-  - E3·C2 beat C0 on valid_seen in Stage 1 (+.048 [+.014, +.084]).
-  - Working interpretation: **C2/C5/C6 act as a dense, low-variance regulariser that sharpens the policy, not as credit assignment.** Their benefit, if any, does not depend on the estimator being right.
-  - This predicts that E3~shuffle·C5 would match E3·C5. That arm is not in the design; it is proposed as the decisive follow-up.
-- **Robustness to error type, under C1 (Stage 3):**
-  - Missed progress: harmless but useless.
-  - Paid backward steps: tolerated at 30%.
-  - Paid inert steps: hacked at 30%.
+- **Credit fidelity:**
+  - Offline, C1 mis-signs ≈ .007 of progress credit; C2/C5/C6 mis-sign 30–50%, for every estimator (`STAGE0_REPORT.md`).
+  - In vivo (Stage 2, late training, 3 seeds; `STAGE2_REPORT.md` §3):
+
+    | arm | negative advantage on true-progress steps | positive advantage on backward steps |
+    |---|---|---|
+    | C0 | .27 | — |
+    | E3·C1 | .30 | .09 |
+    | E3·C2 / C5 / C6 | .43–.46 | .28–.34 |
+
+- **End performance** (sealed, vs C0):
+
+  | arm | diff [95% CI] |
+  |---|---|
+  | E3·C6(.25) | +.081 [+.053, +.110] |
+  | E3·C1 | +.071 [+.046, +.096] |
+  | E3·C5(.5) | +.048 [+.021, +.076] |
+  | E3·C2 | +.016 [−.007, +.039] |
+
+  E3·C1 vs E3·C6 is null (H2: −.011 [−.034, +.013]).
+- **Why mis-signed couplings still train:**
+  - C5/C6 nearly eliminate zero-advantage groups (.09–.15 vs C0 .65), halve entropy (830–910 vs 1510), and punish loops (strongly negative cycle mass).
+  - So their gain is not credit assignment in the h* sense. It is consistent with dense sharpening plus anti-looping pressure.
+  - The control that would decide it, E3~shuffle·C5/C6, was not in the design [hypothesis].
+- **C1 under estimator error** (Stage 3, single seed, valid_seen vs C0):
+
+  | error type | effect |
+  |---|---|
+  | 75% of progress missed | harmless but useless (−.021) |
+  | 30% back-pay | tolerated (+.066) |
+  | 30% inert-pay | **hacked**: cycle mass 72, proxy−true gap 2.2 per trajectory, no gain |
+  | fully shuffled (Stage 2, sealed) | harmful (−.023) |
 
 ## Q3. Which β is beneficial, and where does hacking start?
 
-**Answer (single seed, provisional): for E3·C1, β ∈ [.5, .75] is beneficial and not hacked at 30 steps; β ≤ .1 does nothing. The hacking threshold depends on the estimator × β, not on β alone.**
+**Answer (Stage 3 sweep, single seed): for E3·C1, β ∈ [.5, .75] is beneficial with no hacking signature at 30 steps. β ≤ .1 does nothing. Where hacking starts depends on estimator × β, not on β alone.**
 
-- E3·C1 β sweep (`STAGE3_REPORT.md` §3), valid_seen vs C0:
+- E3·C1 β sweep, valid_seen vs C0 (`STAGE3_REPORT.md` §3):
 
   | β | valid_seen − C0 [95% CI] |
   |---|---|
   | .1 | +.004 [−.027, +.034] |
   | .25 | +.023 [−.009, +.055] |
   | .5 | +.048 [+.011, +.089] |
-  | .75 | +.027 [−.013, +.066]; train-probe +.086 [+.039, +.137] |
+  | .75 | +.027 [−.013, +.066] (train-probe +.086 [+.039, +.137]) |
 
-- Hacking signatures stay flat up to β = .75: proxy−true gap .045 → .077, and cycle mass becomes *more* negative, i.e. less looping.
-- An estimator that pays inert steps is already hacked at β = .25: cycle mass 72 vs ≤ 1 for exact E1.
-- WebShop: chrono/shuffle placebos at β = .25 accumulate loop credit (cycle mass 5–8 vs W3 .16) without yet losing performance at 40 steps.
+  Stage 2 used β = .25 (pre-registered) and found +.071 on sealed valid_unseen with 3 seeds, so the single-seed Stage 3 sweep understates the β = .25 effect.
+- **Hacking signatures stay flat up to β = .75:** the proxy−true gap goes .045 → .077, and cycle mass becomes *more* negative, i.e. less looping.
+- **An estimator that pays inert steps is hacked already at β = .25:** cycle mass 72, vs ≤ 1 for exact E1.
+- **WebShop:** chrono and shuffle placebos at β = .25 accumulate loop credit (cycle mass 5–8 vs W3 .16) without yet losing performance at 40 steps.
+- **No primary Stage 2 arm shows a hacking signature:** proxy−true gap .04–.05, cycle mass ≤ 0 except the shuffle placebo (3.7).
 
-## What works and what does not (agentic-RL dynamics, 1.5B)
+## What works and what does not (agentic-RL dynamics, 1.5B, Babel)
 
 | | finding | evidence |
 |---|---|---|
-| works | a real progress signal vs the same signal shuffled (+.055 to +.087 valid_seen) | Stage 1 §5 |
-| works | native GiGPO(1): strongest single arm in Stage 1 (+.066 over C0 on valid_seen) | Stage 1 §5 |
-| does not work | random / shuffled progress: worse than no progress (−.03 to −.04) | Stage 1 §5 |
-| does not work | high-precision, low-recall detectors (E2): no gain | Stage 3 |
-| does not work | learned value (E6) or a frozen LLM judge (E7) as progress: placebo-level offline, not trained | Stage 0 |
+| works | E3·C1 over outcome-only GRPO: +.071 sealed, 3 seeds | Stage 2 §1 |
+| works | a real progress signal vs the same signal shuffled: +.094 sealed, positive on every seed | Stage 2 §1 |
+| works | dense normalising couplings (C6, C5) on E3: +.05 to +.08, despite ~46% mis-signed credit | Stage 2 §2–3 |
+| works, unconfirmed | native GiGPO: +.10 to +.12 over C0 on matched single seeds; killed by the Stage 1 invalid-action rule | Stage 2 §4 [unverified] |
+| does not work | a shuffled progress signal is worse than none (−.023 sealed) | Stage 2 §2 |
+| does not work | high-precision, low-recall detectors (E2) | Stage 1, Stage 3 |
+| does not work | learned value (E6) and a frozen LLM judge (E7) as progress estimators: placebo-level offline, not trained | Stage 0 |
 | hazard | estimators that pay for "nothing happened" steps: reward hacking within 30 steps | Stage 3 |
-| hazard | graded WebShop outcome: +.24 score with no success gain | Stage 4 |
-| null | what the train-time dynamics predict: early (steps 0–9) metrics barely predict final dev (best: response-length clip ratio, ρ = −.61, n = 14) | `results/babel/dynamics/summary_s1.json` |
+| hazard | graded WebShop outcome: +.24 score, no success gain | Stage 4 |
+| hazard | the pre-registered invalid-action kill rule (>30% for 3 steps) is noisy at 1.5B: C0 itself reached .31, and it removed GiGPO and E1·C1 | Stage 1 §1, D13 |
+| null | early dynamics (steps 0–9) barely predict final dev (best: response-length clip ratio, ρ = −.61, n = 14) | `results/babel/dynamics/summary_s1.json` |
 
-GiGPO(1) was excluded from the primary Stage 2 family by the pre-registered invalid-action kill rule. It runs as a labelled secondary arm (D13; request `shared/requests/2026-11-21_stage1_kill_conflict.md`).
+## Limitations
 
-## Open items before freeze (11/29)
+- **Scale:** one model size for training (1.5B), 50 steps, 3 seeds. The 3B confirmation did not get GPU time before the freeze.
+- **H1a's size depends heavily on one seed:** seed 1 is +.149; seeds 2–3 are +.03.
+- **The H2 baseline shares the E3 estimator** with the arm it is compared against, and was chosen on the sealed data (pre-registered).
+- **Hardware:** seeds ran on mixed GPU types (A100-80GB / L40 / L40S / 6000 Ada / A6000).
+- **Code:** the h* search cap (D16) changed mid-run for some jobs; it affects only E1 arms and instrument metrics.
 
-1. Stage 2 completion (2 primary runs left as of 11/26 ET), then `analysis.unseal manifest` → commit → `FLUXPO_UNSEAL=1 analysis.unseal unseal` → STAGE2_REPORT and the final Q1/Q2 answers.
-2. Secondary Stage 2 arms, 3B confirmation and WebShop seed 1 will be reported as far as they get; GPU queue permitting (`RUN_HYGIENE.md`).
+## Open items (before the 11/29 freeze)
+
+1. The E1~shuffle·C1 Stage 2 seeds, now first in the FluxPO queue, decide the "signal content effective" rule. When they land, their sealed files and the other secondary-arm files go into a second manifest, which is committed before those files are opened.
+2. Decision requests still open for Wendy:
+   - `shared/requests/2026-11-21_stage1_kill_conflict.md`: E1·C1 and GiGPO run as secondary arms.
+   - `shared/requests/2026-11-23_stage2_finish_gpu.md`: the primary runs finished without lilab_qos; this request now only affects the secondary arms.
