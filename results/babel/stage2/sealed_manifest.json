@@ -1,0 +1,146 @@
+{
+ "01_C0_s1": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_01_C0_s1/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_01_C0_s1_step50.jsonl",
+  "sha256": "735c0b90fb8ba8569c727278b0ee45292697d4a7ae4b38fa2d41f66af94aa23d"
+ },
+ "01_C0_s2": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_01_C0_s2/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_01_C0_s2_step50.jsonl",
+  "sha256": "180dc68acc8d7984a4b60f28513d32e1bd2b6eab809934b0ddde43ad810255ec"
+ },
+ "01_C0_s3": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_01_C0_s3/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_01_C0_s3_step50.jsonl",
+  "sha256": "f6e2c5604e455599c7717052f4ceb177e75e749276a922d7896ba7310bf222ba"
+ },
+ "02_E1C1_s2": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_02_E1C1_s2/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_02_E1C1_s2_step50.jsonl",
+  "sha256": "58edf2142f56643e086bf660e05176abcf34516717719ff5ddb0c53f53ddcf83"
+ },
+ "02_E1C1_s3": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_02_E1C1_s3/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_02_E1C1_s3_step50.jsonl",
+  "sha256": "b120f5991b64d853f4ae790fa0e05d8bee33f3cbcfeb85723f7b6d9792577467"
+ },
+ "04_E3C1_s1": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_04_E3C1_s1/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_04_E3C1_s1_step50.jsonl",
+  "sha256": "45685085fa7b0b6a0896ffaae33e7155f8a3e4dc07cf4eb19385761bde9533be"
+ },
+ "04_E3C1_s2": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_04_E3C1_s2/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_04_E3C1_s2_step50.jsonl",
+  "sha256": "204977784006f1db7c58c9f7bb50f1d70e8dea7e8bc8f8a3e4001fec69eeeec5"
+ },
+ "04_E3C1_s3": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_04_E3C1_s3/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_04_E3C1_s3_step50.jsonl",
+  "sha256": "655db7eb949e46dd538062179ea17047bac7809679f757fcf9f456b38d63716f"
+ },
+ "05_E3shufC1_s1": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_05_E3shufC1_s1/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_05_E3shufC1_s1_step50.jsonl",
+  "sha256": "fbfefdaa6c92ad5b03d658218e80a919d892b3221da0f19f062f1ba5dde76028"
+ },
+ "05_E3shufC1_s2": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_05_E3shufC1_s2/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_05_E3shufC1_s2_step50.jsonl",
+  "sha256": "60e4eda2b878e8a30eee81b0cce19527cda93c653966472f39a787976d64f592"
+ },
+ "05_E3shufC1_s3": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_05_E3shufC1_s3/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_05_E3shufC1_s3_step50.jsonl",
+  "sha256": "15e13364a15e05dac80dd76a6a938ed2ce7e793fda9bafead62ebbe8fa464b36"
+ },
+ "06_E3C2_s1": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_06_E3C2_s1/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_06_E3C2_s1_step50.jsonl",
+  "sha256": "7aa4c20979d82cd6aecaae8c5c4b00c75794e92b17b46c49d6346648bc03efd7"
+ },
+ "06_E3C2_s2": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_06_E3C2_s2/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_06_E3C2_s2_step50.jsonl",
+  "sha256": "22027f286507d57dc75587422a0f5a18c4eb0539fb262980fe064dc1462da100"
+ },
+ "06_E3C2_s3": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_06_E3C2_s3/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_06_E3C2_s3_step50.jsonl",
+  "sha256": "f67c07718ba70baf3df84e4fecce7b011b5250869b4d9529cdfda8abbc191b97"
+ },
+ "07_E3C8_s3": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_07_E3C8_s3/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_07_E3C8_s3_step50.jsonl",
+  "sha256": "549b79ce5441ef93d30ab9e1bf5955bc929e888adc73625e07160f7a0c1a4a6a"
+ },
+ "09_E3C5c05_s1": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_09_E3C5c05_s1/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_09_E3C5c05_s1_step50.jsonl",
+  "sha256": "30dc7c65eb8fae6995d80862bb7e70d0d18c28567a9b87081d88c6785be06dfb"
+ },
+ "09_E3C5c05_s2": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_09_E3C5c05_s2/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_09_E3C5c05_s2_step50.jsonl",
+  "sha256": "0328f087ffb1369fac4ddc579ba584e04c4de0fbcd210927b1d8d426a152d661"
+ },
+ "09_E3C5c05_s3": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_09_E3C5c05_s3/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_09_E3C5c05_s3_step50.jsonl",
+  "sha256": "2a5f70a119ff0dfc9fd144b9dd7616e89c4f82f8038432aa35eacee7cb2e2fc5"
+ },
+ "10_E3C5c025_s3": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_10_E3C5c025_s3/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_10_E3C5c025_s3_step50.jsonl",
+  "sha256": "2fabd29f5e79bb5671b5e3f7c71ede75422057a4b1ecbbef28e0858b260e7b63"
+ },
+ "11_E3C6l025_s1": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_11_E3C6l025_s1/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_11_E3C6l025_s1_step50.jsonl",
+  "sha256": "ed944c6e04c1e7c870181b75388fce9a9db8722514be253a261799c0549b3a6d"
+ },
+ "11_E3C6l025_s2": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_11_E3C6l025_s2/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_11_E3C6l025_s2_step50.jsonl",
+  "sha256": "5bc5475374b8c2482e44efb9dcbdca52db4e8d2d4f347881a9f3a094bbe8cae0"
+ },
+ "11_E3C6l025_s3": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_11_E3C6l025_s3/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_11_E3C6l025_s3_step50.jsonl",
+  "sha256": "4f8af542c4e336f5bf0e25db0fef603d83cac874a4018e29a008ebb888fc02ef"
+ },
+ "13_GiGPOw1_s1": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_13_GiGPOw1_s1/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_13_GiGPOw1_s1_step50.jsonl",
+  "sha256": "1cd1990227afc81930c1192bfc10dbdb593572e64cc95cf44c00abff156b7c24"
+ },
+ "14_GiGPOw05_s2": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_14_GiGPOw05_s2/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_14_GiGPOw05_s2_step50.jsonl",
+  "sha256": "3ab9c88c2761c50d8966ca7b7f93eec68c557a157b300431c3ed8c3b540db89e"
+ }
+}
