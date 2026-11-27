@@ -1,6 +1,6 @@
 # 研究设计（v2，取代 Project Hours 幻灯片中的实验设计）
 
-状态：2026-11-11 起草。幻灯片和 `legacy_slides_era/RESEARCH_PLAN.md` 是第一版，其中的 arm 列表（A0–A7）过于朴素，只保留作历史参考。本文是当前依据。
+2026-11-11 起草。实际训练配置与主终点以 [预注册](../shared/specs/PREREG_v1.md) 为准。
 
 ## 1. 研究问题
 
@@ -12,7 +12,7 @@
 2. **Coupling 轴**：同一个信号以不同方式并入 advantage（加性有界、乘性重分配、仅打破平局、reward 空间、终局势能、置信度加权），哪种对信号误差最不敏感。
 3. **Scale 轴**：progress 项相对 outcome 项的强度（β、归一化、调度）如何影响收益与 hacking。这是在前两轴基础上的补充，不是重点。
 
-FluxPO（`A = A_outcome + β·p`，β<1/2，cycle 安全）只是 coupling 轴上的一个格子。其主体已被 ProCredit、Tev、DARS 抢先（见 `reference_analysis/litreview/FLUXPO.md`），因此论文定位是**受控测量与新的 estimator/coupling 设计**，不是“新算法”。
+FluxPO（`A = A_outcome + β·p`，β<1/2，cycle 安全）只是 coupling 轴上的一个格子。其主体已被 ProCredit、Tev、DARS 抢先，因此论文定位是**受控测量与新的 estimator/coupling 设计**，不是“新算法”。
 
 ## 2. 记号
 
@@ -29,7 +29,7 @@ FluxPO（`A = A_outcome + β·p`，β<1/2，cycle 安全）只是 coupling 轴�
 |---|---|---|---|---|
 | E0 | 无 | — | 仅 outcome（floor） | 全失败组 advantage 为 0 |
 | E1 | **Exact planner** | PDDL 规划器 | Φ = −h*(s) | 慢，只适用有规划器的环境；本研究的“金标” |
-| E2 | **Subgoal certificate** | 规则 | 旧工作的无 planner 证书，离线 98% precision / 26% recall（4,032,989 转移） | recall 低，漏掉大多数进展 |
+| E2 | **Subgoal certificate** | 规则 | 用可核验的子目标观测生成无 planner 证书 | recall 低，漏掉大多数进展 |
 | E3 | **Stage 规则** | 观测文本解析 | ALFWorld 的任务阶段：找到物体 → 拿起 → 加工（heat/clean/cool）→ 放置；Φ 为已完成阶段数，ScienceWorld 用环境自带分数 | 阶段粒度粗，阶段内无梯度 |
 | E4 | **Hindsight 回溯距离** | 同组或回放缓冲里的成功轨迹 | 对成功轨迹，每个状态的 Φ = −(到成功剩余步数)；对新状态用状态键（归一化后的观测/库存/位置）在成功轨迹里最近邻查询，查不到则为 0 | 覆盖率依赖成功率；早期成功很少 |
 | E5 | **组内状态价值（MC）** | 同组 rollout | Φ(s) = 经过该 anchor 状态的 rollout 的成功率（GiGPO/PGPO 方向） | 全失败组仍为 0；本研究要量化这一点 |
@@ -50,9 +50,9 @@ FluxPO（`A = A_outcome + β·p`，β<1/2，cycle 安全）只是 coupling 轴�
 |---|---|---|---|
 | C0 | 无 | A = A_out | floor |
 | C1 | **加性有界（FluxPO）** | A = A_out + β·p，|p|≤1，β<½ | outcome 排序不被颠倒；cycle 零和 |
-| C2 | **仅打破平局（tie-break）** | 仅在 outcome 相同的轨迹之间，用 progress 的组内排序产生 advantage；outcome 不同的对完全不动 | 旧分析显示 45.5% 的 step advantage 恰为 0、69% 的组回报相同；progress 只在 outcome 无信息处发挥作用，排序严格保序（BG-ProGPO 的方向，需推广） |
+| C2 | **仅打破平局（tie-break）** | 仅在 outcome 相同的轨迹之间，用 progress 的组内排序产生 advantage；outcome 不同的对完全不动 | progress 只在 outcome 相同的组内发挥作用，保持不同 outcome 间的排序 |
 | C3 | **乘性重分配** | A_t = A_traj · (1 + γ·p_t̃)，均值为 1，符号不变 | 不引入新方向，只在轨迹内分配幅度（DeltaTTG/TASPO 方向） |
-| C4 | **置信度加权加性** | β_t = β·c_t，c_t 来自 estimator 不确定度或离线校准的 precision | 噪声大时自动衰减，直接回应 Dark Room 崩溃 |
+| C4 | **置信度加权加性** | β_t = β·c_t，c_t 来自 estimator 不确定度或离线校准的 precision | 估计不确定时降低强度 |
 | C5 | **Reward 空间 return-to-go（ProCredit 式）** | r_t = c·ΔΦ_t，经标准化后做 return-to-go | 已发表基线 |
 | C6 | **终局势能（Tev 式）** | R = 1[success] + λΦ(s_T) | 已发表基线 |
 | C7 | **State 分组（GiGPO）** | anchor-state 分组的 step advantage | 已发表基线 |
@@ -82,7 +82,7 @@ FluxPO（`A = A_outcome + β·p`，β<1/2，cycle 安全）只是 coupling 轴�
 ## 7. 阶段化实验（取代“4 个 arm × 3 seed”）
 
 **Stage 0 — 离线 estimator 审计（零训练成本）**
-对存档 rollout（`reference_analysis` 里有说明；需从原集群取回或在 Babel 上用基础模型重新采样一批）计算 E1–E7 与 h* 的一致性指标。产出：估计质量表、覆盖率、cycle 零和违例量。据此淘汰明显无效的 estimator，决定进入训练的集合。
+对 Babel 上用基础模型采样的 rollout计算 E1–E7 与 h* 的一致性指标。产出：估计质量表、覆盖率、cycle 零和违例量。据此淘汰明显无效的 estimator，决定进入训练的集合。
 
 **Stage 1 — 小模型筛选（1.5B，短程）**
 Qwen2.5-1.5B-Instruct，约 30 步，同一批 prompt 和初始化，多 estimator × 少数 coupling 的**部分因子设计**（不做全笛卡尔积）。指标除成功率外，重点看早期 dynamics：all-fail 组比例、零 advantage 比例、熵、响应长度、invalid-action 率、progress 项幅度比。目的是淘汰，不是下结论。dev 判断只用 train 内留出的 prompt 或 `valid_seen`，**不读 sealed `valid_unseen`**。
@@ -98,7 +98,7 @@ ScienceWorld（环境自带分数作 E1 的对应物，同时测 E3/E4/E6/E7）�
 
 ## 8. 指标
 
-沿用 `legacy_slides_era/RESEARCH_PLAN.md` §4.4（primary：sealed `valid_unseen` 成功率，按 game 配对 bootstrap；hacking：cycle mass、重复状态率、回溯率、等成功长度膨胀、proxy-vs-true gap、invalid-action 率；dynamics：见上）。新增：
+主终点为 sealed `valid_unseen` 成功率，按 game 做配对 bootstrap。Hacking 指标包括 cycle mass、重复状态率、回溯率、等成功长度膨胀、proxy-vs-true gap 和 invalid-action 率。训练动态见上文。另记录：
 
 - 每个 estimator 的**覆盖率**与回退比例；
 - all-fail / mixed / all-success 三类组中各自的 progress 贡献；
@@ -107,8 +107,8 @@ ScienceWorld（环境自带分数作 E1 的对应物，同时测 E3/E4/E6/E7）�
 ## 9. 诚信规则（沿用）
 
 - 预注册先于训练；sealed 结果在冻结前不读 success/reward/validation。
-- 每个 run 启动即断言 rollout 多样性（旧 seed-1 事故：per-request sampler seed 让 8 条 rollout 完全相同）。
-- 三个评测集重叠 97.9–99.1%，不当作独立复现。
+- 每个 run 启动即断言 rollout 多样性。
+- 按预注册，三个评测集不视为独立复现。
 - 种子级数字与合并数字并列报告；负结果同等篇幅。
 
 ## 10. 与课程交付的对应

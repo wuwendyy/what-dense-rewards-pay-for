@@ -6,14 +6,14 @@
 
 ## D1 · 2026-11-11 · 训练栈：verl-agent（GiGPO 官方仓库）@ 20bd331，vLLM 0.11.0，Python 3.12
 
-- 理由：旧集群的 FluxPO 是在 verl-agent（当时叫 sdar）上做的 overlay；它自带 ALFWorld 的 step-independent 多轮 rollout 和 GiGPO 原生实现（C7 用原生实现最公平）。
+- 理由：verl-agent 提供 ALFWorld 的 step-independent 多轮 rollout 和 GiGPO 原生实现，C7 可直接用原生实现作比较。
 - 安装：`src/env/install_babel.sh`（可重复执行；pin commit）；版本记录 `results/babel/env/versions.json`。
 - 我们的代码不改 verl-agent 源码，只在 `src/fluxpo_verl/` 里子类化/替换 advantage 计算与 rollout 记录。
 
 ## D2 · 2026-11-11 · estimator / coupling 接口与实现取舍
 
 - 接口：`Estimator.phi(trajectory) -> PhiResult(values[T+1], uncertainty|None)`；需要组上下文的（E4、E5）用 `phi_group`；整条轨迹任一状态缺失 → 该轨迹回退 outcome-only（所有 coupling 在基类里统一强制）。代码 `src/estimators/`、`src/couplings/`，测试 `src/tests/`（70+ 项）。
-- **E2（subgoal certificate）**：旧实现的 `agentic_sg_progpo_algo.py` 不在快照里，按审计报告描述（有序子目标 + 环境模板确认句 + 满足前缀）重写，加入实例绑定（加工/放置必须是拿起的那个实例）。它是 history-based：Φ 单调不减，**不是 cycle-safe**（拿起再放回，世界状态不变但 take 的证书保留）。这一点在 Stage 0 的 cycle 违例指标里量化，而不是靠文字。
+- **E2（subgoal certificate）**：Babel 实现采用有序子目标、环境模板确认句和满足前缀，并加入实例绑定（加工/放置必须是拿起的那个实例）。它是 history-based：Φ 单调不减，**不是 cycle-safe**（拿起再放回，世界状态不变但 take 的证书保留）。这一点在 Stage 0 的 cycle 违例指标里量化，而不是靠文字。
 - **E3（stage 规则）** 刻意设计为“当前状态的函数”（是否看得见目标、是否拿着、是否已加工、是否已放好），因此对文本抽象状态的闭环是 cycle-safe；代价是离开目标所在位置时 Φ 会掉回去（阶段内无梯度、且有抖动）。
 - **E6** 不用“冻结 backbone embedding”，改为 hashed n-gram + 解析状态特征上的 bootstrap ridge ensemble（按 game 做 cluster bootstrap，ensemble std 作不确定度），目标是 γ^{剩余步数}（成功轨迹）/0（失败轨迹），即折扣成功价值。理由：可在 CPU env worker 内运行、确定性、无第二个 GPU 模型；backbone 版本列为后续（若 Stage 0 显示 E6 有希望再做）。
 - **E7** 用本地 ≤4B 模型的 Yes/No logprob；只在 Stage 0 离线打分，是否进训练由 Stage 0 决定（在线需要额外 GPU 推理）。
@@ -44,27 +44,16 @@
 
 ## D6 · 2026-11-11 · 读完既有研究记录后的定位修正（取代 D5 中"新提案"的部分表述）
 
-已通读 `reference_analysis/`（全部 notes/reports/litreview）、`legacy_slides_era/`、`reference_code` 模块说明，以及 `/data/user_data/wendywu2/agentic_rl/`、`traj_verify_bench/` 等仓库外记录。要点与后果：
+E1 继续用作标尺。E2 作为候选 estimator 纳入比较，C9 保留为消融。既有的势能差、outcome 优先、cycle 零和、缺 oracle 整条回退和 shuffle 对照用于实验设计。
 
-**不再主张为新（她已有或文献已有）**
-- 势能差 + outcome 优先、cycle-safe/telescoping、缺 oracle 整条回退、shuffle placebo、actor 度量零和恒等式 —— 均为她的 FluxPO/LexiFlux（`RA/notes/LEXIFLUX_GRPO_2026-07-27.md`）或 ProCredit/Tev/DARS/FACTOR（`RA/litreview/FLUXPO.md`）。
-- **C9（仅 uniform 组加性）不是新**：她的 all-fail-only LexiFlux 已在 `RA/reports/LEXIFLUX_GROUP_SCOPE_AUDIT_2026-07-28.md` 被判为与 VeriGate 撞车。C9 只保留为消融，不作贡献。
-- subgoal certificate（E2）、BG-ProGPO、CAST、ECPO、GiGPO+SG 都是她暑期已建的；E2 在本项目只是被测 estimator 之一。
-- 精确 planner 势能（E1）是她暑期的核心想法：本项目里只作**标尺**与**已知质量信号源**（D5 不变）。
-
-**她自己记录的、尚未回答的关键问题（本项目要正面回答）**
-1. "检测器 precision → 任务成功"是未经检验的假设，本地证据是 null（`RA/reports/PROGRESS_DETECTOR_AUDIT_2026-08-08.md` §7.6, §10）。她写明需要"只改变 precision 的配对臂"或"第二个有真值 oracle 的环境"。
-2. FluxPO 的收益主要是**保持已会任务（retention +5.7~+17.1 pp）而非学会新任务（acquisition ≤+3.4 pp）**，且连无内容的 shuffle 也抑制了语言/协议漂移（1.51% vs β=0 的 6.90%）（`RA/reports/LEXIFLUX_PAIRED_ACTUAL_ROLLOUT_ACQUISITION_RETENTION_2026-07-29.md`, `LEXIFLUX_BETA0_ENDPOINT_PROTOCOL_DRIFT.md`）。即：progress 项的作用可能是"稳定化"而非"信用分配"。
-3. 低 recall 检测器在 std 归一化下"沉默 = 负"：GiGPO episode 通道里 75.5% 的真实进展动作被赋负值（`RA/reports/GIGPO_PARENT_AND_CERTIFICATE_INTEGRATION_2026-08-02.md`）。
-4. LLM judge 与学出来的 PRM 被她的检测器审计明确排除（§5）；她的 RLAnything 分析指出学出来的步奖励会塌缩成 outcome 预测器（`agentic_rl/RLANYTHING_BIAS_分析.md`），但未实测。
-5. ChronoTurn 对照从未有效跑过（seed-1 被 sampler bug 作废）。
+本轮 Babel 实验检验三类问题：检测器的不同误差如何影响训练，progress 项是否主要提高 retention，以及估计器信号在控制 outcome 后还包含多少真实进度信息。WebShop 用轮次对照检验收益是否来自状态内容。
 
 **据此调整的新意（按优先级）**
-- N1 **误差类型剂量–响应**：在 E1 上分别注入 漏报（FN）、误报到惰性步（FP-inert，ProGPO 式）、误报到后退步（FP-backward，BEACON-described 式）三类错误，跨 2–3 个 coupling，回答"什么样的错误、多大剂量开始伤害训练"——正是 her §7.6 缺的因果证据。`EventFlip` 将扩展为三类独立旋钮。
+- N1 **误差类型剂量–响应**：在 E1 上分别注入 漏报（FN）、误报到惰性步（FP-inert，ProGPO 式）、误报到后退步（FP-backward，BEACON-described 式）三类错误，跨 2–3 个 coupling，回答"什么样的错误、多大剂量开始伤害训练"。`EventFlip` 将扩展为三类独立旋钮。
 - N2 **"沉默 ≠ 负"的 coupling**：低 recall estimator 不发声处视为未知：tie-break（C2）、只在发声事件上居中的加性项（新 C10），对比 C1/C5/C7 在低 recall 下的退化；直接面向 WebShop（任何 estimator 都是低 recall）。
-- N3 **稳定化 vs 信用假说**：用 placebo（shuffle / length / noise）与真信号对比 retention、acquisition、invalid/语言漂移率——若无内容信号也复现"保持"，则论文结论是"progress 项主要起正则/稳定作用"。这是她数据里冒出来但没检验的机制问题，课程尺度可做完，负结果也成立。
+- N3 **稳定化 vs 信用假说**：用 placebo（shuffle / length / noise）与真信号对比 retention、acquisition、invalid/语言漂移率——若无内容信号也复现"保持"，则论文结论是"progress 项主要起正则/稳定作用"。
 - N4 **第二个有标尺的环境 WebShop**：用环境奖励函数对"当前页面商品"的即刻部分分作仅训练期可见的 Φ_env 标尺（需检查目标泄露），在上面审计无 planner estimator，回答"离线质量能否跨环境预测训练收益"。
-- N5 **学出来/LLM estimator 的 outcome 共线性诊断**：控制轨迹 outcome 后，估计进度与真进度的偏相关；E6 加"同轨迹内/同锚点对比"训练目标作修正，她提出未测的 LOO 与 O→0 作基线。
+- N5 **学出来/LLM estimator 的 outcome 共线性诊断**：控制轨迹 outcome 后，估计进度与真进度的偏相关；E6 加"同轨迹内/同锚点对比"训练目标作修正，并以 LOO 与 O→0 作基线。
 
 D5 里的 E8c（LLM checklist）与 E9（成功-失败对比状态价值）降为 N4/N5 下的候选 estimator，不单独作贡献主张。
 
@@ -154,7 +143,7 @@ verl-agent 原本在 500+ 上训练；这里把 500–1499 留出来，避免 de
 
 产出 `analysis/babel/DYNAMICS_<stage>.md`、`analysis/babel/figs/dynamics_<stage>.png`、`results/babel/dynamics/`。
 
-理由：Wendy 要求把 summer 做过的监控全部覆盖并扩展，用来理解 agentic RL 的 dynamics，而不只看 endpoint。summer 已有的指标都已覆盖：cycle mass、重复状态、回溯、proxy-true gap、invalid、GiGPO 打平组、"Nothing happens" anchor、acquisition/retention、任务类型效应。
+理由：除终点外，记录以下训练动态：cycle mass、重复状态、回溯、proxy-true gap、invalid、GiGPO 打平组、"Nothing happens" anchor、acquisition/retention、任务类型效应。
 
 新增两个关键量：
 - **in-vivo credit fidelity**：训练中真实 advantage 的符号与真实 Δh* 是否一致。它把 Stage 0 的离线 fidelity 搬到 on-policy 分布上。

@@ -1,6 +1,5 @@
 """Property tests for couplings (outcome order, cycle zero-sum, missing fallback,
-tie-break invariance) plus the ported reference FluxPO flux tests
-(reference_code/harness/test_agentic_regret_algo.py)."""
+tie-break invariance) and FluxPO progress shaping."""
 import numpy as np
 import pytest
 

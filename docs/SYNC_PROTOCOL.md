@@ -13,7 +13,6 @@
 | `shared/requests/<日期>_<端>_<主题>.md` | 任一端新增文件（只增不改） | 读取并回应 |
 | `shared/specs/` | 预注册、estimator 接口、协议冻结文件；**冻结后只增不改**，要改就新建带版本号的文件 | 读取 |
 | `docs/` | 本地 | 只读；Babel 的结论写在 `analysis/babel/` 或 `shared/requests/` |
-| `reference_code/`、`reference_analysis/`、`legacy_slides_era/` | 都不改 | 历史快照 |
 
 规则：
 

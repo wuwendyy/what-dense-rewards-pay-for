@@ -1,5 +1,0 @@
-superseded_utc=2026-07-29T09:12:41Z
-reason=worker_1018192_runtime_preflight_failed_before_any_arm_launch
-candidate_arm_created=false
-control_arm_created=false
-replacement=worker_1018186_retry1_after_smoke

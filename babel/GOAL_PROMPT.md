@@ -4,14 +4,10 @@
 
 ## 0. 开工前必读（按顺序，读完再动手）
 
-1. `README.md`、`docs/STATE.md`（当前进度和已知事实）
+1. `README.md`、`analysis/babel/FINAL_REPORT.md`（当前进度）
 2. `docs/RESEARCH_DESIGN.md`（研究设计，**这是依据**）
 3. `docs/SYNC_PROTOCOL.md`（写入分区，必须遵守）
 4. `docs/BABEL_NOTES.md`、`docs/COURSE_SPEC.md`
-5. `reference_analysis/litreview/FLUXPO.md`（近邻工作与撞车判定）、`reference_analysis/INDEX.md`
-6. `reference_code/README.md` 和其中的实现（只是蓝本，不能直接跑）
-
-`legacy_slides_era/` 里的 arm 表和 run 数是第一版草稿，**不要照搬**。
 
 ## 1. 目标
 
@@ -29,10 +25,10 @@
 按顺序，每步做完提交并推送：
 
 1. **环境可复现**：在 Babel 上装好 veRL（含 vLLM）、ALFWorld（数据、PDDL planner）；`src/` 里有 `setup_babel.md` 与可重复的安装脚本。记录实际版本。
-2. **Day-1 测试 T1–T3**（见 `docs/BABEL_NOTES.md` 与 `legacy_slides_era/RESEARCH_PLAN.md` §4.6a）：排队时间、中断恢复（`scontrol requeue` 后步数、RNG、optimizer 状态连续）、单步耗时与峰值显存（1.5B、3B、4B）。结果写 `results/babel/day1/summary.json`。
+2. **Day-1 测试 T1–T3**（见 `docs/BABEL_NOTES.md`）：排队时间、中断恢复（`scontrol requeue` 后步数、RNG、optimizer 状态连续）、单步耗时与峰值显存（1.5B、3B、4B）。结果写 `results/babel/day1/summary.json`。
 3. **统一 estimator 接口**与实现：`src/estimators/`，接口 `phi(state_trace) -> (value, uncertainty|None)`，缺失即回退整条轨迹为 outcome-only；先实现 E1（exact planner）、E2、E3、E4、E5，再做 E6、E7；N(σ) 加噪器。每个 estimator 带单元测试。
-4. **统一 coupling 接口**与实现：`src/couplings/`，实现 C0–C8；每个有性质测试（outcome 排序保序、cycle 零和、缺失回退、tie-break 不动 outcome 不同的对）。以 `reference_code/harness/agentic_regret_algo.py` 为 FluxPO 的蓝本，逐项对照其测试。
-5. **Stage 0 离线审计**：在基础模型采样的 rollout（或能取回的存档）上，打 E1–E7 与 h* 的一致性指标（sign agreement、Spearman、progress 事件 precision/recall、cycle 零和违例、覆盖率、校准）。结果与图写 `results/babel/stage0/`，结论追加到 `analysis/babel/DECISIONS.md`，并据此筛出进入训练的 estimator。
+4. **统一 coupling 接口**与实现：`src/couplings/`，实现 C0–C8；每个有性质测试（outcome 排序保序、cycle 零和、缺失回退、tie-break 不动 outcome 不同的对）。性质测试放在 `src/tests/test_couplings.py`。
+5. **Stage 0 离线审计**：在 Babel 上用基础模型采样的 rollout 上，打 E1–E7 与 h* 的一致性指标（sign agreement、Spearman、progress 事件 precision/recall、cycle 零和违例、覆盖率、校准）。结果与图写 `results/babel/stage0/`，结论追加到 `analysis/babel/DECISIONS.md`，并据此筛出进入训练的 estimator。
 6. **预注册文件** `shared/specs/PREREG_<版本>.md`：primary endpoint、评测 step、split、种子、判定规则、kill criteria、hacking 与 dynamics 指标、停止规则。**提交后冻结**，要改就新建版本。
 7. **Stage 1（1.5B 筛选）→ Stage 2（3B/4B 确认，≥3 seed）→ Stage 3（剂量–响应、guard 消融）**，每个 run 的配置、汇总 json、哈希、日志路径进仓库；原始 rollout 和 checkpoint 留在 `/data/user_data/<user>/`。
 8. 每个阶段末写 `analysis/babel/STAGE<k>_REPORT.md`：做了什么、数字、区间、与预期不符之处、下一步建议。负结果与正结果同等对待。
@@ -42,10 +38,10 @@
 **封存盲测**：预注册提交之前，不读任何 sealed `valid_unseen` 的 success、reward、validation 数字；设计选择只能用训练集内留出的 prompt 或 `valid_seen`。派出子 agent 时，把这条写进它们的 prompt。
 
 **诚信**：
-- 每个 run 启动时断言同 prompt 的 G 条 rollout 动作互不相同（旧事故：per-request sampler seed 让 8 条完全相同）。默认不设 per-request seed。
-- 三个评测集重叠 97.9–99.1%，不算独立复现。
+- 每个 run 启动时断言同 prompt 的 G 条 rollout 动作互不相同。默认不设 per-request seed。
+- 按预注册，三个评测集不视为独立复现。
 - 成功率报告按 game 配对 bootstrap 区间；种子级与合并数字并列。
-- 不得把没有跑过的东西写成结果；未验证的写 `[unverified]`；旧集群的数字必须在 Babel 重跑后才能作为本研究的结果。
+- 不得把没有跑过的东西写成结果；未验证的写 `[unverified]`；本研究只报告 Babel 实测结果。
 - 不偷看 held-out 来选超参；每个 baseline（ProCredit 式、Tev 式、GiGPO）各自调它的强度，保证公平。
 
 **算力与抢占**：
@@ -54,7 +50,7 @@
 - 不在登录节点训练。
 
 **协作**（详见 `docs/SYNC_PROTOCOL.md`）：
-- 你只写 `src/`、`results/babel/`、`analysis/babel/`、`shared/requests/`、`shared/specs/`（新增文件）。不改 `docs/`、`reference_*`、`legacy_*`、`results/local/`、`analysis/local/`。
+- 你只写 `src/`、`results/babel/`、`analysis/babel/`、`shared/requests/`、`shared/specs/`（新增文件）。不改 `docs/`、`results/local/`、`analysis/local/`。
 - 每次开工 `git pull --rebase`；提交前缀写明阶段，如 `[stage0] ...`；推送后继续。不 force push。
 - 本地端的结论在 `analysis/local/`，读取并在你的 DECISIONS 里引用；需要本地端做什么，新建 `shared/requests/` 文件。
 - 提交里不要包含密钥、wandb key、个人信息。

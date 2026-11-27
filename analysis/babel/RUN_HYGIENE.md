@@ -47,3 +47,7 @@ A 50-step ALFWorld run takes about 13 h of GPU time at the median. In practice i
 
 - `src/train/autopilot.sbatch` (D15) submits unsealed evaluations for every finished model, and the sealed ones once PREREG §5.1 holds.
 - `fluxpo_work/watch.sh` flags runs that have ended or stalled (no log progress for 3 h).
+
+## Hardware provenance for course reporting
+
+A November 26 check matched the available FluxPO Slurm job logs to accounting records, including preempted attempts. No H100 allocation appeared in the Stage 1–4 training launch logs. The only H100 allocation identified in the FluxPO job records was an interrupted Stage 1 `valid_seen` evaluation (job 11197900). The evaluation restarted from scratch on an RTX A6000 and wrote the retained result after completing on that GPU.
