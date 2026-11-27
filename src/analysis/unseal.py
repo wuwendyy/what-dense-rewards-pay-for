@@ -35,6 +35,9 @@ def manifest():
     man = {}
     for arm, by_seed in files.items():
         for s, p in by_seed.items():
+            if not os.path.exists(p + ".meta.json"):
+                print(f"skip (eval still writing, no meta yet): {os.path.basename(p)}")
+                continue
             meta = json.load(open(p + ".meta.json"))
             h = hashlib.sha256(open(p, "rb").read()).hexdigest()
             assert meta.get("sealed") and meta.get("sha256") == h, f"hash mismatch or unsealed meta: {p}"

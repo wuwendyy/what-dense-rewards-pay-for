@@ -226,3 +226,11 @@ Babel 的 `MaxBatchRequeue = 5`：一个 job 第 6 次被重排时，Slurm 会�
 3. `watch.sh` 发现被挂起的 job 会立即报告。
 
 另外：11/24 把剩余 7 个主臂 job 的时限从 3 天缩到 12–36 小时（按剩余步数），以便 backfill 更早启动它们。
+
+## D18 · 2026-11-27 · 课程汇报只用非 H100 结果：排除 H100 节点
+
+Wendy 11/26 在 README 和 RUN_HYGIENE 写明：课程汇报只用本轮 Babel 结果，并排除在 H100 上产出的结果。
+- 之前的 GPU 约束 `VRAM_48GB|VRAM_80GB` 允许 H100（`babel-s5-16`、`babel-t5-16`、`babel-u5-16`）。
+- 11/27 核对 11/26 18:00 之后的所有 FluxPO job（含 Stage 2 最后几个训练和全部 sealed 评测）：没有一个分到 H100，分到的都是 A6000、L40、L40S、6000Ada。
+- 从现在起，`submit_arm.sh` 和 `submit_eval.sh` 默认排除这三个 H100 节点，所有排队中的 fx_ job 也已用 `scontrol update ExcNodeList` 排除。
+- `analysis.unseal manifest` 跳过还没写完 meta 的 sealed 文件，避免与正在写入的评测竞争。
