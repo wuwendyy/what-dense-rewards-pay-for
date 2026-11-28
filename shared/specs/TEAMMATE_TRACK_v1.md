@@ -118,3 +118,7 @@ run 名前缀 `p5_`，工作目录用你自己的 `/data/user_data/<你的用户
 5. agent 只在宿主节点上思考和提交作业，所有 GPU 训练和评测都用单独的 `sbatch` 提交。会话等结果时，可能有一段时间没人看着，所以让无人值守的事交给作业自己完成。仓库里有两个可以照搬的例子：
    - `src/train/autopilot.sbatch`：模型训练完就自动提交评测；被 Slurm 挂起的作业，它会自动放行。
    - `run_arm.sbatch`：训练崩溃后自动重排，从 checkpoint 继续。
+
+
+---
+**2026-11-28 更新：** 组员任务说明已拆分为 `shared/specs/teammate/`（00_README.md 起，按顺序读）；发给 agent 的 goal 见 `shared/specs/teammate/GOAL_PROMPT.md`。以那里为准。

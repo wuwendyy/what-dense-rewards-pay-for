@@ -23,7 +23,7 @@ import numpy as np
 
 W = f"/data/user_data/{os.environ.get('USER', 'wendywu2')}/fluxpo_work"
 PROJECT = os.environ.get("WANDB_PROJECT", "fluxpo-babel")
-DYN = "results/babel/dynamics/runs"
+DYN = os.environ.get("FX_RESULTS_DIR", "results/babel") + "/dynamics/runs"
 
 
 def _key(k: str) -> str:

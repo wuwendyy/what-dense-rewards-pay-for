@@ -113,6 +113,12 @@ ol.time .when { font: 600 12.5px var(--f-mono); color: var(--accent) }
 .mlegend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted) }
 .mlegend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px }
 
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; min-width: 0 }
+.card h3 { margin-top: 0 }
+table.traj td { font-size: 12.5px } table.traj td.th { color: var(--muted); max-width: 26em } table.traj td.act { font-family: var(--f-mono); font-size: 12px; white-space: nowrap }
+table.traj tr.up td { background: var(--warn-soft) }
+pre.turn { font-family: var(--f-mono); font-size: 11.5px; line-height: 1.55; background: var(--soft); border-radius: 6px; padding: 8px 10px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 360px; overflow-y: auto; margin: 4px 0 10px }
+.task { font-weight: 600; margin: 4px 0 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important } }
 </style>
 
@@ -160,6 +166,25 @@ ol.time .when { font: 600 12.5px var(--f-mono); color: var(--accent) }
       <li>同时测"钻空子"信号：绕圈刷分（cycle mass）、估计进度与真实进度之差</li></ul></div>
   </div>
   <p class="small">环境：ALFWorld（主）、WebShop（探索）。模型：Qwen2.5-1.5B-Instruct 训练，3B 做离线复核。训练栈 verl-agent，CMU Babel 上 2 张 48GB 卡一个 run。统计：按游戏配对 bootstrap，seed 级与合并数字并列；主结果预注册，封存测试集只开一次。</p>
+
+  <h2>两个 benchmark 长什么样：真实轨迹</h2>
+  <div class="grid2">
+    <div class="card"><h3>ALFWorld · 家务任务（主环境）</h3>
+      <p class="small">文本版家庭环境，最多 50 轮。每轮模型先写 &lt;think&gt; 推理，再输出一个动作，环境返回文字观察。做成给 10 分，否则 0 分。下面是 Stage 2 的 E3·C1（seed 1）训练 50 步后，在 valid_seen 上的一条成功轨迹。</p>
+      <div id="ex-alf"></div></div>
+    <div class="card"><h3>WebShop · 网购任务（探索环境）</h3>
+      <p class="small">模拟电商网站，最多 15 轮。动作只有 search[关键词] 和 click[按钮]。买下的商品按属性、选项、价格和指令的匹配程度打 0–1 分，满分 1 才算成功。下面是未训练的 1.5B 模型在 Stage 0 采样里的一条成功轨迹。</p>
+      <div id="ex-ws"></div></div>
+  </div>
+  <details class="fold"><summary>模型实际看到的一轮输入和写出的输出（各取一轮训练 rollout）</summary><div id="ex-turns"></div></details>
+
+  <h2>规模：每轮 token 数与训练时间</h2>
+  <div class="tbl"><table id="t-tokens"></table></div>
+  <h3>一个训练步的时间花在哪（中位数，2 张 48GB 卡）</h3>
+  <div class="chart" id="c-time"></div>
+  <div class="legend" id="lg-time"></div>
+  <div class="tbl"><table id="t-time"></table></div>
+  <p class="small">来源：ALFWorld 为 Stage 2 的全部训练，WebShop 为 Stage 4 seed 0，取所有训练步的中位数（verl 的 <code>timing_s/*</code> 与 fx 的 <code>env_step_s</code>）。"LLM 生成"已经扣掉环境交互时间；"其他"包括奖励计算、日志等。dev 评测每 10 步一次、checkpoint 每 5 步一次，单独列出。不同 GPU 型号（A6000、L40S、6000 Ada、A100）快慢不同，单个训练的实际墙钟还受排队和抢占影响。</p>
 
   <h2>目标与完成度</h2>
   <div id="goalmeter"></div>
@@ -283,9 +308,19 @@ ol.time .when { font: 600 12.5px var(--f-mono); color: var(--accent) }
 
 <section class="view" id="v-teammate" hidden>
   <h2>组员任务：学出来的 process reward 与 turn 级 critic</h2>
-  <p>把下面整段交给组员的 coding agent；最后一节写了怎么开一个不会挂的节点，让 agent 和 goal 一直运行。它和我们的主线不重复：主线只做无 critic 的 advantage / credit 构造；组员只做需要额外学习打分模型的方法族（PRIME、SPA-RL、Turn-PPO 等），对照直接引用主线已有结果。仓库里同一份文件：<code>shared/specs/TEAMMATE_TRACK_v1.md</code>。</p>
-  <div class="btnrow"><button type="button" class="btn" id="copyprompt">复制全文</button><span class="copied" id="copystate" aria-live="polite"></span></div>
+  <p>组员的方向和我们的主线不重复：主线只做无 critic 的 advantage / credit 构造；他只做需要额外学一个打分模型的方法族（PRIME、SPA-RL、Turn-PPO 等），对照直接引用主线已有结果。全部说明在仓库的 <code>shared/specs/teammate/</code>：goal prompt 很短，只负责指向这些文件，他的 agent 可以随时回去重读。</p>
+  <h3>第一步：他本人先做（agent 自己做不了）</h3>
+  <ol class="time">
+    <li><span class="when">登录</span><span>Babel（自己的账号）；GitHub（仓库私有的话需要 Wendy 把他加为 collaborator，并在 Babel 上配好 SSH key）；Claude Code（在 Babel 上运行 <code>claude</code> 按提示登录自己的账号）；WandB（<code>wandb login</code>，用自己的 key）。</span></li>
+    <li><span class="when">环境</span><span>把仓库克隆到 <code>/data/user_data/$USER/FluxPO</code>，装好 <code>/data/user_data/$USER/miniconda3</code>，运行 <code>bash src/env/install_babel.sh</code>，跑通测试。</span></li>
+    <li><span class="when">不会挂的节点</span><span>提交一个只占 CPU 的 7 天宿主作业（脚本在 <code>01_SETUP.md</code>），SSH 或 VS Code Remote-SSH 连进那个节点，开 tmux 再启动 <code>claude</code>。</span></li>
+    <li><span class="when">发送</span><span>在那个 Claude Code 里输入 <code>/goal</code>，后面粘贴下面这段。被抢占后用 <code>claude --continue</code> 接着跑。</span></li>
+  </ol>
+  <h3>第二步：发给他的 agent 的 goal</h3>
+  <div class="btnrow"><button type="button" class="btn" id="copyprompt">复制 goal</button><span class="copied" id="copystate" aria-live="polite"></span></div>
   <pre class="prompt" id="prompttext"></pre>
+  <h3>goal 引用的说明文件（仓库 shared/specs/teammate/）</h3>
+  <div id="tmfiles"></div>
 </section>
 
 <section class="view" id="v-log" hidden>
@@ -519,6 +554,60 @@ function forest(items) {
   hit.addEventListener("mouseleave", () => { xh.setAttribute("visibility", "hidden"); hideTip(); });
 })();
 
+
+// ---------------- intro: examples, tokens, timing
+(function introExamples() {
+  const I = D.intro;
+  const e = I.alf_ex, H = e.hstar;
+  let h = `<p class="task">任务：${esc(e.task)}　<span class="small">（${esc(e.game.split("-")[0])}）</span></p>` +
+    `<details><summary class="small">开局观察（节选）</summary><pre class="turn">${esc(e.obs0)}</pre></details>` +
+    `<div class="tbl"><table class="traj"><thead><tr><th class="n">#</th><th>推理（节选）</th><th>动作</th><th>环境反馈（节选）</th><th class="n">h*</th></tr></thead><tbody>` +
+    e.steps.map((st, i) => `<tr class="${H[i + 1] > H[i] ? "up" : ""}"><td class="n">${i + 1}</td><td class="th">${esc(st.think.slice(0, 120))}${st.think.length > 120 ? "…" : ""}</td><td class="act">${esc(st.action)}</td><td>${esc(st.obs.slice(0, 90))}${st.obs.length > 90 ? "…" : ""}</td><td class="n">${H[i + 1]}</td></tr>`).join("") +
+    `</tbody></table></div>` +
+    `<p class="small">h* 是到目标的最短步数（规划器算的仪器量，模型看不到），开局是 ${H[0]}。第 3–6 步走了弯路：去灶台、回餐桌、把盘子又放下，h* 从 4 回升到 5（标黄）；第 7 步才去微波炉加热。第 5、7、8 步的推理突然换成了中文，这是 1.5B 模型常见的语言漂移。</p>`;
+  if (I.alf_fail) h += `<p class="small"><b>对照，同类任务的一条失败轨迹</b>（“${esc(I.alf_fail.task)}”）：${I.alf_fail.T} 轮全部用完，前 12 步 h* 一直是 ${I.alf_fail.hstar[0]}，出现 ${I.alf_fail.noop} 次 “Nothing happens”，${Math.round(100 * I.alf_fail.revisit)}% 的状态是回访。</p>`;
+  $("#ex-alf").innerHTML = h;
+  const w = I.ws_ex;
+  $("#ex-ws").innerHTML = `<p class="task">指令：${esc(w.task)}</p>` +
+    `<div class="tbl"><table class="traj"><thead><tr><th class="n">#</th><th>动作</th><th>页面（节选）</th><th class="n">输出 token</th></tr></thead><tbody>` +
+    w.steps.map((st, i) => `<tr><td class="n">${i + 1}</td><td class="act">${esc(st.action)}</td><td>${esc(st.obs.slice(0, 110))}${st.obs.length > 110 ? "…" : ""}</td><td class="n">${st.tokens}</td></tr>`).join("") +
+    `</tbody></table></div><p class="small">得分 ${w.score.toFixed(2)}（满分）。未训练的 1.5B 在 Stage 0 的 ${I.ws_rates.n} 条轨迹里只有 ${pct(I.ws_rates.success)}% 完全成功，平均分 ${I.ws_rates.mean_score.toFixed(2)}；最常见的失败是 15 轮内没买就用完了。</p>`;
+  $("#ex-turns").innerHTML = [["ALFWorld", I.alf_turn], ["WebShop", I.ws_turn]].map(([n, t]) =>
+    `<h3>${n}（训练第 ${t.step} 步的一轮）：输入 ${t.in_tok} token，输出 ${t.out_tok} token</h3><p class="small">输入 = 系统提示 + 任务 + 最近 2 轮历史 + 当前观察与可选动作。</p>` +
+    `<pre class="turn">${esc(t.input)}</pre><p class="small">模型输出：</p><pre class="turn">${esc(t.output)}</pre>`).join("");
+  const A = I.alf, Wb = I.ws, f0 = x => x == null ? "—" : Math.round(x).toLocaleString("en-US");
+  $("#t-tokens").innerHTML = `<thead><tr><th></th><th class="n">ALFWorld</th><th class="n">WebShop</th></tr></thead><tbody>` + [
+    ["每轮输入 token（均值 / 最大）", `${f0(A["prompt_length/mean"])} / ${f0(A["prompt_length/max"])}`, `${f0(Wb["prompt_length/mean"])} / ${f0(Wb["prompt_length/max"])}`],
+    ["每轮输出 token（均值 / 最大，上限 512）", `${f0(A["response_length/mean"])} / ${f0(A["response_length/max"])}`, `${f0(Wb["response_length/mean"])} / ${f0(Wb["response_length/max"])}`],
+    ["每局轮数（均值 / 上限）", `${A["episode/length/mean"].toFixed(1)} / 50`, `${Wb["episode/length/mean"].toFixed(1)} / 15`],
+    ["每个训练步的轨迹数", "16 任务 × 8 = 128", "16 任务 × 8 = 128"],
+    ["每个训练步处理的 token（全部轮次，输入 + 输出）", `约 ${(2 * A["global_seqlen/mean"] / 1e6).toFixed(2)} M`, `约 ${(2 * Wb["global_seqlen/mean"] / 1e6).toFixed(2)} M`],
+    ["统计范围", `${A.n_runs} 个训练 · ${A.n_steps} 步`, `${Wb.n_runs} 个训练 · ${Wb.n_steps} 步`],
+  ].map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join("") + `</tbody>`;
+  const seg = B => { const llm = B["timing_s/gen"] - B["env_step_s"], core = B["timing_s/gen"] + B["timing_s/old_log_prob"] + B["timing_s/ref"] + B["timing_s/update_actor"] + B["timing_s/adv"];
+    return [["LLM 生成", llm], ["环境交互", B["env_step_s"]], ["old log-prob", B["timing_s/old_log_prob"]], ["ref log-prob", B["timing_s/ref"]], ["actor 更新", B["timing_s/update_actor"]], ["其他", Math.max(0, B["timing_s/step"] - core)]]; };
+  const rows = [["ALFWorld", seg(A), A["timing_s/step"]], ["WebShop", seg(Wb), Wb["timing_s/step"]]];
+  const cols = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)"];
+  const Wd = 760, L = 90, R = 70, rowH = 40, Ht = 30 + rows.length * rowH + 26, tmax = Math.ceil(Math.max(...rows.map(r => r[2])) / 300) * 300;
+  const x = v => L + v / tmax * (Wd - L - R);
+  let svg = `<svg viewBox="0 0 ${Wd} ${Ht}" role="img" aria-label="一个训练步各阶段耗时">`;
+  for (let t = 0; t <= tmax; t += 300) svg += `<line class="grid" x1="${x(t)}" x2="${x(t)}" y1="18" y2="${Ht - 24}"/><text x="${x(t)}" y="${Ht - 8}" text-anchor="middle">${t / 60} 分钟</text>`;
+  rows.forEach(([name, segs, total], i) => { const y = 24 + i * rowH; let acc = 0;
+    svg += `<text class="lbl" x="${L - 10}" y="${y + 17}" text-anchor="end">${name}</text>`;
+    segs.forEach(([lab, v], j) => { svg += `<rect x="${x(acc) + (j ? 1 : 0)}" y="${y}" width="${Math.max(0, x(acc + v) - x(acc) - (j ? 1 : 0))}" height="24" fill="${cols[j]}" rx="${j === 0 ? 3 : 0}" data-r="${i}" data-j="${j}"/>`; acc += v; });
+    svg += `<text x="${x(acc) + 6}" y="${y + 17}">${Math.round(total / 60 * 10) / 10} 分钟</text>`; });
+  svg += `</svg>`; $("#c-time").innerHTML = svg;
+  $("#lg-time").innerHTML = rows[0][1].map(([lab], j) => `<span><i style="background:${cols[j]}"></i>${lab}</span>`).join("");
+  $("#c-time").querySelectorAll("rect[data-r]").forEach(r => { const [name, segs, total] = rows[+r.dataset.r], [lab, v] = segs[+r.dataset.j];
+    r.addEventListener("mousemove", ev => { const b = $("#c-time").getBoundingClientRect(); showTip($("#c-time"), `${name} · ${lab}<br><b>${Math.round(v)} 秒</b>（${Math.round(100 * v / total)}%）`, ev.clientX - b.left, ev.clientY - b.top); });
+    r.addEventListener("mouseleave", hideTip); });
+  $("#t-time").innerHTML = `<thead><tr><th>阶段</th><th class="n">ALFWorld 秒</th><th class="n">占比</th><th class="n">WebShop 秒</th><th class="n">占比</th></tr></thead><tbody>` +
+    rows[0][1].map(([lab], j) => `<tr><td>${lab}</td><td class="n">${Math.round(rows[0][1][j][1])}</td><td class="n">${Math.round(100 * rows[0][1][j][1] / rows[0][2])}%</td><td class="n">${Math.round(rows[1][1][j][1])}</td><td class="n">${Math.round(100 * rows[1][1][j][1] / rows[1][2])}%</td></tr>`).join("") +
+    `<tr class="fam"><td>一步合计（中位数）</td><td class="n">${Math.round(A["timing_s/step"])}</td><td></td><td class="n">${Math.round(Wb["timing_s/step"])}</td><td></td></tr>` +
+    `<tr><td>dev 评测（每 10 步一次）</td><td class="n">${Math.round(A["timing_s/testing"])}</td><td></td><td class="n">${Math.round(Wb["timing_s/testing"])}</td><td></td></tr>` +
+    `<tr><td>保存 checkpoint（每 5 步一次）</td><td class="n">${Math.round(A["timing_s/save_checkpoint"])}</td><td></td><td class="n">${Math.round(Wb["timing_s/save_checkpoint"])}</td><td></td></tr></tbody>`;
+})();
+
 // ---------------- goals
 const GOALS = [
   ["任务书（babel/GOAL_PROMPT.md）", [
@@ -542,7 +631,7 @@ const GOALS = [
     ["在 baseline 上融合创新", "main", "已实现，等确认", "GRAFT-E3、C1g、GiGPO+E3·C1+TMN、C1L、C6C1、E3-max", "STAGE5_PLAN_v1.md"],
     ["有效方法做多 seed 显著性", "flat", "计划", "第一波出结果后，前 3 名跑 3 seed × 50 步，先提交 PREREG_v2", "STAGE5_PLAN_v1.md §4"],
     ["质量分析：有效方法强化了什么行为", "warn", "进行中", "动作类型、子目标顺序、搜索效率、绕圈、配对案例", "PATTERNS_STAGE2.md（生成中）"],
-    ["分一块方向给组员", "ok", "完成", "学出来的 PRM 与 turn 级 critic，prompt 见“组员任务”页", "TEAMMATE_TRACK_v1.md"],
+    ["分一块方向给组员", "ok", "完成", "学出来的 PRM 与 turn 级 critic；goal 与说明文件见“组员任务”页", "shared/specs/teammate/"],
     ["删掉无用的排队实验", "ok", "完成", "placebo、无效方法的补 seed、WebShop seed 1、3B", "DECISIONS D20"],
     ["进度网站", "ok", "完成", "就是这个页面", "analysis/babel/site/"],
   ]],
@@ -561,8 +650,10 @@ const GOALS = [
       `<tr><td>${esc(g)}</td><td><span class="chip ${c}">${esc(st)}</span></td><td>${esc(d)}</td><td>${ev ? `<code>${esc(ev)}</code>` : ""}</td></tr>`).join("")).join("") + `</tbody>`;
 })();
 
-// ---------------- teammate prompt
+// ---------------- teammate prompt + files
 const PROMPT = __PROMPT__;
+const TMFILES = __TMFILES__;
+$("#tmfiles").innerHTML = TMFILES.map(([n, t]) => `<details class="fold"><summary>${esc(n)}</summary><pre class="prompt">${esc(t)}</pre></details>`).join("");
 $("#prompttext").textContent = PROMPT;
 $("#copyprompt").addEventListener("click", () => {
   const done = ok => { $("#copystate").textContent = ok ? "已复制" : "复制被拦截，已选中全文，请按 Ctrl/⌘+C"; };
