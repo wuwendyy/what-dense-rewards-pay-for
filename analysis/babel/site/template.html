@@ -319,8 +319,19 @@ pre.turn { font-family: var(--f-mono); font-size: 11.5px; line-height: 1.55; bac
   <h3>第二步：发给他的 agent 的 goal</h3>
   <div class="btnrow"><button type="button" class="btn" id="copyprompt">复制 goal</button><span class="copied" id="copystate" aria-live="polite"></span></div>
   <pre class="prompt" id="prompttext"></pre>
-  <h3>goal 引用的说明文件（仓库 shared/specs/teammate/）</h3>
-  <div id="tmfiles"></div>
+  <h3>goal 引用的说明文件（全文在仓库 <code>shared/specs/teammate/</code>）</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>文件</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td><code>00_README.md</code></td><td>阅读顺序，方向一句话</td></tr>
+      <tr><td><code>01_SETUP.md</code></td><td>发送 goal 之前他本人要做的准备：登录、环境、不会挂的节点</td></tr>
+      <tr><td><code>02_SCOPE.md</code></td><td>做哪些方法、不做哪些，可以直接引用的主线结果</td></tr>
+      <tr><td><code>03_SETTINGS.md</code></td><td>训练设置（与主线一致）、代码接入、写入分区</td></tr>
+      <tr><td><code>04_LOGGING.md</code></td><td>训练动态存三份：WandB、本地、GitHub</td></tr>
+      <tr><td><code>05_RULES.md</code></td><td>封存规则、协作规则、Babel 上的坑</td></tr>
+      <tr><td><code>06_DELIVERABLES.md</code></td><td>交付物与完成标准</td></tr>
+    </tbody>
+  </table></div>
 </section>
 
 <section class="view" id="v-log" hidden>
@@ -652,8 +663,7 @@ const GOALS = [
 
 // ---------------- teammate prompt + files
 const PROMPT = __PROMPT__;
-const TMFILES = __TMFILES__;
-$("#tmfiles").innerHTML = TMFILES.map(([n, t]) => `<details class="fold"><summary>${esc(n)}</summary><pre class="prompt">${esc(t)}</pre></details>`).join("");
+
 $("#prompttext").textContent = PROMPT;
 $("#copyprompt").addEventListener("click", () => {
   const done = ok => { $("#copystate").textContent = ok ? "已复制" : "复制被拦截，已选中全文，请按 Ctrl/⌘+C"; };
