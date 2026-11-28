@@ -2,7 +2,7 @@
 
 ## 封存规则（必须遵守；派子 agent 时把下面这段原文写进它们的 prompt）
 
-> 新的预注册（`shared/specs/PREREG_v2.md`）提交之前，不读任何封存的 `valid_unseen` 的 success、reward、validation 数字；设计选择只能用 dev、`valid_seen` 或 train-probe。封存评测只按 PREREG_v2 的流程（先提交 sha256 manifest，再一次性解封）进行。
+> 在**你自己方向的预注册**（由主线加进 PREREG 的后续版本，或你另起的 `PREREG_v2_prm.md`）提交之前，不读任何封存的 `valid_unseen` 的 success、reward、validation 数字，也不提交任何 `--sealed` 评测。设计选择只能用 dev、`valid_seen` 或 train-probe。主线已有的 `PREREG_v2.md` 只管主线 Stage 5，不授权你跑封存评测。封存评测一律按"先提交 sha256 manifest，再一次性解封"的流程进行。
 
 ## 协作
 
