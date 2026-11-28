@@ -23,7 +23,7 @@ while true; do
   for id in $(squeue -u $U -h -t RH,SE -o "%i %j" | awk '$2 ~ /^fx_/ {print $1}'); do
     echo "$(date -Is) release held job $id $(squeue -j $id -h -o '%j %r')"; scontrol release $id
   done
-  for d in $W/runs/s[1-4]*_*/final_hf; do   # includes s2q3b_*
+  for d in $W/runs/s[1-5]*_*/final_hf; do   # includes s2q3b_*, s5_*
     [ -d "$d" ] || continue
     run=$(basename $(dirname $d)); case $run in s4_*) continue ;; esac   # WebShop has its own dev/test path
     tag="${run}_step$(case $run in s2*) echo 50 ;; *) echo 30 ;; esac)"

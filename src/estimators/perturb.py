@@ -234,3 +234,25 @@ class ErrorTypeNoise(_Wrapper):
             dn[(d < 0) & (u < self.fpb)] = unit
             out.append(PhiResult(_integrate(r.values[0], dn), None, {**r.meta, "noise": "errtype"}))
         return out
+
+
+class RunningMax(_Wrapper):
+    """Coverage transform (TRCA-style, arXiv 2608.16156): Phi~_t = max_{k<=t} Phi_k.
+
+    Progress is paid once per stage; leaving the target location (E3 drops back a stage) no longer produces negative
+    deltas, and regaining a stage already reached pays nothing.  Not state-based (history-dependent)."""
+    state_based = False
+
+    def __init__(self, base: Estimator):
+        super().__init__(base)
+        self.name = f"{base.name}+max"
+
+    def phi_group(self, group: Sequence[Trajectory]) -> list[PhiResult]:
+        base = self.base.phi_group(group) if self.base.needs_group else [self.base.phi(t) for t in group]
+        out = []
+        for r in base:
+            v = np.asarray(r.values, dtype=np.float64)
+            if r.complete and v.size:
+                v = np.maximum.accumulate(v)
+            out.append(PhiResult(v, r.uncertainty, {**(r.meta or {}), "transform": "running_max"}))
+        return out

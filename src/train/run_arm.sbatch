@@ -13,11 +13,17 @@ U=$USER; W=/data/user_data/$U/fluxpo_work; SRC=/data/user_data/$U/FluxPO/src
 RUN=$W/runs/$RUN_ID; mkdir -p $RUN/ckpt $RUN/fx $RUN/data
 echo "[launch] $(date -Is) job=$SLURM_JOB_ID restart=${SLURM_RESTART_COUNT:-0} node=$(hostname) run=$RUN_ID" | tee -a $RUN/launches.log
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | tee -a $RUN/launches.log
-python3 -c "import json,os,sys; ks='RUN_ID MODEL EST COUPLING CKW SEED STEPS NGPU ADV GIGPO_W MAXTOK DYN GPU_MEM VAL_N TEST_FREQ SAVE_FREQ ENV_NAME CONDA_ENV MAX_STEPS PROMPT_LEN FX_EXTRA'.split(); d={k:os.environ.get(k) for k in ks}; d['git']=sys.argv[1]; d['job']=os.environ.get('SLURM_JOB_ID'); json.dump(d,open(sys.argv[2],'w'),indent=1)" "$(git -C $SRC rev-parse HEAD 2>/dev/null)" $RUN/fx/config.json
+python3 -c "import json,os,sys; ks='RUN_ID MODEL EST COUPLING CKW SEED STEPS NGPU ADV GIGPO_W MAXTOK DYN GPU_MEM VAL_N TEST_FREQ SAVE_FREQ ENV_NAME CONDA_ENV MAX_STEPS PROMPT_LEN FX_EXTRA AGG CLIP_LOW CLIP_HIGH'.split(); d={k:os.environ.get(k) for k in ks}; d['git']=sys.argv[1]; d['job']=os.environ.get('SLURM_JOB_ID'); json.dump(d,open(sys.argv[2],'w'),indent=1)" "$(git -C $SRC rev-parse HEAD 2>/dev/null)" $RUN/fx/config.json
 source /data/user_data/$U/miniconda3/etc/profile.d/conda.sh && conda activate ${CONDA_ENV:-fluxpo}
 export ALFWORLD_DATA=$W/alfworld_data HF_HOME=/data/user_data/$U/hf_home PYTHONPATH=$SRC:$PYTHONPATH
 export VLLM_WORKER_MULTIPROC_METHOD=spawn VLLM_USE_V1=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
-export RAY_worker_register_timeout_seconds=600 WANDB_MODE=offline RAY_TMPDIR=/tmp/ray_$SLURM_JOB_ID
+export RAY_worker_register_timeout_seconds=600 RAY_TMPDIR=/tmp/ray_$SLURM_JOB_ID
+# WandB (D21): every run logs everything to project fluxpo-babel; run id = run name, so requeues resume the same run.
+# Online if the node reaches api.wandb.ai, otherwise offline files under $RUN/wandb, synced later from a login node.
+export WANDB_PROJECT=${WANDB_PROJECT:-fluxpo-babel} WANDB_RUN_ID=$(printf '%s' "$RUN_ID" | tr -c 'A-Za-z0-9_-' '_') \
+       WANDB_RESUME=allow WANDB_DIR=$RUN WANDB_RUN_GROUP=${RUN_ID%%_*} WANDB_TAGS="${RUN_ID%%_*},gpu:$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1 | tr ' ,' '__')"
+if curl -s -o /dev/null --max-time 15 https://api.wandb.ai/healthz; then export WANDB_MODE=online; else export WANDB_MODE=offline; fi
+echo "[launch] wandb mode=$WANDB_MODE id=$WANDB_RUN_ID" | tee -a $RUN/launches.log
 export NCCL_P2P_DISABLE=1  # DDP-init BROADCAST hung 30 min on some L40S pairs (D12)
 # NOTE: never `ray stop --force` here: it kills every Ray instance of this user on the node (other arms' jobs).
 TRAIN_N=${TRAIN_N:-16}; GROUP_N=${GROUP_N:-8}; VAL_N=${VAL_N:-64}
@@ -37,6 +43,7 @@ python3 -m fluxpo_verl.main \
   actor_rollout_ref.actor.ppo_mini_batch_size=${MINI:-256} actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=${MICRO:-16} \
   actor_rollout_ref.actor.use_kl_loss=True actor_rollout_ref.actor.kl_loss_coef=0.01 actor_rollout_ref.actor.kl_loss_type=low_var_kl \
   actor_rollout_ref.actor.loss_agg_mode=${AGG:-seq-mean-token-sum-norm} \
+  actor_rollout_ref.actor.clip_ratio_low=${CLIP_LOW:-0.2} actor_rollout_ref.actor.clip_ratio_high=${CLIP_HIGH:-0.2} \
   actor_rollout_ref.actor.use_dynamic_bsz=${DYN:-True} actor_rollout_ref.actor.ppo_max_token_len_per_gpu=${MAXTOK:-12288} \
   actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=${DYN:-True} actor_rollout_ref.rollout.log_prob_max_token_len_per_gpu=${MAXTOK:-12288} \
   actor_rollout_ref.ref.log_prob_use_dynamic_bsz=${DYN:-True} actor_rollout_ref.ref.log_prob_max_token_len_per_gpu=${MAXTOK:-12288} \
@@ -51,7 +58,7 @@ python3 -m fluxpo_verl.main \
   env.env_name=${ENV_NAME:-alfworld/AlfredTWEnv} env.seed=$SEED env.max_steps=${MAX_STEPS:-50} env.rollout.n=$GROUP_N \
   env.resources_per_worker.num_cpus=${ENV_CPU:-0.1} \
   ray_init.num_cpus=${RAY_CPUS:-48} \
-  trainer.critic_warmup=0 trainer.logger=['console'] trainer.project_name=fluxpo trainer.experiment_name=$RUN_ID \
+  trainer.critic_warmup=0 "trainer.logger=['console','wandb']" trainer.project_name=$WANDB_PROJECT trainer.experiment_name=$RUN_ID \
   trainer.n_gpus_per_node=$NGPU trainer.nnodes=1 trainer.val_before_train=${VAL_BEFORE:-False} \
   trainer.test_freq=${TEST_FREQ:-10} trainer.total_training_steps=$STEPS trainer.total_epochs=1000 \
   trainer.save_freq=${SAVE_FREQ:-5} trainer.default_local_dir=$RUN/ckpt trainer.resume_mode=auto \

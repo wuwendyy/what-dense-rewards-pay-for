@@ -2,7 +2,7 @@
 from .base import Estimator, group_by, nan_result
 from .group_based import GroupMonteCarlo, HindsightDistance
 from .learned import FrozenLLMScore, RidgeEnsembleValue, score_trajectories_vllm
-from .perturb import PLACEBOS, ErrorTypeNoise, EventFlip, Placebo, StateNoise
+from .perturb import PLACEBOS, ErrorTypeNoise, EventFlip, Placebo, RunningMax, StateNoise
 from .rule_based import ExactPlanner, StageRules, SubgoalCertificate
 from .webshop import WebCertificate, WebStageRules
 
@@ -21,6 +21,8 @@ def make_estimator(spec: str, **kw) -> Estimator:
         base, s = spec.split("+err", 1)
         fn, fpi, fpb = (float(x) for x in s.split("/"))
         return ErrorTypeNoise(make_estimator(base, **kw), fn, fpi, fpb, seed=kw.get("seed", 0))
+    if spec.endswith("+max"):
+        return RunningMax(make_estimator(spec[:-4], **kw))
     if "+flip" in spec:
         base, s = spec.split("+flip", 1)
         p, r = (float(x) for x in s.split("/"))
@@ -46,5 +48,5 @@ def make_estimator(spec: str, **kw) -> Estimator:
 __all__ = [
     "Estimator", "ExactPlanner", "SubgoalCertificate", "StageRules", "HindsightDistance",
     "GroupMonteCarlo", "RidgeEnsembleValue", "FrozenLLMScore", "score_trajectories_vllm",
-    "WebStageRules", "WebCertificate", "StateNoise", "EventFlip", "ErrorTypeNoise", "Placebo", "PLACEBOS", "make_estimator", "group_by", "nan_result",
+    "WebStageRules", "WebCertificate", "StateNoise", "EventFlip", "RunningMax", "ErrorTypeNoise", "Placebo", "PLACEBOS", "make_estimator", "group_by", "nan_result",
 ]

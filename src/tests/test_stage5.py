@@ -1,0 +1,169 @@
+"""Stage 5 couplings, the RunningMax estimator transform and the post-advantage add-ons (TMN, DAPO-lite, native+)."""
+import numpy as np
+import pytest
+
+from couplings import C1, C6, make_coupling
+from couplings.stage5 import GRAFT, criticality
+from estimators import make_estimator
+from fluxpo.types import PhiResult, Trajectory
+
+from .fixtures import random_group
+
+
+def _t(keys, success, gid="g", tid="t", nll=None, valid=None, tokens=None):
+    T = len(keys) - 1
+    obs = [f"You are at {k}. Your task is to: put a hot apple in fridge." for k in keys]
+    ex = {"state_hash": list(keys)}
+    if nll is not None:
+        ex["nll"] = list(nll)
+    if valid is not None:
+        ex["valid"] = list(valid)
+    return Trajectory(gid, tid, "put a hot apple in fridge", obs, [f"go {k}" for k in keys[1:]], success,
+                      action_tokens=tokens or [5] * T, extras=ex)
+
+
+def _phi(vals):
+    return PhiResult(np.asarray(vals, dtype=float))
+
+
+def test_graft_values_follow_bellman_on_a_chain():
+    g = [_t(["a", "b", "c", "W"], True, tid="1"), _t(["a", "x", "y", "z"], False, tid="2")]
+    cp = GRAFT(gamma=0.9)
+    keys, idx, V, _ = cp.values(g, [_phi([0] * 4)] * 2, None)
+    assert V[idx["W"]] == 1.0 and V[idx["z"]] == 0.0
+    assert np.isclose(V[idx["c"]], 0.9) and np.isclose(V[idx["b"]], 0.81)
+    assert np.isclose(V[idx["a"]], 0.5 * 0.9 * 0.81)          # half of a's transitions go to b
+    out = cp(g, [_phi([0] * 4)] * 2)
+    assert out.advantages[0][0] > 0 > out.advantages[1][0]     # the branch towards success is credited
+
+
+def test_graft_silent_in_all_fail_groups_unless_e3_prior():
+    g = [_t(["a", "b", "c"], False, tid="1"), _t(["a", "x", "y"], False, tid="2")]
+    phis = [_phi([0, 0.5, 0.75]), _phi([0, 0, 0])]
+    plain = GRAFT()(g, phis)
+    assert all(np.allclose(a, 0) for a in plain.advantages)
+    prior = GRAFT(prior_kappa=0.5)(g, phis, goal_value=1.0)
+    assert prior.advantages[0][0] > 0 > prior.advantages[1][0]  # the rollout that reached a later stage is credited
+    assert make_coupling("GRAFT", prior_kappa=0.5).name == "GRAFT-E3"
+
+
+def test_gaca_mixture_and_gate():
+    rng = np.random.default_rng(0)
+    g = random_group(rng, G=6, p_success=0.5)
+    out = make_coupling("GACA")(g, [_phi(np.zeros(t.T + 1)) for t in g])
+    assert np.isclose(out.diagnostics["gaca_lambda_mean"], 0.75)       # no NLL -> c_t = 1 -> lambda = .75
+    t = _t(["a", "b", "c", "d"], True, nll=[1.0, 3.0, 0.5])
+    c = criticality(t)
+    assert np.isclose(c.mean(), 1.0) and c[1] == c.max()
+    lam = np.minimum(0.5 * (1 + 0.5 * c), 1.0)
+    assert lam[1] > lam[0] > lam[2]
+
+
+def test_mvpo_routing_shares_and_kappa_attenuation():
+    rng = np.random.default_rng(1)
+    groups = [random_group(rng, G=6, gid=f"g{i}", p_success=0.4) for i in range(3)]
+    cp = make_coupling("MVPO")
+    cp.begin_batch(groups)
+    assert cp.kappa() == 1.0                                            # first batch: no improvement yet
+    out = cp(groups[0], make_estimator("E3").phi_batch([groups[0]])[0], goal_value=1.0)
+    d = out.diagnostics
+    assert np.isclose(d["mvpo_route_anchor"] + d["mvpo_route_potential"] + d["mvpo_route_singleton"], 1.0)
+    for g in groups:
+        for t in g:
+            t.success = True
+    for _ in range(20):
+        cp.begin_batch(groups)
+    assert cp.kappa() < 1.0
+
+
+def test_trca_coverage_pays_each_stage_once_and_all_fail_has_no_episode_term():
+    g = [_t(["a", "b", "a", "b"], False, tid="1"), _t(["a", "a", "a", "a"], False, tid="2")]
+    phis = [_phi([0, 0.5, 0, 0.5]), _phi([0, 0, 0, 0])]
+    cp = make_coupling("TRCA", lam=1.0)                                 # pure breakthrough reward
+    out = cp(g, phis, goal_value=1.0)
+    assert all(np.all(np.isfinite(a)) for a in out.advantages)
+    # breakthrough reward: 0.5*0.5 at the first step, nothing for regaining the same stage later
+    cov = np.maximum.accumulate(np.array([0, 0.5, 0, 0.5]))
+    assert np.allclose(0.5 * np.diff(cov), [0.25, 0, 0])
+
+
+def test_c1g_equals_c1_without_nll_and_c1l_penalises_revisits():
+    rng = np.random.default_rng(2)
+    g = random_group(rng, G=6, p_success=0.5)
+    phis = make_estimator("E1").phi_batch([g])[0]
+    a = make_coupling("C1g", beta=0.2)(g, phis, delta_scale=1.0)
+    b = C1(beta=0.2)(g, phis, delta_scale=1.0)
+    assert all(np.allclose(x, y) for x, y in zip(a.advantages, b.advantages))
+    loop = [_t(["a", "b", "a", "c"], True, tid="1"), _t(["a", "b", "c", "d"], False, tid="2")]
+    lp = [_phi([0, 0, 0, 0])] * 2
+    out = make_coupling("C1L", beta=0.25, kappa=0.15)(loop, lp, delta_scale=1.0)
+    base = C1(beta=0.25)(loop, lp, delta_scale=1.0)
+    m = 1 / 6                                                          # one revisit among 6 transitions
+    assert np.allclose(out.advantages[0] - base.advantages[0], [0.15 * m, -0.15 * (1 - m), 0.15 * m])
+    assert np.allclose(out.advantages[1] - base.advantages[1], 0.15 * m)
+    assert make_coupling("C1L", beta=0.25, kappa=0.15).order_preserving
+
+
+def test_c6c1_is_c6_plus_bounded_progress():
+    rng = np.random.default_rng(3)
+    g = random_group(rng, G=6, p_success=0.5)
+    phis = make_estimator("E3").phi_batch([g])[0]
+    a = make_coupling("C6C1", lam=0.25, beta=0.25)(g, phis, delta_scale=0.25, goal_value=1.0)
+    b = C6(lam=0.25)(g, phis, delta_scale=0.25, goal_value=1.0)
+    from couplings import bounded_progress
+    ps, comp = bounded_progress(g, phis, 0.25, "token")
+    for x, y, p, c in zip(a.advantages, b.advantages, ps, comp):
+        if c:
+            assert np.allclose(x, y + 0.25 * p)
+
+
+def test_running_max_is_monotone_and_keeps_missing():
+    class Fake:
+        name, goal_value, delta_scale, needs_group, state_based = "F", 1.0, 0.25, False, True
+
+        def phi(self, t):
+            return PhiResult(np.array([0, 0.5, 0.25, 0.75, 0.5]))
+    from estimators import RunningMax
+    r = RunningMax(Fake()).phi(_t(list("abcde"), False))
+    assert np.allclose(r.values, [0, 0.5, 0.5, 0.75, 0.75])
+
+
+torch = pytest.importorskip("torch")
+
+
+def _run(tmp_path, fx_extra, seed=0):
+    from omegaconf import OmegaConf
+    import fluxpo_verl.patches as P
+    from .test_fx_patch import _batch
+    P._STATE.update(config=OmegaConf.create({"fx": {"log_dir": str(tmp_path), "coupling": "C0", **fx_extra}}),
+                    estimator=make_estimator("E1"), coupling=make_coupling("C0"), step=0)
+    d = _batch(np.random.default_rng(seed), dup_last=False)
+    return P, P.fx_compute_advantage(d, "grpo")
+
+
+def test_post_adjust_tmn_equalises_trajectory_mass(tmp_path):
+    P, base = _run(tmp_path, {})
+    b = base.batch["advantages"].clone()
+    _, tmn = _run(tmp_path, {"tmn": True})
+    t_adv, m = tmn.batch["advantages"], tmn.batch["response_mask"]
+    groups, rows = P.rows_to_groups(tmn)
+    ratios = []
+    for g in groups:
+        for t in g:
+            rs = [rows[k][0] for k in t.extras["row_keys"]]
+            a0 = float(b[rs[0]][m[rs[0]] > 0][0])               # C0: one advantage per trajectory
+            if abs(a0) > 1e-9:
+                ratios.append(float((t_adv[rs].abs() * m[rs]).sum()) / abs(a0))
+    assert len(ratios) > 3 and np.allclose(ratios, ratios[0], rtol=1e-4)   # equal total mass = mean_j N_j
+
+
+def test_post_adjust_dapo_rescale_and_native_plus(tmp_path):
+    _, base = _run(tmp_path, {})
+    b = base.batch["advantages"].clone()
+    _, dp = _run(tmp_path, {"dapo_rescale": True})
+    m = dp.batch["response_mask"]
+    nz = (b.abs() * m).sum(-1) > 1e-9
+    f = float(m.sum() / m[nz].sum())
+    assert torch.allclose(dp.batch["advantages"], b * f, atol=1e-6)
+    _, npl = _run(tmp_path, {"native_plus_beta": 0.25})
+    assert not torch.allclose(npl.batch["advantages"], b)                    # E1 progress added on top

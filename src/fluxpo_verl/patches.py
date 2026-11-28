@@ -163,6 +163,10 @@ def rows_to_groups(data):
     nt = data.non_tensor_batch
     uids, tids, steps = nt["uid"], nt["traj_uid"], nt["fx_step"]
     tokens = data.batch["response_mask"].sum(-1).cpu().numpy().astype(np.float64)
+    nll = None
+    if "old_log_probs" in data.batch.keys():          # mean token NLL of each turn under the rollout policy
+        m = data.batch["response_mask"].float()
+        nll = (-(data.batch["old_log_probs"].float() * m).sum(-1) / m.sum(-1).clamp(min=1)).cpu().numpy()
     rows = defaultdict(list)
     for r in range(len(uids)):
         rows[(uids[r], tids[r], int(steps[r]))].append(r)
@@ -186,7 +190,8 @@ def rows_to_groups(data):
                                 "row_keys": [(u, t, s) for s in ss],
                                 "game": str(nt["fx_game"][reps[0]]) if "fx_game" in nt else None,
                                 "row_adv": [float(_row_adv(data, rows[(u, t, s)][0])) for s in ss]
-                                if "advantages" in data.batch.keys() else None})
+                                if "advantages" in data.batch.keys() else None,
+                                "nll": [float(nll[rows[(u, t, s)][0]]) for s in ss] if nll is not None else None})
         if _STATE.get("outcome") == "score" and "fx_score" in nt:
             tr.extras["outcome"] = float(np.nanmax([nt["fx_score"][r] for r in reps]))
         groups[u].append(tr)
@@ -227,6 +232,56 @@ def _dump_traj(groups, phis=None, outs=None):
     os.replace(tmp, os.path.join(d, f"step_{_STATE['step']:03d}.jsonl.gz"))
 
 
+def _traj_rows(groups, rows):
+    """[(trajectory, [row ids per turn])] for every trajectory in the batch."""
+    return [(t, [rows[key] for key in t.extras["row_keys"]]) for g in groups for t in g]
+
+
+def _post_adjust(data, groups, rows, fx, diag):
+    """Stage 5 add-ons applied to data.batch['advantages'] after any coupling (also the native GiGPO path):
+      native_plus_beta  + beta * p_t (FluxPO bounded progress of the run's estimator, token measure)  [N3]
+      tmn               BATON Trajectory Mass Normalization: every trajectory gets equal total loss mass
+                        (advantage x mean_j N_j / N_i, N = action tokens of the trajectory)          [B5, N3]
+      dapo_rescale      DAPO-lite: rescale so zero-advantage rows do not dilute the token-mean loss  [B6]"""
+    import torch
+    from couplings import bounded_progress
+    adv, mask = data.batch["advantages"], data.batch["response_mask"]
+    beta = float(fx.get("native_plus_beta", 0.0) or 0.0)
+    if beta > 0:
+        est = _STATE["estimator"]
+        add = torch.zeros(adv.shape[0], dtype=adv.dtype, device=adv.device)
+        for g in groups:
+            ps, _ = bounded_progress(g, est.phi_group(g), est.delta_scale, "token")
+            for t, p in zip(g, ps):
+                for key, val in zip(t.extras["row_keys"], p):
+                    for r in rows[key]:
+                        add[r] = float(val)
+        adv = adv + beta * add.unsqueeze(-1) * mask
+        diag["native_plus_beta"] = beta
+    if fx.get("tmn", False):
+        tr = _traj_rows(groups, rows)
+        N = np.array([float(np.sum(t.action_tokens)) for t, _ in tr])
+        w = N.mean() / np.maximum(N, 1.0)
+        scale = torch.ones(adv.shape[0], dtype=adv.dtype, device=adv.device)
+        for (t, rr), wi in zip(tr, w):
+            for rs in rr:
+                for r in rs:
+                    scale[r] = float(wi)
+        adv = adv * scale.unsqueeze(-1)
+        diag["tmn_weight_cv"] = float(w.std() / max(w.mean(), 1e-9))
+    if fx.get("dapo_rescale", False):
+        rowmag = (adv.abs() * mask).sum(-1)
+        tok = mask.sum(-1).float()
+        nz = tok[rowmag > 1e-9].sum()
+        f = float(tok.sum() / nz) if nz > 0 else 1.0
+        adv = adv * f
+        diag["dapo_factor"] = f
+    data.batch["advantages"] = adv
+    if "returns" in data.batch.keys():
+        data.batch["returns"] = adv
+    return data
+
+
 def fx_compute_advantage(data, adv_estimator, *args, **kwargs):
     import torch
     from couplings import batch_diagnostics
@@ -235,6 +290,11 @@ def fx_compute_advantage(data, adv_estimator, *args, **kwargs):
         # baseline arms (e.g. GiGPO) use verl-agent's own advantage code unchanged;
         # we only log the same diagnostics (with C0 as the reference decomposition).
         data = _STATE["orig_compute_advantage"](data, adv_estimator, *args, **kwargs)
+        if any(cfg.get(k) for k in ("native_plus_beta", "tmn", "dapo_rescale")):
+            groups, rows = rows_to_groups(data)
+            extra: dict = {}
+            data = _post_adjust(data, groups, rows, cfg, extra)
+            _STATE["post_diag"] = extra
         _diag_only(data)
         return data
     if "response_mask" not in data.batch:
@@ -243,6 +303,8 @@ def fx_compute_advantage(data, adv_estimator, *args, **kwargs):
     t0 = time.time()
     groups, rows = rows_to_groups(data)
     est, cp = _STATE["estimator"], _STATE["coupling"]
+    if hasattr(cp, "begin_batch"):
+        cp.begin_batch(groups)
     phis = est.phi_batch(groups)
     outs = [cp(g, ph, delta_scale=est.delta_scale, goal_value=est.goal_value) for g, ph in zip(groups, phis)]
     if hasattr(est, "remember"):
@@ -260,8 +322,12 @@ def fx_compute_advantage(data, adv_estimator, *args, **kwargs):
     adv = torch.tensor(adv_row, dtype=torch.float32, device=mask.device).unsqueeze(-1) * mask
     data.batch["advantages"] = adv
     data.batch["returns"] = adv
+    post: dict = {}
+    if any(cfg.get(k) for k in ("native_plus_beta", "tmn", "dapo_rescale")):
+        data = _post_adjust(data, groups, rows, cfg, post)
     # ---- diagnostics
     diag = batch_diagnostics(groups, outs)
+    diag.update(post)
     cyc_mass, cyc_n, gap = 0.0, 0, []
     for g, ph, o in zip(groups, phis, outs):
         for t, r, pt in zip(g, ph, o.progress_term):
@@ -312,6 +378,7 @@ def _diag_only(data):
     d = batch_diagnostics(groups, outs)
     adv = data.batch["advantages"]; m = data.batch["response_mask"]
     a = (adv * m).sum(-1) / m.sum(-1).clamp(min=1)
+    d.update(_STATE.pop("post_diag", {}))
     d.update(step=_STATE["step"], success=float(np.mean([t.success for t in trajs])),
              native_zero_adv_rate=float((a.abs() < 1e-9).float().mean().item()),
              repeated_state_rate=float(np.mean([1 - len(set(t.extras["state_hash"])) / len(t.extras["state_hash"]) for t in trajs])),
@@ -330,11 +397,33 @@ def _safe(fn, *a):
         print(f"[fx] logging error in {fn.__name__}: {e!r}", flush=True)
 
 
+def _flat_numeric(d, prefix="fx/"):
+    out = {}
+    for k, v in d.items():
+        if isinstance(v, dict):
+            out.update(_flat_numeric(v, f"{prefix}{k}/"))
+        elif isinstance(v, (bool, int, float, np.integer, np.floating)) and np.isfinite(float(v)):
+            out[f"{prefix}{k}"] = float(v)
+    return out
+
+
+def _wandb_log(d):
+    """fx diagnostics -> the same WandB run verl logs to, at the step verl is about to log (commit=False merges)."""
+    try:
+        import wandb
+    except ImportError:
+        return
+    if getattr(wandb, "run", None) is None:
+        return
+    wandb.log(_flat_numeric(d), step=int(_STATE["step"]) + 1, commit=False)
+
+
 def _log(d):
     cfg = _STATE["config"].fx
     os.makedirs(cfg.log_dir, exist_ok=True)
     with open(os.path.join(cfg.log_dir, "fx_steps.jsonl"), "a") as f:
         f.write(json.dumps(d, default=lambda x: None) + "\n")
+    _safe(_wandb_log, d)
     print("[fx] " + json.dumps({k: d.get(k) for k in ("step", "success", "frac_groups", "zero_advantage_rate",
                                                      "progress_to_outcome_ratio", "min_success_failure_margin",
                                                      "complete_rate", "adv_time_s")}, default=str), flush=True)

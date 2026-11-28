@@ -452,7 +452,13 @@ def batch_diagnostics(groups, outputs: Sequence[CouplingOutput]) -> dict:
         if m is not None:
             margins.append(m)
     n = sum(len(v) for v in by_kind.values())
+    cdiag: dict = {}                      # coupling-internal quantities (gates, routing shares, graph coverage...)
+    for o in outputs:
+        for k, v in o.diagnostics.items():
+            if k not in ("group_kind", "complete_rate") and isinstance(v, (int, float)) and np.isfinite(v):
+                cdiag.setdefault(k, []).append(float(v))
     return {
+        "coupling_diag": {k: float(np.mean(v)) for k, v in cdiag.items()},
         "frac_groups": {k: len(v) / max(n, 1) for k, v in by_kind.items()},
         "progress_abs_mean_by_kind": {k: (float(np.mean(v)) if v else None) for k, v in by_kind.items()},
         "zero_advantage_rate": zero_adv / max(n_adv, 1),

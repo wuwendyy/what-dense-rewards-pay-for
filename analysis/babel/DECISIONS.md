@@ -275,3 +275,19 @@ Wendy 11/28 的要求：
 - 取消 E1~shuffle s3、E2·C1/E3·C8/E3·C5(.25)/E3·C6(.1) 的补 seed、WebShop seed 1、3B 确认（8 个）以及无效方法的 eval。
 - 计划写在 `shared/specs/STAGE5_PLAN_v1.md`，组员任务书写在 `shared/specs/TEAMMATE_TRACK_v1.md`。**确认前不提交新训练。**
 - 影响：PREREG_v1 的 "signal content effective" 判定需要 E1~shuffle 的 3 个 seed，现在只有 2 个，按 Wendy 的决定不再补。该判定报告为"未完成（按指示停止）"。H1a/H1b/H2 已解封，不受影响。
+
+## D21 · 2026-11-28 · WandB 全程记录；Stage 5 方法实现（未提交训练）
+
+**WandB（项目 `fluxpo-babel`）：**
+- `run_arm.sbatch` 打开 verl 的 wandb logger。run id = run 名，所以被抢占重排后续写同一个 WandB run。
+- 作业启动时先探测 api.wandb.ai：连得上就在线写，连不上就离线写到 `$RUN/wandb`，之后从登录节点同步（登录节点已确认可连）。
+- fx 层诊断（credit fidelity、cycle mass、零 advantage 率、耦合内部量等）用 `commit=False` 并进 verl 同一步的记录。
+- 已有的 77 个训练（Stage 1–4）和 Stage 0 审计表已补传（`src/analysis/wandb_backfill.py`，run id `bf_<run>`，横轴 `train_step`）。补传不读任何未解封的封存文件。
+
+**Stage 5 实现（`src/couplings/stage5.py`、`estimators.RunningMax`、`fluxpo_verl.patches._post_adjust`）：**
+- 按原文公式复现的 baseline：GRAFT、GACA；MVPO-style 和 TRCA-style。原文没给的常数作为 kwargs 写在文件头部。
+- BATON-TMN 和 DAPO-lite（clip-higher + token-mean + 零方差组补偿）。verl-agent 的多轮训练器没有实现 DAPO 的动态重采样，所以只能做这个近似。
+- 融合新方法：GRAFT-E3、C1g、GiGPO+E3·C1+TMN、C1L、C6C1、E3+max·C1。
+- C1L 的反绕圈项做了组内中心化：后期约 80% 的转移会回访状态，不中心化就等于整体平移。
+- 测试 96/96 通过；真实批次上每批耗时 ≤5 秒（训练每步约 900 秒）；Hydra 配置干跑通过。
+- 启动脚本 `src/train/launch_stage5.sh` 已写好，**等 Wendy 确认 `shared/requests/2026-11-28_stage5_confirm.md` 后再执行。**
