@@ -79,3 +79,42 @@ run 名前缀 `p5_`，工作目录用你自己的 `/data/user_data/<你的用户
 3. credit 质量：在线学出的过程奖励对 h* 的符号一致率随训练如何变化，对照主线 E6/E7 的离线结果。
 4. 有效的方法做 3 seed（50 步），统计方法同主线（合并 seed 加 seed 级，Holm）。
 5. `analysis/babel_prm/PRM_TRACK_REPORT.md`：做了什么、数字和区间、训练动态，以及有效方法强化了什么行为 pattern（动作类型、子目标顺序、绕圈、无效动作；在"该方法成功、C0 失败"的同一批 game 上配对看）。负结果与正结果同等对待；没验证的写 `[unverified]`。
+
+### 开一个不会挂的节点，让 agent 和 goal 一直运行
+
+登录节点会被回收，在上面长时间跑的进程会被杀掉。做法是先用一个只占 CPU 的长作业"占住"一个计算节点，再连进那个节点跑 Claude Code。Babel 允许 SSH 到自己有作业在跑的节点，连进去的会话会被并入这个作业。主线的 agent 就是这样跑的。
+
+1. 在登录节点提交宿主作业（7 天，可重排；不要在里面跑训练）：
+   ```bash
+   cat > ~/agent_host.sbatch <<'SB'
+   #!/bin/bash
+   #SBATCH --job-name=agent-host
+   #SBATCH --partition=<你实验室的 CPU 分区；没有就用 preempt>
+   #SBATCH --qos=<你实验室的 QoS；没有就用 preempt_cpu_qos>
+   #SBATCH --cpus-per-task=4
+   #SBATCH --mem=16G
+   #SBATCH --time=7-00:00:00
+   #SBATCH --requeue
+   #SBATCH --output=%x_%j.out
+   echo "agent host $SLURM_JOB_ID on $(hostname) $(date)"
+   sleep infinity
+   SB
+   sbatch ~/agent_host.sbatch
+   squeue -u $USER -n agent-host -o "%i %T %N"      # 记下节点名，例如 babel-x9-30
+   ```
+   - 能用实验室自己的、不会被抢占的 QoS 最好。
+   - `preempt_cpu_qos` 也能用，但可能被抢占：作业会自动重排，节点可能换。
+2. 连进节点：在登录节点 `ssh <节点名>`，或在 VS Code 里用 Remote-SSH 连这个节点名。
+3. 在节点上开 tmux 再启动 agent，断网或关掉 VS Code 都不影响它：
+   ```bash
+   tmux new -s goal
+   cd /data/user_data/$USER/FluxPO && claude
+   # 在 Claude Code 里用 /goal 粘贴本任务书，它会一直工作到完成标准满足
+   ```
+   用 `Ctrl-b d` 离开；之后 `ssh <节点名>` 再 `tmux attach -t goal` 回来。
+4. 宿主作业被抢占或到 7 天上限后：
+   - 用 `squeue` 找到新节点；
+   - 重新开 tmux，执行 `claude --continue`，接着原来的对话继续。
+5. agent 只在宿主节点上思考和提交作业，所有 GPU 训练和评测都用单独的 `sbatch` 提交。会话等结果时，可能有一段时间没人看着，所以让无人值守的事交给作业自己完成。仓库里有两个可以照搬的例子：
+   - `src/train/autopilot.sbatch`：模型训练完就自动提交评测；被 Slurm 挂起的作业，它会自动放行。
+   - `run_arm.sbatch`：训练崩溃后自动重排，从 checkpoint 继续。

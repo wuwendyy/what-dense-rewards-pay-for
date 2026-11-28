@@ -92,6 +92,27 @@ ol.time .when { font: 600 12.5px var(--f-mono); color: var(--accent) }
 .btnrow { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 }
 .btn { border: 1px solid var(--rule); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 4px 10px; cursor: pointer; font: 13px var(--f-body) }
 .btn[aria-pressed="true"] { background: var(--accent); color: var(--panel); border-color: var(--accent) }
+
+.flow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 12px 0 }
+@media (min-width: 900px) { .flow { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch } }
+.flow .box { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; min-width: 0; display: grid; gap: 3px; align-content: start }
+.flow .box .k { font: 600 11px var(--f-mono); color: var(--muted); letter-spacing: .05em; text-transform: uppercase }
+.flow .box b { font-family: var(--f-head); font-size: 16px }
+.flow .box p { margin: 0; font-size: 13px; color: var(--muted) }
+.flow .box.axis { border-color: var(--accent); background: var(--accent-soft) }
+.flow .box.axis .k { color: var(--accent) }
+.inst { background: var(--panel); border: 1px dashed var(--muted); border-radius: 8px; padding: 8px 12px; font-size: 13.5px; margin: 6px 0 12px; max-width: 95ch }
+.axes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 10px 0 }
+@media (min-width: 860px) { .axes { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+.axes .card { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; min-width: 0 }
+.axes .card h3 { margin-top: 0 }
+.axes .card ul { margin: 4px 0; padding-left: 18px; font-size: 13.5px } .axes .card li { margin: 3px 0 }
+.meter { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--soft); margin: 6px 0 2px; max-width: 520px; gap: 2px }
+.meter span { display: block; height: 100% }
+.meter .m-ok { background: var(--ok) } .meter .m-main { background: var(--accent) } .meter .m-warn { background: var(--warn) } .meter .m-flat { background: var(--flat) }
+.mlegend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted) }
+.mlegend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px }
+
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important } }
 </style>
 
@@ -104,7 +125,48 @@ ol.time .when { font: 600 12.5px var(--f-mono); color: var(--accent) }
 <nav class="tabs" id="tabs" aria-label="页面"></nav>
 <main id="main">
 
-<section class="view" id="v-overview">
+<section class="view" id="v-intro">
+  <h2>这个项目在做什么</h2>
+  <p>多轮 agent 任务通常只在最后给一个结果奖励：做成了得分，没做成不得分。小模型一开始几乎总是失败，比如 Qwen2.5-1.5B 在 ALFWorld 家务任务里（最多 50 轮）只有约 6% 的轨迹成功；训练时约 72% 的组里 8 条尝试全部失败，GRPO 在这些组里拿不到任何梯度，也分不清一条失败轨迹里哪几步其实是对的。</p>
+  <p><b>progress reward</b> 的想法是：给每一步一个"离目标更近了多少"的分数，把它并进 advantage，让模型在失败的尝试里也能学到"哪一步有用"。这个方向近两年论文很多（ProCredit、Tev、GiGPO、GRAFT、GACA……），但很少有人在同一套设置下系统比较，也很少检验收益到底来自信号的内容，还是只是"多给了一点奖励"。</p>
+  <p><b>本项目的目标</b>：在小模型（≤4B）上，受控地比较 progress reward 的不同设计，回答三个问题：没有规划器时，什么样的进度估计最好；用什么方式把进度并进 advantage，对估计误差最不敏感；进度项该多大，多大开始被钻空子。并在已有方法的基础上提出更好的组合。</p>
+
+  <h3>一步 credit 是怎么来的</h3>
+  <div class="flow">
+    <div class="box"><span class="k">rollout</span><b>同一任务采 8 条轨迹</b><p>每条最多 50 轮，每轮一个动作（go to / take / heat …）。</p></div>
+    <div class="box axis"><span class="k">轴 1 · 估计</span><b>每个状态的进度 Φ(s)</b><p>不同估计器给出"离目标多近"。</p></div>
+    <div class="box"><span class="k">每步进度</span><b>ΔΦ = Φ(s′) − Φ(s)</b><p>这一步让任务前进了多少。</p></div>
+    <div class="box axis"><span class="k">轴 2 · 耦合 + 轴 3 · 强度 β</span><b>并进 advantage</b><p>和最终成败一起决定每一步的 advantage。</p></div>
+    <div class="box"><span class="k">更新</span><b>策略梯度</b><p>advantage 为正的动作概率升高，为负的降低。</p></div>
+  </div>
+  <div class="inst"><b>怎么判断信号"真的对"</b>：ALFWorld 有 PDDL 描述，我们写了精确的最短路求解器，算出每个状态到目标的真实距离 h*（与 Fast Downward 1127/1128 一致）。h* 只当测量仪器用，模型永远看不到它；用它给每个估计器、每种耦合打分：真正推进任务的步骤有没有拿到正 credit。</div>
+
+  <div class="axes">
+    <div class="card"><h3>轴 1 · 估计器（进度从哪来）</h3><ul>
+      <li><b>E1</b> 精确规划器距离（金标，只有 ALFWorld 有）</li>
+      <li><b>E2</b> 子目标证书（高精度、低召回）</li>
+      <li><b>E3</b> 文本可见的任务阶段规则（找到 → 拿起 → 加工 → 放好）</li>
+      <li><b>E4–E7</b> 回溯距离、组内蒙特卡洛、学出来的价值、冻结 LLM 打分</li>
+      <li><b>W2/W3</b> WebShop 上的对应估计器</li></ul></div>
+    <div class="card"><h3>轴 2 · 耦合（怎么并进 advantage）</h3><ul>
+      <li><b>C0</b> 只看结果（GRPO）</li>
+      <li><b>C1</b> 有界加性势能差（FluxPO，保证成功轨迹的每一步都高于失败轨迹）</li>
+      <li><b>C2</b> 只在结果相同的轨迹之间排序</li>
+      <li><b>C5 / C6</b> ProCredit 式回报 / Tev 式终局势能</li>
+      <li><b>GiGPO</b> 按相同状态分组的 step advantage</li></ul></div>
+    <div class="card"><h3>轴 3 · 强度 β（补充轴）</h3><ul>
+      <li>进度项相对结果项的大小：.1 / .25 / .5 / .75</li>
+      <li>β ≥ .5 就不再保证"成功高于失败"</li>
+      <li>同时测"钻空子"信号：绕圈刷分（cycle mass）、估计进度与真实进度之差</li></ul></div>
+  </div>
+  <p class="small">环境：ALFWorld（主）、WebShop（探索）。模型：Qwen2.5-1.5B-Instruct 训练，3B 做离线复核。训练栈 verl-agent，CMU Babel 上 2 张 48GB 卡一个 run。统计：按游戏配对 bootstrap，seed 级与合并数字并列；主结果预注册，封存测试集只开一次。</p>
+
+  <h2>目标与完成度</h2>
+  <div id="goalmeter"></div>
+  <div class="tbl"><table id="t-goals"></table></div>
+</section>
+
+<section class="view" id="v-overview" hidden>
   <div class="status">
     <div class="stat"><span class="k">预注册主实验</span><span class="v">已解封</span><p>Stage 2 的 18 个主训练（6 组 × 3 seed）全部到第 50 步；11/27 先提交封存文件的 sha256 清单（<code>2168c67</code>），再一次性解封（<code>f8fde10</code>）。</p></div>
     <div class="stat"><span class="k">现在在跑</span><span class="v">没有训练</span><p>11/28 按新方向停掉了 placebo 和无效方法的补 seed、WebShop seed 1、3B 确认。只剩自动评测作业和 GiGPO(.5) seed 1 的评测。</p></div>
@@ -221,7 +283,7 @@ ol.time .when { font: 600 12.5px var(--f-mono); color: var(--accent) }
 
 <section class="view" id="v-teammate" hidden>
   <h2>组员任务：学出来的 process reward 与 turn 级 critic</h2>
-  <p>把下面整段交给组员的 coding agent。它和我们的主线不重复：主线只做无 critic 的 advantage / credit 构造；组员只做需要额外学习打分模型的方法族（PRIME、SPA-RL、Turn-PPO 等），对照直接引用主线已有结果。仓库里同一份文件：<code>shared/specs/TEAMMATE_TRACK_v1.md</code>。</p>
+  <p>把下面整段交给组员的 coding agent；最后一节写了怎么开一个不会挂的节点，让 agent 和 goal 一直运行。它和我们的主线不重复：主线只做无 critic 的 advantage / credit 构造；组员只做需要额外学习打分模型的方法族（PRIME、SPA-RL、Turn-PPO 等），对照直接引用主线已有结果。仓库里同一份文件：<code>shared/specs/TEAMMATE_TRACK_v1.md</code>。</p>
   <div class="btnrow"><button type="button" class="btn" id="copyprompt">复制全文</button><span class="copied" id="copystate" aria-live="polite"></span></div>
   <pre class="prompt" id="prompttext"></pre>
 </section>
@@ -272,11 +334,11 @@ const sig = c => c && (c[0] > 0 ? "ok" : c[1] < 0 ? "bad" : "flat");
 const chipFor = c => { const s = sig(c); return `<span class="chip ${s}">${s === "ok" ? "高于" : s === "bad" ? "低于" : "无差别"}</span>`; };
 
 // ---------------- routing
-const VIEWS = [["overview", "概览"], ["experiments", "实验索引"], ["results", "结果"], ["dynamics", "训练动态"], ["next", "下一轮"], ["teammate", "组员任务"], ["log", "运行记录"]];
+const VIEWS = [["intro", "项目介绍"], ["overview", "概览"], ["experiments", "实验索引"], ["results", "结果"], ["dynamics", "训练动态"], ["next", "下一轮"], ["teammate", "组员任务"], ["log", "运行记录"]];
 $("#tabs").innerHTML = VIEWS.map(([k, t]) => `<a href="#${k}" data-v="${k}">${t}</a>`).join("");
 function route() {
-  const h = (location.hash || "#overview").slice(1);
-  const v = VIEWS.some(([k]) => k === h) ? h : "overview";
+  const h = (location.hash || "#intro").slice(1);
+  const v = VIEWS.some(([k]) => k === h) ? h : "intro";
   VIEWS.forEach(([k]) => { $("#v-" + k).hidden = k !== v; });
   document.querySelectorAll("#tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === v ? "page" : "false"));
 }
@@ -456,8 +518,51 @@ function forest(items) {
     showTip(host, `<b>step ${st}</b><br>` + PRIMARY.slice().sort((a, c) => D.s2_arms[c].dev[st] - D.s2_arms[a].dev[st]).map(k => `${NAME[k]} <b>${pct(D.s2_arms[k].dev[st])}%</b>`).join("<br>"), e.clientX - b.left, e.clientY - b.top); });
   hit.addEventListener("mouseleave", () => { xh.setAttribute("visibility", "hidden"); hideTip(); });
 })();
+
+// ---------------- goals
+const GOALS = [
+  ["任务书（babel/GOAL_PROMPT.md）", [
+    ["环境可复现", "ok", "完成", "安装脚本、版本记录", "src/env/install_babel.sh · results/babel/env/"],
+    ["Day-1 测试 T1–T3", "ok", "完成", "排队时间、requeue 后断点续训、单步耗时与显存", "results/babel/day1/summary.json"],
+    ["估计器 E1–E7 + 噪声器", "ok", "完成", "统一接口，缺失即整条回退；单元测试", "src/estimators/"],
+    ["耦合 C0–C9", "ok", "完成", "性质测试：结果排序、cycle 零和、缺失回退", "src/couplings/core.py"],
+    ["Stage 0 离线审计", "ok", "完成", "1.5B 与 3B 的 ALFWorld，加 WebShop；选出进入训练的估计器", "STAGE0_REPORT.md"],
+    ["预注册", "ok", "完成", "PREREG_v1 于 11/11 冻结：主终点、seed、判定规则、淘汰规则、封存流程", "shared/specs/PREREG_v1.md"],
+    ["Stage 1 筛选", "ok", "14/14", "1.5B、30 步、单 seed", "STAGE1_REPORT.md"],
+    ["Stage 2 多 seed 确认", "ok", "18/18 · 已解封", "主终点：E3·C1 优于 C0 和打乱对照，与最好 baseline 无差别。3B 部分按新方向取消", "STAGE2_REPORT.md"],
+    ["Stage 3 剂量–响应与 β", "ok", "8/8", "误差类型 × 训练收益曲线；β 扫描", "STAGE3_REPORT.md"],
+    ["每阶段报告", "ok", "完成", "STAGE0–4 全部写完", "analysis/babel/"],
+    ["最终报告回答三个问题", "ok", "完成", "含封存结果和区间。\"信号内容有效\"这条判定因停止 placebo 未补完", "FINAL_REPORT.md"],
+    ["统计与运行规范", "ok", "完成", "配对 bootstrap、seed 级 + 合并、Holm；一 job 一配置、可续训、删除已完成的续训 checkpoint", "RUN_HYGIENE.md"],
+  ]],
+  ["之后追加的目标（11/15–11/28）", [
+    ["训练动态全记录与分析", "ok", "完成", "每步每条轨迹的进度、advantage、动作；credit 方向是否正确；钻空子信号", "DYNAMICS_s1–s4.md"],
+    ["WandB 全程记录", "ok", "完成", "Stage 0–4 共 77 个训练已补传；之后的训练在线记录", "WandB 项目 fluxpo-babel"],
+    ["2025–26 方法作 baseline", "main", "已实现，等确认", "GRAFT、GACA、MVPO、TRCA、BATON-TMN、DAPO", "src/couplings/stage5.py"],
+    ["在 baseline 上融合创新", "main", "已实现，等确认", "GRAFT-E3、C1g、GiGPO+E3·C1+TMN、C1L、C6C1、E3-max", "STAGE5_PLAN_v1.md"],
+    ["有效方法做多 seed 显著性", "flat", "计划", "第一波出结果后，前 3 名跑 3 seed × 50 步，先提交 PREREG_v2", "STAGE5_PLAN_v1.md §4"],
+    ["质量分析：有效方法强化了什么行为", "warn", "进行中", "动作类型、子目标顺序、搜索效率、绕圈、配对案例", "PATTERNS_STAGE2.md（生成中）"],
+    ["分一块方向给组员", "ok", "完成", "学出来的 PRM 与 turn 级 critic，prompt 见“组员任务”页", "TEAMMATE_TRACK_v1.md"],
+    ["删掉无用的排队实验", "ok", "完成", "placebo、无效方法的补 seed、WebShop seed 1、3B", "DECISIONS D20"],
+    ["进度网站", "ok", "完成", "就是这个页面", "analysis/babel/site/"],
+  ]],
+  ["课程交付", [
+    ["结果冻结 11/29", "warn", "进行中", "Stage 0–4 已冻结；Stage 5 结果会晚于 11/29，需要决定是否作为冻结后补充", "shared/requests/2026-11-28_stage5_confirm.md"],
+    ["Poster 12/01", "flat", "待做", "", ""],
+  ]],
+];
+(function goals() {
+  const all = GOALS.flatMap(([, g]) => g); const cnt = c => all.filter(r => r[1] === c).length;
+  const n = all.length, parts = [["ok", "完成"], ["main", "已实现等确认"], ["warn", "进行中"], ["flat", "计划 / 待做"]];
+  $("#goalmeter").innerHTML = `<div class="meter" role="img" aria-label="目标完成度">${parts.map(([c]) => `<span class="m-${c}" style="width:${100 * cnt(c) / n}%"></span>`).join("")}</div>` +
+    `<div class="mlegend">${parts.map(([c, t]) => `<span><i class="m-${c}" style="background:var(--${c === "main" ? "accent" : c})"></i>${t} ${cnt(c)}</span>`).join("")}<span>共 ${n} 项</span></div>`;
+  $("#t-goals").innerHTML = `<thead><tr><th>目标</th><th>状态</th><th>内容</th><th>证据</th></tr></thead><tbody>` +
+    GOALS.map(([grp, rows]) => `<tr class="fam"><td colspan="4">${grp}</td></tr>` + rows.map(([g, c, st, d, ev]) =>
+      `<tr><td>${esc(g)}</td><td><span class="chip ${c}">${esc(st)}</span></td><td>${esc(d)}</td><td>${ev ? `<code>${esc(ev)}</code>` : ""}</td></tr>`).join("")).join("") + `</tbody>`;
+})();
+
 // ---------------- teammate prompt
-const PROMPT = "你在 CMU Babel 上参与 FluxPO 项目：比较小模型 agentic RL 中，各种 process reward 和 credit assignment 方法在 ALFWorld 上的效果与训练动态。\n仓库：`git@github.com:wuwendyy/FluxPO.git`。先读这些：`README.md`、`analysis/babel/FINAL_REPORT.md`、`docs/RESEARCH_DESIGN.md`、`docs/SYNC_PROTOCOL.md`、`shared/specs/PREREG_v1.md`、`shared/specs/STAGE5_PLAN_v1.md`、本文件。\n\n### 你的方向\n\n**只跑\"学出来的 process reward\"和\"turn 级 critic\"这两族**，在 Qwen2.5-1.5B-Instruct、ALFWorld 上，与主线用完全相同的训练设置。\n主线已经离线测过两个学出来的信号：ridge 价值模型 E6 和冻结 3B 的 judge E7。两者离线都接近 placebo 水平（`analysis/babel/STAGE0_REPORT.md`）。你的问题是：**在训练中在线学的 PRM / critic 能不能补上这一点，它们给出的 credit 有多准。**\n\n按优先级：\n1. **PRIME**（隐式 PRM）：从 outcome 标签在线训练一个 implicit reward model，取逐 token 的 β·log(π_rm/π_ref) 作为过程奖励，与 outcome 一起进 advantage（官方代码：github.com/PRIME-RL/PRIME）。\n2. **SPA-RL**（arXiv 2505.20732，有代码 github.com/WangHanLinHenry/SPA-RL-Agent，原文含 ALFWorld）：训练一个 progress estimator，把终局 outcome 分解成逐步增量，约束 Σ c_t ≈ R；逐步奖励 r_t = α·c_t + β·g_t。\n3. **Turn-PPO**（arXiv 2512.17008）：turn 级 MDP 上的可学习 critic，做 turn 粒度的 GAE。\n4. 时间允许再做：RLAnything 式逐步 RM（+1/−1 hindsight）或 SWEET-RL 式非对称 critic（critic 能看到特权信息，即 PDDL 规划器距离）。\n\n### 不能做的事（避免与主线重复，避免浪费）\n\n- 不跑以下任何 arm：\n  - C0、GiGPO、E1/E2/E3 + C1–C9；\n  - GRAFT、GACA、MVPO、TRCA、BATON/TMN、DAPO、GSPO、PGPO 及其融合版。\n\n  这些在主线。需要对照时，**直接引用主线结果**：\n  - 30 步 seed 0：`results/babel/stage1/`、`analysis/babel/EVAL_UNSEALED.md`；\n  - 50 步 3 seed：`results/babel/stage2/`、`analysis/babel/STAGE2_TABLES.md`。\n- 不跑任何 placebo / shuffle 对照。\n- 不对没效果的方法补 seed：先单 seed 筛选，只有在 valid_seen 上明确优于 C0 的才做 3 seed。\n- 不用 3B 及以上模型，不在 H100 节点上跑（排除 `babel-s5-16`、`babel-t5-16`、`babel-u5-16`；课程汇报只用非 H100 的 Babel 结果）。\n\n### 设置（必须与主线一致，才能直接比较）\n\n- 用仓库的 `src/train/run_arm.sbatch` 和 `src/train/submit_arm.sh`，超参不改：\n  - 每步 16 个 prompt × 8 条 rollout，最多 50 轮；lr 1e-6，KL 0.01；\n  - dev 每 10 步评估；\n  - 筛选 30 步 seed 0，验证 50 步 seed 1–3。\n- 你的方法通过 `src/estimators/`（估计器接口 `phi`）或 `src/couplings/`（advantage 接口）接入，或在 `src/prm_track/` 里写新的 advantage hook。不要改主线已有方法的行为，主线的 86 个测试必须继续通过（`cd src && python -m pytest -q tests`）。\n- 每个 run 必须全程记到 **WandB**（项目 `fluxpo-prm-track`），包括：\n  - verl 的全部指标；\n  - 你的 PRM / critic 自己的训练曲线（loss、校准）；\n  - 主线的 fx 指标：用 PDDL 规划器距离 h* 作为仪器，测你的过程奖励与真实进度的符号一致率、在失败轨迹里给正 credit 的份额、cycle mass、proxy−true gap。\n- 训练结束跑 valid_seen 和 train-probe（`src/eval/submit_eval.sh seen|probe`）。\n\n### 写入分区（只写这些，新增文件）\n\n| 内容 | 位置 |\n|---|---|\n| 代码 | `src/prm_track/`（新目录），以及在 `src/estimators/`、`src/couplings/` 中**新增**的文件 |\n| 结果 | `results/babel_prm/` |\n| 分析 | `analysis/babel_prm/` |\n| 请求 | `shared/requests/` |\n\nrun 名前缀 `p5_`，工作目录用你自己的 `/data/user_data/<你的用户名>/fluxpo_work`。\n\n协作规则：\n- 每次开工先 `git pull --rebase`；提交前缀 `[prm] ...`；推送；不 force push。\n- 不改 `docs/`，不改主线的 `analysis/babel/`、`results/babel/`。\n- 提交里不放密钥、wandb key 或个人信息。\n\n### 封存规则（必须遵守，派子 agent 时原文写进它们的 prompt）\n\n> 新的预注册（`shared/specs/PREREG_v2.md`）提交之前，不读任何封存的 `valid_unseen` 的 success、reward、validation 数字；设计选择只能用 dev、`valid_seen` 或 train-probe。封存评测只按 PREREG_v2 的流程（先提交 sha256 manifest，再一次性解封）进行。\n\n### Babel 上已知的坑（主线踩过）\n\n- 不要在作业里 `ray stop --force`，会杀掉同节点上别的 run。\n- Slurm `MaxBatchRequeue=5`：第 6 次被抢占重排后，作业会被永久挂起，需要 `scontrol release` 或重新提交，从 checkpoint 继续。\n- 已知的慢节点和坏节点在 `submit_arm.sh` 的默认 exclude 里。\n\n### 交付物\n\n1. 每个方法的实现和单元测试。\n2. 筛选结果：每个方法 seed 0、30 步的 dev@10/20/30、valid_seen@30、train-probe@30，与主线 C0、E3·C1、GiGPO(1) 的 seed 0 结果做 game-paired bootstrap 比较。\n3. credit 质量：在线学出的过程奖励对 h* 的符号一致率随训练如何变化，对照主线 E6/E7 的离线结果。\n4. 有效的方法做 3 seed（50 步），统计方法同主线（合并 seed 加 seed 级，Holm）。\n5. `analysis/babel_prm/PRM_TRACK_REPORT.md`：做了什么、数字和区间、训练动态，以及有效方法强化了什么行为 pattern（动作类型、子目标顺序、绕圈、无效动作；在\"该方法成功、C0 失败\"的同一批 game 上配对看）。负结果与正结果同等对待；没验证的写 `[unverified]`。";
+const PROMPT = "你在 CMU Babel 上参与 FluxPO 项目：比较小模型 agentic RL 中，各种 process reward 和 credit assignment 方法在 ALFWorld 上的效果与训练动态。\n仓库：`git@github.com:wuwendyy/FluxPO.git`。先读这些：`README.md`、`analysis/babel/FINAL_REPORT.md`、`docs/RESEARCH_DESIGN.md`、`docs/SYNC_PROTOCOL.md`、`shared/specs/PREREG_v1.md`、`shared/specs/STAGE5_PLAN_v1.md`、本文件。\n\n### 你的方向\n\n**只跑\"学出来的 process reward\"和\"turn 级 critic\"这两族**，在 Qwen2.5-1.5B-Instruct、ALFWorld 上，与主线用完全相同的训练设置。\n主线已经离线测过两个学出来的信号：ridge 价值模型 E6 和冻结 3B 的 judge E7。两者离线都接近 placebo 水平（`analysis/babel/STAGE0_REPORT.md`）。你的问题是：**在训练中在线学的 PRM / critic 能不能补上这一点，它们给出的 credit 有多准。**\n\n按优先级：\n1. **PRIME**（隐式 PRM）：从 outcome 标签在线训练一个 implicit reward model，取逐 token 的 β·log(π_rm/π_ref) 作为过程奖励，与 outcome 一起进 advantage（官方代码：github.com/PRIME-RL/PRIME）。\n2. **SPA-RL**（arXiv 2505.20732，有代码 github.com/WangHanLinHenry/SPA-RL-Agent，原文含 ALFWorld）：训练一个 progress estimator，把终局 outcome 分解成逐步增量，约束 Σ c_t ≈ R；逐步奖励 r_t = α·c_t + β·g_t。\n3. **Turn-PPO**（arXiv 2512.17008）：turn 级 MDP 上的可学习 critic，做 turn 粒度的 GAE。\n4. 时间允许再做：RLAnything 式逐步 RM（+1/−1 hindsight）或 SWEET-RL 式非对称 critic（critic 能看到特权信息，即 PDDL 规划器距离）。\n\n### 不能做的事（避免与主线重复，避免浪费）\n\n- 不跑以下任何 arm：\n  - C0、GiGPO、E1/E2/E3 + C1–C9；\n  - GRAFT、GACA、MVPO、TRCA、BATON/TMN、DAPO、GSPO、PGPO 及其融合版。\n\n  这些在主线。需要对照时，**直接引用主线结果**：\n  - 30 步 seed 0：`results/babel/stage1/`、`analysis/babel/EVAL_UNSEALED.md`；\n  - 50 步 3 seed：`results/babel/stage2/`、`analysis/babel/STAGE2_TABLES.md`。\n- 不跑任何 placebo / shuffle 对照。\n- 不对没效果的方法补 seed：先单 seed 筛选，只有在 valid_seen 上明确优于 C0 的才做 3 seed。\n- 不用 3B 及以上模型，不在 H100 节点上跑（排除 `babel-s5-16`、`babel-t5-16`、`babel-u5-16`；课程汇报只用非 H100 的 Babel 结果）。\n\n### 设置（必须与主线一致，才能直接比较）\n\n- 用仓库的 `src/train/run_arm.sbatch` 和 `src/train/submit_arm.sh`，超参不改：\n  - 每步 16 个 prompt × 8 条 rollout，最多 50 轮；lr 1e-6，KL 0.01；\n  - dev 每 10 步评估；\n  - 筛选 30 步 seed 0，验证 50 步 seed 1–3。\n- 你的方法通过 `src/estimators/`（估计器接口 `phi`）或 `src/couplings/`（advantage 接口）接入，或在 `src/prm_track/` 里写新的 advantage hook。不要改主线已有方法的行为，主线的 86 个测试必须继续通过（`cd src && python -m pytest -q tests`）。\n- 每个 run 必须全程记到 **WandB**（项目 `fluxpo-prm-track`），包括：\n  - verl 的全部指标；\n  - 你的 PRM / critic 自己的训练曲线（loss、校准）；\n  - 主线的 fx 指标：用 PDDL 规划器距离 h* 作为仪器，测你的过程奖励与真实进度的符号一致率、在失败轨迹里给正 credit 的份额、cycle mass、proxy−true gap。\n- 训练结束跑 valid_seen 和 train-probe（`src/eval/submit_eval.sh seen|probe`）。\n\n### 写入分区（只写这些，新增文件）\n\n| 内容 | 位置 |\n|---|---|\n| 代码 | `src/prm_track/`（新目录），以及在 `src/estimators/`、`src/couplings/` 中**新增**的文件 |\n| 结果 | `results/babel_prm/` |\n| 分析 | `analysis/babel_prm/` |\n| 请求 | `shared/requests/` |\n\nrun 名前缀 `p5_`，工作目录用你自己的 `/data/user_data/<你的用户名>/fluxpo_work`。\n\n协作规则：\n- 每次开工先 `git pull --rebase`；提交前缀 `[prm] ...`；推送；不 force push。\n- 不改 `docs/`，不改主线的 `analysis/babel/`、`results/babel/`。\n- 提交里不放密钥、wandb key 或个人信息。\n\n### 封存规则（必须遵守，派子 agent 时原文写进它们的 prompt）\n\n> 新的预注册（`shared/specs/PREREG_v2.md`）提交之前，不读任何封存的 `valid_unseen` 的 success、reward、validation 数字；设计选择只能用 dev、`valid_seen` 或 train-probe。封存评测只按 PREREG_v2 的流程（先提交 sha256 manifest，再一次性解封）进行。\n\n### Babel 上已知的坑（主线踩过）\n\n- 不要在作业里 `ray stop --force`，会杀掉同节点上别的 run。\n- Slurm `MaxBatchRequeue=5`：第 6 次被抢占重排后，作业会被永久挂起，需要 `scontrol release` 或重新提交，从 checkpoint 继续。\n- 已知的慢节点和坏节点在 `submit_arm.sh` 的默认 exclude 里。\n\n### 交付物\n\n1. 每个方法的实现和单元测试。\n2. 筛选结果：每个方法 seed 0、30 步的 dev@10/20/30、valid_seen@30、train-probe@30，与主线 C0、E3·C1、GiGPO(1) 的 seed 0 结果做 game-paired bootstrap 比较。\n3. credit 质量：在线学出的过程奖励对 h* 的符号一致率随训练如何变化，对照主线 E6/E7 的离线结果。\n4. 有效的方法做 3 seed（50 步），统计方法同主线（合并 seed 加 seed 级，Holm）。\n5. `analysis/babel_prm/PRM_TRACK_REPORT.md`：做了什么、数字和区间、训练动态，以及有效方法强化了什么行为 pattern（动作类型、子目标顺序、绕圈、无效动作；在\"该方法成功、C0 失败\"的同一批 game 上配对看）。负结果与正结果同等对待；没验证的写 `[unverified]`。\n\n### 开一个不会挂的节点，让 agent 和 goal 一直运行\n\n登录节点会被回收，在上面长时间跑的进程会被杀掉。做法是先用一个只占 CPU 的长作业\"占住\"一个计算节点，再连进那个节点跑 Claude Code。Babel 允许 SSH 到自己有作业在跑的节点，连进去的会话会被并入这个作业。主线的 agent 就是这样跑的。\n\n1. 在登录节点提交宿主作业（7 天，可重排；不要在里面跑训练）：\n   ```bash\n   cat > ~/agent_host.sbatch <<'SB'\n   #!/bin/bash\n   #SBATCH --job-name=agent-host\n   #SBATCH --partition=<你实验室的 CPU 分区；没有就用 preempt>\n   #SBATCH --qos=<你实验室的 QoS；没有就用 preempt_cpu_qos>\n   #SBATCH --cpus-per-task=4\n   #SBATCH --mem=16G\n   #SBATCH --time=7-00:00:00\n   #SBATCH --requeue\n   #SBATCH --output=%x_%j.out\n   echo \"agent host $SLURM_JOB_ID on $(hostname) $(date)\"\n   sleep infinity\n   SB\n   sbatch ~/agent_host.sbatch\n   squeue -u $USER -n agent-host -o \"%i %T %N\"      # 记下节点名，例如 babel-x9-30\n   ```\n   - 能用实验室自己的、不会被抢占的 QoS 最好。\n   - `preempt_cpu_qos` 也能用，但可能被抢占：作业会自动重排，节点可能换。\n2. 连进节点：在登录节点 `ssh <节点名>`，或在 VS Code 里用 Remote-SSH 连这个节点名。\n3. 在节点上开 tmux 再启动 agent，断网或关掉 VS Code 都不影响它：\n   ```bash\n   tmux new -s goal\n   cd /data/user_data/$USER/FluxPO && claude\n   # 在 Claude Code 里用 /goal 粘贴本任务书，它会一直工作到完成标准满足\n   ```\n   用 `Ctrl-b d` 离开；之后 `ssh <节点名>` 再 `tmux attach -t goal` 回来。\n4. 宿主作业被抢占或到 7 天上限后：\n   - 用 `squeue` 找到新节点；\n   - 重新开 tmux，执行 `claude --continue`，接着原来的对话继续。\n5. agent 只在宿主节点上思考和提交作业，所有 GPU 训练和评测都用单独的 `sbatch` 提交。会话等结果时，可能有一段时间没人看着，所以让无人值守的事交给作业自己完成。仓库里有两个可以照搬的例子：\n   - `src/train/autopilot.sbatch`：模型训练完就自动提交评测；被 Slurm 挂起的作业，它会自动放行。\n   - `run_arm.sbatch`：训练崩溃后自动重排，从 checkpoint 继续。";
 $("#prompttext").textContent = PROMPT;
 $("#copyprompt").addEventListener("click", () => {
   const done = ok => { $("#copystate").textContent = ok ? "已复制" : "复制被拦截，已选中全文，请按 Ctrl/⌘+C"; };
