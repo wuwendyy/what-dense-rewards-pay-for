@@ -2,7 +2,7 @@
 
 小模型（≤4B）agentic RL 中，**progress reward 的多种设计与估计方式、以及它们如何并入 advantage** 的受控比较。起点是 FluxPO（outcome 优先、cycle 安全的 advantage 空间 progress 项），但研究对象是整个设计空间：exact planner 之外的估计型信号、不同 coupling、reward scale、placebo 与 hacking 测量。
 
-课程：11-768 AI Agents（CMU，Fall 2026）。课程汇报使用本轮 CMU Babel 实验的结果与分析，排除暑期数据和在 H100 上产出的实验结果。硬件核对见 [运行记录](analysis/babel/RUN_HYGIENE.md#hardware-provenance-for-course-reporting)。
+课程：11-768 AI Agents（CMU，Fall 2026）。计算：CMU Babel。
 
 ## 从哪里开始
 

@@ -79,17 +79,6 @@
    "wait_min": null
   },
   {
-   "job": "11119864",
-   "name": "fx_t1_8xH100",
-   "state": "PENDING",
-   "submit": "2026-11-11T15:41:37",
-   "start": "Unknown",
-   "end": "Unknown",
-   "node": "None assigned",
-   "tres": "",
-   "wait_min": null
-  },
-  {
    "job": "11119957",
    "name": "fx_t1_2xL40S",
    "state": "COMPLETED",

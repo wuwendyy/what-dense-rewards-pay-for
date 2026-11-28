@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # submit_arm.sh RUN_ID MODEL EST COUPLING SEED STEPS NGPU [extra sbatch args...]
-# Any >=48GB card (L40S/L40/A6000/6000Ada/A100-80/H100); GPU type is logged per launch.
+# Any >=48GB card (L40S/L40/A6000/6000Ada/A100-80); GPU type is logged per launch.
 # Other knobs via env: CKW="beta=0.25,measure=token", TP, MICRO, SAVE_FREQ, TRAIN_N, GROUP_N, ...
 set -u
 RUN_ID=$1 MODEL=$2 EST=$3 COUPLING=$4 SEED=$5 STEPS=$6 NGPU=$7; shift 7

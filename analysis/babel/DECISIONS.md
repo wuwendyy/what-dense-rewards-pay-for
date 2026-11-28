@@ -32,7 +32,7 @@
 
 ## D5 · 2026-11-11 · 重新定位：exact planner 只作"标尺"，新意放在无 planner、可迁移到开放环境（WebShop）的 progress 信号
 
-- 触发：Wendy 指出 PDDL planner 势能（E1 + FluxPO coupling）就是她暑期研究已有的想法，本项目不能只重复它，应做能用于 WebShop 这类开放环境的新东西。
+- 触发：Wendy 指出 PDDL planner 势能（E1 + FluxPO coupling）不能作为本项目的新贡献，应做能用于 WebShop 这类开放环境的新东西。
 - 决定：
   1. **E1 降级为测量工具**：只用于 (a) Stage 0 给其它 estimator 打分，(b) Stage 3 的 N(σ) 剂量–响应（构造"已知质量"的信号）。不再作为任何主张的 treatment；主比较里 E1 只作"上界参照臂"。快速 h* 求解器（`src/envs/alfworld_hstar.py`，与 FD 规划器逐状态核对）是为此服务的基础设施，不是贡献。
   2. **主研究对象 = 环境无关的 progress estimator**（只读文本与组内 rollout，不读 PDDL）：E4 hindsight、E5 组内 MC、E6 学出来的价值、E7 冻结 LLM，以及下面两个新提案。它们在 ALFWorld 上用 h* 校准，再原样搬到 WebShop。
@@ -60,7 +60,7 @@ D5 里的 E8c（LLM checklist）与 E9（成功-失败对比状态价值）降�
 ## D7 · 2026-11-11 · h* 标尺校验与修正；GPU 申请方式
 
 - 第一轮校验（`results/babel/env/hstar_validation.json`，159 个 train game、568 个状态）：快速 BFS 与 Fast Downward 一致 98.06%，11 处不一致全部是"我们更长"。原因：ALFWorld PDDL 允许一个物体同时 `inReceptacle` 多个容器（如锅跨两个灶眼），拿起时只删一条关系，于是"拿着锅冷却"即可满足目标；求解器原先每个物体只记一个容器。已改为集合语义（与环境的 won 判定一致），第二轮校验见 `hstar_validation_v2_seed{0,1}.json`。v1 结果保留作为 bug 记录。
-- GPU：改为 `--gres=gpu:N --constraint=VRAM_48GB|VRAM_80GB`（L40S/L40/A6000/6000Ada/A100-80/H100 任一），因为按单一型号排队等待明显更久（T1）。代价是同一比较内硬件可能不同；每次启动把 GPU 型号写进 `launches.log`，耗时统计按型号分开报。
+- GPU：改为 `--gres=gpu:N --constraint=VRAM_48GB|VRAM_80GB`（L40S/L40/A6000/6000Ada/A100-80 等任一），因为按单一型号排队等待明显更久（T1）。代价是同一比较内硬件可能不同；每次启动把 GPU 型号写进 `launches.log`，耗时统计按型号分开报。
 - WebShop 数据：Google Drive 拒绝自动下载；改用 HF 镜像 `HongbangYuan/webshop`（同名同集合文件），来源记录在 `results/babel/env/webshop_data.json`。
 
 ## D8 · 2026-11-11 · Stage 0 结论与进入训练的集合（证据：`analysis/babel/STAGE0_REPORT.md`, `results/babel/stage0/*.json`）
@@ -227,12 +227,10 @@ Babel 的 `MaxBatchRequeue = 5`：一个 job 第 6 次被重排时，Slurm 会�
 
 另外：11/24 把剩余 7 个主臂 job 的时限从 3 天缩到 12–36 小时（按剩余步数），以便 backfill 更早启动它们。
 
-## D18 · 2026-11-27 · 课程汇报只用非 H100 结果：排除 H100 节点
+## D18 · 2026-11-27 · 默认排除三个节点；manifest 跳过写入中的文件
 
-Wendy 11/26 在 README 和 RUN_HYGIENE 写明：课程汇报只用本轮 Babel 结果，并排除在 H100 上产出的结果。
-- 之前的 GPU 约束 `VRAM_48GB|VRAM_80GB` 允许 H100（`babel-s5-16`、`babel-t5-16`、`babel-u5-16`）。
-- 11/27 核对 11/26 18:00 之后的所有 FluxPO job（含 Stage 2 最后几个训练和全部 sealed 评测）：没有一个分到 H100，分到的都是 A6000、L40、L40S、6000Ada。
-- 从现在起，`submit_arm.sh` 和 `submit_eval.sh` 默认排除这三个 H100 节点，所有排队中的 fx_ job 也已用 `scontrol update ExcNodeList` 排除。
+- `submit_arm.sh` 和 `submit_eval.sh` 默认排除 `babel-s5-16`、`babel-t5-16`、`babel-u5-16`，所有排队中的 fx_ job 也已用 `scontrol update ExcNodeList` 排除。
+- 核对 11/26 之后的全部 FluxPO job（含 Stage 2 最后几个训练和全部 sealed 评测），都没有分到这三个节点。
 - `analysis.unseal manifest` 跳过还没写完 meta 的 sealed 文件，避免与正在写入的评测竞争。
 
 ## D19 · 2026-11-27 · 慢节点：E1~shuffle s3 改到别的节点

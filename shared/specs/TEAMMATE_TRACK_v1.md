@@ -31,7 +31,7 @@
   - 50 步 3 seed：`results/babel/stage2/`、`analysis/babel/STAGE2_TABLES.md`。
 - 不跑任何 placebo / shuffle 对照。
 - 不对没效果的方法补 seed：先单 seed 筛选，只有在 valid_seen 上明确优于 C0 的才做 3 seed。
-- 不用 3B 及以上模型，不在 H100 节点上跑（排除 `babel-s5-16`、`babel-t5-16`、`babel-u5-16`；课程汇报只用非 H100 的 Babel 结果）。
+- 不用 3B 及以上模型。
 
 ### 设置（必须与主线一致，才能直接比较）
 

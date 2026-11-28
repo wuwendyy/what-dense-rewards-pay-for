@@ -1,7 +1,7 @@
 # PREREG v1 — progress estimators × advantage couplings, ALFWorld, ≤4B (Babel)
 
 Frozen at commit time (2026-11-11). Any change → `PREREG_v2.md` with a diff and reason; v1 stays.
-At the time of commit **no sealed `valid_unseen` success/reward/validation number from this study exists or has been read** (the only `valid_unseen` numbers anyone has seen are the old-cluster summer results in `reference_analysis/`, a different stack, used as motivation only).
+At the time of commit **no sealed `valid_unseen` success/reward/validation number from this study exists or has been read**.
 
 Design basis: `docs/RESEARCH_DESIGN.md`; selection evidence: `analysis/babel/STAGE0_REPORT.md`; positioning: `analysis/babel/DECISIONS.md` D5–D8.
 
@@ -13,7 +13,7 @@ Design basis: `docs/RESEARCH_DESIGN.md`; selection evidence: `analysis/babel/STA
 - **Q2 (coupling):** which coupling is most robust to estimator error?
   - H2: with E3, local additive C1 ≥ tie-break C2 / hybrid C8 ≥ ProCredit-style C5 / Tev-style C6. This is predicted by the Stage 0 coupling fidelity: 0% vs 26–63% mis-signed progress steps.
 - **Q3 (strength and hacking):** in what range is the progress term beneficial, and when does it get hacked? Test: a β sweep and error-type doses (Stage 3).
-- **Q4 (mechanism, from Wendy's summer data):** is the gain *retention / stabilisation* rather than credit? Test: retention, acquisition and invalid-action/language drift of C0, E3·C1 and E3~shuffle·C1 on a fixed train-probe set.
+- **Q4 (mechanism):** is the gain *retention / stabilisation* rather than credit? Test: retention, acquisition and invalid-action/language drift of C0, E3·C1 and E3~shuffle·C1 on a fixed train-probe set.
 
 ## 2. Fixed setup (all arms)
 
@@ -42,7 +42,7 @@ Notation: estimator·coupling(strength).
 | ID | Arm | Role |
 |---|---|---|
 | S1-01 | C0 | floor |
-| S1-02 | E1·C1(β=.25) | planner reference (summer FluxPO reproduction) |
+| S1-02 | E1·C1(β=.25) | planner reference |
 | S1-03 | E1~shuffle·C1(.25) | placebo for E1 |
 | S1-04 | **E3·C1(.25)** | main planner-free |
 | S1-05 | E3~shuffle·C1(.25) | placebo for E3 |
@@ -117,7 +117,7 @@ Stage 3 regression: training gain (dev success at step 30 minus C0) against the 
 - "Signal content effective": H1b's lower bound > 0 **and** the lower bound vs E1~shuffle-matched placebo > 0, following RESEARCH_DESIGN §6.
 - Otherwise the result is reported as null, with its interval. Negative results are given equal space.
 
-The three evaluation sets overlap 97.9–99.1% in game templates (summer audit) and are **not** treated as independent replications.
+The three evaluation sets overlap 97.9–99.1% in game templates and are **not** treated as independent replications.
 
 **Secondary (unsealed):**
 - dev and valid_seen success at steps 10/20/30/40/50

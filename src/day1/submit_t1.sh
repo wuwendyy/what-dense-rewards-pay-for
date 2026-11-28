@@ -10,5 +10,4 @@ sub 4xRTXPRO6000  -p preempt --qos=preempt_qos --gres=gpu:RTX_PRO_6000:4
 sub 2xRTXPRO6000  -p preempt --qos=preempt_qos --gres=gpu:RTX_PRO_6000:2
 sub 4xA100_80     -p preempt --qos=preempt_qos --gres=gpu:A100_80GB:4
 sub 8xA100_80     -p preempt --qos=preempt_qos --gres=gpu:A100_80GB:8
-sub 8xH100        -p preempt --qos=preempt_qos --gres=gpu:H100:8
 sub 4xL40S_general -p general --gres=gpu:L40S:4

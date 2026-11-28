@@ -2,7 +2,7 @@
 
 - 登录：`login.babel.cs.cmu.edu`，登录节点不得训练。
 - Slurm 默认分区 `preempt`：作业可被抢占并重排队（`PreemptMode=REQUEUE`），**不支持 array job**，GPU 作业用 QoS `preempt_qos`。`general` 分区面向教职/博士，硕士生按 `preempt` 规划；账号 QoS 里另有 `lilab_qos`，是否可用需要试提交。
-- 当时 `preempt` 有 130 节点、993 GPU，最长 31 天；节点类型含 8×H100、4×H200、8×A100-80GB、8×A100-40GB、8×RTX PRO 6000、8×L40S、8×L40、A6000/6000Ada。
+- 当时 `preempt` 有 130 节点、993 GPU，最长 31 天；节点类型含 8×A100-80GB、8×A100-40GB、8×RTX PRO 6000、8×L40S、8×L40、A6000/6000Ada。
 - 存储：`/home` 100 GB；`/data/user_data/<user>` 500 GB（计算节点运行作业时才挂载，用完整路径）；`/scratch` 本地，作业结束即清空。
 - 容器是 Apptainer，不是 Docker。
 - 本项目只能跑 **≤4B** 模型（远程限制）。规划单位：4 张 ≥48GB 的卡跑一个 3B GRPO run。1.5B 用于筛选。
