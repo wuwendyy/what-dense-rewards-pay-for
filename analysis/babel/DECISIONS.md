@@ -243,3 +243,19 @@ Wendy 11/26 在 README 和 RUN_HYGIENE 写明：课程汇报只用本轮 Babel �
 - 手动 requeue（从 ckpt 10 继续，restart 计数 2→3，低于 MaxBatchRequeue=5）。
 - 在这个 job、所有排队中的 fx_ job 和 `submit_arm.sh` 默认 exclude 里加入 babel-s9-24。
 原因未确认 [unverified]：可能是节点上的其他 job 争用资源。babel-u9-28 上我自己的两个 run 也偏慢（update_actor 1,415 s 和 526 s）。那里的 E2·C1 s1 是低优先级次要臂，所以没动。
+
+## D20 · 2026-11-28 · Wendy 的方向调整：不再跑 placebo，不再给无效臂加 seed；3B 暂停
+
+Wendy 在 2026-11-28 00:59:11 手动执行，并在各 run 的 `launches.log` 中注明 "cancelled by direction change D20 (no more placebo / no multi-seed on non-effective arms)"。
+- **取消（15 个 job）：**
+  - Stage 4 WebShop seed 1，全部 6 个臂；
+  - Stage 2 次要臂：E1~shuffle s3、E2·C1 s1–s3、E3·C8 s1–s2、E3·C5(.25) s2、E3·C6(.1) s1–s2。
+- **挂起（JobHeldUser）：** 3B 确认的 8 个 run。
+- **保留：** 已提交的评测 job 和 autopilot。
+
+对分析的影响（我据此执行，不重新提交任何被取消或挂起的 job）：
+1. PREREG §4 的 "signal content effective" 第二个条件（E3·C1 相对 E1~shuffle 的下界 > 0）只能用 E1~shuffle 已训练完的 **seed 1–2** 来算。
+   这是对预注册的偏离（2 个 seed，而不是 3 个），报告时标明。不再为它训练新的 placebo。
+2. 次要臂按已完成的 seed 报告：E1·C1 和 GiGPO(1) 是 3 个 seed；GiGPO(.5) 视 sealed 评测完成情况而定；E2·C1、E3·C8、E3·C5(.25)、E3·C6(.1) 各 1–2 个 seed。都不进 Holm 主族。
+3. 次要臂的 sealed 文件用第二份 manifest（`results/babel/stage2/sealed_manifest_v2.json`，只含 v1 之外的文件）。先提交 manifest，再一次性解封（`analysis.unseal secondary`）。v1 manifest 不改。
+4. 3B 确认和 WebShop seed 1 在冻结前不会有结果，报告中写明。

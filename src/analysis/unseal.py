@@ -2,6 +2,9 @@
 
   python -m analysis.unseal manifest   # hash every sealed eval file; write results/babel/stage2/sealed_manifest.json
                                        # (reads only *.meta.json and file bytes for sha256; never parses success)
+  python -m analysis.unseal manifest_v2  # D20: hash the sealed files NOT in the v1 manifest (secondary arms) -> sealed_manifest_v2.json
+  FLUXPO_UNSEAL=1 python -m analysis.unseal secondary
+                                       # verifies v1+v2 hashes, then secondary comparisons -> secondary_endpoint.json
   FLUXPO_UNSEAL=1 python -m analysis.unseal unseal
                                        # verifies hashes == committed manifest, then computes §4 statistics for
                                        # all primary arms at once -> results/babel/stage2/primary_endpoint.json
@@ -94,5 +97,86 @@ def unseal():
     print(json.dumps({k: {x: v[x] for x in ("diff", "ci95", "holm_lower", "beneficial")} for k, v in res.items()}, indent=1))
 
 
+MAN2 = "results/babel/stage2/sealed_manifest_v2.json"
+
+
+def manifest_v2():
+    v1 = json.load(open(MAN))
+    files = _files()
+    man = {}
+    for arm, by_seed in files.items():
+        for s, p in by_seed.items():
+            k = f"{arm}_s{s}"
+            if k in v1:
+                continue
+            if not os.path.exists(p + ".meta.json"):
+                print(f"skip (eval still writing, no meta yet): {os.path.basename(p)}")
+                continue
+            meta = json.load(open(p + ".meta.json"))
+            h = hashlib.sha256(open(p, "rb").read()).hexdigest()
+            assert meta.get("sealed") and meta.get("sha256") == h, f"hash mismatch or unsealed meta: {p}"
+            man[k] = dict(path=os.path.relpath(p, W), sha256=h, model=meta["model"], n_games=meta["n_games"])
+    json.dump(man, open(MAN2, "w"), indent=1, sort_keys=True)
+    print(f"wrote {MAN2} with {len(man)} sealed files not in v1 (commit it before `secondary`)")
+
+
+def secondary():
+    """D20: secondary arms (outside the Holm family), on whatever seeds each arm has, after the v2 manifest is committed.
+    Includes the PREREG §4 'signal content effective' second condition: E3·C1 vs E1~shuffle·C1 on the seeds E1~shuffle has."""
+    assert os.environ.get("FLUXPO_UNSEAL") == "1", "set FLUXPO_UNSEAL=1 (PREREG §5)"
+    from analysis.endpoint import paired_diff, per_game, pooled
+    man = {**json.load(open(MAN)), **json.load(open(MAN2))}
+    for k, v in man.items():
+        h = hashlib.sha256(open(os.path.join(W, v["path"]), "rb").read()).hexdigest()
+        assert h == v["sha256"], f"sealed file changed after manifest: {k}"
+    arms = {}
+    for k, v in man.items():
+        arm, s = k.rsplit("_s", 1)
+        arms.setdefault(arm, {})[int(s)] = os.path.join(W, v["path"])
+
+    def cmp(a, b):
+        seeds = sorted(set(arms.get(a, {})) & set(arms.get(b, {})))
+        if not seeds:
+            return None
+        r = paired_diff(pooled([arms[a][s] for s in seeds]), pooled([arms[b][s] for s in seeds]))
+        r.pop("boot")
+        r["seeds"] = seeds
+        r["seed_level"] = []
+        for s in seeds:
+            x = paired_diff(per_game(arms[a][s]), per_game(arms[b][s]), 2000)
+            x.pop("boot")
+            r["seed_level"].append(dict(seed=s, diff=x["diff"], ci95=x["ci95"]))
+        return r
+    import numpy as np
+    out = dict(manifests=[MAN, MAN2], arms={a: sorted(v) for a, v in arms.items()}, comparisons={})
+    pairs = [("04_E3C1", "03_E1shufC1"), ("02_E1C1", "03_E1shufC1"), ("02_E1C1", "01_C0"), ("03_E1shufC1", "01_C0"),
+             ("13_GiGPOw1", "01_C0"), ("14_GiGPOw05", "01_C0"), ("13_GiGPOw1", "04_E3C1"), ("14_GiGPOw05", "04_E3C1"),
+             ("04_E3C1", "02_E1C1"), ("07_E3C8", "01_C0"), ("08_E2C1", "01_C0"), ("10_E3C5c025", "01_C0"), ("12_E3C6l01", "01_C0")]
+    for a, b in pairs:
+        r = cmp(a, b)
+        if r:
+            out["comparisons"][f"{a} - {b}"] = r
+    sc = out["comparisons"].get("04_E3C1 - 03_E1shufC1")
+    if sc:
+        a_ = [arms["04_E3C1"][s] for s in sc["seeds"]]
+        b_ = [arms["03_E1shufC1"][s] for s in sc["seeds"]]
+        bs = paired_diff(pooled(a_), pooled(b_))["boot"]
+        h1b = json.load(open("results/babel/stage2/primary_endpoint.json"))["primary"]["04_E3C1 - 05_E3shufC1"]
+        # same adjusted level H1b received in the primary Holm step-down (two-sided (1 - holm_alpha) interval)
+        sc["holm_matched_lower"] = float(np.quantile(bs, h1b["holm_alpha"] / 2))
+        sc["holm_alpha_used"] = h1b["holm_alpha"]
+        out["signal_content_effective"] = dict(
+            h1b_holm_lower=h1b["holm_lower"], vs_E1shuffle_lower_unadjusted=sc["ci95"][0],
+            vs_E1shuffle_lower_holm_matched=sc["holm_matched_lower"], e1shuffle_seeds=sc["seeds"],
+            met=bool(h1b["holm_lower"] > 0 and sc["holm_matched_lower"] > 0),
+            note="deviation (D20): E1~shuffle has seeds %s, not 1-3" % sc["seeds"])
+    json.dump(out, open("results/babel/stage2/secondary_endpoint.json", "w"), indent=1)
+    for k, v in out["comparisons"].items():
+        print(f"{k:32s} seeds {v['seeds']}  {v['mean_a']:.3f} vs {v['mean_b']:.3f}  {v['diff']:+.3f} [{v['ci95'][0]:+.3f}, {v['ci95'][1]:+.3f}]  "
+              + " ".join(f"s{x['seed']}:{x['diff']:+.3f}" for x in v["seed_level"]))
+    if "signal_content_effective" in out:
+        print(json.dumps(out["signal_content_effective"], indent=1))
+
+
 if __name__ == "__main__":
-    {"manifest": manifest, "unseal": unseal}[sys.argv[1]]()
+    {"manifest": manifest, "unseal": unseal, "manifest_v2": manifest_v2, "secondary": secondary}[sys.argv[1]]()
