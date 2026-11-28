@@ -291,3 +291,12 @@ Wendy 11/28 的要求：
 - C1L 的反绕圈项做了组内中心化：后期约 80% 的转移会回访状态，不中心化就等于整体平移。
 - 测试 96/96 通过；真实批次上每批耗时 ≤5 秒（训练每步约 900 秒）；Hydra 配置干跑通过。
 - 启动脚本 `src/train/launch_stage5.sh` 已写好，**等 Wendy 确认 `shared/requests/2026-11-28_stage5_confirm.md` 后再执行。**
+
+## D22 · 2026-11-28 · Stage 5 第一波在真实运行中验证；坏节点
+
+第一波 12 个 run 提交后，B1 GRAFT、B2 GACA、B4 TRCA 先后拿到 GPU：
+- 三者都正确加载了新耦合（`[fx] installed estimator=E3 coupling=GRAFT/GACA/TRCA`），WandB 在线写入（`wandb mode=online`）。
+- B4 TRCA 跑到 step 1，新代码在真实 batch 上算出 advantage 并写了诊断：零 advantage 率 .025（TRCA 几乎每步给分），cycle mass −587（强烈惩罚绕圈），proxy−true gap .01，逐轨迹 traj 记录正常。
+- B1、B2 在 step 1 之前被抢占，自动重排，从头开始（还没有 checkpoint）。
+
+`s2_14_GiGPOw05_s1` 的 sealed 评测在 `babel-m5-32` 上因 vLLM 引擎初始化失败（CUDA unknown error）而失败，28 秒即退出，没有写出任何文件，不影响 manifest。已把该节点加入 `submit_eval.sh` 的默认排除并重交。
