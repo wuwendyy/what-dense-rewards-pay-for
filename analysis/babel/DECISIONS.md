@@ -259,3 +259,19 @@ Wendy 在 2026-11-28 00:59:11 手动执行，并在各 run 的 `launches.log` �
 2. 次要臂按已完成的 seed 报告：E1·C1 和 GiGPO(1) 是 3 个 seed；GiGPO(.5) 视 sealed 评测完成情况而定；E2·C1、E3·C8、E3·C5(.25)、E3·C6(.1) 各 1–2 个 seed。都不进 Holm 主族。
 3. 次要臂的 sealed 文件用第二份 manifest（`results/babel/stage2/sealed_manifest_v2.json`，只含 v1 之外的文件）。先提交 manifest，再一次性解封（`analysis.unseal secondary`）。v1 manifest 不改。
 4. 3B 确认和 WebShop seed 1 在冻结前不会有结果，报告中写明。
+
+## D20 · 2026-11-28 · 方向调整：停掉 placebo 和无效方法的多 seed，转向 2025–26 方法筛选、融合创新和质量分析
+
+Wendy 11/28 的要求：
+- 不再做 shuffle / placebo 这类没有算法创新的对照；
+- 多 seed 只给有效的方法做；
+- 先筛不同算法，覆盖 2025–26 的 agentic RL process reward 和 credit assignment 文献，而不只是 GRPO/GiGPO；
+- 在这些方法上改进、融合、做新方法；
+- 做质量分析，看有效方法强化了什么行为 pattern；
+- 所有实验都记 WandB；
+- 分一块不重复的方向给组员。
+
+已执行：
+- 取消 E1~shuffle s3、E2·C1/E3·C8/E3·C5(.25)/E3·C6(.1) 的补 seed、WebShop seed 1、3B 确认（8 个）以及无效方法的 eval。
+- 计划写在 `shared/specs/STAGE5_PLAN_v1.md`，组员任务书写在 `shared/specs/TEAMMATE_TRACK_v1.md`。**确认前不提交新训练。**
+- 影响：PREREG_v1 的 "signal content effective" 判定需要 E1~shuffle 的 3 个 seed，现在只有 2 个，按 Wendy 的决定不再补。该判定报告为"未完成（按指示停止）"。H1a/H1b/H2 已解封，不受影响。
