@@ -1,0 +1,283 @@
+{
+ "rows": [
+  {
+   "run": "s1_01_C0",
+   "label": "C0 (GRPO)",
+   "kind": "reference (Stage 1)",
+   "dev": {
+    "10": 0.094,
+    "20": 0.117,
+    "30": 0.172
+   },
+   "final": true,
+   "late": {
+    "v:episode/success_rate": 0.1265,
+    "fx:invalid_rate": 0.19267987064356412,
+    "fx:zero_advantage_rate": 0.6438367302417703,
+    "tr:vivo_neg_on_progress": 0.2895050678253787,
+    "tr:vivo_pos_on_backward": 0.05621829848050388,
+    "fx:cycle_mass": 0.0,
+    "fx:proxy_true_gap": 0.0,
+    "v:actor/entropy_loss": 1459.2975000000001
+   },
+   "seen": 0.1392857142857143,
+   "probe": 0.125
+  },
+  {
+   "run": "s1_04_E3C1",
+   "label": "E3\u00b7C1 (FluxPO)",
+   "kind": "reference (Stage 1)",
+   "dev": {
+    "10": 0.141,
+    "20": 0.164,
+    "30": 0.156
+   },
+   "final": true,
+   "late": {
+    "v:episode/success_rate": 0.10070000000000001,
+    "fx:invalid_rate": 0.21532532076976313,
+    "fx:zero_advantage_rate": 0.6472137040982827,
+    "tr:vivo_neg_on_progress": 0.24522389537381722,
+    "tr:vivo_pos_on_backward": 0.059217870228379765,
+    "fx:cycle_mass": -0.556586819620408,
+    "fx:proxy_true_gap": 0.05294745139279465,
+    "v:actor/entropy_loss": 1661.4308
+   },
+   "seen": 0.1625,
+   "seen_vs_C0": {
+    "diff": 0.023214285714285715,
+    "ci95": [
+     -0.008928571428571428,
+     0.055357142857142855
+    ],
+    "se": 0.016256203642175112
+   },
+   "probe": 0.1171875,
+   "probe_vs_C0": {
+    "diff": -0.0078125,
+    "ci95": [
+     -0.0546875,
+     0.0390625
+    ],
+    "se": 0.023393420789411472
+   }
+  },
+  {
+   "run": "s1_13_GiGPOw1",
+   "label": "GiGPO(1)",
+   "kind": "reference (Stage 1)",
+   "dev": {
+    "10": 0.133,
+    "20": 0.211,
+    "30": 0.227
+   },
+   "final": true,
+   "late": {
+    "v:episode/success_rate": 0.168,
+    "fx:invalid_rate": 0.19911980093156384,
+    "fx:zero_advantage_rate": 0.6050579696606737,
+    "tr:vivo_neg_on_progress": 0.30736710365137293,
+    "tr:vivo_pos_on_backward": 0.0593139091677231,
+    "fx:cycle_mass": null,
+    "fx:proxy_true_gap": null,
+    "v:actor/entropy_loss": 1394.0713
+   },
+   "seen": 0.20535714285714285,
+   "seen_vs_C0": {
+    "diff": 0.06607142857142857,
+    "ci95": [
+     0.026785714285714284,
+     0.10714285714285714
+    ],
+    "se": 0.021169880097483707
+   },
+   "probe": 0.203125,
+   "probe_vs_C0": {
+    "diff": 0.078125,
+    "ci95": [
+     0.02734375,
+     0.12890625
+    ],
+    "se": 0.026212771146624365
+   }
+  },
+  {
+   "run": "s1_09_E3C5c05",
+   "label": "E3\u00b7C5(.5) ProCredit-style",
+   "kind": "reference (Stage 1)",
+   "dev": {
+    "10": 0.164,
+    "20": 0.141,
+    "30": 0.164
+   },
+   "final": true,
+   "late": {
+    "v:episode/success_rate": 0.1641,
+    "fx:invalid_rate": 0.03581310949810131,
+    "fx:zero_advantage_rate": 0.10800653023234515,
+    "tr:vivo_neg_on_progress": null,
+    "tr:vivo_pos_on_backward": null,
+    "fx:cycle_mass": -400.1270269376202,
+    "fx:proxy_true_gap": 0.0586944691483877,
+    "v:actor/entropy_loss": 844.3028
+   },
+   "seen": 0.1625,
+   "seen_vs_C0": {
+    "diff": 0.023214285714285715,
+    "ci95": [
+     -0.0125,
+     0.060714285714285714
+    ],
+    "se": 0.018693169417631553
+   },
+   "probe": 0.12109375,
+   "probe_vs_C0": {
+    "diff": -0.00390625,
+    "ci95": [
+     -0.05859375,
+     0.046875
+    ],
+    "se": 0.026728376874982397
+   }
+  },
+  {
+   "run": "s1_11_E3C6l025",
+   "label": "E3\u00b7C6(.25) Tev-style",
+   "kind": "reference (Stage 1)",
+   "dev": {
+    "10": 0.102,
+    "20": 0.188,
+    "30": 0.227
+   },
+   "final": true,
+   "late": {
+    "v:episode/success_rate": 0.1328,
+    "fx:invalid_rate": 0.14504269212114168,
+    "fx:zero_advantage_rate": 0.21379452776706848,
+    "tr:vivo_neg_on_progress": 0.4258573285386569,
+    "tr:vivo_pos_on_backward": 0.30803930109274047,
+    "fx:cycle_mass": -244.6073583422632,
+    "fx:proxy_true_gap": 0.05366009424603174,
+    "v:actor/entropy_loss": 930.3877
+   },
+   "seen": 0.15535714285714286,
+   "seen_vs_C0": {
+    "diff": 0.01607142857142857,
+    "ci95": [
+     -0.023214285714285715,
+     0.05714285714285714
+    ],
+    "se": 0.020190940406276173
+   },
+   "probe": 0.15234375,
+   "probe_vs_C0": {
+    "diff": 0.02734375,
+    "ci95": [
+     -0.0234375,
+     0.078125
+    ],
+    "se": 0.025462578036189176
+   }
+  },
+  {
+   "run": "s5_B1_GRAFT_s0",
+   "label": "GRAFT",
+   "kind": "baseline",
+   "dev": {},
+   "final": false,
+   "late": {}
+  },
+  {
+   "run": "s5_B2_GACA_s0",
+   "label": "GACA",
+   "kind": "baseline",
+   "dev": {},
+   "final": false,
+   "late": {}
+  },
+  {
+   "run": "s5_B3_MVPO_s0",
+   "label": "MVPO-style",
+   "kind": "baseline",
+   "dev": {},
+   "final": false,
+   "late": {}
+  },
+  {
+   "run": "s5_B4_TRCA_s0",
+   "label": "TRCA-style",
+   "kind": "baseline",
+   "dev": {},
+   "final": false,
+   "late": {}
+  },
+  {
+   "run": "s5_B5_GiGPOTMN_s0",
+   "label": "GiGPO + TMN",
+   "kind": "baseline",
+   "dev": {},
+   "final": false,
+   "late": {}
+  },
+  {
+   "run": "s5_B6_DAPO_s0",
+   "label": "DAPO-lite",
+   "kind": "baseline",
+   "dev": {},
+   "final": false,
+   "late": {}
+  },
+  {
+   "run": "s5_N1_GRAFTE3_s0",
+   "label": "GRAFT-E3",
+   "kind": "fusion",
+   "dev": {},
+   "final": false,
+   "late": {}
+  },
+  {
+   "run": "s5_N2_C1g_s0",
+   "label": "C1g (gated FluxPO)",
+   "kind": "fusion",
+   "dev": {},
+   "final": false,
+   "late": {}
+  },
+  {
+   "run": "s5_N3_GiGPOE3TMN_s0",
+   "label": "GiGPO + E3\u00b7C1 + TMN",
+   "kind": "fusion",
+   "dev": {},
+   "final": false,
+   "late": {}
+  },
+  {
+   "run": "s5_N4_C1L_s0",
+   "label": "C1L (FluxPO + anti-loop)",
+   "kind": "fusion",
+   "dev": {},
+   "final": false,
+   "late": {}
+  },
+  {
+   "run": "s5_N5_C6C1_s0",
+   "label": "C6 + C1",
+   "kind": "fusion",
+   "dev": {},
+   "final": false,
+   "late": {}
+  },
+  {
+   "run": "s5_N6_E3maxC1_s0",
+   "label": "E3-max \u00b7 C1",
+   "kind": "fusion",
+   "dev": {},
+   "final": false,
+   "late": {}
+  }
+ ],
+ "n_screen_done": 0,
+ "selection_wave2": null,
+ "provisional_selection": [],
+ "note": "single seed (0); 30 steps; vs Stage 1 seed-0 C0; valid_seen 140x4"
+}

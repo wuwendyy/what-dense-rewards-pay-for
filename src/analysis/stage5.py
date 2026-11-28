@@ -1,0 +1,106 @@
+"""Stage 5 wave 1 screen (shared/specs/STAGE5_PLAN_v1.md §3-4): rank the 2025-26 baselines and our fusions.
+
+Primary screen metric: valid_seen success at step 30 (140 games x 4 attempts), game-paired bootstrap against Stage 1's
+seed-0 C0 (same settings: 1.5B, 30 steps, seed 0, 16x8 rollouts).  Also reported: train-probe, dev@10/20/30, late
+training dynamics (last 10 logged steps) and each coupling's internal quantities (fx coupling_diag).
+Selection for wave 2 (plan §4): the top 3 by valid_seen difference vs C0, plus any fusion method (N*) whose
+difference is within one bootstrap SE of the best.  Stage 1 seed-0 references (E3·C1, GiGPO(1), E3·C5(.5), E3·C6(.25))
+are listed for context and are not re-run.  Sealed valid_unseen is never read here.
+
+python -m analysis.stage5
+"""
+from __future__ import annotations
+
+import glob
+import json
+import os
+
+import numpy as np
+
+from analysis.endpoint import paired_diff, per_game
+from analysis.stage1 import parse_logs, val_success
+
+W = f"/data/user_data/{os.environ.get('USER', 'wendywu2')}/fluxpo_work"
+OUT, MD = "results/babel/stage5/screen_summary.json", "analysis/babel/STAGE5_SCREEN.md"
+REF = {"s1_01_C0": "C0 (GRPO)", "s1_04_E3C1": "E3·C1 (FluxPO)", "s1_13_GiGPOw1": "GiGPO(1)", "s1_09_E3C5c05": "E3·C5(.5) ProCredit-style",
+       "s1_11_E3C6l025": "E3·C6(.25) Tev-style"}
+ARMS = {"B1_GRAFT": ("GRAFT", "baseline"), "B2_GACA": ("GACA", "baseline"), "B3_MVPO": ("MVPO-style", "baseline"),
+        "B4_TRCA": ("TRCA-style", "baseline"), "B5_GiGPOTMN": ("GiGPO + TMN", "baseline"), "B6_DAPO": ("DAPO-lite", "baseline"),
+        "N1_GRAFTE3": ("GRAFT-E3", "fusion"), "N2_C1g": ("C1g (gated FluxPO)", "fusion"), "N3_GiGPOE3TMN": ("GiGPO + E3·C1 + TMN", "fusion"),
+        "N4_C1L": ("C1L (FluxPO + anti-loop)", "fusion"), "N5_C6C1": ("C6 + C1", "fusion"), "N6_E3maxC1": ("E3-max · C1", "fusion")}
+LATE = ["v:episode/success_rate", "fx:invalid_rate", "fx:zero_advantage_rate", "tr:vivo_neg_on_progress", "tr:vivo_pos_on_backward",
+        "fx:cycle_mass", "fx:proxy_true_gap", "v:actor/entropy_loss"]
+
+
+def ev(split, run, step=30):
+    p = f"{W}/eval/{split}_{run}_step{step}.jsonl"
+    return per_game(p) if os.path.exists(p) and os.path.getsize(p) else None
+
+
+def late(run, k=10):
+    p = f"results/babel/dynamics/runs/{run}.json"
+    if not os.path.exists(p):
+        return {}
+    s = json.load(open(p))["series"]
+    steps = sorted(s, key=int)[-k:]
+    out = {m: (float(np.mean(v)) if (v := [s[t][m] for t in steps if s[t].get(m) is not None]) else None) for m in LATE}
+    cd = [k2 for k2 in s[steps[-1]] if k2.startswith("fx:coupling_diag")] if steps else []
+    out.update({c.split("/")[-1]: float(np.mean([s[t][c] for t in steps if s[t].get(c) is not None] or [np.nan])) for c in cd})
+    return out
+
+
+def row(run, label, kind):
+    dev = val_success(parse_logs(run)[1])
+    r = dict(run=run, label=label, kind=kind, dev={int(k): v for k, v in dev.items()}, final=os.path.isdir(f"{W}/runs/{run}/final_hf"),
+             late=late(run))
+    c0 = {s: ev(s, "s1_01_C0") for s in ("seen", "probe")}
+    for split in ("seen", "probe"):
+        pg = ev(split, run)
+        if pg:
+            r[split] = float(np.mean(list(pg.values())))
+            if run != "s1_01_C0" and c0[split]:
+                d = paired_diff(pg, c0[split])
+                se = float(np.std(d.pop("boot")))
+                r[f"{split}_vs_C0"] = dict(diff=d["diff"], ci95=d["ci95"], se=se)
+    return r
+
+
+def main():
+    rows = [row(r, l, "reference (Stage 1)") for r, l in REF.items()]
+    rows += [row(f"s5_{k}_s0", l, kind) for k, (l, kind) in ARMS.items()]
+    done = [r for r in rows if r["kind"] != "reference (Stage 1)" and "seen_vs_C0" in r]
+    ranked = sorted(done, key=lambda r: -r["seen_vs_C0"]["diff"])
+    sel = [r["run"] for r in ranked[:3]]
+    if ranked:
+        best = ranked[0]["seen_vs_C0"]
+        sel += [r["run"] for r in ranked[3:] if r["kind"] == "fusion" and best["diff"] - r["seen_vs_C0"]["diff"] <= best["se"]]
+    out = dict(rows=rows, n_screen_done=len(done), selection_wave2=sel if len(done) == len(ARMS) else None,
+               provisional_selection=sel, note="single seed (0); 30 steps; vs Stage 1 seed-0 C0; valid_seen 140x4")
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    json.dump(out, open(OUT, "w"), indent=1, default=float)
+    f = lambda v: "—" if v is None else f"{100 * v:.1f}"
+    L = ["# Stage 5 wave 1 screen (auto-generated: `python -m analysis.stage5`)", "",
+         f"{len(done)}/{len(ARMS)} new arms evaluated. Single seed (0), 30 steps, 1.5B, same settings as Stage 1; differences are vs Stage 1 "
+         "seed-0 C0, game-paired bootstrap (valid_seen 140 games × 4 attempts; train-probe 128 × 2). Interval covers game sampling only, not "
+         "seed variance. Data: `" + OUT + "`.", "",
+         "| run | method | kind | dev@10 | dev@20 | dev@30 | valid_seen | vs C0 [95% CI] | train-probe | vs C0 | late invalid | late zero-adv | late neg-adv on progress | late cycle mass |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    def diff_ci(d):
+        return "—" if not d else f"{100 * d['diff']:+.1f} [{100 * d['ci95'][0]:+.1f}, {100 * d['ci95'][1]:+.1f}]"
+
+    for r in rows:
+        lt = r["late"]
+        g = lambda k: "—" if lt.get(k) is None or not np.isfinite(lt.get(k)) else f"{lt[k]:.2f}"
+        pv = r.get("probe_vs_C0")
+        L.append(f"| `{r['run']}` | {r['label']} | {r['kind']} | {f(r['dev'].get(10))} | {f(r['dev'].get(20))} | {f(r['dev'].get(30))} | "
+                 f"{f(r.get('seen'))} | {diff_ci(r.get('seen_vs_C0'))} | {f(r.get('probe'))} | {'—' if not pv else f'{100 * pv["diff"]:+.1f}'} | "
+                 f"{g('fx:invalid_rate')} | {g('fx:zero_advantage_rate')} | {g('tr:vivo_neg_on_progress')} | {g('fx:cycle_mass')} |")
+    L += ["", f"Selection for wave 2 (plan §4: top 3 by valid_seen vs C0, plus fusions within 1 SE of the best): "
+          f"{'pending (screen incomplete), provisional ' if out['selection_wave2'] is None else ''}{sel}"]
+    os.makedirs(os.path.dirname(MD), exist_ok=True)
+    open(MD, "w").write("\n".join(L) + "\n")
+    print("\n".join(L[-1:]))
+
+
+if __name__ == "__main__":
+    main()
