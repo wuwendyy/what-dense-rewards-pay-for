@@ -21,6 +21,8 @@
 
 ## 关于 PREREG_v2
 
-`shared/specs/PREREG_v2.md` **现在还不存在**。它由主线在 Stage 5 第二波（多 seed 验证）之前写好并提交，会列出进入封存评测的方法、终点和判定规则。
+`shared/specs/PREREG_v2.md` 由主线在 Stage 5 第二波（多 seed 验证）之前写好并提交，列出进入封存评测的方法、终点和判定规则。
 - 在它提交之前，**不跑任何封存（`--sealed` / `valid_unseen`）评测**。筛选和比较只用 dev、valid_seen 和 train-probe。
 - 你的方法如果在 valid_seen 上明确优于 C0，想进入封存评测，写一个 `shared/requests/` 文件，请主线把它加进 PREREG_v2，或者由你另起 `PREREG_v2_prm.md` 并在 request 里说明。不要自己改主线的 PREREG 文件。
+
+**更新（2026-11-28）：** `shared/specs/PREREG_v2.md` 已经提交，管的是主线 Stage 5。你的方法要做封存评测，仍然要先提一个 `shared/requests/` 文件，由主线把它加进 PREREG_v2 的后续版本，或者你另起 `PREREG_v2_prm.md` 并在 request 里说明。不要改已冻结的 PREREG 文件。
