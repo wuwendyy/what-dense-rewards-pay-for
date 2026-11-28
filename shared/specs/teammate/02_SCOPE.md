@@ -14,7 +14,7 @@
 - 这些方法和它们的融合版都在主线：C0、GiGPO、E1/E2/E3 + C1–C9、GRAFT、GACA、MVPO、TRCA、BATON/TMN、DAPO、GSPO、PGPO。完整清单见 `shared/specs/STAGE5_PLAN_v1.md`。
 - 不跑 placebo / shuffle 对照。
 - 不给没效果的方法补 seed：先单 seed 筛选，只有在 valid_seen 上明确优于 C0 的才做 3 seed。
-- 不用 3B 及以上模型，不在 H100 节点上跑。
+- 不用 3B 及以上模型。
 
 ## 可以直接引用的主线结果（不要重跑）
 

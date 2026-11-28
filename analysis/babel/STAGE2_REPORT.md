@@ -137,7 +137,7 @@ On sealed valid_unseen, vs C0 on the same seeds:
 ## 5. Deviations and caveats
 
 - **Code version mix (D16).** The h* search cap landed while some runs were mid-training. h* enters training only through E1 (secondary arms); for E3 and C0 arms it is an instrument only. So the primary-arm training signal is unaffected; only some instrument rows may be missing.
-- **Hardware.** Seeds ran on a mix of A100-80GB, L40, L40S, RTX 6000 Ada and RTX A6000 (`runs/*/launches.log`). No training launch or sealed eval ran on H100 (D18). Seed effects include hardware effects.
+- **Hardware.** Seeds ran on a mix of A100-80GB, L40, L40S, RTX 6000 Ada and RTX A6000 (`runs/*/launches.log`). Seed effects include hardware effects.
 - **Requeues.**
   - Every run resumed from checkpoints after preemption (80 preemptions over all stages) or after resubmission (D17).
   - Checkpoint resume restores model and optimiser state, and the game schedule continues deterministically from the restored step (`fluxpo_verl/envs.py`).

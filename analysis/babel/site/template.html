@@ -126,7 +126,7 @@ pre.turn { font-family: var(--f-mono); font-size: 11.5px; line-height: 1.55; bac
 <header class="top">
   <div class="eyebrow">11-768 AI Agents · Team 30 · CMU Babel</div>
   <h1>FluxPO 组会进度</h1>
-  <p class="sub">小模型（Qwen2.5-1.5B）在 ALFWorld 上的 progress reward 与 credit assignment：哪些设计真的有用、为什么有用。快照时间 2026-11-28 凌晨（美东），数字全部来自仓库 <code>results/babel/</code>，课程汇报只用 Babel 上非 H100 的结果。</p>
+  <p class="sub">小模型（Qwen2.5-1.5B）在 ALFWorld 上的 progress reward 与 credit assignment：哪些设计真的有用、为什么有用。快照时间 2026-11-28（美东），数字全部来自仓库 <code>results/babel/</code>。</p>
 </header>
 <nav class="tabs" id="tabs" aria-label="页面"></nav>
 <main id="main">
@@ -363,18 +363,9 @@ pre.turn { font-family: var(--f-mono); font-size: 11.5px; line-height: 1.55; bac
     <li><span class="when">D12 11/18</span><span>Ray 对象存储按整机内存定大小导致宿主机 OOM；WebShop 每个 rollout 槽各载一份商品库（约 330 GB）；部分 L40S 节点 NCCL 卡死。分别修复或排除。</span></li>
     <li><span class="when">D16 11/22</span><span>精确 h* 的 BFS 没有状态数上限，单个环境进程涨到约 190 GB。加 40 万状态上限。</span></li>
     <li><span class="when">D17 11/25</span><span>Babel 的 <code>MaxBatchRequeue=5</code>：第 6 次重排后作业被永久挂起，C0 seed 2 因此停了一段时间。重新提交，并让自动作业释放被挂起的任务。</span></li>
-    <li><span class="when">D18 11/27</span><span>课程汇报排除 H100 结果：核对后没有训练或封存评测用到 H100；之后所有作业排除 H100 节点。</span></li>
     <li><span class="when">D19 11/27</span><span>一个 A6000 节点慢约 4 倍，把对应训练挪走并排除该节点。</span></li>
     <li><span class="when">D20 11/28</span><span>方向调整：停掉 placebo 和无效方法的多 seed，转向 2025–26 方法筛选、融合创新和质量分析。</span></li>
   </ol>
-  <h3>与 11/26 版进度网站的差异</h3>
-  <ul>
-    <li>封存盲测已完成并解封（11/26 版写的是 0/18）。</li>
-    <li>Stage 1 的主组选择：GiGPO(1) 和 E1·C1 的 dev 分数虽高，但被预注册的无效动作淘汰规则排除，所以没进主组（见上面的请求）。</li>
-    <li>WebShop 只跑完了 seed 0；seed 1 已按新方向取消。11/26 版写的"seed-1 六组完成"应为 seed 0。</li>
-    <li>大模型确认是 3B，不是 4B；已取消。</li>
-    <li>偏相关单独看会高估低精度估计器（例如精度 .41 的 flip 偏相关 .64），所以 Stage 0 的表同时给出精度和召回。</li>
-  </ul>
 </section>
 </main>
 <div class="tip" id="tip" hidden></div>

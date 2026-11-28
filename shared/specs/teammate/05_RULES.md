@@ -16,7 +16,7 @@
 
 - 作业里不要 `ray stop --force`，会杀掉同节点上别的 run。
 - Slurm `MaxBatchRequeue=5`：第 6 次被抢占重排后，作业会被永久挂起（`REQUEUE_HOLD`）。需要 `scontrol release <id>` 或重新提交，从 checkpoint 继续。
-- 课程汇报只用非 H100 的结果：`submit_arm.sh` 默认已排除 H100 和已知的慢节点、坏节点。
+- 用 `submit_arm.sh` 提交：它默认已排除已知的慢节点和坏节点，不要去掉 `--exclude`。
 - 宿主机内存：每个训练记录 `fx/mem.jsonl`；PRM / critic 会多占内存，必要时调大 `--mem`。
 
 ## 关于 PREREG_v2

@@ -8,7 +8,7 @@
 2. 先单 seed 筛选不同算法（2025–26 的方法作 baseline，加上我们在它们之上的融合新方法）。只有效果好的才做多 seed 显著性验证。
 3. 每个方法都做训练过程分析（dynamics），并对效果好的方法做质量分析：它们强化了什么行为 pattern。
 4. 所有新实验都全程记到 WandB（项目 `fluxpo-babel`）。已有的 Stage 0–4 也补传上去。
-5. 只用小模型：Qwen2.5-1.5B-Instruct；ALFWorld；verl-agent。不在 H100 上跑（D18）。
+5. 只用小模型：Qwen2.5-1.5B-Instruct；ALFWorld；verl-agent。
 6. 与组员不重复：我做"无 critic 的 advantage / credit 构造"这一族；组员做"学出来的 process reward 与 critic"这一族（见 `TEAMMATE_TRACK_v1.md`）。
 
 ## 1. 已清理的排队任务（11/28）

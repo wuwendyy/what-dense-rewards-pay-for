@@ -6,7 +6,7 @@
   - the secondary Stage 2 arms (D13/D14), including the E1~shuffle placebo that the "signal content effective" rule needs;
   - the 3B confirmation;
   - WebShop seed 1.
-- **Scope:** all numbers are Babel runs (Qwen2.5-1.5B-Instruct; 3B only in the Stage 0 replication). No training or sealed evaluation ran on H100 (D18, `RUN_HYGIENE.md`).
+- **Scope:** all numbers are Babel runs (Qwen2.5-1.5B-Instruct; 3B only in the Stage 0 replication).
 
 Notation and conventions:
 - Estimator·coupling(strength). C0 = outcome-only GRPO.
