@@ -1,0 +1,50 @@
+{
+ "02_E1C1_s1": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_02_E1C1_s1/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_02_E1C1_s1_step50.jsonl",
+  "sha256": "5d173f42a5b258bf882d2288d7509396c3703985e08eea84c0101e50deffdf14"
+ },
+ "03_E1shufC1_s1": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_03_E1shufC1_s1/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_03_E1shufC1_s1_step50.jsonl",
+  "sha256": "b40f1e8a65eb39ed17c6101358867df790eb77b0f34722acd59257620d5d060a"
+ },
+ "03_E1shufC1_s2": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_03_E1shufC1_s2/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_03_E1shufC1_s2_step50.jsonl",
+  "sha256": "c8f5c2b51499dc02dad1f96b1b6df43c6d2f716194c67382e4f32e68517ce7ae"
+ },
+ "10_E3C5c025_s1": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_10_E3C5c025_s1/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_10_E3C5c025_s1_step50.jsonl",
+  "sha256": "98b3f23384512d5999dce4ba2882c9952789759735c545823111b631817d2283"
+ },
+ "13_GiGPOw1_s2": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_13_GiGPOw1_s2/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_13_GiGPOw1_s2_step50.jsonl",
+  "sha256": "f7963c9961312016bf773e631ca1390971e57115a98b21fd8fcc4f94a0e250ba"
+ },
+ "13_GiGPOw1_s3": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_13_GiGPOw1_s3/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_13_GiGPOw1_s3_step50.jsonl",
+  "sha256": "834515bcaf406b80a5d208b76d9cc94c32ab015578aa311bbc3077d6d87504fb"
+ },
+ "14_GiGPOw05_s1": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_14_GiGPOw05_s1/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_14_GiGPOw05_s1_step50.jsonl",
+  "sha256": "2c70d5ec5cf89567081076d8c233e1372a17478a741bfbad4079d3775445bd4e"
+ },
+ "14_GiGPOw05_s3": {
+  "model": "/data/user_data/wendywu2/fluxpo_work/runs/s2_14_GiGPOw05_s3/final_hf",
+  "n_games": 134,
+  "path": "eval/sealed_s2_14_GiGPOw05_s3_step50.jsonl",
+  "sha256": "801ecc9e75285f631834c64722fef3244804fdcf3a7e48c095ca1c2b274bd780"
+ }
+}
