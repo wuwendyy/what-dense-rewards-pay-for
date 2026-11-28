@@ -18,3 +18,9 @@
 - Slurm `MaxBatchRequeue=5`：第 6 次被抢占重排后，作业会被永久挂起（`REQUEUE_HOLD`）。需要 `scontrol release <id>` 或重新提交，从 checkpoint 继续。
 - 课程汇报只用非 H100 的结果：`submit_arm.sh` 默认已排除 H100 和已知的慢节点、坏节点。
 - 宿主机内存：每个训练记录 `fx/mem.jsonl`；PRM / critic 会多占内存，必要时调大 `--mem`。
+
+## 关于 PREREG_v2
+
+`shared/specs/PREREG_v2.md` **现在还不存在**。它由主线在 Stage 5 第二波（多 seed 验证）之前写好并提交，会列出进入封存评测的方法、终点和判定规则。
+- 在它提交之前，**不跑任何封存（`--sealed` / `valid_unseen`）评测**。筛选和比较只用 dev、valid_seen 和 train-probe。
+- 你的方法如果在 valid_seen 上明确优于 C0，想进入封存评测，写一个 `shared/requests/` 文件，请主线把它加进 PREREG_v2，或者由你另起 `PREREG_v2_prm.md` 并在 request 里说明。不要自己改主线的 PREREG 文件。
