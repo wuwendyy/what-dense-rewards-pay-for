@@ -194,8 +194,8 @@ pre.turn { font-family: var(--f-mono); font-size: 11.5px; line-height: 1.55; bac
 <section class="view" id="v-overview" hidden>
   <div class="status">
     <div class="stat"><span class="k">预注册主实验</span><span class="v">已解封</span><p>Stage 2 的 18 个主训练（6 组 × 3 seed）全部到第 50 步；11/27 先提交封存文件的 sha256 清单（<code>2168c67</code>），再一次性解封（<code>f8fde10</code>）。</p></div>
-    <div class="stat"><span class="k">现在在跑</span><span class="v">没有训练</span><p>11/28 按新方向停掉了 placebo 和无效方法的补 seed、WebShop seed 1、3B 确认。只剩自动评测作业和 GiGPO(.5) seed 1 的评测。</p></div>
-    <div class="stat"><span class="k">下一轮（Stage 5）</span><span class="v">等确认后提交</span><p>12 个新方法（6 个 2025–26 baseline + 6 个我们的融合方法）已实现，96 个测试通过；确认前不交训练。</p></div>
+    <div class="stat"><span class="k">排队中</span><span class="v">Stage 5 第一波 12 个</span><p>11/28 按新方向停掉了 placebo 和无效方法的补 seed、WebShop seed 1、3B 确认，GPU 全部留给新方法。</p></div>
+    <div class="stat"><span class="k">下一轮（Stage 5）</span><span class="v">第一波已提交</span><p>12 个新方法（6 个 2025–26 baseline + 6 个我们的融合方法），11/28 01:50 提交，正在排队；每个约 8–10 小时。</p></div>
     <div class="stat"><span class="k">记录</span><span class="v">WandB · fluxpo-babel</span><p>Stage 0–4 共 77 个训练已补传；之后每个训练全程在线记录（按 run 名续写同一个 WandB run）。</p></div>
   </div>
 
@@ -286,7 +286,23 @@ pre.turn { font-family: var(--f-mono); font-size: 11.5px; line-height: 1.55; bac
     <li><b>C5/C6 约 46% 的 credit 方向是反的，却训练得最好</b>：它们几乎消灭了零 advantage 组，熵减半，cycle mass 强烈为负（惩罚绕圈）。这不是 h* 意义上的 credit assignment，更像稠密的正则加反绕圈压力。Stage 5 的 N4 直接检验这一点。</li>
     <li><b>主组都没有钻空子的迹象</b>：proxy−true gap 都在 .04–.05；只有打乱对照在给绕圈付钱。</li>
   </ul></div>
-  <p class="small">逐步曲线和全部指标在 WandB 项目 <code>fluxpo-babel</code>，以及 <code>analysis/babel/DYNAMICS_s2.md</code>。有效方法强化了哪些行为模式的质量分析正在做（<code>analysis/babel/PATTERNS_STAGE2.md</code>）。</p>
+  <p class="small">逐步曲线和全部指标在 WandB 项目 <code>fluxpo-babel</code>，以及 <code>analysis/babel/DYNAMICS_s2.md</code>。</p>
+  <h2>有效方法强化了什么行为（valid_seen，3 seed，对比 C0）</h2>
+  <p>按"这一局走到了哪一步"给每局归类：没看到目标物、看到了但没拿、拿了但没加工（需要加工的任务）、准备好了但没放、成功。比较各方法和 C0 的分布。</p>
+  <div class="chart" id="c-stage"></div>
+  <div class="legend" id="lg-stage"></div>
+  <div class="tbl"><table id="t-stage"></table></div>
+  <div class="concl"><ul>
+    <li><b>最一致的变化是"拿起目标物"</b>：拿到过目标物的局数，所有有效方法都比 C0（47.9%）多 +7 到 +12 个百分点（E3·C1 +7.0 [+4.3, +9.8]），6 个方法 × 3 个 seed 方向全部一致。</li>
+    <li><b>看到就拿</b>：C0 从第一次看到目标物到拿起平均要 4.6 步，各方法少 0.85 到 1.99 步（E3·C1 −1.10 [−1.77, −0.49]）。</li>
+    <li><b>没进展的步更少</b>：h* 没有下降的步占比下降 3–8 个百分点（C0 85.7%）。</li>
+    <li><b>原地 examine 换成了移动</b>：训练后期相对前期，各方法的 examine 占比都降、go to 占比都升；C5、C6、GiGPO 还多了 take/put。</li>
+    <li><b>E3 系把模型带到物体那里，GiGPO 和 E1·C1 还学会了收尾</b>：物体准备好之后，GiGPO 两档和 E1·C1 完成率高 +6 到 +11 个百分点；E3 系几乎没提高，"准备好了但没放"的局反而多了 3–5 个百分点。</li>
+    <li><b>GiGPO(1) 也学会了乱拿东西</b>：每局多拿 0.5 个非目标物体，成功的轨迹也更少按标准顺序完成。只有 E1·C1（credit 来自精确规划器）乱拿得更少。</li>
+    <li><b>表面风格没有一致的变化</b>："Nothing happens"比例、格式错误、think 长度在不同方法、甚至同一方法的不同 seed 之间方向都不一样。</li>
+  </ul></div>
+  <p class="small">全部数字、定义和 15 个配对案例（同一个游戏，该方法成功、C0 失败）在 <code>analysis/babel/PATTERNS_STAGE2.md</code>，数据 <code>results/babel/patterns/stage2_patterns.json</code>。区间是按游戏配对的 bootstrap，只有"区间不含 0 且 3 个 seed 方向一致"的才当作方法效应。</p>
+
 </section>
 
 <section class="view" id="v-next" hidden>
@@ -440,7 +456,7 @@ const S5 = [
   ["N1", "GRAFT-E3", "新方法", "图价值 + E3 先验，补全失败组的盲区"], ["N2", "C1g", "新方法", "按策略不确定性门控的 FluxPO"],
   ["N3", "GiGPO + E3·C1 + TMN", "新方法", "最强分组 baseline + 已证实的进度项 + 轨迹等权"], ["N4", "C1L", "新方法", "FluxPO + 组内中心化的反绕圈项"],
   ["N5", "C6C1", "新方法", "Tev 终局势能 + FluxPO 逐步项"], ["N6", "E3-max·C1", "新方法", "历史最大值修掉 E3 的抖动"]];
-for (const [i, n, f, d] of S5) IDX.push({stage: "S5", id: "S5-" + i, name: n, fam: f, status: ["main", "已实现，等确认"], result: d, set: "seed 0 · 30 步（第一波）", ev: "src/couplings/stage5.py"});
+for (const [i, n, f, d] of S5) IDX.push({stage: "S5", id: "S5-" + i, name: n, fam: f, status: ["warn", "已提交，排队中"], result: d, set: "seed 0 · 30 步（第一波）", ev: "src/couplings/stage5.py"});
 let stageSel = "all";
 function renderIndex() {
   const rows = IDX.filter(r => stageSel === "all" || r.stage === stageSel);
@@ -619,6 +635,28 @@ function forest(items) {
     `<tr><td>保存 checkpoint（每 5 步一次）</td><td class="n">${Math.round(A["timing_s/save_checkpoint"])}</td><td></td><td class="n">${Math.round(Wb["timing_s/save_checkpoint"])}</td><td></td></tr></tbody>`;
 })();
 
+
+// ---------------- behaviour stages chart
+(function stages() {
+  const SD = D.patterns.stage_dist, order = ["base", "01_C0", "04_E3C1", "11_E3C6l025", "09_E3C5c05", "13_GiGPOw1", "14_GiGPOw05", "02_E1C1"];
+  const lab = k => k === "base" ? "未训练" : NAME[k];
+  const cats = [["not_seen", "没看到目标物", "#b6d5f8"], ["seen_not_held", "看到但没拿", "#84b9f3"], ["held_not_processed", "拿了没加工", "#519ced"],
+    ["held_no_lamp", "拿了没开灯", "#2370cd"], ["ready_not_placed", "准备好没放", "#0f4a96"], ["success", "成功", "var(--ok)"]];
+  const Wd = 760, L = 120, R = 20, rowH = 26, T = 8, Ht = T + order.length * rowH + 26, x = v => L + v * (Wd - L - R);
+  let svg = `<svg viewBox="0 0 ${Wd} ${Ht}" role="img" aria-label="各方法每局走到哪一步的分布">`;
+  for (let t = 0; t <= 1.0001; t += 0.25) svg += `<line class="grid" x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${Ht - 22}"/><text x="${x(t)}" y="${Ht - 6}" text-anchor="middle">${Math.round(100 * t)}%</text>`;
+  order.forEach((k, i) => { const y = T + i * rowH + 3; let acc = 0;
+    svg += `<text class="lbl" x="${L - 8}" y="${y + 14}" text-anchor="end">${esc(lab(k))}</text>`;
+    cats.forEach(([c, n, col], j) => { const v = SD[k][c] || 0; svg += `<rect x="${x(acc) + (j ? 1 : 0)}" y="${y}" width="${Math.max(0, x(acc + v) - x(acc) - (j ? 1 : 0))}" height="20" fill="${col}" data-k="${k}" data-c="${j}"/>`; acc += v; }); });
+  svg += `</svg>`; $("#c-stage").innerHTML = svg;
+  $("#lg-stage").innerHTML = cats.map(([, n, col]) => `<span><i style="background:${col}"></i>${n}</span>`).join("");
+  $("#c-stage").querySelectorAll("rect[data-k]").forEach(r => { const k = r.dataset.k, [c, n] = cats[+r.dataset.c];
+    r.addEventListener("mousemove", ev => { const b = $("#c-stage").getBoundingClientRect(); showTip($("#c-stage"), `${esc(lab(k))} · ${n}<br><b>${pct(SD[k][c])}%</b>`, ev.clientX - b.left, ev.clientY - b.top); });
+    r.addEventListener("mouseleave", hideTip); });
+  $("#t-stage").innerHTML = `<thead><tr><th>方法</th>${cats.map(([, n]) => `<th class="n">${n}</th>`).join("")}</tr></thead><tbody>` +
+    order.map(k => `<tr><td>${esc(lab(k))}</td>${cats.map(([c]) => `<td class="n">${pct(SD[k][c])}</td>`).join("")}</tr>`).join("") + `</tbody>`;
+})();
+
 // ---------------- goals
 const GOALS = [
   ["任务书（babel/GOAL_PROMPT.md）", [
@@ -638,10 +676,10 @@ const GOALS = [
   ["之后追加的目标（11/15–11/28）", [
     ["训练动态全记录与分析", "ok", "完成", "每步每条轨迹的进度、advantage、动作；credit 方向是否正确；钻空子信号", "DYNAMICS_s1–s4.md"],
     ["WandB 全程记录", "ok", "完成", "Stage 0–4 共 77 个训练已补传；之后的训练在线记录", "WandB 项目 fluxpo-babel"],
-    ["2025–26 方法作 baseline", "main", "已实现，等确认", "GRAFT、GACA、MVPO、TRCA、BATON-TMN、DAPO", "src/couplings/stage5.py"],
-    ["在 baseline 上融合创新", "main", "已实现，等确认", "GRAFT-E3、C1g、GiGPO+E3·C1+TMN、C1L、C6C1、E3-max", "STAGE5_PLAN_v1.md"],
+    ["2025–26 方法作 baseline", "warn", "第一波已提交（排队中）", "GRAFT、GACA、MVPO、TRCA、BATON-TMN、DAPO", "src/couplings/stage5.py"],
+    ["在 baseline 上融合创新", "warn", "第一波已提交（排队中）", "GRAFT-E3、C1g、GiGPO+E3·C1+TMN、C1L、C6C1、E3-max", "STAGE5_PLAN_v1.md"],
     ["有效方法做多 seed 显著性", "flat", "计划", "第一波出结果后，前 3 名跑 3 seed × 50 步，先提交 PREREG_v2", "STAGE5_PLAN_v1.md §4"],
-    ["质量分析：有效方法强化了什么行为", "warn", "进行中", "动作类型、子目标顺序、搜索效率、绕圈、配对案例", "PATTERNS_STAGE2.md（生成中）"],
+    ["质量分析：有效方法强化了什么行为", "ok", "完成（Stage 2）", "主要强化了看到就拿、少走没进展的步；E3 系帮到拿起，GiGPO/E1·C1 还帮到收尾。Stage 5 赢家出来后再做", "PATTERNS_STAGE2.md"],
     ["分一块方向给组员", "ok", "完成", "学出来的 PRM 与 turn 级 critic；goal 与说明文件见“组员任务”页", "shared/specs/teammate/"],
     ["删掉无用的排队实验", "ok", "完成", "placebo、无效方法的补 seed、WebShop seed 1、3B", "DECISIONS D20"],
     ["进度网站", "ok", "完成", "就是这个页面", "analysis/babel/site/"],
