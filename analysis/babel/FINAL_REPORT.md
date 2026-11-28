@@ -1,11 +1,10 @@
 # FluxPO on Babel — final report
 
-**Status (2026-11-27 ET): the primary endpoint is unsealed and all pre-registered stages are reported.**
+**Status (2026-11-28 ET): every pre-registered endpoint is unsealed and reported, including the secondary arms and the "signal content effective" condition.**
 - **Final:** Stages 0–4. The Stage 2 primary endpoint (sealed valid_unseen, 6 arms × 3 seeds, 50 steps) was unsealed per PREREG_v1 §5: manifest `2168c67`, unsealing `f8fde10`.
-- **Still running, reported as far as they get before the 11/29 freeze:**
-  - the secondary Stage 2 arms (D13/D14), including the E1~shuffle placebo that the "signal content effective" rule needs;
-  - the 3B confirmation;
-  - WebShop seed 1.
+- **Secondary Stage 2 arms unsealed** on 2026-11-28 with a second manifest (`45bebf5`), including the E1~shuffle placebo the "signal content effective" rule needs. That rule is **met** (`STAGE2_REPORT.md` §4).
+- **Cancelled (D20)** to free GPUs for the Stage 5 method screen: the 3B confirmation and WebShop seed 1.
+- **Stage 5** (2025-26 method screen plus our fusions, 12 arms) was submitted on 2026-11-28 and is training.
 - **Scope:** all numbers are Babel runs (Qwen2.5-1.5B-Instruct; 3B only in the Stage 0 replication).
 
 Notation and conventions:
@@ -28,6 +27,7 @@ Reports (in `analysis/babel/`):
 |---|---|---|---|---|---|
 | H1a | E3·C1 − C0 | **+.071 [+.046, +.096]** | +.040 | +.149, +.035, +.028 | beneficial |
 | H1b | E3·C1 − E3~shuffle·C1 | **+.094 [+.067, +.121]** | +.063 | +.170, +.056, +.056 | beneficial |
+| — | "signal content effective" (H1b and vs E1~shuffle, same adjusted level) | lower bounds +.063 and +.040 | | | **met** (E1~shuffle on seeds 1–2, D20) |
 | H2 | E3·C1 − best baseline E3·C6(.25) | −.011 [−.034, +.013] | −.034 | +.097, −.086, −.043 | null |
 
 Pooled success: C0 .144, E3·C1 .215, E3~shuffle .121, E3·C6(.25) .226.
@@ -46,12 +46,13 @@ H1b is positive on every seed; H1a is driven mostly by seed 1. Source: `results/
   - E3·C1 beats outcome-only GRPO by +.071 [+.046, +.096] (Holm-adjusted lower bound +.040).
   - It beats its own shuffle placebo by +.094 [+.067, +.121] (Holm lower bound +.063), on every seed.
   - The shuffled signal has the same density and the same coupling, and it lands *below* C0 (−.023 [−.044, −.003]). **What the signal says matters, not that there is one.**
-  - The pre-registered "signal content effective" rule also requires a positive lower bound against the E1~shuffle placebo. Those runs have not finished, so the rule is not yet established [unverified].
+  - The pre-registered "signal content effective" rule also requires a positive lower bound against the E1~shuffle placebo, at H1b's adjusted level: **+.040, so the rule is met** (that half uses the two seeds E1~shuffle has, D20).
+  - The two placebos are not equivalent: E3~shuffle is below C0 (−.023), while E1~shuffle is indistinguishable from C0 (+.015 [−.007, +.036]). A content-free dense signal is not automatically harmful; both real estimators still beat their own placebo.
 - **Mechanism (Q4):**
   - On the train-probe, E3·C1's gain is **acquisition**: games the untrained model could not solve, +.070 [+.027, +.115] vs C0.
   - Retention moves +.037 [−.093, +.167], which is uninformative.
   - The "progress acts as stabilisation, not credit" hypothesis is not supported for E3·C1 (`STAGE2_SECONDARY.md`).
-- **Planner-free vs exact planner** (secondary, unadjusted, on different seeds): E3·C1 at +.071 (3 seeds) is not below the exact-planner E1·C1 at +.038 [+.007, +.069] (seeds 2–3) [unverified].
+- **Planner-free vs exact planner** (secondary, unadjusted, 3 seeds each): E3·C1 − E1·C1 is +.019 [−.004, +.042], i.e. indistinguishable, and E1·C1 − C0 (+.052 [+.026, +.078]) is smaller than E3·C1 − C0 (+.071). **Exact shortest-path distance is not the better training signal here.**
 - **What makes an estimator useful in training** (Stage 3, single seed, `STAGE3_REPORT.md`):
   - Recall, and never paying for "nothing happened" steps, go with gain. Precision alone does not: E2 and an E2-like detector, with precision ≥ .94 and recall ≤ .25, are below C0.
   - Across 10 arms, the overall offline partial correlation is a weak predictor of gain (ρ = +.06). The coupled-sign metric is better (ρ = +.45).
@@ -124,13 +125,13 @@ H1b is positive on every seed; H1a is driven mostly by seed 1. Source: `results/
 | works | E3·C1 over outcome-only GRPO: +.071 sealed, 3 seeds | Stage 2 §1 |
 | works | a real progress signal vs the same signal shuffled: +.094 sealed, positive on every seed | Stage 2 §1 |
 | works | dense normalising couplings (C6, C5) on E3: +.05 to +.08, despite ~46% mis-signed credit | Stage 2 §2–3 |
-| works, unconfirmed | native GiGPO: +.10 to +.12 over C0 on matched single seeds; killed by the Stage 1 invalid-action rule | Stage 2 §4 [unverified] |
+| works best | **native GiGPO: +.098 (ω=1) and +.109 (ω=.5) over C0, sealed, 3 seeds, every seed positive**; it also beats the primary arm E3·C1 (+.027 and +.039), though that comparison flips sign on seed 1 | Stage 2 §4 |
 | does not work | a shuffled progress signal is worse than none (−.023 sealed) | Stage 2 §2 |
 | does not work | high-precision, low-recall detectors (E2) | Stage 1, Stage 3 |
 | does not work | learned value (E6) and a frozen LLM judge (E7) as progress estimators: placebo-level offline, not trained | Stage 0 |
 | hazard | estimators that pay for "nothing happened" steps: reward hacking within 30 steps | Stage 3 |
 | hazard | graded WebShop outcome: +.24 score, no success gain | Stage 4 |
-| hazard | the pre-registered invalid-action kill rule (>30% for 3 steps) is noisy at 1.5B: C0 itself reached .31, and it removed GiGPO and E1·C1 | Stage 1 §1, D13 |
+| hazard | **the pre-registered invalid-action kill rule removed the strongest method.** It is noisy at 1.5B (C0 itself reached .31) and it excluded both GiGPO strengths and E1·C1 from the primary family; the sealed secondary results show GiGPO was the best arm | Stage 1 §1, Stage 2 §4, D13 |
 | null | early dynamics (steps 0–9) barely predict final dev (best: response-length clip ratio, ρ = −.61, n = 14) | `results/babel/dynamics/summary_s1.json` |
 
 ## Limitations
@@ -143,7 +144,7 @@ H1b is positive on every seed; H1a is driven mostly by seed 1. Source: `results/
 
 ## Open items (before the 11/29 freeze)
 
-1. The E1~shuffle·C1 Stage 2 seeds, now first in the FluxPO queue, decide the "signal content effective" rule. When they land, their sealed files and the other secondary-arm files go into a second manifest, which is committed before those files are opened.
+1. Stage 5 wave 1 (12 arms) results, then the wave-2 multi-seed confirmation of the winners under `PREREG_v2`.
 2. Decision requests still open for Wendy:
    - `shared/requests/2026-11-21_stage1_kill_conflict.md`: E1·C1 and GiGPO run as secondary arms.
-   - `shared/requests/2026-11-23_stage2_finish_gpu.md`: the primary runs finished without lilab_qos; this request now only affects the secondary arms.
+   - `shared/requests/2026-11-28_stage5_confirm.md`: whether Stage 5 results, which land after the 11/29 freeze, go on the poster as a post-freeze addition.

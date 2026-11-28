@@ -7,7 +7,7 @@ Status: **primary endpoint unsealed (2026-11-27).**
   - sha256 manifest committed in `2168c67`;
   - one-shot unsealing by `analysis.unseal` (hashes re-verified) committed in `f8fde10`.
 - No valid_unseen number was read before that commit.
-- Secondary arms (D13/D14) are still training and are reported on the seeds they have.
+- Secondary arms (D13/D14) were unsealed on 2026-11-28 with a second manifest; see §4.
 
 Evidence:
 
@@ -118,21 +118,54 @@ Applying the PREREG §4 decision rules:
    - E3·C1 has the highest late invalid-action rate (.323). That would have tripped the Stage 1 kill rule, which was not applied in Stage 2.
    - Its success rose anyway, so invalid actions here are not a sign of collapse.
 
-## 4. Secondary arms (D13/D14; not in the Holm family; unadjusted, matched seeds only)
+## 4. Secondary arms, unsealed (second manifest `45bebf5`, `analysis.unseal secondary`)
 
-On sealed valid_unseen, vs C0 on the same seeds:
+All sealed secondary-arm files were hashed into `results/babel/stage2/sealed_manifest_v2.json` and committed before
+any of them was opened. Results: `results/babel/stage2/secondary_endpoint.json`. These arms are outside the Holm
+family: intervals are unadjusted and each comparison uses only the seeds both arms have.
 
-| arm | seeds | arm vs C0 | diff [95% CI] |
+| comparison | seeds | diff [95% CI] | seed-level |
 |---|---|---|---|
-| GiGPO(.5) | 2 | .261 vs .146 | +.116 [+.067, +.164] |
-| GiGPO(1) | 1 | .222 vs .119 | +.103 [+.062, +.144] |
-| E1·C1 (exact planner) | 2, 3 | .195 vs .157 | +.038 [+.007, +.069] |
-| E3·C5(.25) | 3 | | +.019 [−.021, +.056] |
-| E3·C8 | 3 | | −.017 [−.052, +.019] |
+| **GiGPO(ω=.5) − C0** | 1–3 | **+.109 [+.081, +.139]** | +.127, +.116, +.086 |
+| **GiGPO(ω=1) − C0** | 1–3 | **+.098 [+.072, +.126]** | +.103, +.103, +.088 |
+| E3·C1 − E1~shuffle·C1 | 1, 2 | **+.077 [+.045, +.110]** | +.119, +.035 |
+| **E1·C1 (exact planner) − C0** | 1–3 | **+.052 [+.026, +.078]** | +.078, +.017, +.060 |
+| E3·C5(.25) − C0 | 1, 3 | +.041 [+.007, +.075] | +.063, +.019 |
+| GiGPO(.5) − E3·C1 | 1–3 | +.039 [+.012, +.066] | −.022, +.080, +.058 |
+| E1·C1 − E1~shuffle·C1 | 1, 2 | +.033 [+.004, +.062] | +.049, +.017 |
+| GiGPO(1) − E3·C1 | 1–3 | +.027 [+.001, +.054] | −.047, +.067, +.060 |
+| E3·C1 − E1·C1 | 1–3 | +.019 [−.004, +.042] | +.071, +.019, −.032 |
+| E1~shuffle·C1 − C0 | 1, 2 | +.015 [−.007, +.036] | +.030, .000 |
+| E3·C8 − C0 | 3 | −.017 [−.052, +.019] | −.017 |
 
-- Native GiGPO has the largest point estimates, but on one seed each [unverified]. If confirmed, the Stage 1 kill rule removed the strongest baseline (`shared/requests/2026-11-21_stage1_kill_conflict.md`).
-- The planner-free E3·C1 (+.071 on 3 seeds) is not below the exact-planner E1·C1 (+.038 on 2 seeds) [unverified, different seeds].
-- Remaining secondary runs (E1~shuffle, E2·C1, E3·C6(.1), and the other seeds) are queued. They will be added with a second manifest (`sealed_manifest` v2) before their files are opened.
+1. **Native GiGPO is the strongest arm in the study.** Both strengths beat C0 by about 10 points with every seed
+   positive, and they beat the pre-registered primary arm E3·C1 (GiGPO(.5) +.039 [+.012, +.066]).
+   - But both GiGPO-vs-E3·C1 comparisons flip sign on seed 1 (−.022 and −.047), so "GiGPO > E3·C1" rests on seeds 2–3.
+   - **The Stage 1 kill rule removed the best method.** Both GiGPO strengths were excluded from the primary family by
+     the invalid-action rule (D13), which also fired on C0 itself. Keeping them as secondary arms (D13) is what makes
+     this measurable at all. The honest framing for the write-up: our pre-registered primary comparison does not
+     include the strongest baseline, and the rule that removed it was mis-calibrated for 1.5B.
+2. **The planner-free E3 is not below the exact planner.** E3·C1 − E1·C1 is +.019 [−.004, +.042], i.e. indistinguishable,
+   and E1·C1 − C0 (+.052) is smaller than E3·C1 − C0 (+.071). Exact shortest-path distance is not the better training
+   signal here, which is the central claim the planner-free line needed.
+3. **The two placebos behave differently.** E3~shuffle is *below* C0 (−.023, primary table), but E1~shuffle is
+   indistinguishable from C0 (+.015 [−.007, +.036]). So a content-free dense signal is not automatically harmful; it
+   depends on where the shuffled increments land. Both real estimators still beat their own placebo.
+
+### PREREG §4 "signal content effective"
+
+The rule needs H1b's lower bound > 0 **and** a lower bound > 0 for E3·C1 against the E1~shuffle-matched placebo, at the
+same adjusted level H1b received.
+
+| quantity | value |
+|---|---|
+| H1b (vs E3~shuffle) Holm lower bound | **+.063** |
+| vs E1~shuffle, unadjusted lower bound | +.045 |
+| vs E1~shuffle, at H1b's adjusted level | **+.040** |
+| **verdict** | **met** |
+
+**Deviation (D20):** the E1~shuffle arm has seeds 1–2, not 1–3, because its third seed was cancelled when the study
+stopped running placebos. The condition is therefore met on two seeds for that half of the rule. Both seeds are positive.
 
 ## 5. Deviations and caveats
 
@@ -142,5 +175,5 @@ On sealed valid_unseen, vs C0 on the same seeds:
   - Every run resumed from checkpoints after preemption (80 preemptions over all stages) or after resubmission (D17).
   - Checkpoint resume restores model and optimiser state, and the game schedule continues deterministically from the restored step (`fluxpo_verl/envs.py`).
   - Whether rollout sampling after a resume is bit-identical to an uninterrupted run was not tested [unverified]. Every arm was resumed many times.
-- **Scale.** 1.5B only, 50 steps, 3 seeds. The 3B confirmation (PREREG §3, budget permitting) did not get GPU time before the freeze.
+- **Scale.** 1.5B only, 50 steps, 3 seeds. The 3B confirmation (PREREG §3, budget permitting) was cancelled (D20) to free GPUs for the Stage 5 method screen.
 - **Selection.** E3·C1 was in Stage 2 by rule, not by winning Stage 1 (it ranked 2nd among planner-free arms on dev). The H2 baseline was chosen on the sealed data.

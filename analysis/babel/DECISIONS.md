@@ -300,3 +300,15 @@ Wendy 11/28 的要求：
 - B1、B2 在 step 1 之前被抢占，自动重排，从头开始（还没有 checkpoint）。
 
 `s2_14_GiGPOw05_s1` 的 sealed 评测在 `babel-m5-32` 上因 vLLM 引擎初始化失败（CUDA unknown error）而失败，28 秒即退出，没有写出任何文件，不影响 manifest。已把该节点加入 `submit_eval.sh` 的默认排除并重交。
+
+## D23 · 2026-11-28 · 次要臂解封：预注册的"信号内容有效"成立；GiGPO 是最强的臂
+
+最后一个 sealed 评测（`s2_14_GiGPOw05_s1`）完成后，按 PREREG §5.2 先提交第二份 hash 清单（`sealed_manifest_v2.json`，8 个文件，提交 `45bebf5`），再一次性解封（`analysis.unseal secondary`）。结果在 `results/babel/stage2/secondary_endpoint.json`。
+
+1. **PREREG §4 的"signal content effective"成立：** H1b（对 E3~shuffle）的 Holm 下界 +.063，对 E1~shuffle 在同一校正水平下的下界 +.040，两者都 > 0。
+   偏离：E1~shuffle 只有 seed 1–2（D20 停掉了第三个 seed），两个 seed 都为正。
+2. **原生 GiGPO 是全研究最强的臂：** 对 C0，ω=.5 为 +.109 [+.081, +.139]，ω=1 为 +.098 [+.072, +.126]，3 个 seed 全为正。
+   它也优于预注册主臂 E3·C1（+.039 和 +.027），但这两个比较在 seed 1 上符号相反，所以"GiGPO > E3·C1"只建立在 seed 2–3 上。
+   **结论要写明：Stage 1 的无效动作淘汰规则把最强的方法排除出了主族**（该规则在 C0 自己身上也触发过），这是规则在 1.5B 上标定不当，不是 GiGPO 不行。
+3. **无规划器不输给精确规划器：** E3·C1 − E1·C1 为 +.019 [−.004, +.042]（区间跨 0），而 E1·C1 − C0（+.052）小于 E3·C1 − C0（+.071）。精确最短路距离在这里不是更好的训练信号。
+4. **两个 placebo 不等价：** E3~shuffle 低于 C0（−.023），E1~shuffle 与 C0 无差别（+.015 [−.007, +.036]）。无内容的稠密信号并不自动有害，取决于被打乱的增量落在哪里。两个真实估计器都仍优于各自的 placebo。
