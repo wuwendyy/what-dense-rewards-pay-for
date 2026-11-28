@@ -25,3 +25,6 @@ ADV=gigpo FXX="+fx.native_plus_beta=0.25 +fx.tmn=True" sub N3_GiGPOE3TMN E3 nati
 sub N4_C1L        E3      C1L    "beta=0.25,kappa=0.15"
 sub N5_C6C1       E3      C6C1   "lam=0.25,beta=0.25"
 sub N6_E3maxC1    "E3+max" C1    "beta=0.25"
+# N7 (D25): the decisive mechanism control for N4 — the anti-loop term with NO progress term.
+# C1L with beta=0 is exactly C0 + the centred anti-loop penalty (verified in tests/test_stage5.py).
+sub N7_C0L        E3      C1L    "beta=0.0,kappa=0.15"

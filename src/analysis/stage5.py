@@ -27,7 +27,8 @@ REF = {"s1_01_C0": "C0 (GRPO)", "s1_04_E3C1": "E3·C1 (FluxPO)", "s1_13_GiGPOw1"
 ARMS = {"B1_GRAFT": ("GRAFT", "baseline"), "B2_GACA": ("GACA", "baseline"), "B3_MVPO": ("MVPO-style", "baseline"),
         "B4_TRCA": ("TRCA-style", "baseline"), "B5_GiGPOTMN": ("GiGPO + TMN", "baseline"), "B6_DAPO": ("DAPO-lite", "baseline"),
         "N1_GRAFTE3": ("GRAFT-E3", "fusion"), "N2_C1g": ("C1g (gated FluxPO)", "fusion"), "N3_GiGPOE3TMN": ("GiGPO + E3·C1 + TMN", "fusion"),
-        "N4_C1L": ("C1L (FluxPO + anti-loop)", "fusion"), "N5_C6C1": ("C6 + C1", "fusion"), "N6_E3maxC1": ("E3-max · C1", "fusion")}
+        "N4_C1L": ("C1L (FluxPO + anti-loop)", "fusion"), "N5_C6C1": ("C6 + C1", "fusion"), "N6_E3maxC1": ("E3-max · C1", "fusion"),
+        "N7_C0L": ("C0 + anti-loop only (control for N4)", "control")}
 LATE = ["v:episode/success_rate", "fx:invalid_rate", "fx:zero_advantage_rate", "tr:vivo_neg_on_progress", "tr:vivo_pos_on_backward",
         "fx:cycle_mass", "fx:proxy_true_gap", "v:actor/entropy_loss"]
 

@@ -104,6 +104,24 @@ def test_c1g_equals_c1_without_nll_and_c1l_penalises_revisits():
     assert make_coupling("C1L", beta=0.25, kappa=0.15).order_preserving
 
 
+def test_c1l_with_zero_beta_is_the_anti_loop_only_control():
+    """N7 (D25): C1L(beta=0) must equal C0 plus the centred anti-loop term, with no progress contribution."""
+    g = [_t(list("ababc"), True, tid="1"), _t(list("abcde"), False, tid="2")]      # traj 1 revisits a and b
+    phis = [_phi([0, .25, .5, .5, .75]), _phi([0, .25, .5, .75, 1.0])]
+    kw = dict(delta_scale=0.25, goal_value=1.0)
+    c0 = make_coupling("C0")(g, phis, **kw)
+    zero = make_coupling("C1L", beta=0.0, kappa=0.15)(g, phis, **kw)
+    full = make_coupling("C1L", beta=0.25, kappa=0.15)(g, phis, **kw)
+    c1 = make_coupling("C1", beta=0.25)(g, phis, **kw)
+    assert zero.diagnostics["loop_rate"] > 0                                       # the control is not vacuous
+    for i in range(2):          # C1L(0) - C0 is exactly the loop term that C1L adds to C1
+        assert np.allclose(zero.advantages[i] - c0.advantages[i], full.advantages[i] - c1.advantages[i])
+    assert not np.allclose(full.advantages[0], zero.advantages[0])                 # beta=.25 really adds progress
+    loop = [z - c for z, c in zip(zero.advantages, c0.advantages)]
+    assert loop[0][1] < 0 < loop[0][0]                            # revisiting steps penalised, others credited
+    assert np.isclose(np.concatenate(loop).sum(), 0, atol=1e-9)    # centred across the group, not per trajectory
+
+
 def test_c6c1_is_c6_plus_bounded_progress():
     rng = np.random.default_rng(3)
     g = random_group(rng, G=6, p_success=0.5)
