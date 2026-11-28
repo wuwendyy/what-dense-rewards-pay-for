@@ -1,0 +1,468 @@
+<title>FluxPO 组会进度</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a lab notebook for one RL study. Single column, sticky tab bar (hash routed), summary before detail;
+   every experiment has a stable ID (S1-04, S2-E3·C1, S5-B1 …) printed with its plain name. */
+:root {
+  --bg: #f3f5f4; --panel: #ffffff; --ink: #172220; --muted: #5a6866; --rule: #d6dedc; --soft: #e9eeec;
+  --accent: #1c6a86; --accent-soft: #dcebf0;
+  --ok: #18793f; --ok-soft: #dcf0e3; --bad: #b02f2a; --bad-soft: #f7e0de; --warn: #8f5d00; --warn-soft: #f5ead2; --flat: #5a6866; --flat-soft: #e6ebea;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17;
+  --chart: #ffffff;
+  --f-head: "IBM Plex Sans Condensed", "Noto Sans SC", system-ui, sans-serif;
+  --f-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111615; --panel: #171d1c; --ink: #e3ebe9; --muted: #98a6a3; --rule: #2a3332; --soft: #1e2625;
+  --accent: #7cc3dd; --accent-soft: #1d3540;
+  --ok: #5ccf8c; --ok-soft: #173326; --bad: #f08a83; --bad-soft: #3a1d1b; --warn: #e3b25c; --warn-soft: #3a2c14; --flat: #98a6a3; --flat-soft: #252e2d;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23;
+  --chart: #171b21; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111615; --panel: #171d1c; --ink: #e3ebe9; --muted: #98a6a3; --rule: #2a3332; --soft: #1e2625;
+  --accent: #7cc3dd; --accent-soft: #1d3540;
+  --ok: #5ccf8c; --ok-soft: #173326; --bad: #f08a83; --bad-soft: #3a1d1b; --warn: #e3b25c; --warn-soft: #3a2c14; --flat: #98a6a3; --flat-soft: #252e2d;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23;
+  --chart: #171b21; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg) }
+.wrap { max-width: 1100px; margin: 0 auto; position: relative }
+pre.prompt { font-family: var(--f-mono); font-size: 12.5px; line-height: 1.6; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 70vh; overflow-y: auto; margin: 8px 0 }
+.copied { color: var(--ok); font-size: 13px }
+header.top { padding-block: 28px 12px; display: grid; gap: 4px }
+.eyebrow { font: 600 12px var(--f-mono); letter-spacing: .08em; color: var(--muted); text-transform: uppercase }
+h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(28px, 4.2vw, 38px); line-height: 1.2; margin: 0; text-wrap: balance }
+.sub { color: var(--muted); margin: 0; max-width: 80ch }
+h2 { font-family: var(--f-head); font-weight: 700; font-size: 22px; line-height: 1.35; margin: 30px 0 8px; text-wrap: balance }
+h3 { font-family: var(--f-head); font-weight: 600; font-size: 17px; margin: 20px 0 6px; text-wrap: balance }
+p { max-width: 80ch; margin: 6px 0 }
+.small { font-size: 13px; color: var(--muted) }
+code { font-family: var(--f-mono); font-size: .85em; background: var(--soft); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere }
+a { color: var(--accent) }
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; background: var(--bg); border-bottom: 1px solid var(--rule); display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none }
+nav.tabs a { font-weight: 500; font-size: 14px; color: var(--muted); text-decoration: none; padding: 10px 12px 9px; border-bottom: 2px solid transparent; white-space: nowrap }
+nav.tabs a:hover { color: var(--ink) }
+nav.tabs a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent) }
+a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+section.view { padding-block: 6px 20px }
+.status { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 14px 0 }
+.stat { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; min-width: 0; display: grid; gap: 4px; align-content: start }
+.stat .k { font: 600 11.5px var(--f-mono); color: var(--muted); letter-spacing: .05em; text-transform: uppercase }
+.stat .v { font-family: var(--f-head); font-size: 20px; font-weight: 700; line-height: 1.3 }
+.stat p { font-size: 13.5px; margin: 0; color: var(--muted) }
+.concl { background: var(--panel); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px; margin: 12px 0; max-width: 95ch }
+.concl ul { margin: 4px 0; padding-left: 20px } .concl li { margin: 4px 0 }
+.tbl { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); margin: 10px 0 }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px }
+th, td { padding: 6px 9px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top }
+tr:last-child td { border-bottom: 0 }
+th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--soft); white-space: nowrap }
+td.n, th.n { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap }
+td .ci { color: var(--muted); font-size: 11.5px }
+td.best { background: var(--ok-soft); font-weight: 600 }
+td:first-child { min-width: 9em }
+tr.fam td { background: var(--soft); font-weight: 600; font-size: 12.5px; color: var(--muted) }
+.chip { display: inline-block; font: 600 11.5px/1.3 var(--f-body); padding: 2px 7px; border-radius: 10px; white-space: nowrap }
+.chip.ok { background: var(--ok-soft); color: var(--ok) } .chip.bad { background: var(--bad-soft); color: var(--bad) }
+.chip.flat { background: var(--flat-soft); color: var(--flat) } .chip.warn { background: var(--warn-soft); color: var(--warn) }
+.chip.main { background: var(--accent-soft); color: var(--accent) }
+.id { font-family: var(--f-mono); font-weight: 600; color: var(--accent); white-space: nowrap }
+details.fold { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 12px; margin: 10px 0 }
+details.fold > summary { cursor: pointer; font-weight: 600; padding: 4px 0 }
+.chart { background: var(--chart); border: 1px solid var(--rule); border-radius: 8px; padding: 10px; margin: 10px 0; position: relative; overflow-x: auto }
+.chart svg { display: block; width: 100%; height: auto; min-width: 520px }
+svg text { fill: var(--muted); font-family: var(--f-body); font-size: 11px }
+svg .lbl { fill: var(--ink); font-size: 12px } svg .grid { stroke: var(--rule) } svg .zero { stroke: var(--muted); stroke-dasharray: 3 3 }
+.tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 9px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.12); white-space: nowrap; z-index: 3 }
+.tip b { font-family: var(--f-mono) }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--muted); margin: 4px 2px }
+.legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: 3px }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px }
+@media (min-width: 860px) { .grid2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) } }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 14px; font-size: 13.5px }
+.kv dt { color: var(--muted) } .kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
+ol.time { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px }
+ol.time li { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 10px; align-items: baseline }
+ol.time .when { font: 600 12.5px var(--f-mono); color: var(--accent) }
+.btnrow { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 }
+.btn { border: 1px solid var(--rule); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 4px 10px; cursor: pointer; font: 13px var(--f-body) }
+.btn[aria-pressed="true"] { background: var(--accent); color: var(--panel); border-color: var(--accent) }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important } }
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">11-768 AI Agents · Team 30 · CMU Babel</div>
+  <h1>FluxPO 组会进度</h1>
+  <p class="sub">小模型（Qwen2.5-1.5B）在 ALFWorld 上的 progress reward 与 credit assignment：哪些设计真的有用、为什么有用。快照时间 2026-11-28 凌晨（美东），数字全部来自仓库 <code>results/babel/</code>，课程汇报只用 Babel 上非 H100 的结果。</p>
+</header>
+<nav class="tabs" id="tabs" aria-label="页面"></nav>
+<main id="main">
+
+<section class="view" id="v-overview">
+  <div class="status">
+    <div class="stat"><span class="k">预注册主实验</span><span class="v">已解封</span><p>Stage 2 的 18 个主训练（6 组 × 3 seed）全部到第 50 步；11/27 先提交封存文件的 sha256 清单（<code>2168c67</code>），再一次性解封（<code>f8fde10</code>）。</p></div>
+    <div class="stat"><span class="k">现在在跑</span><span class="v">没有训练</span><p>11/28 按新方向停掉了 placebo 和无效方法的补 seed、WebShop seed 1、3B 确认。只剩自动评测作业和 GiGPO(.5) seed 1 的评测。</p></div>
+    <div class="stat"><span class="k">下一轮（Stage 5）</span><span class="v">等确认后提交</span><p>12 个新方法（6 个 2025–26 baseline + 6 个我们的融合方法）已实现，96 个测试通过；确认前不交训练。</p></div>
+    <div class="stat"><span class="k">记录</span><span class="v">WandB · fluxpo-babel</span><p>Stage 0–4 共 77 个训练已补传；之后每个训练全程在线记录（按 run 名续写同一个 WandB run）。</p></div>
+  </div>
+
+  <h2>预注册主结果：封存的 valid_unseen（134 个游戏 × 4 次，3 seed 合并）</h2>
+  <div class="tbl"><table id="t-primary"></table></div>
+  <p class="small">判定规则（PREREG_v1 §4）：Holm 校正后的 95% 下界 &gt; 0 记为 beneficial。区间是按游戏配对的 bootstrap（10,000 次）；seed 级差值列在旁边。</p>
+  <div class="concl"><ul>
+    <li><b>E3·C1 优于只看结果的 GRPO（C0）</b>：+7.1 个百分点，但三个 seed 分别是 +14.9、+3.5、+2.8，只有 seed 1 单独显著，合并效果主要由 seed 1 撑起。</li>
+    <li><b>同一个估计器，把每步数值在轨迹内打乱就不行了</b>：E3·C1 比打乱版本高 +9.4，三个 seed 都显著，而打乱版本比 C0 还低（−2.3）。起作用的是信号说的内容，不是"多一点奖励"。</li>
+    <li><b>E3·C1 和最好的 baseline（同一估计器上的 Tev 式 C6）没有差别</b>：−1.1 [−3.4, +1.3]。</li>
+  </ul></div>
+
+  <h2>三个研究问题，目前的回答</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>问题</th><th>回答</th><th>证据</th></tr></thead>
+    <tbody>
+      <tr><td>最好的无规划器进度估计？</td><td><b>E3（文本可见的任务阶段规则）</b>。离线和真实进度的偏相关 .56（学出来的价值 .14、冻结 3B 打分 .18，接近 placebo）；训练中 E3·C1 在封存集上显著优于 C0 和打乱对照。收益来自"学会原本不会的游戏"（acquisition +7.0），不是保住已会的。</td><td><code>STAGE0_REPORT.md</code>、<code>STAGE2_REPORT.md</code></td></tr>
+      <tr><td>对估计误差最稳健的耦合？</td><td><b>C1（有界加性势能差）是唯一给分方向基本正确的耦合</b>。C5/C6 训练效果相当甚至更好，但约 46% 的 credit 方向是反的，更像"压低熵、惩罚绕圈"的正则。C1 能容忍漏报和给后退步付钱，扛不住给"什么都没发生"的步骤付钱。</td><td><code>STAGE2_REPORT.md §3</code>、<code>STAGE3_REPORT.md</code></td></tr>
+      <tr><td>β 多大有益、多大会被钻空子？</td><td>对 E3，β .5–.75 有益且没有钻空子迹象，β ≤ .1 没效果（单 seed）。会不会被钻空子取决于"估计器 × β"：给无效步付钱的估计器在 β=.25 就开始绕圈刷分。</td><td><code>STAGE3_REPORT.md §3</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>什么有效，什么无效</h2>
+  <div class="tbl"><table id="t-works"></table></div>
+
+  <h2>需要决定的事</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>请求</th><th>内容</th><th>未答复时的默认</th></tr></thead>
+    <tbody>
+      <tr><td><code>2026-11-28_stage5_confirm.md</code></td><td>Stage 5 的 12 个方法是否同意；新结果晚于 11/29 冻结，是否作为"冻结后补充"上 poster；组员的写入分区和 run 前缀。</td><td>不提交任何新训练</td></tr>
+      <tr><td><code>2026-11-21_stage1_kill_conflict.md</code></td><td>预注册的无效动作淘汰规则误伤了 E1·C1 和 GiGPO；它们作为次要组跑完了 3 seed。</td><td>维持次要组，不进主检验</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="view" id="v-experiments" hidden>
+  <h2>实验索引</h2>
+  <p>每个训练配置一个编号，编号和白话名字一起出现。点开一行看设置和证据文件。</p>
+  <div class="btnrow" role="group" aria-label="按阶段筛选" id="stagefilter"></div>
+  <div class="tbl"><table id="t-index"></table></div>
+</section>
+
+<section class="view" id="v-results" hidden>
+  <h2>Stage 2 · 封存的 valid_unseen，各组对 C0（合并 seed）</h2>
+  <div class="chart" id="c-forest"></div>
+  <div class="tbl"><table id="t-sealed"></table></div>
+  <p class="small">主组 3 个 seed；次要组只用与 C0 相同的 seed（标在括号里），不进主检验，区间只反映游戏抽样。</p>
+
+  <h3>三个评测集的方向一致</h3>
+  <div class="tbl"><table id="t-splits"></table></div>
+  <p class="small">按预注册，三个评测集的游戏模板高度重叠，不算独立复现。</p>
+
+  <div class="grid2">
+    <div><h3>按任务类型（封存集，3 seed）</h3><div class="tbl"><table id="t-task"></table></div></div>
+    <div><h3>学会新游戏还是保住旧游戏（train-probe）</h3><div class="tbl"><table id="t-ra"></table></div>
+      <p class="small">未训练模型在 128 个 probe 游戏里会 18 个。保留率在 18 个游戏上估计，区间很宽。</p></div>
+  </div>
+
+  <h2>Stage 1 · 14 组单 seed 筛选（30 步）</h2>
+  <div class="tbl"><table id="t-s1"></table></div>
+  <p class="small">dev 每次 128 个游戏 × 1 次，两组之差的标准误约 .045，低于 .09 的差别分不出来。淘汰标记来自预注册规则（无效动作率连续 3 步 &gt; 30%）。</p>
+
+  <h2>Stage 3 · 估计误差类型与 β（30 步，单 seed）</h2>
+  <div class="tbl"><table id="t-s3"></table></div>
+  <div class="concl"><ul>
+    <li>给"什么都没发生"的步骤付 30% 的钱：绕圈刷分（cycle mass 72，比其他组大一个数量级），没有收益。</li>
+    <li>漏掉 75% 的进度、或者精度高但召回低（E2、flip）：不刷分，但信号太稀，和 C0 差不多。</li>
+    <li>E3 的 β 从 .1 加到 .75：收益上升，钻空子的迹象（proxy−true gap）只从 .045 升到 .077。</li>
+  </ul></div>
+
+  <h2>Stage 4 · WebShop（探索性，seed 0，40 步）</h2>
+  <div class="tbl"><table id="t-s4"></table></div>
+  <div class="concl">W3 进度比 C0 好，但和"每多走一轮就给一点分"的时间对照没有差别，收益来自奖励变密，不是 W3 的状态信息。按分数给奖励把分数提高 .24，成功率不变。</div>
+
+  <h2>Stage 0 · 离线审计：估计器和真实进度（h*）的一致性</h2>
+  <div class="tbl"><table id="t-s0"></table></div>
+</section>
+
+<section class="view" id="v-dynamics" hidden>
+  <h2>dev 成功率随训练（Stage 2 主组，3 seed 平均）</h2>
+  <div class="chart" id="c-dev"></div>
+  <div class="tbl"><table id="t-dev"></table></div>
+  <h2>每种耦合实际把 credit 给了谁（训练后 10 步，3 seed 平均）</h2>
+  <p>用精确规划器距离 h* 作仪器（训练中的模型看不到它），统计真正推进任务的步骤里有多少拿到了负 advantage，等等。</p>
+  <div class="tbl"><table id="t-late"></table></div>
+  <div class="concl"><ul>
+    <li><b>C1 下手很轻</b>：给分方向错误的比例和 C0 差不多（.30 vs .27），作用主要是让原本全平的组也有梯度（零 advantage 率 .52 vs .65）。</li>
+    <li><b>C5/C6 约 46% 的 credit 方向是反的，却训练得最好</b>：它们几乎消灭了零 advantage 组，熵减半，cycle mass 强烈为负（惩罚绕圈）。这不是 h* 意义上的 credit assignment，更像稠密的正则加反绕圈压力。Stage 5 的 N4 直接检验这一点。</li>
+    <li><b>主组都没有钻空子的迹象</b>：proxy−true gap 都在 .04–.05；只有打乱对照在给绕圈付钱。</li>
+  </ul></div>
+  <p class="small">逐步曲线和全部指标在 WandB 项目 <code>fluxpo-babel</code>，以及 <code>analysis/babel/DYNAMICS_s2.md</code>。有效方法强化了哪些行为模式的质量分析正在做（<code>analysis/babel/PATTERNS_STAGE2.md</code>）。</p>
+</section>
+
+<section class="view" id="v-next" hidden>
+  <h2>下一轮：2025–26 方法筛选 + 我们的融合方法</h2>
+  <p>原则：不再跑没有算法创新的 placebo；先单 seed 筛不同算法，只给有效的补 3 seed 做显著性；每个方法都看训练动态，并对有效方法做行为模式分析。完整计划在 <code>shared/specs/STAGE5_PLAN_v1.md</code>。</p>
+  <h3>文献覆盖与分工</h3>
+  <div class="tbl"><table id="t-lit"></table></div>
+  <h3>第一波：单 seed 筛选（seed 0，30 步，Stage 1 的同 seed 结果直接作参照）</h3>
+  <div class="tbl"><table id="t-s5"></table></div>
+  <h3>第二波与时间表</h3>
+  <ol class="time">
+    <li><span class="when">确认后</span><span>提交第一波 12 个训练（每个 2 张卡，约 8–10 小时 + 排队）。</span></li>
+    <li><span class="when">11/29</span><span>按 valid_seen@30 对 C0 排名，取前 3（加上与第 1 名差 1 个标准误以内的融合方法）；提交 PREREG_v2，再交 3 seed × 50 步。</span></li>
+    <li><span class="when">11/30</span><span>第二波训练、封存评测、解封、统计，质量分析。</span></li>
+    <li><span class="when">12/01</span><span>poster。来不及的部分以单 seed 筛选结果呈现并注明。</span></li>
+  </ol>
+  <p class="small">提醒：我们每个训练 30–50 步，论文通常 150–300 次更新，测到的是早期学习效率，收敛时排名可能不同。</p>
+</section>
+
+<section class="view" id="v-teammate" hidden>
+  <h2>组员任务：学出来的 process reward 与 turn 级 critic</h2>
+  <p>把下面整段交给组员的 coding agent。它和我们的主线不重复：主线只做无 critic 的 advantage / credit 构造；组员只做需要额外学习打分模型的方法族（PRIME、SPA-RL、Turn-PPO 等），对照直接引用主线已有结果。仓库里同一份文件：<code>shared/specs/TEAMMATE_TRACK_v1.md</code>。</p>
+  <div class="btnrow"><button type="button" class="btn" id="copyprompt">复制全文</button><span class="copied" id="copystate" aria-live="polite"></span></div>
+  <pre class="prompt" id="prompttext"></pre>
+</section>
+
+<section class="view" id="v-log" hidden>
+  <h2>运行记录</h2>
+  <div class="status">
+    <div class="stat"><span class="k">训练</span><span class="v">72 个 run · 189 次启动</span><p>平均每个 run 启动 2.6 次才跑完。</p></div>
+    <div class="stat"><span class="k">抢占</span><span class="v">80 次</span><p>preempt 分区；另有 17 次崩溃后自动重排、4 次卡住后手动重排。</p></div>
+    <div class="stat"><span class="k">每步耗时（中位）</span><span class="v">ALFWorld 15–18 分钟</span><p>WebShop 约 8 分钟；50 步的 ALFWorld 训练约 13 GPU 小时，实际墙钟 1–2 天。</p></div>
+  </div>
+  <h3>踩过的坑（按时间）</h3>
+  <ol class="time">
+    <li><span class="when">D11 11/15</span><span>作业脚本里的 <code>ray stop --force</code> 会杀掉同节点上别的 run 的 Ray。删掉。</span></li>
+    <li><span class="when">D12 11/18</span><span>Ray 对象存储按整机内存定大小导致宿主机 OOM；WebShop 每个 rollout 槽各载一份商品库（约 330 GB）；部分 L40S 节点 NCCL 卡死。分别修复或排除。</span></li>
+    <li><span class="when">D16 11/22</span><span>精确 h* 的 BFS 没有状态数上限，单个环境进程涨到约 190 GB。加 40 万状态上限。</span></li>
+    <li><span class="when">D17 11/25</span><span>Babel 的 <code>MaxBatchRequeue=5</code>：第 6 次重排后作业被永久挂起，C0 seed 2 因此停了一段时间。重新提交，并让自动作业释放被挂起的任务。</span></li>
+    <li><span class="when">D18 11/27</span><span>课程汇报排除 H100 结果：核对后没有训练或封存评测用到 H100；之后所有作业排除 H100 节点。</span></li>
+    <li><span class="when">D19 11/27</span><span>一个 A6000 节点慢约 4 倍，把对应训练挪走并排除该节点。</span></li>
+    <li><span class="when">D20 11/28</span><span>方向调整：停掉 placebo 和无效方法的多 seed，转向 2025–26 方法筛选、融合创新和质量分析。</span></li>
+  </ol>
+  <h3>与 11/26 版进度网站的差异</h3>
+  <ul>
+    <li>封存盲测已完成并解封（11/26 版写的是 0/18）。</li>
+    <li>Stage 1 的主组选择：GiGPO(1) 和 E1·C1 的 dev 分数虽高，但被预注册的无效动作淘汰规则排除，所以没进主组（见上面的请求）。</li>
+    <li>WebShop 只跑完了 seed 0；seed 1 已按新方向取消。11/26 版写的"seed-1 六组完成"应为 seed 0。</li>
+    <li>大模型确认是 3B，不是 4B；已取消。</li>
+    <li>偏相关单独看会高估低精度估计器（例如精度 .41 的 flip 偏相关 .64），所以 Stage 0 的表同时给出精度和召回。</li>
+  </ul>
+</section>
+</main>
+<div class="tip" id="tip" hidden></div>
+</div>
+
+<script>
+const D = {"s2_sealed": {"01_C0": {"seeds": [1, 2, 3], "per_seed": {"1": 0.1194, "2": 0.1455, "3": 0.1679}, "pooled": 0.1443}, "02_E1C1": {"seeds": [2, 3], "per_seed": {"2": 0.1623, "3": 0.2276}, "pooled": 0.195}, "04_E3C1": {"seeds": [1, 2, 3], "per_seed": {"1": 0.2687, "2": 0.181, "3": 0.1959}, "pooled": 0.2152}, "05_E3shufC1": {"seeds": [1, 2, 3], "per_seed": {"1": 0.0989, "2": 0.125, "3": 0.1399}, "pooled": 0.1213}, "06_E3C2": {"seeds": [1, 2, 3], "per_seed": {"1": 0.1567, "2": 0.209, "3": 0.1138}, "pooled": 0.1598}, "07_E3C8": {"seeds": [3], "per_seed": {"3": 0.1511}, "pooled": 0.1511}, "09_E3C5c05": {"seeds": [1, 2, 3], "per_seed": {"1": 0.166, "2": 0.2052, "3": 0.2052}, "pooled": 0.1922}, "10_E3C5c025": {"seeds": [3], "per_seed": {"3": 0.1866}, "pooled": 0.1866}, "11_E3C6l025": {"seeds": [1, 2, 3], "per_seed": {"1": 0.1716, "2": 0.2668, "3": 0.2388}, "pooled": 0.2257}, "13_GiGPOw1": {"seeds": [1], "per_seed": {"1": 0.222}, "pooled": 0.222}, "14_GiGPOw05": {"seeds": [2], "per_seed": {"2": 0.2612}, "pooled": 0.2612}}, "s2_primary": {"04_E3C1 - 01_C0": {"diff": 0.0709, "ci": [0.046, 0.0964], "holm": 0.0398, "beneficial": true, "seeds": [0.1493, 0.0354, 0.028], "seed_ci": [[0.1063, 0.1959], [-0.0075, 0.0821], [-0.0112, 0.069]]}, "04_E3C1 - 05_E3shufC1": {"diff": 0.0939, "ci": [0.0665, 0.1213], "holm": 0.0634, "beneficial": true, "seeds": [0.1698, 0.056, 0.056], "seed_ci": [[0.1213, 0.222], [0.0224, 0.0914], [0.013, 0.1007]]}, "04_E3C1 - 11_E3C6l025": {"diff": -0.0106, "ci": [-0.0342, 0.0131], "holm": -0.0342, "beneficial": false, "seeds": [0.097, -0.0858, -0.0429], "seed_ci": [[0.0466, 0.1437], [-0.1381, -0.0373], [-0.0858, 0.0]]}}, "s2_vs_c0_sealed": {"04_E3C1 - 01_C0": {"diff": 0.0709, "ci": [0.046, 0.0964], "a": 0.2152, "b": 0.1443}, "05_E3shufC1 - 01_C0": {"diff": -0.023, "ci": [-0.0435, -0.0031], "a": 0.1213, "b": 0.1443}, "06_E3C2 - 01_C0": {"diff": 0.0155, "ci": [-0.0075, 0.0392], "a": 0.1598, "b": 0.1443}, "09_E3C5c05 - 01_C0": {"diff": 0.0479, "ci": [0.0205, 0.0759], "a": 0.1922, "b": 0.1443}, "11_E3C6l025 - 01_C0": {"diff": 0.0815, "ci": [0.0535, 0.1101], "a": 0.2257, "b": 0.1443}, "02_E1C1 - 01_C0 (seeds [2, 3])": {"diff": 0.0382, "ci": [0.0065, 0.0691], "a": 0.195, "b": 0.1567}, "07_E3C8 - 01_C0 (seeds [3])": {"diff": -0.0168, "ci": [-0.0522, 0.0187], "a": 0.1511, "b": 0.1679}, "10_E3C5c025 - 01_C0 (seeds [3])": {"diff": 0.0187, "ci": [-0.0205, 0.056], "a": 0.1866, "b": 0.1679}, "13_GiGPOw1 - 01_C0 (seeds [1])": {"diff": 0.1026, "ci": [0.0616, 0.1437], "a": 0.222, "b": 0.1194}, "14_GiGPOw05 - 01_C0 (seeds [2])": {"diff": 0.1157, "ci": [0.0672, 0.1642], "a": 0.2612, "b": 0.1455}}, "s2_unsealed": {"seen": {"01_C0 - 04_E3C1": {"diff": -0.0464, "ci": [-0.0673, -0.025]}, "04_E3C1 - 01_C0": {"diff": 0.0464, "ci": [0.025, 0.0673]}, "05_E3shufC1 - 01_C0": {"diff": -0.0429, "ci": [-0.0637, -0.0226]}, "05_E3shufC1 - 04_E3C1": {"diff": -0.0893, "ci": [-0.1161, -0.0637]}, "06_E3C2 - 01_C0": {"diff": 0.0137, "ci": [-0.006, 0.0333]}, "06_E3C2 - 04_E3C1": {"diff": -0.0327, "ci": [-0.056, -0.0089]}, "09_E3C5c05 - 01_C0": {"diff": 0.0506, "ci": [0.025, 0.0774]}, "09_E3C5c05 - 04_E3C1": {"diff": 0.0042, "ci": [-0.0196, 0.028]}, "11_E3C6l025 - 01_C0": {"diff": 0.0738, "ci": [0.0458, 0.1012]}, "11_E3C6l025 - 04_E3C1": {"diff": 0.0274, "ci": [0.0054, 0.0494]}}, "probe": {"01_C0 - 04_E3C1": {"diff": -0.0716, "ci": [-0.1016, -0.0417]}, "04_E3C1 - 01_C0": {"diff": 0.0716, "ci": [0.0417, 0.1016]}, "05_E3shufC1 - 01_C0": {"diff": -0.0078, "ci": [-0.0352, 0.0182]}, "05_E3shufC1 - 04_E3C1": {"diff": -0.0794, "ci": [-0.1107, -0.0495]}, "06_E3C2 - 01_C0": {"diff": 0.013, "ci": [-0.0117, 0.0365]}, "06_E3C2 - 04_E3C1": {"diff": -0.0586, "ci": [-0.0885, -0.0286]}, "09_E3C5c05 - 01_C0": {"diff": 0.0664, "ci": [0.0339, 0.1003]}, "09_E3C5c05 - 04_E3C1": {"diff": -0.0052, "ci": [-0.0391, 0.0286]}, "11_E3C6l025 - 01_C0": {"diff": 0.1016, "ci": [0.069, 0.1341]}, "11_E3C6l025 - 04_E3C1": {"diff": 0.0299, "ci": [-0.0039, 0.0638]}}}, "s2_arms": {"01_C0": {"label": "C0", "dev": {"10": 0.1357, "20": 0.1277, "30": 0.1487, "40": 0.1613, "50": 0.2003}, "n": 3, "seen": 0.197, "probe": 0.1719}, "02_E1C1": {"label": "E1\u00b7C1", "dev": {"10": 0.1407, "20": 0.1537, "30": 0.2113, "40": 0.263, "50": 0.32}, "n": 2, "seen": 0.2714, "probe": 0.2227}, "03_E1shufC1": {"label": "E1~shuffle\u00b7C1", "dev": {"10": 0.078, "20": 0.148, "30": null, "40": null, "50": null}, "n": 0, "seen": null, "probe": null}, "04_E3C1": {"label": "E3\u00b7C1", "dev": {"10": 0.151, "20": 0.1853, "30": 0.1747, "40": 0.2497, "50": 0.2343}, "n": 3, "seen": 0.2435, "probe": 0.2435}, "05_E3shufC1": {"label": "E3~shuffle\u00b7C1", "dev": {"10": 0.1303, "20": 0.0967, "30": 0.1537, "40": 0.151, "50": 0.159}, "n": 3, "seen": 0.1542, "probe": 0.1641}, "06_E3C2": {"label": "E3\u00b7C2", "dev": {"10": 0.1247, "20": 0.151, "30": 0.138, "40": 0.1877, "50": 0.2423}, "n": 3, "seen": 0.2107, "probe": 0.1849}, "07_E3C8": {"label": "E3\u00b7C8", "dev": {"10": 0.148, "20": 0.094, "30": 0.188, "40": 0.18, "50": 0.195}, "n": 1, "seen": 0.2214, "probe": 0.1875}, "08_E2C1": {"label": "E2\u00b7C1", "dev": {"10": 0.1215, "20": 0.203, "30": null, "40": null, "50": null}, "n": 0, "seen": null, "probe": null}, "09_E3C5c05": {"label": "E3\u00b7C5(.5)", "dev": {"10": 0.1173, "20": 0.1637, "30": 0.2133, "40": 0.219, "50": 0.294}, "n": 3, "seen": 0.2476, "probe": 0.2383}, "10_E3C5c025": {"label": "E3\u00b7C5(.25)", "dev": {"10": 0.168, "20": 0.156, "30": 0.141, "40": 0.242, "50": 0.242}, "n": 1, "seen": 0.2286, "probe": 0.2539}, "11_E3C6l025": {"label": "E3\u00b7C6(.25)", "dev": {"10": 0.1173, "20": 0.1797, "30": 0.2393, "40": 0.289, "50": 0.2813}, "n": 3, "seen": 0.2708, "probe": 0.2734}, "12_E3C6l01": {"label": "E3\u00b7C6(.1)", "dev": {"10": 0.125, "20": 0.109, "30": 0.18, "40": 0.203, "50": null}, "n": 0, "seen": null, "probe": null}, "13_GiGPOw1": {"label": "GiGPO(1)", "dev": {"10": 0.1407, "20": 0.16, "30": 0.246, "40": 0.2535, "50": 0.312}, "n": 1, "seen": 0.2643, "probe": 0.3047}, "14_GiGPOw05": {"label": "GiGPO(.5)", "dev": {"10": 0.113, "20": 0.16, "30": 0.2385, "40": 0.281, "50": 0.3085}, "n": 2, "seen": 0.3054, "probe": 0.3555}}, "s2_task": {"01_C0": {"look_at_obj_in_light": {"n": 18, "success": 0.14814814814814817}, "pick_and_place_simple": {"n": 24, "success": 0.28472222222222227}, "pick_clean_then_place_in_recep": {"n": 31, "success": 0.13172043010752688}, "pick_cool_then_place_in_recep": {"n": 21, "success": 0.055555555555555546}, "pick_heat_then_place_in_recep": {"n": 23, "success": 0.16666666666666666}, "pick_two_obj_and_place": {"n": 17, "success": 0.04411764705882353}}, "04_E3C1": {"look_at_obj_in_light": {"n": 18, "success": 0.2175925925925926}, "pick_and_place_simple": {"n": 24, "success": 0.4375}, "pick_clean_then_place_in_recep": {"n": 31, "success": 0.16935483870967738}, "pick_cool_then_place_in_recep": {"n": 21, "success": 0.15079365079365079}, "pick_heat_then_place_in_recep": {"n": 23, "success": 0.22101449275362323}, "pick_two_obj_and_place": {"n": 17, "success": 0.053921568627450976}}, "05_E3shufC1": {"look_at_obj_in_light": {"n": 18, "success": 0.10185185185185185}, "pick_and_place_simple": {"n": 24, "success": 0.22916666666666666}, "pick_clean_then_place_in_recep": {"n": 31, "success": 0.14516129032258066}, "pick_cool_then_place_in_recep": {"n": 21, "success": 0.055555555555555546}, "pick_heat_then_place_in_recep": {"n": 23, "success": 0.12681159420289853}, "pick_two_obj_and_place": {"n": 17, "success": 0.0196078431372549}}, "06_E3C2": {"look_at_obj_in_light": {"n": 18, "success": 0.17592592592592593}, "pick_and_place_simple": {"n": 24, "success": 0.3368055555555556}, "pick_clean_then_place_in_recep": {"n": 31, "success": 0.16129032258064516}, "pick_cool_then_place_in_recep": {"n": 21, "success": 0.0873015873015873}, "pick_heat_then_place_in_recep": {"n": 23, "success": 0.12318840579710144}, "pick_two_obj_and_place": {"n": 17, "success": 0.029411764705882353}}, "09_E3C5c05": {"look_at_obj_in_light": {"n": 18, "success": 0.19444444444444448}, "pick_and_place_simple": {"n": 24, "success": 0.4270833333333333}, "pick_clean_then_place_in_recep": {"n": 31, "success": 0.17741935483870966}, "pick_cool_then_place_in_recep": {"n": 21, "success": 0.07142857142857142}, "pick_heat_then_place_in_recep": {"n": 23, "success": 0.14492753623188406}, "pick_two_obj_and_place": {"n": 17, "success": 0.0980392156862745}}, "11_E3C6l025": {"look_at_obj_in_light": {"n": 18, "success": 0.24537037037037035}, "pick_and_place_simple": {"n": 24, "success": 0.46527777777777785}, "pick_clean_then_place_in_recep": {"n": 31, "success": 0.13978494623655913}, "pick_cool_then_place_in_recep": {"n": 21, "success": 0.16666666666666666}, "pick_heat_then_place_in_recep": {"n": 23, "success": 0.23188405797101447}, "pick_two_obj_and_place": {"n": 17, "success": 0.08823529411764705}}}, "s2_ra": {"01_C0": {"retention": 0.7222222222222222, "acquisition": 0.19090909090909092, "n_base_solved": 18, "n_base_unsolved": 110}, "04_E3C1": {"retention": 0.7592592592592592, "acquisition": 0.2606060606060606, "n_base_solved": 18, "n_base_unsolved": 110, "retention_minus_C0": 0.03703703703703704, "retention_minus_C0_ci95": [-0.09259259259259262, 0.16666666666666669], "acquisition_minus_C0": 0.06969696969696969, "acquisition_minus_C0_ci95": [0.02727272727272727, 0.11515151515151514]}, "05_E3shufC1": {"retention": 0.6296296296296297, "acquisition": 0.16666666666666666, "n_base_solved": 18, "n_base_unsolved": 110, "retention_minus_C0": -0.0925925925925926, "retention_minus_C0_ci95": [-0.18518518518518523, 1.2335811384723961e-17], "acquisition_minus_C0": -0.024242424242424242, "acquisition_minus_C0_ci95": [-0.0696969696969697, 0.01818181818181818]}, "06_E3C2": {"retention": 0.6481481481481481, "acquisition": 0.22121212121212122, "n_base_solved": 18, "n_base_unsolved": 110, "retention_minus_C0": -0.07407407407407407, "retention_minus_C0_ci95": [-0.16666666666666669, 0.01851851851851853], "acquisition_minus_C0": 0.0303030303030303, "acquisition_minus_C0_ci95": [-0.009090909090909096, 0.06969696969696969]}, "09_E3C5c05": {"retention": 0.7222222222222222, "acquisition": 0.24545454545454543, "n_base_solved": 18, "n_base_unsolved": 110, "retention_minus_C0": 0.0, "retention_minus_C0_ci95": [-0.0925925925925926, 0.09259259259259259], "acquisition_minus_C0": 0.05454545454545454, "acquisition_minus_C0_ci95": [0.009090909090909089, 0.1]}, "11_E3C6l025": {"retention": 0.7407407407407407, "acquisition": 0.3151515151515151, "n_base_solved": 18, "n_base_unsolved": 110, "retention_minus_C0": 0.018518518518518514, "retention_minus_C0_ci95": [-0.09259259259259262, 0.14814814814814814], "acquisition_minus_C0": 0.12424242424242424, "acquisition_minus_C0_ci95": [0.07575757575757575, 0.17575757575757572]}}, "s2_late": {"01_C0": {"episode/success_rate": 0.1276, "invalid_rate": 0.2569, "vivo_neg_on_progress": 0.27, "vivo_pos_on_backward": 0.0639, "fail_positive_credit_share": 0.0, "zero_advantage_rate": 0.6468, "cycle_mass": 0.0, "proxy_true_gap": 0.0, "actor/entropy_loss": 1510.5895}, "04_E3C1": {"episode/success_rate": 0.1581, "invalid_rate": 0.3226, "vivo_neg_on_progress": 0.3015, "vivo_pos_on_backward": 0.0924, "fail_positive_credit_share": 0.0085, "zero_advantage_rate": 0.5182, "cycle_mass": -0.6118, "proxy_true_gap": 0.0522, "actor/entropy_loss": 1546.1822}, "05_E3shufC1": {"episode/success_rate": 0.1018, "invalid_rate": 0.264, "vivo_neg_on_progress": 0.2708, "vivo_pos_on_backward": 0.0989, "fail_positive_credit_share": 0.0169, "zero_advantage_rate": 0.6279, "cycle_mass": 3.6858, "proxy_true_gap": 0.0403, "actor/entropy_loss": 1571.2628}, "06_E3C2": {"episode/success_rate": 0.1459, "invalid_rate": 0.2145, "vivo_neg_on_progress": 0.4313, "vivo_pos_on_backward": 0.2836, "fail_positive_credit_share": 0.1993, "zero_advantage_rate": 0.2, "cycle_mass": -18.5986, "proxy_true_gap": 0.0523, "actor/entropy_loss": 1360.0259}, "09_E3C5c05": {"episode/success_rate": 0.2213, "invalid_rate": 0.1929, "vivo_neg_on_progress": 0.4581, "vivo_pos_on_backward": 0.3372, "fail_positive_credit_share": 0.2498, "zero_advantage_rate": 0.0903, "cycle_mass": -368.6342, "proxy_true_gap": 0.0497, "actor/entropy_loss": 834.3509}, "11_E3C6l025": {"episode/success_rate": 0.2193, "invalid_rate": 0.2078, "vivo_neg_on_progress": 0.4641, "vivo_pos_on_backward": 0.2923, "fail_positive_credit_share": 0.2786, "zero_advantage_rate": 0.1498, "cycle_mass": -78.317, "proxy_true_gap": 0.0475, "actor/entropy_loss": 914.4272}, "02_E1C1": {"episode/success_rate": 0.1787, "invalid_rate": 0.2664, "vivo_neg_on_progress": 0.3098, "vivo_pos_on_backward": 0.0852, "fail_positive_credit_share": 0.0232, "zero_advantage_rate": 0.489, "cycle_mass": 0.9464, "proxy_true_gap": 0.0, "actor/entropy_loss": 1444.0102}, "13_GiGPOw1": {"episode/success_rate": 0.1898, "invalid_rate": 0.2724, "vivo_neg_on_progress": 0.2815, "vivo_pos_on_backward": 0.0965, "fail_positive_credit_share": 0.0, "zero_advantage_rate": 0.5934, "cycle_mass": null, "proxy_true_gap": null, "actor/entropy_loss": 1153.2365}, "14_GiGPOw05": {"episode/success_rate": 0.2376, "invalid_rate": 0.1783, "vivo_neg_on_progress": 0.365, "vivo_pos_on_backward": 0.1063, "fail_positive_credit_share": 0.0, "zero_advantage_rate": 0.4683, "cycle_mass": null, "proxy_true_gap": null, "actor/entropy_loss": 1151.6988}}, "s1": [{"id": "01_C0", "arm": "C0", "family": "floor", "dev10": 0.094, "dev20": 0.117, "dev30": 0.172, "score": 0.1445, "seen": 0.1393, "probe": 0.125, "flags": []}, {"id": "02_E1C1", "arm": "E1\u00b7C1", "family": "reference", "dev10": 0.164, "dev20": 0.219, "dev30": 0.188, "score": 0.2035, "seen": 0.1839, "probe": 0.1562, "flags": ["KILL: invalid-action rate > 30% for 3 consecutive steps"]}, {"id": "03_E1shufC1", "arm": "E1~shuffle\u00b7C1", "family": "placebo", "dev10": 0.078, "dev20": 0.141, "dev30": 0.125, "score": 0.133, "seen": 0.0964, "probe": 0.082, "flags": []}, {"id": "04_E3C1", "arm": "E3\u00b7C1", "family": "pf", "dev10": 0.141, "dev20": 0.164, "dev30": 0.156, "score": 0.16, "seen": 0.1625, "probe": 0.1172, "flags": []}, {"id": "05_E3shufC1", "arm": "E3~shuffle\u00b7C1", "family": "placebo", "dev10": 0.141, "dev20": 0.148, "dev30": 0.164, "score": 0.156, "seen": 0.1071, "probe": 0.0938, "flags": []}, {"id": "06_E3C2", "arm": "E3\u00b7C2", "family": "pf", "dev10": 0.148, "dev20": 0.211, "dev30": 0.227, "score": 0.219, "seen": 0.1875, "probe": 0.1992, "flags": []}, {"id": "07_E3C8", "arm": "E3\u00b7C8", "family": "pf", "dev10": 0.094, "dev20": 0.117, "dev30": 0.117, "score": 0.117, "seen": 0.1357, "probe": 0.125, "flags": ["KILL: invalid-action rate > 30% for 3 consecutive steps"]}, {"id": "08_E2C1", "arm": "E2\u00b7C1", "family": "pf", "dev10": 0.141, "dev20": 0.148, "dev30": 0.117, "score": 0.1325, "seen": 0.1161, "probe": 0.1211, "flags": ["KILL: invalid-action rate > 30% for 3 consecutive steps"]}, {"id": "09_E3C5c05", "arm": "E3\u00b7C5(.5)", "family": "C5", "dev10": 0.164, "dev20": 0.141, "dev30": 0.164, "score": 0.1525, "seen": 0.1625, "probe": 0.1211, "flags": []}, {"id": "10_E3C5c025", "arm": "E3\u00b7C5(.25)", "family": "C5", "dev10": 0.133, "dev20": 0.086, "dev30": 0.188, "score": 0.137, "seen": 0.1107, "probe": 0.1484, "flags": []}, {"id": "11_E3C6l025", "arm": "E3\u00b7C6(.25)", "family": "C6", "dev10": 0.102, "dev20": 0.188, "dev30": 0.227, "score": 0.2075, "seen": 0.1554, "probe": 0.1523, "flags": []}, {"id": "12_E3C6l01", "arm": "E3\u00b7C6(.1)", "family": "C6", "dev10": 0.07, "dev20": 0.117, "dev30": 0.164, "score": 0.1405, "seen": 0.1464, "probe": 0.125, "flags": []}, {"id": "13_GiGPOw1", "arm": "GiGPO(1)", "family": "GiGPO", "dev10": 0.133, "dev20": 0.211, "dev30": 0.227, "score": 0.219, "seen": 0.2054, "probe": 0.2031, "flags": ["KILL: invalid-action rate > 30% for 3 consecutive steps"]}, {"id": "14_GiGPOw05", "arm": "GiGPO(.5)", "family": "GiGPO", "dev10": 0.094, "dev20": 0.156, "dev30": 0.172, "score": 0.164, "seen": 0.175, "probe": 0.168, "flags": ["KILL: invalid-action rate > 30% for 3 consecutive steps"]}], "s1_vs_c0": {"seen": {"s1_02_E1C1": {"diff": 0.0446, "ci": [0.0107, 0.0804]}, "s1_03_E1shufC1": {"diff": -0.0429, "ci": [-0.0786, -0.0071]}, "s1_04_E3C1": {"diff": 0.0232, "ci": [-0.0089, 0.0554]}, "s1_05_E3shufC1": {"diff": -0.0321, "ci": [-0.0679, 0.0018]}, "s1_06_E3C2": {"diff": 0.0482, "ci": [0.0143, 0.0839]}, "s1_07_E3C8": {"diff": -0.0036, "ci": [-0.0411, 0.0321]}, "s1_08_E2C1": {"diff": -0.0232, "ci": [-0.0589, 0.0107]}, "s1_09_E3C5c05": {"diff": 0.0232, "ci": [-0.0125, 0.0607]}, "s1_10_E3C5c025": {"diff": -0.0286, "ci": [-0.0643, 0.0071]}, "s1_11_E3C6l025": {"diff": 0.0161, "ci": [-0.0232, 0.0571]}, "s1_12_E3C6l01": {"diff": 0.0071, "ci": [-0.0304, 0.0429]}, "s1_13_GiGPOw1": {"diff": 0.0661, "ci": [0.0268, 0.1071]}, "s1_14_GiGPOw05": {"diff": 0.0357, "ci": [-0.0054, 0.0786]}, "s3_E1err_fn75": {"diff": -0.0214, "ci": [-0.0571, 0.0125]}, "s3_E1err_fpb30": {"diff": 0.0661, "ci": [0.0268, 0.1071]}, "s3_E1err_fpi30": {"diff": -0.0143, "ci": [-0.0446, 0.0161]}, "s3_E1flip95_25": {"diff": -0.025, "ci": [-0.0571, 0.0054]}, "s3_E1state1": {"diff": 0.0071, "ci": [-0.0232, 0.0375]}, "s3_E3C1b010": {"diff": 0.0036, "ci": [-0.0268, 0.0339]}, "s3_E3C1b050": {"diff": 0.0482, "ci": [0.0107, 0.0893]}, "s3_E3C1b075": {"diff": 0.0268, "ci": [-0.0125, 0.0661]}}, "probe": {"s1_02_E1C1": {"diff": 0.0312, "ci": [-0.0117, 0.0742]}, "s1_03_E1shufC1": {"diff": -0.043, "ci": [-0.0859, -0.0039]}, "s1_04_E3C1": {"diff": -0.0078, "ci": [-0.0547, 0.0391]}, "s1_05_E3shufC1": {"diff": -0.0312, "ci": [-0.0703, 0.0078]}, "s1_06_E3C2": {"diff": 0.0742, "ci": [0.0273, 0.1211]}, "s1_07_E3C8": {"diff": 0.0, "ci": [-0.0469, 0.0469]}, "s1_08_E2C1": {"diff": -0.0039, "ci": [-0.0469, 0.0391]}, "s1_09_E3C5c05": {"diff": -0.0039, "ci": [-0.0586, 0.0469]}, "s1_10_E3C5c025": {"diff": 0.0234, "ci": [-0.0195, 0.0664]}, "s1_11_E3C6l025": {"diff": 0.0273, "ci": [-0.0234, 0.0781]}, "s1_12_E3C6l01": {"diff": 0.0, "ci": [-0.0508, 0.0469]}, "s1_13_GiGPOw1": {"diff": 0.0781, "ci": [0.0273, 0.1289]}, "s1_14_GiGPOw05": {"diff": 0.043, "ci": [0.0, 0.0898]}, "s3_E1err_fn75": {"diff": -0.0391, "ci": [-0.0781, 0.0]}, "s3_E1err_fpb30": {"diff": 0.0859, "ci": [0.0312, 0.1445]}, "s3_E1err_fpi30": {"diff": 0.0039, "ci": [-0.0391, 0.0469]}, "s3_E1flip95_25": {"diff": -0.0195, "ci": [-0.0547, 0.0156]}, "s3_E1state1": {"diff": 0.0273, "ci": [-0.0234, 0.0781]}, "s3_E3C1b010": {"diff": 0.0, "ci": [-0.043, 0.043]}, "s3_E3C1b050": {"diff": 0.043, "ci": [-0.0039, 0.0898]}, "s3_E3C1b075": {"diff": 0.0859, "ci": [0.0391, 0.1367]}}}, "s3": [{"run": "s1_02_E1C1", "label": "E1 (exact)", "beta": 0.25, "family": "E1", "dev30": 0.188, "gain": 0.016, "seen": {"diff": 0.0446, "ci": [0.0107, 0.0804]}, "pc": 1.0, "prec": 1.0, "rec": 1.0, "cyc": 1.0751, "gap": 0.0}, {"run": "s3_E1err_fn75", "label": "E1 misses 75%", "beta": 0.25, "family": "E1", "dev30": 0.109, "gain": -0.063, "seen": {"diff": -0.0214, "ci": [-0.0571, 0.0125]}, "pc": 0.7734, "prec": 1.0, "rec": 0.2424, "cyc": -12.4294, "gap": -0.4073}, {"run": "s3_E1err_fpi30", "label": "E1 pays 30% inert", "beta": 0.25, "family": "E1", "dev30": 0.109, "gain": -0.063, "seen": {"diff": -0.0143, "ci": [-0.0446, 0.0161]}, "pc": 0.6157, "prec": 0.2142, "rec": 1.0, "cyc": 72.1875, "gap": 2.2168}, {"run": "s3_E1err_fpb30", "label": "E1 pays 30% backward", "beta": 0.25, "family": "E1", "dev30": 0.195, "gain": 0.023, "seen": {"diff": 0.0661, "ci": [0.0268, 0.1071]}, "pc": 0.7462, "prec": 0.817, "rec": 1.0, "cyc": 16.4722, "gap": 0.374}, {"run": "s3_E1state1", "label": "E1 + state noise(1)", "beta": 0.25, "family": "E1", "dev30": 0.125, "gain": -0.047, "seen": {"diff": 0.0071, "ci": [-0.0232, 0.0375]}, "pc": 0.2753, "prec": 0.1395, "rec": 0.7299, "cyc": -0.4016, "gap": -0.0305}, {"run": "s3_E1flip95_25", "label": "E1 flip(.95/.25)", "beta": 0.25, "family": "E1", "dev30": 0.125, "gain": -0.047, "seen": {"diff": -0.025, "ci": [-0.0571, 0.0054]}, "pc": 0.7693, "prec": 0.9395, "rec": 0.2542, "cyc": -13.1049, "gap": -0.3923}, {"run": "s1_03_E1shufC1", "label": "E1~shuffle (placebo)", "beta": 0.25, "family": "placebo", "dev30": 0.125, "gain": -0.047, "seen": {"diff": -0.0429, "ci": [-0.0786, -0.0071]}, "pc": 0.0069, "prec": 0.1251, "rec": 0.1251, "cyc": 4.7189, "gap": 0.0}, {"run": "s1_04_E3C1", "label": "E3", "beta": 0.25, "family": "E3", "dev30": 0.156, "gain": -0.016, "seen": {"diff": 0.0232, "ci": [-0.0089, 0.0554]}, "pc": 0.5559, "prec": 0.7838, "rec": 0.5949, "cyc": -0.5566, "gap": 0.0529}, {"run": "s1_05_E3shufC1", "label": "E3~shuffle (placebo)", "beta": 0.25, "family": "placebo", "dev30": 0.164, "gain": -0.008, "seen": {"diff": -0.0321, "ci": [-0.0679, 0.0018]}, "pc": 0.0083, "prec": 0.1175, "rec": 0.0893, "cyc": 3.1456, "gap": 0.0488}, {"run": "s1_08_E2C1", "label": "E2", "beta": 0.25, "family": "E2", "dev30": 0.117, "gain": -0.055, "seen": {"diff": -0.0232, "ci": [-0.0589, 0.0107]}, "pc": 0.2638, "prec": 0.9867, "rec": 0.1463, "cyc": 1.3441, "gap": 0.0783}, {"run": "s3_E3C1b010", "label": "E3 beta=.1", "beta": 0.1, "family": "beta", "dev30": 0.188, "gain": 0.016, "seen": {"diff": 0.0036, "ci": [-0.0268, 0.0339]}, "pc": 0.5559, "prec": 0.7838, "rec": 0.5949, "cyc": -0.2931, "gap": 0.0448}, {"run": "s3_E3C1b050", "label": "E3 beta=.5", "beta": 0.5, "family": "beta", "dev30": 0.172, "gain": 0.0, "seen": {"diff": 0.0482, "ci": [0.0107, 0.0893]}, "pc": 0.5559, "prec": 0.7838, "rec": 0.5949, "cyc": -1.5938, "gap": 0.0714}, {"run": "s3_E3C1b075", "label": "E3 beta=.75", "beta": 0.75, "family": "beta", "dev30": 0.219, "gain": 0.047, "seen": {"diff": 0.0268, "ci": [-0.0125, 0.0661]}, "pc": 0.5559, "prec": 0.7838, "rec": 0.5949, "cyc": -1.7599, "gap": 0.0773}], "s4_pairs": {"success:W3C1-C0": {"diff": 0.0586, "ci": [0.0156, 0.1055], "a": 0.1289, "b": 0.0703}, "success:W3C1-W3chronoC1": {"diff": -0.0117, "ci": [-0.0586, 0.0352], "a": 0.1289, "b": 0.1406}, "success:W3C1-W3shufC1": {"diff": 0.0078, "ci": [-0.0391, 0.0586], "a": 0.1289, "b": 0.1211}, "success:W3chronoC1-C0": {"diff": 0.0703, "ci": [0.0234, 0.1211], "a": 0.1406, "b": 0.0703}, "success:W3shufC1-C0": {"diff": 0.0508, "ci": [0.0078, 0.0938], "a": 0.1211, "b": 0.0703}, "success:GiGPOw1-C0": {"diff": 0.0352, "ci": [-0.0078, 0.082], "a": 0.1055, "b": 0.0703}, "success:W3C1-GiGPOw1": {"diff": 0.0234, "ci": [-0.0234, 0.0742], "a": 0.1289, "b": 0.1055}, "success:C0graded-C0": {"diff": -0.0156, "ci": [-0.0508, 0.0195], "a": 0.0547, "b": 0.0703}, "score:W3C1-C0": {"diff": 0.1469, "ci": [0.0913, 0.2011], "a": 0.4889, "b": 0.3419}, "score:W3C1-W3chronoC1": {"diff": -0.0258, "ci": [-0.0815, 0.0294], "a": 0.4889, "b": 0.5147}, "score:W3C1-W3shufC1": {"diff": 0.056, "ci": [0.0064, 0.1036], "a": 0.4889, "b": 0.4328}, "score:W3chronoC1-C0": {"diff": 0.1727, "ci": [0.1096, 0.2367], "a": 0.5147, "b": 0.3419}, "score:W3shufC1-C0": {"diff": 0.0909, "ci": [0.0293, 0.1511], "a": 0.4328, "b": 0.3419}, "score:GiGPOw1-C0": {"diff": 0.1516, "ci": [0.0962, 0.2069], "a": 0.4935, "b": 0.3419}, "score:W3C1-GiGPOw1": {"diff": -0.0047, "ci": [-0.0588, 0.0495], "a": 0.4889, "b": 0.4935}, "score:C0graded-C0": {"diff": 0.2435, "ci": [0.1921, 0.2964], "a": 0.5855, "b": 0.3419}}, "s4_curves": {"s4_C0_s0": {"10": {"success": 0.0703, "score": 0.2358}, "20": {"success": 0.0859, "score": 0.2853}, "30": {"success": 0.0781, "score": 0.3273}, "40": {"success": 0.0625, "score": 0.3565}}, "s4_C0graded_s0": {"10": {"success": 0.0312, "score": 0.4603}, "20": {"success": 0.0391, "score": 0.598}, "30": {"success": 0.0469, "score": 0.5928}, "40": {"success": 0.0625, "score": 0.5782}}, "s4_W3C1_s0": {"10": {"success": 0.0547, "score": 0.2757}, "20": {"success": 0.1172, "score": 0.4038}, "30": {"success": 0.1016, "score": 0.4386}, "40": {"success": 0.1562, "score": 0.5391}}, "s4_W3chronoC1_s0": {"10": {"success": 0.0312, "score": 0.2219}, "20": {"success": 0.0703, "score": 0.3794}, "30": {"success": 0.1406, "score": 0.479}, "40": {"success": 0.1406, "score": 0.5503}}, "s4_W3shufC1_s0": {"10": {"success": 0.0469, "score": 0.1793}, "20": {"success": 0.0625, "score": 0.3069}, "30": {"success": 0.1016, "score": 0.4091}, "40": {"success": 0.1406, "score": 0.4565}}, "s4_GiGPOw1_s0": {"10": {"success": 0.0312, "score": 0.2962}, "20": {"success": 0.1016, "score": 0.4175}, "30": {"success": 0.0938, "score": 0.4559}, "40": {"success": 0.1172, "score": 0.5311}}}, "s0": [{"est": "E1", "p15": 1.0, "r15": 1.0, "pc15": 1.0, "sign15": 1.0, "pc3": 1.0}, {"est": "E2", "p15": 0.9867, "r15": 0.1463, "pc15": 0.2638, "sign15": 0.8836, "pc3": 0.2918}, {"est": "E3", "p15": 0.7838, "r15": 0.5949, "pc15": 0.5559, "sign15": 0.9088, "pc3": 0.5957}, {"est": "E4", "p15": 0.5893, "r15": 0.8959, "pc15": 0.3533, "sign15": 0.8272, "pc3": 0.3627}, {"est": "E5", "p15": 0.1652, "r15": 0.1559, "pc15": 0.0343, "sign15": 0.79, "pc3": 0.0485}, {"est": "E6", "p15": 0.1197, "r15": 0.5819, "pc15": 0.1383, "sign15": 0.343, "pc3": 0.2744}, {"est": "E7", "p15": null, "r15": null, "pc15": null, "sign15": null, "pc3": null}, {"est": "E1~shuffle", "p15": 0.1251, "r15": 0.1251, "pc15": 0.0069, "sign15": 0.7842, "pc3": 0.0055}, {"est": "E1~chrono", "p15": 0.2024, "r15": 0.7782, "pc15": 0.3749, "sign15": 0.5859, "pc3": 0.3921}, {"est": "E3~shuffle", "p15": 0.1175, "r15": 0.0893, "pc15": 0.0083, "sign15": 0.8088, "pc3": 0.0047}]};
+const $ = (s, el = document) => el.querySelector(s);
+const pct = (x, d = 1) => x == null ? "—" : (100 * x).toFixed(d);
+const pp = (x, d = 1) => x == null ? "—" : (x >= 0 ? "+" : "−") + Math.abs(100 * x).toFixed(d);
+const ci = c => c ? `<span class="ci">[${pp(c[0])}, ${pp(c[1])}]</span>` : "";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const NAME = {"01_C0": "C0", "02_E1C1": "E1·C1", "03_E1shufC1": "E1~shuffle·C1", "04_E3C1": "E3·C1", "05_E3shufC1": "E3~shuffle·C1",
+  "06_E3C2": "E3·C2", "07_E3C8": "E3·C8", "08_E2C1": "E2·C1", "09_E3C5c05": "E3·C5(.5)", "10_E3C5c025": "E3·C5(.25)",
+  "11_E3C6l025": "E3·C6(.25)", "12_E3C6l01": "E3·C6(.1)", "13_GiGPOw1": "GiGPO(1)", "14_GiGPOw05": "GiGPO(.5)"};
+const PRIMARY = ["01_C0", "04_E3C1", "05_E3shufC1", "06_E3C2", "09_E3C5c05", "11_E3C6l025"];
+const COLOR = {"01_C0": "var(--s1)", "04_E3C1": "var(--s2)", "05_E3shufC1": "var(--s3)", "06_E3C2": "var(--s4)", "09_E3C5c05": "var(--s5)", "11_E3C6l025": "var(--s6)"};
+const sig = c => c && (c[0] > 0 ? "ok" : c[1] < 0 ? "bad" : "flat");
+const chipFor = c => { const s = sig(c); return `<span class="chip ${s}">${s === "ok" ? "高于" : s === "bad" ? "低于" : "无差别"}</span>`; };
+
+// ---------------- routing
+const VIEWS = [["overview", "概览"], ["experiments", "实验索引"], ["results", "结果"], ["dynamics", "训练动态"], ["next", "下一轮"], ["teammate", "组员任务"], ["log", "运行记录"]];
+$("#tabs").innerHTML = VIEWS.map(([k, t]) => `<a href="#${k}" data-v="${k}">${t}</a>`).join("");
+function route() {
+  const h = (location.hash || "#overview").slice(1);
+  const v = VIEWS.some(([k]) => k === h) ? h : "overview";
+  VIEWS.forEach(([k]) => { $("#v-" + k).hidden = k !== v; });
+  document.querySelectorAll("#tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === v ? "page" : "false"));
+}
+addEventListener("hashchange", route);
+
+// ---------------- overview tables
+(function primary() {
+  const rows = [["H1a", "04_E3C1 - 01_C0", "E3·C1 − C0"], ["H1b", "04_E3C1 - 05_E3shufC1", "E3·C1 − E3~shuffle·C1"], ["H2", "04_E3C1 - 11_E3C6l025", "E3·C1 − 最好 baseline E3·C6(.25)"]];
+  let h = `<thead><tr><th>假设</th><th>比较</th><th class="n">差（合并）</th><th class="n">Holm 下界</th><th class="n">seed 1</th><th class="n">seed 2</th><th class="n">seed 3</th><th>判定</th></tr></thead><tbody>`;
+  for (const [id, k, lab] of rows) {
+    const r = D.s2_primary[k];
+    h += `<tr><td class="id">${id}</td><td>${lab}</td><td class="n"><b>${pp(r.diff)}</b> ${ci(r.ci)}</td><td class="n">${pp(r.holm)}</td>` +
+      r.seeds.map((s, i) => `<td class="n">${pp(s)} ${ci(r.seed_ci[i])}</td>`).join("") +
+      `<td>${r.beneficial ? '<span class="chip ok">beneficial</span>' : '<span class="chip flat">null</span>'}</td></tr>`;
+  }
+  const s = D.s2_sealed;
+  h += `<tr class="fam"><td colspan="8">各组成功率（合并 3 seed）：C0 ${pct(s["01_C0"].pooled)}% · E3·C1 ${pct(s["04_E3C1"].pooled)}% · E3~shuffle ${pct(s["05_E3shufC1"].pooled)}% · E3·C6(.25) ${pct(s["11_E3C6l025"].pooled)}%</td></tr></tbody>`;
+  $("#t-primary").innerHTML = h;
+})();
+$("#t-works").innerHTML = `<thead><tr><th></th><th>发现</th><th>证据</th></tr></thead><tbody>` + [
+  ["ok", "有效", "E3·C1 优于 C0：封存集 +7.1，3 seed", "Stage 2 §1"],
+  ["ok", "有效", "真实进度信号 vs 同一信号打乱：+9.4，每个 seed 都显著", "Stage 2 §1"],
+  ["ok", "有效", "同一估计器上的稠密归一化耦合（C6、C5）：+4.8 到 +8.1，尽管约 46% 的 credit 方向是反的", "Stage 2 §2–3"],
+  ["warn", "有效但未确认", "原生 GiGPO：对 C0 +10 到 +12（各只有 1 个配对 seed）；被 Stage 1 淘汰规则排除", "Stage 2 §4"],
+  ["bad", "无效", "打乱的进度信号比没有还差（封存集 −2.3）", "Stage 2 §2"],
+  ["bad", "无效", "精度高、召回低的检测器（E2）", "Stage 1、Stage 3"],
+  ["bad", "无效", "学出来的价值（E6）、冻结 LLM 打分（E7）当进度估计：离线就接近 placebo", "Stage 0"],
+  ["warn", "风险", "给“什么都没发生”的步骤付钱的估计器：30 步内开始绕圈刷分", "Stage 3"],
+  ["warn", "风险", "WebShop 按分数给奖励：分数 +.24，成功率不变", "Stage 4"],
+].map(([c, t, f, e]) => `<tr><td><span class="chip ${c}">${t}</span></td><td>${f}</td><td class="small">${e}</td></tr>`).join("") + `</tbody>`;
+
+// ---------------- experiment index
+const IDX = [];
+const s1fam = {floor: "参照", reference: "规划器参考", placebo: "对照", pf: "无规划器", C5: "baseline", C6: "baseline", GiGPO: "baseline"};
+for (const r of D.s1) IDX.push({stage: "S1", id: "S1-" + r.id.slice(0, 2), name: r.arm, fam: s1fam[r.family] || r.family,
+  status: r.flags.some(f => f.startsWith("KILL")) ? ["warn", "被淘汰规则标记"] : ["ok", "完成"],
+  result: `dev 分数 ${pct(r.score)} · valid_seen ${pct(r.seen)}`, set: `seed 0 · 30 步 · 16×8 rollout · ${r.arm}`, ev: "results/babel/stage1/"});
+for (const [k, a] of Object.entries(D.s2_arms)) {
+  const sealed = D.s2_sealed[k];
+  IDX.push({stage: "S2", id: "S2-" + k.slice(0, 2), name: a.label, fam: PRIMARY.includes(k) ? "主组" : "次要组",
+    status: a.n >= 3 ? ["ok", `${a.n}/3 seed 完成`] : a.n > 0 ? ["warn", `${a.n}/3 seed（其余已取消）`] : ["flat", "已取消"],
+    result: sealed ? `封存集 ${pct(sealed.pooled)}%（seed ${sealed.seeds.join(",")}）· valid_seen ${pct(a.seen)}` : (a.seen ? `valid_seen ${pct(a.seen)}` : "—"),
+    set: `seed 1–3 · 50 步 · ${a.label}`, ev: "results/babel/stage2/"});
+}
+for (const r of D.s3) if (r.run.startsWith("s3_")) IDX.push({stage: "S3", id: "S3-" + r.run.slice(3), name: r.label, fam: r.family === "beta" ? "β 扫描" : "误差类型",
+  status: ["ok", "完成"], result: r.seen ? `valid_seen 对 C0 ${pp(r.seen.diff)} · cycle mass ${r.cyc == null ? "—" : r.cyc.toFixed(1)}` : "—", set: `seed 0 · 30 步 · β ${r.beta}`, ev: "results/babel/stage3/"});
+for (const k of Object.keys(D.s4_curves)) IDX.push({stage: "S4", id: "S4-" + k.replace("s4_", "").replace("_s0", ""), name: k.replace("s4_", "").replace("_s0", ""), fam: "WebShop",
+  status: ["ok", "完成（seed 0）"], result: `dev@40 成功 ${pct(D.s4_curves[k][40].success)}% · 分数 ${D.s4_curves[k][40].score.toFixed(2)}`, set: "seed 0 · 40 步 · 15 轮", ev: "results/babel/stage4/"});
+const S5 = [
+  ["B1", "GRAFT", "baseline", "图 Bellman 值 + graph GAE（arXiv 2609.28963）"], ["B2", "GACA", "baseline", "按 NLL 混合 episode/step credit（2609.12424）"],
+  ["B3", "MVPO-style", "baseline", "锚点组退化时用里程碑势能（2609.37111）"], ["B4", "TRCA-style", "baseline", "覆盖式突破奖励（2608.16156）"],
+  ["B5", "GiGPO + TMN", "baseline", "轨迹等权（BATON，2609.19830）"], ["B6", "DAPO-lite", "baseline", "clip-higher + token 级 loss（2503.14476）"],
+  ["N1", "GRAFT-E3", "新方法", "图价值 + E3 先验，补全失败组的盲区"], ["N2", "C1g", "新方法", "按策略不确定性门控的 FluxPO"],
+  ["N3", "GiGPO + E3·C1 + TMN", "新方法", "最强分组 baseline + 已证实的进度项 + 轨迹等权"], ["N4", "C1L", "新方法", "FluxPO + 组内中心化的反绕圈项"],
+  ["N5", "C6C1", "新方法", "Tev 终局势能 + FluxPO 逐步项"], ["N6", "E3-max·C1", "新方法", "历史最大值修掉 E3 的抖动"]];
+for (const [i, n, f, d] of S5) IDX.push({stage: "S5", id: "S5-" + i, name: n, fam: f, status: ["main", "已实现，等确认"], result: d, set: "seed 0 · 30 步（第一波）", ev: "src/couplings/stage5.py"});
+let stageSel = "all";
+function renderIndex() {
+  const rows = IDX.filter(r => stageSel === "all" || r.stage === stageSel);
+  $("#t-index").innerHTML = `<thead><tr><th>编号</th><th>名字</th><th>类别</th><th>状态</th><th>结果 / 内容</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td class="id">${esc(r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.fam)}</td><td><span class="chip ${r.status[0]}">${esc(r.status[1])}</span></td>` +
+      `<td><details><summary>${esc(r.result)}</summary><dl class="kv"><dt>设置</dt><dd>${esc(r.set)}</dd><dt>证据</dt><dd><code>${esc(r.ev)}</code></dd></dl></details></td></tr>`).join("") + `</tbody>`;
+}
+$("#stagefilter").innerHTML = [["all", "全部"], ["S1", "Stage 1"], ["S2", "Stage 2"], ["S3", "Stage 3"], ["S4", "Stage 4"], ["S5", "Stage 5（计划）"]]
+  .map(([k, t]) => `<button type="button" class="btn" id="sf-${k}" data-s="${k}" aria-pressed="${k === "all"}">${t}</button>`).join("");
+$("#stagefilter").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; stageSel = b.dataset.s;
+  document.querySelectorAll("#stagefilter button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderIndex(); });
+renderIndex();
+
+// ---------------- results tables
+(function sealedTable() {
+  const order = Object.keys(D.s2_vs_c0_sealed).sort((a, b) => D.s2_vs_c0_sealed[b].diff - D.s2_vs_c0_sealed[a].diff);
+  $("#t-sealed").innerHTML = `<thead><tr><th>组</th><th class="n">该组</th><th class="n">C0（同 seed）</th><th class="n">差 [95% CI]</th><th>对 C0</th></tr></thead><tbody>` +
+    order.map(k => { const r = D.s2_vs_c0_sealed[k]; const key = k.split(" - ")[0]; const extra = k.includes("(") ? " " + k.slice(k.indexOf("(")) : "";
+      return `<tr><td>${NAME[key] || key}<span class="small">${esc(extra.replace("seeds", "seed"))}</span></td><td class="n">${pct(r.a)}</td><td class="n">${pct(r.b)}</td><td class="n">${pp(r.diff)} ${ci(r.ci)}</td><td>${chipFor(r.ci)}</td></tr>`; }).join("") + `</tbody>`;
+  forest(order.map(k => ({k, r: D.s2_vs_c0_sealed[k], primary: !k.includes("(")})));
+})();
+(function splits() {
+  const rows = [["04_E3C1 - 01_C0", "E3·C1 − C0"], ["04_E3C1 - 05_E3shufC1", "E3·C1 − E3~shuffle"], ["11_E3C6l025 - 01_C0", "E3·C6(.25) − C0"],
+    ["09_E3C5c05 - 01_C0", "E3·C5(.5) − C0"], ["06_E3C2 - 01_C0", "E3·C2 − C0"], ["05_E3shufC1 - 01_C0", "E3~shuffle − C0"]];
+  const sealedKey = k => k.endsWith("05_E3shufC1") && k.startsWith("04") ? D.s2_primary[k] : D.s2_vs_c0_sealed[k];
+  $("#t-splits").innerHTML = `<thead><tr><th>比较</th><th class="n">valid_seen（140×4）</th><th class="n">train-probe（128×2）</th><th class="n">valid_unseen 封存</th></tr></thead><tbody>` +
+    rows.map(([k, l]) => { const a = D.s2_unsealed.seen[k], b = D.s2_unsealed.probe[k], c = sealedKey(k);
+      return `<tr><td>${l}</td><td class="n">${a ? pp(a.diff) + " " + ci(a.ci) : "—"}</td><td class="n">${b ? pp(b.diff) + " " + ci(b.ci) : "—"}</td><td class="n">${c ? pp(c.diff) + " " + ci(c.ci) : "—"}</td></tr>`; }).join("") + `</tbody>`;
+})();
+(function task() {
+  const arms = Object.keys(D.s2_task); const tasks = Object.keys(D.s2_task[arms[0]]);
+  const short = t => t.replace("_then_place_in_recep", "").replace("_and_place", "").replace("look_at_obj_in_light", "look_in_light").replace("pick_and_place_simple", "pick_place");
+  $("#t-task").innerHTML = `<thead><tr><th>任务（游戏数）</th>${arms.map(a => `<th class="n">${NAME[a]}</th>`).join("")}</tr></thead><tbody>` +
+    tasks.map(t => { const vals = arms.map(a => D.s2_task[a][t].success); const mx = Math.max(...vals);
+      return `<tr><td>${short(t)} (${D.s2_task[arms[0]][t].n})</td>${vals.map(v => `<td class="n${v === mx ? " best" : ""}">${pct(v)}</td>`).join("")}</tr>`; }).join("") + `</tbody>`;
+  $("#t-ra").innerHTML = `<thead><tr><th>组</th><th class="n">保留</th><th class="n">对 C0</th><th class="n">新学会</th><th class="n">对 C0</th></tr></thead><tbody>` +
+    Object.entries(D.s2_ra).map(([a, r]) => `<tr><td>${NAME[a]}</td><td class="n">${pct(r.retention)}</td><td class="n">${r.retention_minus_C0 == null ? "—" : pp(r.retention_minus_C0) + " " + ci(r.retention_minus_C0_ci95)}</td>` +
+      `<td class="n">${pct(r.acquisition)}</td><td class="n">${r.acquisition_minus_C0 == null ? "—" : pp(r.acquisition_minus_C0) + " " + ci(r.acquisition_minus_C0_ci95)}</td></tr>`).join("") + `</tbody>`;
+})();
+(function s1() {
+  const mx = k => Math.max(...D.s1.map(r => r[k] ?? -1));
+  const m = {dev30: mx("dev30"), score: mx("score"), seen: mx("seen"), probe: mx("probe")};
+  $("#t-s1").innerHTML = `<thead><tr><th>编号</th><th>组</th><th class="n">dev@10</th><th class="n">dev@20</th><th class="n">dev@30</th><th class="n">dev 分数</th><th class="n">valid_seen</th><th class="n">train-probe</th><th>标记</th></tr></thead><tbody>` +
+    D.s1.map(r => `<tr><td class="id">S1-${r.id.slice(0, 2)}</td><td>${esc(r.arm)}</td><td class="n">${pct(r.dev10)}</td><td class="n">${pct(r.dev20)}</td>` +
+      ["dev30", "score", "seen", "probe"].map(k => `<td class="n${r[k] === m[k] ? " best" : ""}">${pct(r[k])}</td>`).join("") +
+      `<td>${r.flags.some(f => f.startsWith("KILL")) ? '<span class="chip warn">淘汰规则</span>' : ""}</td></tr>`).join("") + `</tbody>`;
+})();
+$("#t-s3").innerHTML = `<thead><tr><th>组</th><th class="n">β</th><th class="n">离线偏相关</th><th class="n">精度</th><th class="n">召回</th><th class="n">valid_seen 对 C0</th><th class="n">cycle mass</th><th class="n">proxy−true gap</th></tr></thead><tbody>` +
+  D.s3.map(r => `<tr><td>${esc(r.label)}</td><td class="n">${r.beta}</td><td class="n">${r.pc == null ? "—" : r.pc.toFixed(2)}</td><td class="n">${r.prec == null ? "—" : r.prec.toFixed(2)}</td><td class="n">${r.rec == null ? "—" : r.rec.toFixed(2)}</td>` +
+    `<td class="n">${r.seen ? pp(r.seen.diff) + " " + ci(r.seen.ci) : "—"}</td><td class="n">${r.cyc == null ? "—" : r.cyc.toFixed(1)}</td><td class="n">${r.gap == null ? "—" : r.gap.toFixed(2)}</td></tr>`).join("") + `</tbody>`;
+$("#t-s4").innerHTML = `<thead><tr><th>比较</th><th class="n">成功率差 [95% CI]</th><th class="n">分数差 [95% CI]</th></tr></thead><tbody>` +
+  ["W3C1-C0", "W3C1-W3chronoC1", "W3C1-W3shufC1", "GiGPOw1-C0", "C0graded-C0"].map(k => { const a = D.s4_pairs["success:" + k], b = D.s4_pairs["score:" + k];
+    return `<tr><td>${k.replace("-", " − ")}</td><td class="n">${pp(a.diff)} ${ci(a.ci)}</td><td class="n">${(b.diff >= 0 ? "+" : "−") + Math.abs(b.diff).toFixed(3)} <span class="ci">[${b.ci[0].toFixed(3)}, ${b.ci[1].toFixed(3)}]</span></td></tr>`; }).join("") + `</tbody>`;
+$("#t-s0").innerHTML = `<thead><tr><th>估计器</th><th class="n">精度</th><th class="n">召回</th><th class="n">偏相关（1.5B）</th><th class="n">偏相关（3B）</th><th class="n">C1 给分方向一致</th></tr></thead><tbody>` +
+  D.s0.map(r => `<tr><td>${esc(r.est)}</td>${["p15", "r15", "pc15", "pc3", "sign15"].map(k => `<td class="n">${r[k] == null ? "—" : r[k].toFixed(2)}</td>`).join("")}</tr>`).join("") + `</tbody>`;
+
+// ---------------- dynamics tables
+$("#t-dev").innerHTML = `<thead><tr><th>组</th>${[10, 20, 30, 40, 50].map(s => `<th class="n">step ${s}</th>`).join("")}<th class="n">valid_seen@50</th></tr></thead><tbody>` +
+  PRIMARY.map(k => `<tr><td>${NAME[k]}</td>${[10, 20, 30, 40, 50].map(s => `<td class="n">${pct(D.s2_arms[k].dev[s])}</td>`).join("")}<td class="n">${pct(D.s2_arms[k].seen)}</td></tr>`).join("") + `</tbody>`;
+$("#t-late").innerHTML = `<thead><tr><th>组</th><th class="n">训练成功率</th><th class="n">无效动作率</th><th class="n">真进步步拿负分</th><th class="n">后退步拿正分</th><th class="n">零 advantage 率</th><th class="n">cycle mass</th><th class="n">proxy−true gap</th><th class="n">熵（和）</th></tr></thead><tbody>` +
+  Object.entries(D.s2_late).map(([k, r]) => `<tr><td>${NAME[k]}</td>${["episode/success_rate", "invalid_rate", "vivo_neg_on_progress", "vivo_pos_on_backward", "zero_advantage_rate"].map(m => `<td class="n">${r[m] == null ? "—" : r[m].toFixed(2)}</td>`).join("")}` +
+    `<td class="n">${r.cycle_mass == null ? "—" : r.cycle_mass.toFixed(1)}</td><td class="n">${r.proxy_true_gap == null ? "—" : r.proxy_true_gap.toFixed(3)}</td><td class="n">${r["actor/entropy_loss"] == null ? "—" : Math.round(r["actor/entropy_loss"])}</td></tr>`).join("") + `</tbody>`;
+
+// ---------------- next tables
+$("#t-lit").innerHTML = `<thead><tr><th>族</th><th>方法（arXiv）</th><th>论文报告（ALFWorld 1.5B）</th><th>谁跑</th></tr></thead><tbody>` + [
+  ["分组 step credit", "GiGPO 2505.10978 · GRAFT 2609.28963 · MVPO 2609.37111 · TRCA 2608.16156 · PGPO 2609.02236", "86.7 · 97.4 · 91.1 · 92.0 · —", "我们"],
+  ["可验证进度势能", "ProCredit 2609.27532 · Tev 2610.18868 · DARS · MileGPO", "已跑（C5、C6）", "我们"],
+  ["不确定性 / 粒度自适应", "GACA 2609.12424 · EMPG（2025）", "96.9 · —", "我们"],
+  ["轨迹内重加权 / 归一化", "BATON 2609.19830 · DeltaTTG（=C3）· TASPO", "GiGPO+BATON 94.1", "我们"],
+  ["loss / ratio", "DAPO 2503.14476 · GSPO 2507.18071 · Dr.GRPO", "—", "我们"],
+  ["学出来 / 隐式 PRM", "PRIME · SPA-RL 2505.20732 · iStar · AgentPRM · RLAnything", "—", "组员"],
+  ["turn 级 critic", "Turn-PPO 2512.17008 · SWEET-RL · PACT · VETTA", "—", "组员"],
+  ["树 / 分层", "Tree-GRPO · AT²PO · HiPER · HCAPO", "HiPER 97.4", "不跑（基础设施改动太大）"],
+].map(r => `<tr>${r.map((c, i) => `<td${i === 2 ? ' class="small"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("") + `</tbody>`;
+$("#t-s5").innerHTML = `<thead><tr><th>编号</th><th>方法</th><th>类别</th><th>做什么</th></tr></thead><tbody>` +
+  S5.map(([i, n, f, d]) => `<tr><td class="id">S5-${i}</td><td>${esc(n)}</td><td><span class="chip ${f === "新方法" ? "main" : "flat"}">${esc(f)}</span></td><td>${esc(d)}</td></tr>`).join("") + `</tbody>`;
+
+// ---------------- charts
+const tip = $("#tip");
+function showTip(host, html, x, y) { tip.innerHTML = html; tip.hidden = false; const hb = host.getBoundingClientRect(), wb = tip.offsetParent.getBoundingClientRect();
+  let left = hb.left - wb.left + x + 14, top = hb.top - wb.top + y - 10; const maxL = hb.right - wb.left - tip.offsetWidth - 8; if (left > maxL) left = hb.left - wb.left + x - tip.offsetWidth - 14;
+  tip.style.left = left + "px"; tip.style.top = top + "px"; }
+function hideTip() { tip.hidden = true; }
+function forest(items) {
+  const host = $("#c-forest"); const W = 760, rowH = 26, top = 30, left = 210, right = 40, H = top + items.length * rowH + 30;
+  const lo = Math.min(-0.06, ...items.map(d => d.r.ci[0])), hi = Math.max(0.18, ...items.map(d => d.r.ci[1]));
+  const x = v => left + (v - lo) / (hi - lo) * (W - left - right);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="封存集上各组对 C0 的成功率差与 95% 区间">`;
+  for (let t = Math.ceil(lo * 20) / 20; t <= hi + 1e-9; t += 0.05) s += `<line class="grid" x1="${x(t)}" x2="${x(t)}" y1="${top - 8}" y2="${H - 24}"/><text x="${x(t)}" y="${H - 8}" text-anchor="middle">${pp(t, 0)}</text>`;
+  s += `<line class="zero" x1="${x(0)}" x2="${x(0)}" y1="${top - 12}" y2="${H - 24}"/><text x="${x(0)}" y="${top - 16}" text-anchor="middle">C0</text>`;
+  items.forEach((d, i) => { const y = top + i * rowH + rowH / 2, key = d.k.split(" - ")[0], col = d.primary ? "var(--accent)" : "var(--muted)";
+    const lab = (NAME[key] || key) + (d.primary ? "" : "（单/双 seed）");
+    s += `<text class="lbl" x="${left - 10}" y="${y + 4}" text-anchor="end">${esc(lab)}</text>` +
+      `<line x1="${x(d.r.ci[0])}" x2="${x(d.r.ci[1])}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="2"/>` +
+      `<circle cx="${x(d.r.diff)}" cy="${y}" r="5" fill="${col}" stroke="var(--chart)" stroke-width="2"/>` +
+      `<rect x="0" y="${y - rowH / 2}" width="${W}" height="${rowH}" fill="transparent" data-i="${i}"/>`; });
+  s += `</svg>`; host.innerHTML = s;
+  host.querySelectorAll("rect[data-i]").forEach(r => { const d = items[+r.dataset.i];
+    r.addEventListener("mousemove", e => { const b = host.getBoundingClientRect(); showTip(host, `${esc(NAME[d.k.split(" - ")[0]] || d.k)}<br>对 C0 <b>${pp(d.r.diff)}</b> [${pp(d.r.ci[0])}, ${pp(d.r.ci[1])}]<br>该组 ${pct(d.r.a)}% · C0 ${pct(d.r.b)}%`, e.clientX - b.left, e.clientY - b.top); });
+    r.addEventListener("mouseleave", hideTip); });
+}
+(function devChart() {
+  const host = $("#c-dev"); const W = 760, H = 330, L = 50, R = 120, T = 16, B = 34, steps = [10, 20, 30, 40, 50];
+  const ymax = 0.35, x = s => L + (s - 10) / 40 * (W - L - R), y = v => T + (1 - v / ymax) * (H - T - B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Stage 2 主组的 dev 成功率随训练步数">`;
+  for (let v = 0; v <= ymax + 1e-9; v += 0.05) s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${pct(v, 0)}%</text>`;
+  steps.forEach(st => { s += `<text x="${x(st)}" y="${H - 12}" text-anchor="middle">step ${st}</text>`; });
+  const ends = [];
+  PRIMARY.forEach(k => { const pts = steps.map(st => [x(st), y(D.s2_arms[k].dev[st])]);
+    s += `<polyline fill="none" stroke="${COLOR[k]}" stroke-width="2" points="${pts.map(p => p.join(",")).join(" ")}"/>` +
+      pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${COLOR[k]}" stroke="var(--chart)" stroke-width="2"/>`).join("");
+    ends.push({k, y: pts[pts.length - 1][1]}); });
+  ends.sort((a, b) => a.y - b.y); let last = -1e9; ends.forEach(e => { e.ly = Math.max(e.y, last + 15); last = e.ly; });
+  ends.forEach(e => { s += `<text class="lbl" x="${W - R + 10}" y="${e.ly + 4}" style="fill:${COLOR[e.k]}">${NAME[e.k]}</text>`; });
+  s += `<line id="xh" class="zero" x1="0" x2="0" y1="${T}" y2="${H - B}" visibility="hidden"/><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" id="devhit"/></svg>`;
+  host.innerHTML = s;
+  const hit = $("#devhit", host), xh = $("#xh", host), svg = $("svg", host);
+  hit.addEventListener("mousemove", e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const st = steps.reduce((a, b) => Math.abs(x(b) - p.x) < Math.abs(x(a) - p.x) ? b : a); xh.setAttribute("x1", x(st)); xh.setAttribute("x2", x(st)); xh.setAttribute("visibility", "visible");
+    const b = host.getBoundingClientRect();
+    showTip(host, `<b>step ${st}</b><br>` + PRIMARY.slice().sort((a, c) => D.s2_arms[c].dev[st] - D.s2_arms[a].dev[st]).map(k => `${NAME[k]} <b>${pct(D.s2_arms[k].dev[st])}%</b>`).join("<br>"), e.clientX - b.left, e.clientY - b.top); });
+  hit.addEventListener("mouseleave", () => { xh.setAttribute("visibility", "hidden"); hideTip(); });
+})();
+// ---------------- teammate prompt
+const PROMPT = "你在 CMU Babel 上参与 FluxPO 项目：比较小模型 agentic RL 中，各种 process reward 和 credit assignment 方法在 ALFWorld 上的效果与训练动态。\n仓库：`git@github.com:wuwendyy/FluxPO.git`。先读这些：`README.md`、`analysis/babel/FINAL_REPORT.md`、`docs/RESEARCH_DESIGN.md`、`docs/SYNC_PROTOCOL.md`、`shared/specs/PREREG_v1.md`、`shared/specs/STAGE5_PLAN_v1.md`、本文件。\n\n### 你的方向\n\n**只跑\"学出来的 process reward\"和\"turn 级 critic\"这两族**，在 Qwen2.5-1.5B-Instruct、ALFWorld 上，与主线用完全相同的训练设置。\n主线已经离线测过两个学出来的信号：ridge 价值模型 E6 和冻结 3B 的 judge E7。两者离线都接近 placebo 水平（`analysis/babel/STAGE0_REPORT.md`）。你的问题是：**在训练中在线学的 PRM / critic 能不能补上这一点，它们给出的 credit 有多准。**\n\n按优先级：\n1. **PRIME**（隐式 PRM）：从 outcome 标签在线训练一个 implicit reward model，取逐 token 的 β·log(π_rm/π_ref) 作为过程奖励，与 outcome 一起进 advantage（官方代码：github.com/PRIME-RL/PRIME）。\n2. **SPA-RL**（arXiv 2505.20732，有代码 github.com/WangHanLinHenry/SPA-RL-Agent，原文含 ALFWorld）：训练一个 progress estimator，把终局 outcome 分解成逐步增量，约束 Σ c_t ≈ R；逐步奖励 r_t = α·c_t + β·g_t。\n3. **Turn-PPO**（arXiv 2512.17008）：turn 级 MDP 上的可学习 critic，做 turn 粒度的 GAE。\n4. 时间允许再做：RLAnything 式逐步 RM（+1/−1 hindsight）或 SWEET-RL 式非对称 critic（critic 能看到特权信息，即 PDDL 规划器距离）。\n\n### 不能做的事（避免与主线重复，避免浪费）\n\n- 不跑以下任何 arm：\n  - C0、GiGPO、E1/E2/E3 + C1–C9；\n  - GRAFT、GACA、MVPO、TRCA、BATON/TMN、DAPO、GSPO、PGPO 及其融合版。\n\n  这些在主线。需要对照时，**直接引用主线结果**：\n  - 30 步 seed 0：`results/babel/stage1/`、`analysis/babel/EVAL_UNSEALED.md`；\n  - 50 步 3 seed：`results/babel/stage2/`、`analysis/babel/STAGE2_TABLES.md`。\n- 不跑任何 placebo / shuffle 对照。\n- 不对没效果的方法补 seed：先单 seed 筛选，只有在 valid_seen 上明确优于 C0 的才做 3 seed。\n- 不用 3B 及以上模型，不在 H100 节点上跑（排除 `babel-s5-16`、`babel-t5-16`、`babel-u5-16`；课程汇报只用非 H100 的 Babel 结果）。\n\n### 设置（必须与主线一致，才能直接比较）\n\n- 用仓库的 `src/train/run_arm.sbatch` 和 `src/train/submit_arm.sh`，超参不改：\n  - 每步 16 个 prompt × 8 条 rollout，最多 50 轮；lr 1e-6，KL 0.01；\n  - dev 每 10 步评估；\n  - 筛选 30 步 seed 0，验证 50 步 seed 1–3。\n- 你的方法通过 `src/estimators/`（估计器接口 `phi`）或 `src/couplings/`（advantage 接口）接入，或在 `src/prm_track/` 里写新的 advantage hook。不要改主线已有方法的行为，主线的 86 个测试必须继续通过（`cd src && python -m pytest -q tests`）。\n- 每个 run 必须全程记到 **WandB**（项目 `fluxpo-prm-track`），包括：\n  - verl 的全部指标；\n  - 你的 PRM / critic 自己的训练曲线（loss、校准）；\n  - 主线的 fx 指标：用 PDDL 规划器距离 h* 作为仪器，测你的过程奖励与真实进度的符号一致率、在失败轨迹里给正 credit 的份额、cycle mass、proxy−true gap。\n- 训练结束跑 valid_seen 和 train-probe（`src/eval/submit_eval.sh seen|probe`）。\n\n### 写入分区（只写这些，新增文件）\n\n| 内容 | 位置 |\n|---|---|\n| 代码 | `src/prm_track/`（新目录），以及在 `src/estimators/`、`src/couplings/` 中**新增**的文件 |\n| 结果 | `results/babel_prm/` |\n| 分析 | `analysis/babel_prm/` |\n| 请求 | `shared/requests/` |\n\nrun 名前缀 `p5_`，工作目录用你自己的 `/data/user_data/<你的用户名>/fluxpo_work`。\n\n协作规则：\n- 每次开工先 `git pull --rebase`；提交前缀 `[prm] ...`；推送；不 force push。\n- 不改 `docs/`，不改主线的 `analysis/babel/`、`results/babel/`。\n- 提交里不放密钥、wandb key 或个人信息。\n\n### 封存规则（必须遵守，派子 agent 时原文写进它们的 prompt）\n\n> 新的预注册（`shared/specs/PREREG_v2.md`）提交之前，不读任何封存的 `valid_unseen` 的 success、reward、validation 数字；设计选择只能用 dev、`valid_seen` 或 train-probe。封存评测只按 PREREG_v2 的流程（先提交 sha256 manifest，再一次性解封）进行。\n\n### Babel 上已知的坑（主线踩过）\n\n- 不要在作业里 `ray stop --force`，会杀掉同节点上别的 run。\n- Slurm `MaxBatchRequeue=5`：第 6 次被抢占重排后，作业会被永久挂起，需要 `scontrol release` 或重新提交，从 checkpoint 继续。\n- 已知的慢节点和坏节点在 `submit_arm.sh` 的默认 exclude 里。\n\n### 交付物\n\n1. 每个方法的实现和单元测试。\n2. 筛选结果：每个方法 seed 0、30 步的 dev@10/20/30、valid_seen@30、train-probe@30，与主线 C0、E3·C1、GiGPO(1) 的 seed 0 结果做 game-paired bootstrap 比较。\n3. credit 质量：在线学出的过程奖励对 h* 的符号一致率随训练如何变化，对照主线 E6/E7 的离线结果。\n4. 有效的方法做 3 seed（50 步），统计方法同主线（合并 seed 加 seed 级，Holm）。\n5. `analysis/babel_prm/PRM_TRACK_REPORT.md`：做了什么、数字和区间、训练动态，以及有效方法强化了什么行为 pattern（动作类型、子目标顺序、绕圈、无效动作；在\"该方法成功、C0 失败\"的同一批 game 上配对看）。负结果与正结果同等对待；没验证的写 `[unverified]`。";
+$("#prompttext").textContent = PROMPT;
+$("#copyprompt").addEventListener("click", () => {
+  const done = ok => { $("#copystate").textContent = ok ? "已复制" : "复制被拦截，已选中全文，请按 Ctrl/⌘+C"; };
+  const select = () => { const r = document.createRange(); r.selectNodeContents($("#prompttext")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); };
+  try { navigator.clipboard.writeText(PROMPT).then(() => done(true), () => { select(); done(false); }); } catch (e) { select(); done(false); }
+});
+route();
+</script>
