@@ -1,0 +1,334 @@
+{
+ "wave 2, seed 1 (same node)": {
+  "arm_a": "s5_N4_C1L_s1",
+  "arm_b": "s5_N7_C0L_s1",
+  "rows": [
+   {
+    "step": 0,
+    "n": 128,
+    "game": 1.0,
+    "actions": 1.0,
+    "state_hash": 1.0,
+    "success": 1.0,
+    "outcome_adv": 1.0,
+    "adv_differs": 0.7109375
+   },
+   {
+    "step": 1,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.875,
+    "outcome_adv": 0.609375,
+    "adv_differs": 1.0
+   }
+  ]
+ },
+ "wave 1, seed 0 (different nodes)": {
+  "arm_a": "s5_N4_C1L_s0",
+  "arm_b": "s5_N7_C0L_s0",
+  "rows": [
+   {
+    "step": 0,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.84375,
+    "outcome_adv": 0.5390625,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 1,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.8828125,
+    "outcome_adv": 0.75,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 2,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.8046875,
+    "outcome_adv": 0.3984375,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 3,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.890625,
+    "outcome_adv": 0.7109375,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 4,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.8046875,
+    "outcome_adv": 0.5625,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 5,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.875,
+    "outcome_adv": 0.5,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 6,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.8984375,
+    "outcome_adv": 0.484375,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 7,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.859375,
+    "outcome_adv": 0.5,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 8,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.71875,
+    "outcome_adv": 0.21875,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 9,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.8828125,
+    "outcome_adv": 0.5234375,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 10,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.796875,
+    "outcome_adv": 0.265625,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 11,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.78125,
+    "outcome_adv": 0.3125,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 12,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.828125,
+    "outcome_adv": 0.4375,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 13,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.765625,
+    "outcome_adv": 0.421875,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 14,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.7734375,
+    "outcome_adv": 0.4140625,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 15,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.75,
+    "outcome_adv": 0.234375,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 16,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.7734375,
+    "outcome_adv": 0.2265625,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 17,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.828125,
+    "outcome_adv": 0.40625,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 18,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.765625,
+    "outcome_adv": 0.3828125,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 19,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.7265625,
+    "outcome_adv": 0.234375,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 20,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.8359375,
+    "outcome_adv": 0.3828125,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 21,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0078125,
+    "success": 0.78125,
+    "outcome_adv": 0.25,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 22,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.8203125,
+    "outcome_adv": 0.3125,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 23,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.625,
+    "outcome_adv": 0.2890625,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 24,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.734375,
+    "outcome_adv": 0.1640625,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 25,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0234375,
+    "state_hash": 0.0234375,
+    "success": 0.7578125,
+    "outcome_adv": 0.4609375,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 26,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.75,
+    "outcome_adv": 0.1875,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 27,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.703125,
+    "outcome_adv": 0.1328125,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 28,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0078125,
+    "state_hash": 0.0078125,
+    "success": 0.65625,
+    "outcome_adv": 0.1484375,
+    "adv_differs": 1.0
+   },
+   {
+    "step": 29,
+    "n": 128,
+    "game": 1.0,
+    "actions": 0.0,
+    "state_hash": 0.0,
+    "success": 0.796875,
+    "outcome_adv": 0.4375,
+    "adv_differs": 1.0
+   }
+  ]
+ }
+}

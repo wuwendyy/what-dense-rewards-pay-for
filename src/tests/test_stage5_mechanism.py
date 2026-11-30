@@ -67,3 +67,21 @@ def test_a_trajectory_without_state_hashes_is_skipped_not_crashed_on(tmp_path, r
         f.write(json.dumps(dict(step=8, T=2, actions=["go to a", "go to b"])) + "\n")
     c = run.analyse("arm", steps=6)["counts"]
     assert c["transitions"] == 5          # unchanged: the record with no state_hash contributes nothing
+
+
+# ---------------------------------------------------------------- divergence: step index parsing
+def test_divergence_parses_every_step_index_distinctly(tmp_path, monkeypatch):
+    """A slice that drops one character too many maps step_003 to 0, silently collapsing all steps onto one key
+    and comparing different steps as if they were the same one. That is how this module first read 0% identity
+    on a pair that is in fact identical."""
+    import gzip as gz
+    import importlib
+    d = tmp_path / "runs" / "arm" / "fx" / "traj"
+    d.mkdir(parents=True)
+    for k in (0, 3, 12, 49):
+        with gz.open(d / f"step_{k:03d}.jsonl.gz", "wt") as f:
+            f.write(json.dumps(dict(step=k, actions=["a"], game="g")) + "\n")
+    monkeypatch.setenv("FX_WORK_DIR", str(tmp_path))
+    import analysis.stage5_divergence as dv
+    dv = importlib.reload(dv)
+    assert sorted(dv.steps("arm")) == [0, 3, 12, 49]

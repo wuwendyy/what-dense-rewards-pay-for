@@ -98,6 +98,27 @@ already appeared in this trajectory, and the advantage gets `−κ(l_t − mean_
 group. Centring matters: late in training ~80% of transitions revisit a state, so an uncentred penalty is a constant
 shift. It needs no estimator, no planner, no extra rollouts, and no second model.
 
+### The two arms stop being the same run after one gradient step
+
+`N4 C1L` and `N7 C0L` differ only in `beta`. In wave 2 they were launched with the same seed and landed on the
+same node, which makes step 0 the cleanest form this comparison can take (`STAGE5_DIVERGENCE.md`):
+
+| step | same actions | same states | same success | same outcome part of the advantage | advantage differs |
+|---|---|---|---|---|---|
+| 0 | **100%** | 100% | 100% | 100% | 71% |
+| 1 | **0%** | 0% | 88% | 61% | 100% |
+
+Step 0 is one policy, one rollout stream, two credit assignments. Two details confirm the coupling does what C1's
+design says: the outcome part of the advantage is identical in 100% of rollouts, so `beta` never touches it; and
+only 71% of per-step advantages differ, the remainder being steps where the progress estimate does not change and
+the progress term is therefore zero.
+
+**After a single update the action sequences share nothing.** So the end-of-run N4 − N7 difference is a difference
+between two paths through policy space that share a starting point and a game schedule — not a measurement of one
+policy with and without the progress term. That is the precise bound on how literally +0.004 can be read, and it
+is a second, independent reason the confirmation needs several seeds. In wave 1 the pair never shared rollouts at
+all, because the two runs were on different nodes (D44).
+
 ### The gain is not concentrated in one task family
 
 Per ALFWorld task type on valid_seen, game-paired against C0 inside each type (`STAGE5_SCREEN.md`, "valid_seen by
