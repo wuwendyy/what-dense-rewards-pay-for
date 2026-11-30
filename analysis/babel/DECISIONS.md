@@ -361,3 +361,37 @@ N4 在第 20 步解出 128 个 dev 游戏中的 62 个，C0 在第 30 步是 22 
 - **教训：启动脚本的 `sbatch` 失败必须被检查。** 之前的 launcher 把 `sbatch` 的输出直接 `tee` 到日志，失败只体现为日志里的一行 error，没有任何提醒。
 
 **N6_E3maxC1 未跑完：** 在第 25 步因为节点本地 `/tmp` 写满而崩溃（`OSError: [Errno 28] No space left on device`，复制 fast_downward 的 .so 时），不是我们的配额问题。它的 dev@20 只有 16.4%，按冻结规则不会入选，补跑只为让筛选表完整。
+
+## D29 · 2026-11-30 · 第二波全部排出；每步耗时是节点决定的，不是算法决定的；修掉打挂 N6 的 `/tmp`
+
+**第二波已全部提交**（10 个作业）：入选的 3 个臂 B3_MVPO、N4_C1L、N7_C0L × seed 1/2/3 × 50 步，外加 N6 的续跑。
+`src/train/launch_stage5_wave2.sh` 固化了这次启动，并且每个 `sbatch` 的结果都会被检查（D28 的教训）。
+取消了 D28 的两个 `fx_submitter` 看守作业，否则它们会重复提交 N7 和 N6。
+
+**为什么能排出来：** `preempt_qos` 的 100 个提交槽位当时被 60 个处于 `JobHeldUser` 的其他项目作业占着。
+经 Wendy 同意，只取消了其中 29 个被 hold 的 `s2st_eval`（逐个核对作业名与状态后再执行），其余项目一个没动。
+
+**每步耗时是节点决定的，不是算法决定的（新发现，直接决定了能不能赶上截止时间）。**
+第一波看起来 B3_MVPO 慢得离谱：中位 47.7 分钟/步（p25 46.1，所以不是被抢占造成的），50 步要 40 小时。
+但它的 `timing_s` 分解显示瓶颈完全不在我们的代码里：
+
+| | B3_MVPO（A6000） | N7_C0L（L40S） |
+|---|---|---|
+| `timing_s/adv`（我们的 coupling） | **0.4 s** | 0.4 s |
+| `timing_s/update_actor` | 1377 s | — |
+| `timing_s/gen` | 766 s | — |
+| 整步中位耗时 | 47.7 min | **13.4 min** |
+
+即 credit assignment 的开销在整步里占不到千分之一，3.5 倍的差距全部来自卡型。
+因此第二波用 `GRESSPEC=gpu:L40S:2` 钉死在 L40S 上（`submit_arm.sh` 新增 `GRESSPEC`/`CONSTRAINT` 覆盖），
+预期 50 步约 12–18 小时而不是 40 小时。**这也意味着第一波臂之间的 wall-clock 不可比，报告里不能当作方法开销来写。**
+
+**修掉 N6 的崩溃原因：** 节点本地 `/tmp` 写满，fast_downward 复制 `libdownward.so` 时 `OSError: [Errno 28]`。
+`run_arm.sbatch` 现在给每个作业分配自己的 `TMPDIR`（`fluxpo_work/tmp/job_$SLURM_JOB_ID`，退出时清理），
+不再依赖共享的 `/tmp`。这是所有后续 run 的通用修复，不只是 N6。
+
+**筛选规则按 PREREG_v2 §3 定稿并只应用一次：** 入选 B3_MVPO（+31.2）、N4_C1L（+28.9）、N7_C0L（+28.6）；
+最优臂的 bootstrap SE 是 2.9 点，一个 SE 的窗口到 +28.3，而最好的未入选 fusion（N3）只有 +10.5，远在窗口外，
+所以第 2 条（fusion 补选）不增加任何臂。`analysis/stage5.py` 现在显式记录"未跑完"的臂：
+N6 只到第 25 步，按规则报告为 incomplete 且不入选。**它现在的补跑是为了让筛选表完整，不会重开已冻结的选择**
+——看到结果之后再重开冻结规则，正是预注册要防的事。

@@ -23,4 +23,10 @@
 | `s5_N6_E3maxC1_s0` | E3-max · C1 | fusion | 14.8 | 16.4 | — | — | — | — | — | 0.24 | 0.70 | 0.24 | 4.13 |
 | `s5_N7_C0L_s0` | C0 + anti-loop only (control for N4) | control | 28.1 | 45.3 | 45.3 | 42.5 | +28.6 [+23.2, +34.1] | 38.3 | +25.8 | 0.14 | 0.00 | 0.45 | -185.53 |
 
-Selection for wave 2 (plan §4: top 3 by valid_seen vs C0, plus fusions within 1 SE of the best): pending (screen incomplete), provisional ['s5_B3_MVPO_s0', 's5_N4_C1L_s0', 's5_N7_C0L_s0']
+**Selection for wave 2** (PREREG_v2 §3: top 3 by valid_seen vs C0, plus any fusion within one bootstrap SE of the best): `['s5_B3_MVPO_s0', 's5_N4_C1L_s0', 's5_N7_C0L_s0']`.
+
+Best arm's bootstrap SE is 2.9 points, so the one-SE window reaches down to +28.4; the best non-selected fusion is +10.5, far outside it, so no fusion is added by clause 2.
+
+**Incomplete arms** (PREREG_v2 §3: reported, not selected):
+
+- `s5_N6_E3maxC1_s0` reached step 25 of 30 — not selected. Its best dev was 16.4, against 37.5 for the weakest selected arm at dev@20, so completing it could not plausibly have entered it into the top 3; that is context, not proof, and the shortfall is reported as a deviation.

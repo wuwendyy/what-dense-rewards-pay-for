@@ -20,6 +20,7 @@
     "fx:proxy_true_gap": 0.0,
     "v:actor/entropy_loss": 1459.2975000000001
    },
+   "steps": 30,
    "seen": 0.1392857142857143,
    "probe": 0.125
   },
@@ -43,6 +44,7 @@
     "fx:proxy_true_gap": 0.05294745139279465,
     "v:actor/entropy_loss": 1661.4308
    },
+   "steps": 30,
    "seen": 0.1625,
    "seen_vs_C0": {
     "diff": 0.023214285714285715,
@@ -82,6 +84,7 @@
     "fx:proxy_true_gap": null,
     "v:actor/entropy_loss": 1394.0713
    },
+   "steps": 30,
    "seen": 0.20535714285714285,
    "seen_vs_C0": {
     "diff": 0.06607142857142857,
@@ -121,6 +124,7 @@
     "fx:proxy_true_gap": 0.0586944691483877,
     "v:actor/entropy_loss": 844.3028
    },
+   "steps": 0,
    "seen": 0.1625,
    "seen_vs_C0": {
     "diff": 0.023214285714285715,
@@ -160,6 +164,7 @@
     "fx:proxy_true_gap": 0.05366009424603174,
     "v:actor/entropy_loss": 930.3877
    },
+   "steps": 30,
    "seen": 0.15535714285714286,
    "seen_vs_C0": {
     "diff": 0.01607142857142857,
@@ -201,6 +206,7 @@
     "graft_nodes": 50.95625,
     "graft_value_coverage": 0.36403029862373926
    },
+   "steps": 30,
    "seen": 0.26785714285714285,
    "seen_vs_C0": {
     "diff": 0.12857142857142856,
@@ -242,6 +248,7 @@
     "gaca_lambda_mean": 0.7444293915996163,
     "gaca_lambda_at_cap": 0.04766874362784218
    },
+   "steps": 30,
    "seen": 0.175,
    "seen_vs_C0": {
     "diff": 0.03571428571428571,
@@ -285,6 +292,7 @@
     "mvpo_route_singleton": 0.09506502941656071,
     "mvpo_kappa": 0.844107426918453
    },
+   "steps": 30,
    "seen": 0.4517857142857143,
    "seen_vs_C0": {
     "diff": 0.3125,
@@ -324,6 +332,7 @@
     "fx:proxy_true_gap": 0.07151189614576242,
     "v:actor/entropy_loss": 743.2685999999999
    },
+   "steps": 30,
    "seen": 0.19107142857142856,
    "seen_vs_C0": {
     "diff": 0.05178571428571429,
@@ -363,6 +372,7 @@
     "fx:proxy_true_gap": null,
     "v:actor/entropy_loss": 873.2164999999999
    },
+   "steps": 30,
    "seen": 0.3,
    "seen_vs_C0": {
     "diff": 0.16071428571428573,
@@ -402,6 +412,7 @@
     "fx:proxy_true_gap": 0.03727099759539197,
     "v:actor/entropy_loss": 1.3414000000000001
    },
+   "steps": 30,
    "seen": 0.25892857142857145,
    "seen_vs_C0": {
     "diff": 0.11964285714285715,
@@ -443,6 +454,7 @@
     "graft_nodes": 34.06875,
     "graft_value_coverage": 0.30665297523721524
    },
+   "steps": 30,
    "seen": 0.15714285714285714,
    "seen_vs_C0": {
     "diff": 0.017857142857142856,
@@ -484,6 +496,7 @@
     "gate_mean": 0.9718415700551951,
     "gate_at_cap": 0.05131508893441873
    },
+   "steps": 30,
    "seen": 0.15178571428571427,
    "seen_vs_C0": {
     "diff": 0.0125,
@@ -523,6 +536,7 @@
     "fx:proxy_true_gap": null,
     "v:actor/entropy_loss": 1060.3709999999999
    },
+   "steps": 30,
    "seen": 0.24464285714285713,
    "seen_vs_C0": {
     "diff": 0.10535714285714286,
@@ -563,6 +577,7 @@
     "v:actor/entropy_loss": 941.7967000000001,
     "loop_rate": 0.21568495855531683
    },
+   "steps": 30,
    "seen": 0.42857142857142855,
    "seen_vs_C0": {
     "diff": 0.2892857142857143,
@@ -602,6 +617,7 @@
     "fx:proxy_true_gap": 0.0603208025360484,
     "v:actor/entropy_loss": 945.0887
    },
+   "steps": 30,
    "seen": 0.17142857142857143,
    "seen_vs_C0": {
     "diff": 0.03214285714285714,
@@ -639,7 +655,8 @@
     "fx:cycle_mass": 4.127814786183353,
     "fx:proxy_true_gap": 0.17088402179157253,
     "v:actor/entropy_loss": 1389.5803
-   }
+   },
+   "steps": 25
   },
   {
    "run": "s5_N7_C0L_s0",
@@ -662,6 +679,7 @@
     "v:actor/entropy_loss": 1037.7540999999999,
     "loop_rate": 0.21761281070322863
    },
+   "steps": 30,
    "seen": 0.425,
    "seen_vs_C0": {
     "diff": 0.2857142857142857,
@@ -683,11 +701,23 @@
   }
  ],
  "n_screen_done": 12,
- "selection_wave2": null,
+ "incomplete": [
+  {
+   "run": "s5_N6_E3maxC1_s0",
+   "steps": 25,
+   "best_dev": 0.164
+  }
+ ],
+ "selection_wave2": [
+  "s5_B3_MVPO_s0",
+  "s5_N4_C1L_s0",
+  "s5_N7_C0L_s0"
+ ],
  "provisional_selection": [
   "s5_B3_MVPO_s0",
   "s5_N4_C1L_s0",
   "s5_N7_C0L_s0"
  ],
+ "selection_cut_dev20": 0.375,
  "note": "single seed (0); 30 steps; vs Stage 1 seed-0 C0; valid_seen 140x4"
 }

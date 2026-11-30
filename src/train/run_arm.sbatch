@@ -18,6 +18,11 @@ source /data/user_data/$U/miniconda3/etc/profile.d/conda.sh && conda activate ${
 export ALFWORLD_DATA=$W/alfworld_data HF_HOME=/data/user_data/$U/hf_home PYTHONPATH=$SRC:$PYTHONPATH
 export VLLM_WORKER_MULTIPROC_METHOD=spawn VLLM_USE_V1=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
 export RAY_worker_register_timeout_seconds=600 RAY_TMPDIR=/tmp/ray_$SLURM_JOB_ID
+# D26: a full node /tmp killed s5_N6 (fast_downward extracts libdownward.so into TMPDIR).
+# Give every job its own TMPDIR on a filesystem we control, and clean it up on exit.
+export TMPDIR=${FX_TMPDIR:-/data/user_data/$USER/fluxpo_work/tmp/job_$SLURM_JOB_ID}
+mkdir -p "$TMPDIR" && trap 'rm -rf "$TMPDIR"' EXIT
+df -h "$TMPDIR" | tail -1 | sed 's/^/[launch] TMPDIR /'
 # WandB (D21): every run logs everything to project fluxpo-babel; run id = run name, so requeues resume the same run.
 # Online if the node reaches api.wandb.ai, otherwise offline files under $RUN/wandb, synced later from a login node.
 export WANDB_PROJECT=${WANDB_PROJECT:-fluxpo-babel} WANDB_RUN_ID=$(printf '%s' "$RUN_ID" | tr -c 'A-Za-z0-9_-' '_') \

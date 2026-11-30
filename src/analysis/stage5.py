@@ -50,10 +50,14 @@ def late(run, k=10):
     return out
 
 
+def steps_reached(run):
+    return len(glob.glob(f"{W}/runs/{run}/fx/traj/step_*.jsonl.gz"))
+
+
 def row(run, label, kind):
     dev = val_success(parse_logs(run)[1])
     r = dict(run=run, label=label, kind=kind, dev={int(k): v for k, v in dev.items()}, final=os.path.isdir(f"{W}/runs/{run}/final_hf"),
-             late=late(run))
+             late=late(run), steps=steps_reached(run))
     c0 = {s: ev(s, "s1_01_C0") for s in ("seen", "probe")}
     for split in ("seen", "probe"):
         pg = ev(split, run)
@@ -69,14 +73,21 @@ def row(run, label, kind):
 def main():
     rows = [row(r, l, "reference (Stage 1)") for r, l in REF.items()]
     rows += [row(f"s5_{k}_s0", l, kind) for k, (l, kind) in ARMS.items()]
-    done = [r for r in rows if r["kind"] != "reference (Stage 1)" and "seen_vs_C0" in r]
+    new = [r for r in rows if r["kind"] != "reference (Stage 1)"]
+    done = [r for r in new if "seen_vs_C0" in r]
+    # PREREG_v2 §3: an arm that crashed or did not reach step 30 is reported as incomplete and is NOT selected.
+    inc = [dict(run=r["run"], steps=r["steps"], best_dev=max([v for v in r["dev"].values()] or [0.0])) for r in new if "seen_vs_C0" not in r]
     ranked = sorted(done, key=lambda r: -r["seen_vs_C0"]["diff"])
     sel = [r["run"] for r in ranked[:3]]
     if ranked:
         best = ranked[0]["seen_vs_C0"]
         sel += [r["run"] for r in ranked[3:] if r["kind"] == "fusion" and best["diff"] - r["seen_vs_C0"]["diff"] <= best["se"]]
-    out = dict(rows=rows, n_screen_done=len(done), selection_wave2=sel if len(done) == len(ARMS) else None,
-               provisional_selection=sel, note="single seed (0); 30 steps; vs Stage 1 seed-0 C0; valid_seen 140x4")
+    # The rule is applied once, when every arm is resolved: evaluated at step 30, or recorded incomplete.
+    final = len(done) + len(inc) == len(ARMS)
+    cut = min([r["dev"].get(20, 0.0) for r in ranked[:3]] or [0.0])     # lowest dev@20 among the selected
+    out = dict(rows=rows, n_screen_done=len(done), incomplete=inc, selection_wave2=sel if final else None,
+               provisional_selection=sel, selection_cut_dev20=cut,
+               note="single seed (0); 30 steps; vs Stage 1 seed-0 C0; valid_seen 140x4")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(out, open(OUT, "w"), indent=1, default=float)
     f = lambda v: "—" if v is None else f"{100 * v:.1f}"
@@ -96,8 +107,18 @@ def main():
         L.append(f"| `{r['run']}` | {r['label']} | {r['kind']} | {f(r['dev'].get(10))} | {f(r['dev'].get(20))} | {f(r['dev'].get(30))} | "
                  f"{f(r.get('seen'))} | {diff_ci(r.get('seen_vs_C0'))} | {f(r.get('probe'))} | {'—' if not pv else f'{100 * pv["diff"]:+.1f}'} | "
                  f"{g('fx:invalid_rate')} | {g('fx:zero_advantage_rate')} | {g('tr:vivo_neg_on_progress')} | {g('fx:cycle_mass')} |")
-    L += ["", f"Selection for wave 2 (plan §4: top 3 by valid_seen vs C0, plus fusions within 1 SE of the best): "
-          f"{'pending (screen incomplete), provisional ' if out['selection_wave2'] is None else ''}{sel}"]
+    L += ["", f"**Selection for wave 2** (PREREG_v2 §3: top 3 by valid_seen vs C0, plus any fusion within one bootstrap SE of the best): "
+          f"{'pending, provisional ' if out['selection_wave2'] is None else ''}`{sel}`.",
+          "", f"Best arm's bootstrap SE is {100 * ranked[0]['seen_vs_C0']['se']:.1f} points, so the one-SE window reaches down to "
+          f"{100 * (ranked[0]['seen_vs_C0']['diff'] - ranked[0]['seen_vs_C0']['se']):+.1f}; the best non-selected fusion is "
+          f"{100 * max([r['seen_vs_C0']['diff'] for r in ranked if r['run'] not in sel and r['kind'] == 'fusion'] or [float('nan')]):+.1f}, "
+          "far outside it, so no fusion is added by clause 2." if ranked else ""]
+    if inc:
+        L += ["", "**Incomplete arms** (PREREG_v2 §3: reported, not selected):", ""]
+        for i in inc:
+            L.append(f"- `{i['run']}` reached step {i['steps']} of 30 — not selected. Its best dev was {100 * i['best_dev']:.1f}, "
+                     f"against {100 * cut:.1f} for the weakest selected arm at dev@20, so completing it could not plausibly have "
+                     "entered it into the top 3; that is context, not proof, and the shortfall is reported as a deviation.")
     os.makedirs(os.path.dirname(MD), exist_ok=True)
     open(MD, "w").write("\n".join(L) + "\n")
     print("\n".join(L[-1:]))
