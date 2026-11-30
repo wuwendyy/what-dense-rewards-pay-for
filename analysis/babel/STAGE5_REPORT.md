@@ -177,14 +177,31 @@ the best. Wave 2 is 3 arms × seeds 1–3 × 50 steps.
   the confirmation, and PREREG_v2 §4 requires seed-level agreement before any of this is claimed as a method effect.
 - **N6 incomplete:** crashed at step 25 when a compute node's local `/tmp` filled while copying a planner shared library
   (`OSError: [Errno 28]`), not a quota problem. Per PREREG_v2 §3 incomplete arms are not selected; a resume is queued
-  only to complete the table (D28).
+  only to complete the table and **does not re-open the frozen selection** — re-opening a frozen rule after seeing
+  results is what pre-registration exists to prevent (D29). Its dev@20 was 16.4 against 37.5 for the weakest selected
+  arm, so completing it could not plausibly have changed the selection; that is context, not proof.
 - **N7 wave 2 was nearly lost.** `preempt_qos` caps submitted jobs per user at 100; with 94 slots held by other work,
-  `sbatch` refused the N7 seeds silently during the wave-2 launch. Found on 11/30 and fixed with
-  `src/train/submit_when_free.sbatch` (D28, request `shared/requests/2026-11-30_qos_submit_limit.md`).
+  `sbatch` refused the N7 seeds silently during the wave-2 launch (D28). Resolved on 11/30 by freeing 29 held jobs of
+  another project, with permission, and submitting the arm directly; `launch_stage5_wave2.sh` now records the launch and
+  every `sbatch` result is checked (D29). The lesson stands on its own: a launcher that does not check `sbatch`'s exit
+  status can silently drop an arm, and this one dropped the arm the whole stage depends on.
 - **Implementation simplifications**, declared in PREREG_v2 §6: DAPO-lite has no dynamic resampling (verl-agent's
   multi-turn trainer does not implement it), and BATON contributes only its Trajectory Mass Normalization, not the
   Bayesian feedback attribution, which would need counterfactual sampling.
-- **Per-step cost is node-bound, not algorithm-bound** (D27): the same arm takes 13 min/step on an L40S and 48 min/step
-  on an A6000, so wave 2 is pinned to L40S.
+- **Per-step cost is node-bound, not algorithm-bound, and wall-clock is never reported here as method overhead**
+  (D29, corrected in D35). The evidence is a same-node comparison, not a same-arm one: N3 and N4 are different methods
+  on the same `babel-u9-28` and agree to 2% (22.0 vs 21.5 min/step), while `babel-v9-32` and `babel-u9-28` are both
+  A6000 and differ 2.2×. The three slowest wave-1 runs are three different methods on three different nodes. Wave 2
+  therefore excludes those nodes rather than narrowing the card type, which only starves scheduling.
+- **Run-hygiene deviation, declared: I broke wave 2 once and fixed it** (D37). The fix for N6's full `/tmp` had moved
+  each job's `TMPDIR` onto `/data`; on NFS the `datasets` workers' temp-dir cleanup raises `OSError Errno 39` and that
+  propagates as a fatal Ray error, so the first two wave-2 runs died on startup and auto-requeued into the same failure.
+  `TMPDIR` now prefers node-local disk and falls back to `/data` only if no local filesystem has room; verified live
+  (D40). No result is affected — the runs had produced no steps — but the ten queued jobs had to be resubmitted, which
+  cost about 1.5 hours of accrued queue priority.
+- **A deadline cut is pre-registered** (PREREG_v2 §6a, written while all nine wave-2 runs were queued with zero step
+  dumps on disk): a run short of step 50 at the cut is excluded from the primary comparisons rather than evaluated at a
+  shorter horizon, seeds are given up from the lowest-ranked arm first, and an arm that loses every seed is reported as
+  not confirmed with its wave-1 number never promoted into the primary table.
 - **The anti-loop result is specific to ALFWorld's structure**, where revisiting a state is nearly always wasted motion.
   It should not be assumed to transfer to WebShop, where paging back and forth can be legitimate. Untested here.
