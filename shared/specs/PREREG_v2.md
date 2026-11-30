@@ -70,6 +70,28 @@ Reused Stage 2 sealed files keep their original manifests (`sealed_manifest.json
 - **Stopping rule:** wave 2 ends at step 50; no extension.
 - **Budget cut:** if the GPU queue makes the full wave 2 impossible, seeds are dropped from the lowest-ranked selected arm first, and the shortfall is reported per arm. The reference arms C0 and E3·C1 are never cut, since they come from Stage 2.
 
+## 6a. Deadline cut (added 2026-11-30 04:18 ET, before any wave-2 run had produced a single step)
+
+§6's budget cut says seeds are dropped from the lowest-ranked selected arm first. That rule was written for GPU
+scarcity; it does not say what to do when the binding constraint is a **wall-clock deadline**, which it now is
+(everything must be reported by 2026-12-02 noon ET). This clause makes the rule concrete **before any wave-2
+number exists** — at the time of this commit all nine wave-2 runs are queued with zero step dumps on disk, which
+is checkable from `runs/s5_*/fx/traj`.
+
+1. **Cut time: 2026-12-02 00:00 ET.** A wave-2 run that has not reached step 50 by then cannot have its sealed
+   eval finished in time and is **excluded from the primary comparisons**, whatever step it reached. Partial-step
+   checkpoints are never evaluated as if they were step 50: the eval tag carries the real step count.
+2. **The order of loss follows §6**: if some but not all seeds of an arm are excluded, the arm is reported with
+   the seeds it has and the shortfall is stated per arm. If the lowest-ranked selected arm (N7_C0L, +28.6) is the
+   one with spare capacity, its seeds are given up first.
+3. **An arm that loses every seed is reported as not confirmed**, with its wave-1 number and the reason. It is
+   **not** replaced by a different arm, and the wave-1 screen number is never promoted into the primary table.
+4. **Holm scope is fixed by the arms that have at least one seed**, so dropping an arm entirely makes the
+   correction less severe for the survivors. That is stated in the report whenever it happens, because it
+   flatters the surviving arms relative to the pre-registered 2 × 3 scope.
+5. **No extension and no step reduction.** §6's stopping rule stands: wave 2 ends at step 50. A run short of 50
+   is excluded, not reported at a shorter horizon alongside runs that reached 50.
+
 ## 7. Known deviations from ideal practice (declared now)
 
 1. **The screen is single-seed.** Wave-1 ranking carries seed noise; that is why wave 2 re-runs the winners with fresh seeds. A wave-1 ranking is never reported as a result on its own.
