@@ -1,0 +1,97 @@
+"""The Stage 5 status command: does it name the right next action, and does it notice a lost run?
+
+The value of this command is that a hand-over costs one command instead of an archaeology session, so what
+matters is that each gate moves the "next action" to the right place, and that a run which is neither
+finished nor queued is called out rather than counted as merely waiting.
+"""
+import importlib
+import json
+import os
+
+import pytest
+
+
+def _run_dir(root, run, steps, final=False):
+    d = root / "runs" / run / "fx" / "traj"
+    d.mkdir(parents=True, exist_ok=True)
+    for k in range(steps):
+        (d / f"step_{k:03d}.jsonl.gz").write_bytes(b"")
+    if final:
+        (root / "runs" / run / "final_hf").mkdir(parents=True, exist_ok=True)
+
+
+@pytest.fixture()
+def st(tmp_path, monkeypatch, capsys):
+    res = tmp_path / "res"
+    (res / "stage5").mkdir(parents=True)
+    (res / "stage5" / "selection.txt").write_text("s5_A\n")
+    (tmp_path / "eval").mkdir()
+    monkeypatch.setenv("FX_RESULTS_DIR", str(res))
+    monkeypatch.setenv("FX_WORK_DIR", str(tmp_path))
+    import analysis.stage5_status as m
+    m = importlib.reload(m)
+    m.SEEDS = (1, 2)
+    return m, tmp_path, res, capsys
+
+
+def test_waiting_while_runs_are_short(st):
+    m, work, res, cap = st
+    _run_dir(work, "s5_A_s1", 10)
+    _run_dir(work, "s5_A_s2", 0)
+    m.queue = lambda: {"fx_s5_A_s1": ("RUNNING", "node1", "1:00:00"), "fx_s5_A_s2": ("PENDING", "", "0:00")}
+    m.main()
+    out = cap.readouterr().out
+    assert "2 run(s) short of step 50" in out and "§5.1" in out
+    assert "ATTENTION" not in out
+
+
+def test_a_run_that_is_neither_finished_nor_queued_is_called_out(st):
+    m, work, res, cap = st
+    _run_dir(work, "s5_A_s1", 10)
+    _run_dir(work, "s5_A_s2", 50, final=True)
+    m.queue = lambda: {}                      # s5_A_s1 vanished from the queue unfinished
+    m.main()
+    out = cap.readouterr().out
+    assert "ATTENTION" in out and "fx_s5_A_s1" in out
+    assert "1 run(s) already at step 50" in out
+
+
+def test_all_complete_points_at_the_manifest_then_the_unseal(st):
+    m, work, res, cap = st
+    for s in (1, 2):
+        _run_dir(work, f"s5_A_s{s}", 50, final=True)
+    m.queue = lambda: {}
+    m.main()
+    out = cap.readouterr().out
+    assert "stage5_endpoint manifest" in out and "COMMIT" in out
+    assert "short of step" not in out
+
+
+def test_a_complete_manifest_points_at_verify_and_unseal(st):
+    m, work, res, cap = st
+    for s in (1, 2):
+        _run_dir(work, f"s5_A_s{s}", 50, final=True)
+    json.dump({"runs": {"s5_A_s1": {}, "s5_A_s2": {}}, "missing": []}, open(m.MAN, "w"))
+    m.queue = lambda: {}
+    m.main()
+    out = cap.readouterr().out
+    assert "verify" in out and "FLUXPO_UNSEAL=1" in out
+    assert "2 hashed, 0 still missing" in out
+
+
+def test_an_incomplete_manifest_says_so_instead_of_unsealing(st):
+    m, work, res, cap = st
+    for s in (1, 2):
+        _run_dir(work, f"s5_A_s{s}", 50, final=True)
+    json.dump({"runs": {"s5_A_s1": {}}, "missing": ["s5_A_s2"]}, open(m.MAN, "w"))
+    m.queue = lambda: {}
+    m.main()
+    out = cap.readouterr().out
+    assert "1 missing file(s)" in out and "FLUXPO_UNSEAL" not in out
+
+
+def test_no_frozen_selection_is_refused_clearly(st):
+    m, work, res, cap = st
+    os.remove(m.SEL_TXT)
+    m.main()
+    assert "no frozen selection" in cap.readouterr().out

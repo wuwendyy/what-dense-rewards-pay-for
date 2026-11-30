@@ -1,0 +1,109 @@
+"""Where Stage 5 wave 2 stands, and what the next action is — one command, no guessing.
+
+The path from "runs are training" to "primary endpoint reported" has several gates, each of which can be the
+one that is blocking: steps reached, the merged actor, the unsealed evals, every selected arm x seed finished
+(PREREG_v2 §5.1 lets no sealed eval start before that), the committed manifest, hash verification, and only
+then the one-shot unseal. This prints the state of each gate per run and names the single next action, so a
+hand-over — to Wendy, to another session, or to this one after a break — costs one command instead of an
+archaeology session.
+
+It reads queue state, run directories and eval *file existence*. It never opens a sealed eval's contents.
+
+PYTHONPATH=src python -m analysis.stage5_status
+"""
+from __future__ import annotations
+
+import glob
+import json
+import os
+import re
+import subprocess
+
+RES = os.environ.get("FX_RESULTS_DIR", "results/babel")
+W = os.environ.get("FX_WORK_DIR") or f"/data/user_data/{os.environ.get('USER', 'wendywu2')}/fluxpo_work"
+SEL_TXT = f"{RES}/stage5/selection.txt"
+MAN = f"{RES}/stage5/sealed_manifest.json"
+ENDPOINT = f"{RES}/stage5/primary_endpoint.json"
+SEEDS = (1, 2, 3)
+TOTAL_STEPS = 50
+
+
+def queue():
+    try:
+        out = subprocess.run(["squeue", "-u", os.environ.get("USER", ""), "-h", "-o", "%j|%T|%N|%M"],
+                             capture_output=True, text=True, timeout=30).stdout
+    except Exception:
+        return {}
+    q = {}
+    for line in out.strip().split("\n"):
+        if line.count("|") == 3:
+            j, st, n, t = line.split("|")
+            q[j] = (st, n, t)
+    return q
+
+
+def selected():
+    if not os.path.exists(SEL_TXT):
+        return []
+    return [l.strip() for l in open(SEL_TXT) if l.strip()]
+
+
+def main():
+    arms, q = selected(), queue()
+    if not arms:
+        print(f"no frozen selection in {SEL_TXT}; run `python -m analysis.stage5` first")
+        return
+    print(f"Stage 5 wave 2 — selected arms: {', '.join(arms)}   (seeds {list(SEEDS)}, {TOTAL_STEPS} steps)\n")
+    hdr = f"{'run':24} {'steps':>7}  {'actor':5} {'seen':4} {'probe':5} {'sealed':6}  queue"
+    print(hdr)
+    print("-" * len(hdr))
+    done_all, have_any = True, 0
+    for stem in arms:
+        for s in SEEDS:
+            run = f"{stem}_s{s}"
+            n = len(glob.glob(f"{W}/runs/{run}/fx/traj/step_*.jsonl.gz"))
+            final = os.path.isdir(f"{W}/runs/{run}/final_hf")
+            tag = f"{run}_step{n if n else TOTAL_STEPS}"
+            ev = lambda m: "yes" if os.path.exists(f"{W}/eval/{m}_{tag}.jsonl") else "-"
+            st, node, el = q.get(f"fx_{run}", ("-", "", ""))
+            short = n < TOTAL_STEPS
+            done_all = done_all and final and not short
+            have_any += int(final and not short)
+            print(f"{run:24} {n:3}/{TOTAL_STEPS}  {'yes' if final else '-':5} {ev('seen'):4} {ev('probe'):5} "
+                  f"{ev('sealed'):6}  {st}{' ' + node if node else ''}{' ' + el if el else ''}")
+    man = json.load(open(MAN)) if os.path.exists(MAN) else None
+    n_hashed = len(man.get("runs", {})) if man else 0
+    n_missing = len(man.get("missing", [])) if man else 0
+    print(f"\nmanifest   : {'absent' if not man else f'{n_hashed} hashed, {n_missing} still missing'}  ({MAN})")
+    print(f"endpoint   : {'absent' if not os.path.exists(ENDPOINT) else 'written'}  ({ENDPOINT})")
+
+    print("\nnext action:")
+    if not done_all:
+        waiting = [f"fx_{stem}_s{s}" for stem in arms for s in SEEDS
+                   if len(glob.glob(f"{W}/runs/{stem}_s{s}/fx/traj/step_*.jsonl.gz")) < TOTAL_STEPS]
+        running = [w for w in waiting if q.get(w, ("-",))[0] == "RUNNING"]
+        pending = [w for w in waiting if q.get(w, ("-",))[0] == "PENDING"]
+        absent = [w for w in waiting if w not in q]
+        print(f"  wait: {len(waiting)} run(s) short of step {TOTAL_STEPS} "
+              f"({len(running)} running, {len(pending)} queued, {len(absent)} not in the queue)")
+        if absent:
+            print(f"  ATTENTION: not queued and not finished — resubmit or exclude: {', '.join(absent)}")
+        print("  PREREG_v2 §5.1 forbids any sealed eval until every selected arm x seed has reached step 50 or")
+        print("  been excluded; §6a excludes anything short of 50 at the 2026-12-02 00:00 ET cut.")
+    elif not man:
+        print("  all selected runs are complete -> `python -m analysis.stage5_endpoint manifest`, COMMIT it,")
+        print("  then `verify`, and only then `FLUXPO_UNSEAL=1 python -m analysis.stage5_endpoint unseal`")
+    elif n_missing:
+        print(f"  manifest has {n_missing} missing file(s) -> wait for those sealed evals, re-run `manifest`")
+    elif not os.path.exists(ENDPOINT):
+        print("  manifest is complete -> make sure it is COMMITTED, then `verify`, then")
+        print("  `FLUXPO_UNSEAL=1 python -m analysis.stage5_endpoint unseal`")
+    else:
+        print("  endpoint written -> `python -m analysis.patterns_stage5`, refresh STAGE5_REPORT/FINAL_REPORT,")
+        print("  `python -m analysis.site_data_stage5 && python -m analysis.site_build`, publish the artifact")
+    if have_any and not done_all:
+        print(f"  ({have_any} run(s) already at step {TOTAL_STEPS} with a merged actor)")
+
+
+if __name__ == "__main__":
+    main()
