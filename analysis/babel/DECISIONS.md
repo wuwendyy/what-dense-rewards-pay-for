@@ -349,3 +349,15 @@ N4 在第 20 步解出 128 个 dev 游戏中的 62 个，C0 在第 30 步是 22 
 - N7 − C0 衡量单靠反绕圈能走多远。
 - 无需新代码：已验证 `C1L(beta=0)` 恰好等于 C0 加组内中心化的反绕圈项（新增回归测试 `test_c1l_with_zero_beta_is_the_anti_loop_only_control`，97 个测试通过）。
 - 若 N7 ≈ N4，则 Stage 2 的机制假设（C5/C6 的收益来自惩罚绕圈而非 credit assignment）得到支持，而且得到一个更简单的方法；若 N4 > N7，则进度信号的内容确有独立贡献。
+
+## D28 · 2026-11-30 · QoS 提交上限挡住 N7 第二波；改用"有空位就自动提交"的作业
+
+第一波 12 个臂全部跑完（N6 除外，见下）。按 PREREG_v2 §3 的冻结规则，入选第二波的是前 3 名：B3_MVPO（+31.2）、N4_C1L（+28.9）、N7_C0L（+28.6）。
+但队列里只有前两个臂的 6 个 run，**N7 的 3 个 seed 缺失**。原因查明：Babel 的 `preempt_qos` 限制每用户 100 个已提交任务，当时 94 个槽位是 Wendy 的其他工作，`sbatch` 被 `QOSMaxSubmitJobPerUserLimit` 直接拒绝——启动脚本里有 N7，但提交失败且没有被察觉。
+
+处理：
+- 新增 `src/train/submit_when_free.sbatch`：1 CPU 作业，跑在 `preempt_cpu_qos`（空位充足），每 10 分钟检查 `preempt_qos` 的占用，一旦有足够空位就运行指定的启动脚本，成功后退出。已为 N7 第二波（需 3 个空位）和 N6 续跑（需 1 个）各起一个。
+- 写成 `shared/requests/2026-11-30_qos_submit_limit.md`，列出可以加快的选项。
+- **教训：启动脚本的 `sbatch` 失败必须被检查。** 之前的 launcher 把 `sbatch` 的输出直接 `tee` 到日志，失败只体现为日志里的一行 error，没有任何提醒。
+
+**N6_E3maxC1 未跑完：** 在第 25 步因为节点本地 `/tmp` 写满而崩溃（`OSError: [Errno 28] No space left on device`，复制 fast_downward 的 .so 时），不是我们的配额问题。它的 dev@20 只有 16.4%，按冻结规则不会入选，补跑只为让筛选表完整。
