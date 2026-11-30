@@ -49,8 +49,11 @@ while true; do
     [ -d "$d" ] || continue
     run=$(basename $(dirname $d)); case $run in s4_*) continue ;; esac   # WebShop has its own dev/test path
     skipped $run && continue
-    n=$(ls $W/runs/$run/fx/traj/step_*.jsonl.gz 2>/dev/null | wc -l)        # the run's real step count
-    [ "$n" -gt 0 ] || n=$(case $run in s2*) echo 50 ;; *) echo 30 ;; esac)
+    # The merged final_hf is the actor at the run's LAST step, i.e. the STEPS it was launched with (fx/config.json).
+    # Do not count fx/traj dumps: per-trajectory logging was added mid-study (D11), so finished 30-step runs have as
+    # few as 5 dumps, and that mislabelled their evals as step5/step20/step25 and burned the QOS submit limit (D34).
+    n=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['STEPS'] or '')" $W/runs/$run/fx/config.json 2>/dev/null)
+    case "$n" in ''|*[!0-9]*) n=$(case $run in s2*|s5_*_s[123]) echo 50 ;; *) echo 30 ;; esac) ;; esac
     tag="${run}_step${n}"
     for m in seen probe; do
       f=$W/eval/${m}_${tag}.jsonl
