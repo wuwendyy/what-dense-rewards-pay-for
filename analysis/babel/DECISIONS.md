@@ -640,3 +640,34 @@ lilab 上我们其他项目的 GPU 作业已经跑完，我在 `lilab_qos` 的 8
 
 **只挪一个，占到 6/8，给其他项目留 2 块。** 取满 8 块会把我们自己的 q25 流水线在这条车道上完全堵住。
 撤回：`scontrol update JobId=11336816 Partition=preempt QOS=preempt_qos`
+
+## D42 · 2026-11-30 · 我上一次"加固"把它要保护的那个变量弄坏了（已修，无结果受影响）
+
+D29 之后我把 `CKW` 加进了 `submit_arm.sh` 的 `sbatch --export` 显式列表，理由写的是
+"区分 N4 和 N7 的唯一变量不该靠 `--export=ALL` 隐式传递"。**这个改动恰好破坏了它想保护的东西。**
+
+`--export` 的列表本身是逗号分隔的，而 `CKW` 的值里就有逗号：
+`--export=ALL,...,CKW=beta=0.25,kappa=0.15,SEED=...` 被 sbatch 解析成 `CKW=beta=0.25` 加一个独立的
+`kappa=0.15`，**于是第一个逗号之后的每个 kwarg 都被静默丢掉。**
+
+证据对比：
+- 第一波日志：`installed estimator=E3 coupling=C1L kwargs={'beta': 0.25, 'kappa': 0.15}`
+- 第二波日志：`installed estimator=E3 coupling=C1L kwargs={'beta': 0.25}`
+- 第二波 `fx/config.json` 记录的是 `CKW='beta=0.25'`
+
+**没有结果受影响**，纯属运气：被丢掉的 `kappa` 默认值正好是 0.15，就是预期值（已逐一验证
+`make_coupling('C1L', beta=0.25)` → `kappa=0.15`）。但换成任何"默认值≠预期值"的 kwarg，这就会是一次
+静默改变实验配置的事故。例如 `N5_C6C1` 的 `CKW="lam=0.25,beta=0.25"` 会退化成只有 `lam`。
+
+修复与防护：
+1. 从 `--export` 列表里去掉 `CKW`，让它走 `--export=ALL`（第一波已证明这条路径正确）。
+2. **防护必须在提交侧**：截断发生在作业启动之前，作业内部看到的 `CKW` 已经是截断后的，
+   所以任何作业内的断言都不可能发现它。`submit_arm.sh` 现在会扫自己的 `--export=` 那一行，
+   一旦发现 `CKW=` 就拒绝提交并说明原因。两个方向都验证过：修好的脚本正常提交，
+   把 `CKW` 加回 `--export` 的副本会被拒绝。（第一版防护用 `grep 'CKW='` 扫整个文件，
+   被注释行误伤，每个多参数提交都会被挡住——已改成只匹配 `--export=` 行。）
+
+**溯源处理：** 4 个还在排队的 N4/N7 seed 2/3 作业已重新提交，这样它们的 `config.json` 记录完整的 `CKW`。
+两个**正在运行**的 `s5_N4_C1L_s1`、`s5_N7_C0L_s1` 不重启（它们占着 lilab 的稀缺位置）：
+它们的 `config.json` 记录的 `CKW` 是截断的，**实际生效的 kappa 是默认值 0.15，即预期值**，在此明示。
+`B3_MVPO`（`CKW` 为空）和 `N6`（单个 kwarg）不受影响。
