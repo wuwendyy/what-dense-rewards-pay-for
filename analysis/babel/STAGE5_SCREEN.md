@@ -23,6 +23,32 @@
 | `s5_N6_E3maxC1_s0` | E3-max · C1 | fusion | 14.8 | 16.4 | — | — | — | — | — | 0.24 | 0.70 | 0.24 | 4.13 |
 | `s5_N7_C0L_s0` | C0 + anti-loop only (control for N4) | control | 28.1 | 45.3 | 45.3 | 42.5 | +28.6 [+23.2, +34.1] | 38.3 | +25.8 | 0.14 | 0.00 | 0.45 | -185.53 |
 
+## Each method's internal quantities
+
+PREREG_v2 §4 requires every coupling's own internal quantities beside the shared dynamics. Mean over the last 10 logged steps. Keys come from `fx:coupling_diag/*` and, for the post-advantage add-ons, the flat `fx:*` keys written by `fluxpo_verl.patches._post_adjust`.
+
+| run | quantity | value | what it is |
+|---|---|---|---|
+| `s5_B1_GRAFT_s0` | `graft_nodes` | 50.956 | distinct graph nodes per group |
+| `s5_B1_GRAFT_s0` | `graft_value_coverage` | 0.364 | share of states the graph Bellman pass gives a value to |
+| `s5_B2_GACA_s0` | `gaca_lambda_mean` | 0.744 | mean granularity gate λ (1 = all step credit) |
+| `s5_B2_GACA_s0` | `gaca_lambda_at_cap` | 0.048 | share of steps with λ at its cap |
+| `s5_B3_MVPO_s0` | `mvpo_route_anchor` | 0.500 | share of steps routed to the anchor (GiGPO) credit |
+| `s5_B3_MVPO_s0` | `mvpo_route_potential` | 0.405 | share routed to the milestone potential (degenerate anchor group) |
+| `s5_B3_MVPO_s0` | `mvpo_route_singleton` | 0.095 | share with a singleton anchor group, credited 0 by design |
+| `s5_B3_MVPO_s0` | `mvpo_kappa` | 0.844 | potential attenuation, falls as success rises |
+| `s5_B5_GiGPOTMN_s0` | `fx:tmn_weight_cv` | 1.008 | spread of the trajectory-mass weights (0 = token weighting unchanged) |
+| `s5_B6_DAPO_s0` | `fx:dapo_factor` | 3.373 | advantage rescale factor compensating zero-variance groups |
+| `s5_N1_GRAFTE3_s0` | `graft_nodes` | 34.069 | distinct graph nodes per group |
+| `s5_N1_GRAFTE3_s0` | `graft_value_coverage` | 0.307 | share of states the graph Bellman pass gives a value to |
+| `s5_N2_C1g_s0` | `gate_mean` | 0.972 | mean uncertainty gate on the progress term |
+| `s5_N2_C1g_s0` | `gate_at_cap` | 0.051 | share of steps with the gate at its cap |
+| `s5_N3_GiGPOE3TMN_s0` | `fx:tmn_weight_cv` | 1.121 | spread of the trajectory-mass weights (0 = token weighting unchanged) |
+| `s5_N3_GiGPOE3TMN_s0` | `fx:native_plus_beta` | 0.250 | progress weight added on top of the native step advantage |
+| `s5_N4_C1L_s0` | `loop_rate` | 0.216 | group mean revisit rate the anti-loop term is centred on |
+| `s5_N7_C0L_s0` | `loop_rate` | 0.218 | group mean revisit rate the anti-loop term is centred on |
+
+
 **Selection for wave 2** (PREREG_v2 §3: top 3 by valid_seen vs C0, plus any fusion within one bootstrap SE of the best): `['s5_B3_MVPO_s0', 's5_N4_C1L_s0', 's5_N7_C0L_s0']`.
 
 Best arm's bootstrap SE is 2.9 points, so the one-SE window reaches down to +28.4; the best non-selected fusion is +10.5, far outside it, so no fusion is added by clause 2.

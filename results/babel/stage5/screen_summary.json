@@ -370,7 +370,8 @@
     "tr:vivo_pos_on_backward": 0.07618312371550477,
     "fx:cycle_mass": null,
     "fx:proxy_true_gap": null,
-    "v:actor/entropy_loss": 873.2164999999999
+    "v:actor/entropy_loss": 873.2164999999999,
+    "fx:tmn_weight_cv": 1.008319011564883
    },
    "steps": 30,
    "seen": 0.3,
@@ -410,7 +411,8 @@
     "tr:vivo_pos_on_backward": 0.05561503917557521,
     "fx:cycle_mass": 0.0,
     "fx:proxy_true_gap": 0.03727099759539197,
-    "v:actor/entropy_loss": 1.3414000000000001
+    "v:actor/entropy_loss": 1.3414000000000001,
+    "fx:dapo_factor": 3.3732611179351806
    },
    "steps": 30,
    "seen": 0.25892857142857145,
@@ -534,7 +536,9 @@
     "tr:vivo_pos_on_backward": 0.06608581432285758,
     "fx:cycle_mass": null,
     "fx:proxy_true_gap": null,
-    "v:actor/entropy_loss": 1060.3709999999999
+    "v:actor/entropy_loss": 1060.3709999999999,
+    "fx:tmn_weight_cv": 1.1212694628527977,
+    "fx:native_plus_beta": 0.25
    },
    "steps": 30,
    "seen": 0.24464285714285713,

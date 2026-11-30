@@ -32,6 +32,26 @@ ARMS = {"B1_GRAFT": ("GRAFT", "baseline"), "B2_GACA": ("GACA", "baseline"), "B3_
         "N7_C0L": ("C0 + anti-loop only (control for N4)", "control")}
 LATE = ["v:episode/success_rate", "fx:invalid_rate", "fx:zero_advantage_rate", "tr:vivo_neg_on_progress", "tr:vivo_pos_on_backward",
         "fx:cycle_mass", "fx:proxy_true_gap", "v:actor/entropy_loss"]
+# PREREG_v2 §4 requires each coupling's own internal quantities to be reported, not just the shared dynamics.
+# They live under two prefixes: fx:coupling_diag/* for the couplings themselves, and these flat keys for the
+# post-advantage add-ons implemented in fluxpo_verl.patches._post_adjust.
+POST = ["fx:tmn_weight_cv", "fx:dapo_factor", "fx:native_plus_beta"]
+INTERNAL_DOC = {
+    "graft_nodes": "distinct graph nodes per group",
+    "graft_value_coverage": "share of states the graph Bellman pass gives a value to",
+    "gaca_lambda_mean": "mean granularity gate λ (1 = all step credit)",
+    "gaca_lambda_at_cap": "share of steps with λ at its cap",
+    "mvpo_route_anchor": "share of steps routed to the anchor (GiGPO) credit",
+    "mvpo_route_potential": "share routed to the milestone potential (degenerate anchor group)",
+    "mvpo_route_singleton": "share with a singleton anchor group, credited 0 by design",
+    "mvpo_kappa": "potential attenuation, falls as success rises",
+    "gate_mean": "mean uncertainty gate on the progress term",
+    "gate_at_cap": "share of steps with the gate at its cap",
+    "loop_rate": "group mean revisit rate the anti-loop term is centred on",
+    "fx:tmn_weight_cv": "spread of the trajectory-mass weights (0 = token weighting unchanged)",
+    "fx:dapo_factor": "advantage rescale factor compensating zero-variance groups",
+    "fx:native_plus_beta": "progress weight added on top of the native step advantage",
+}
 
 
 def ev(split, run, step=30):
@@ -48,7 +68,28 @@ def late(run, k=10):
     out = {m: (float(np.mean(v)) if (v := [s[t][m] for t in steps if s[t].get(m) is not None]) else None) for m in LATE}
     cd = [k2 for k2 in s[steps[-1]] if k2.startswith("fx:coupling_diag")] if steps else []
     out.update({c.split("/")[-1]: float(np.mean([s[t][c] for t in steps if s[t].get(c) is not None] or [np.nan])) for c in cd})
+    for m in POST:
+        v = [s[t][m] for t in steps if s[t].get(m) is not None]
+        if v:
+            out[m] = float(np.mean(v))
     return out
+
+
+def internals(rows):
+    """Each method's own internal quantities (PREREG_v2 §4), long format since the key sets differ per arm."""
+    L = ["", "## Each method's internal quantities", "",
+         "PREREG_v2 §4 requires every coupling's own internal quantities beside the shared dynamics. Mean over the "
+         "last 10 logged steps. Keys come from `fx:coupling_diag/*` and, for the post-advantage add-ons, the flat "
+         "`fx:*` keys written by `fluxpo_verl.patches._post_adjust`.", "",
+         "| run | quantity | value | what it is |", "|---|---|---|---|"]
+    any_row = False
+    for r in rows:
+        for k, v in r["late"].items():
+            if k in LATE or v is None or not np.isfinite(v):
+                continue
+            any_row = True
+            L.append(f"| `{r['run']}` | `{k}` | {v:.3f} | {INTERNAL_DOC.get(k, '—')} |")
+    return L + [""] if any_row else []
 
 
 def steps_reached(run):
@@ -111,6 +152,7 @@ def main():
         L.append(f"| `{r['run']}` | {r['label']} | {r['kind']} | {f(r['dev'].get(10))} | {f(r['dev'].get(20))} | {f(r['dev'].get(30))} | "
                  f"{f(r.get('seen'))} | {diff_ci(r.get('seen_vs_C0'))} | {f(r.get('probe'))} | {'—' if not pv else f'{100 * pv["diff"]:+.1f}'} | "
                  f"{g('fx:invalid_rate')} | {g('fx:zero_advantage_rate')} | {g('tr:vivo_neg_on_progress')} | {g('fx:cycle_mass')} |")
+    L += internals(rows)
     L += ["", f"**Selection for wave 2** (PREREG_v2 §3: top 3 by valid_seen vs C0, plus any fusion within one bootstrap SE of the best): "
           f"{'pending, provisional ' if out['selection_wave2'] is None else ''}`{sel}`.",
           "", f"Best arm's bootstrap SE is {100 * ranked[0]['seen_vs_C0']['se']:.1f} points, so the one-SE window reaches down to "
