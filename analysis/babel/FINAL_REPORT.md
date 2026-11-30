@@ -169,9 +169,38 @@ H1b is positive on every seed; H1a is driven mostly by seed 1. Source: `results/
 - **Code:** the h* search cap (D16) changed mid-run for some jobs; it affects only E1 arms and instrument metrics.
 - **The anti-loop finding is single-seed and ALFWorld-specific.** Revisiting a state there is nearly always wasted motion; on WebShop, paging back and forth can be legitimate. Untested outside ALFWorld.
 
-## Open items (before the 11/29 freeze)
+## Completion criteria from the goal (§5), item by item
 
-1. Stage 5 wave 1 (12 arms) results, then the wave-2 multi-seed confirmation of the winners under `PREREG_v2`.
+The goal's §5 lists three conditions. All three are met by Stages 0–4; Stage 5 is additional work requested on
+2026-11-28 and is not part of §5.
+
+| §5 condition | status | evidence |
+|---|---|---|
+| Stage 0 report submitted | **met** | `STAGE0_REPORT.md`, `results/babel/stage0/` |
+| Pre-registration submitted and frozen | **met** | `shared/specs/PREREG_v1.md` (Stages 1–3), `PREREG_v2.md` (Stage 5), each frozen on commit |
+| Stage 2 primary comparison, with placebo **and** baselines | **met** | H1a vs C0, H1b vs the E3~shuffle placebo, H2 vs the Tev-style baseline; sealed, Holm-corrected — Headline 2 above, `STAGE2_REPORT.md §1` |
+| Stage 3 quality–benefit curve | **met** | `STAGE3_REPORT.md §3`, `results/babel/stage3/` |
+| Q1 answerable: best planner-free estimator | **met** | Q1 above — E3, with the offline correlation and the sealed training result |
+| Q2 answerable: coupling most robust to estimator error | **met**, and revised by Stage 5 | Q2 above; credit fidelity turned out not to predict which method trains best |
+| Q3 answerable: beneficial β range and where hacking starts | **met** | Q3 above; single seed, stated as such |
+| Every conclusion carries an evidence path and an interval | **met** | every table above cites its json/report; intervals are game-paired bootstrap |
+| Unfinished parts explicitly marked | **met** | this section, Limitations above, and the Stage 5 wave-2 row below |
+
+Not finished, and marked as such rather than quietly dropped:
+
+| item | state | why |
+|---|---|---|
+| Stage 5 wave 2 (3 arms × 3 seeds × 50 steps, sealed) | **queued, not started** | the cluster has no free CPU beside its free GPUs (D34); the cut rule if it cannot finish is pre-registered in `PREREG_v2 §6a` |
+| 3B confirmation | **cancelled** | D20, to free GPUs for the Stage 5 method screen |
+| WebShop beyond seed 0 | **cancelled** | D20, same reason |
+| `s5_N6_E3maxC1` wave-1 arm | **incomplete (step 25 of 30)** | node `/tmp` filled up (D29); reported incomplete and not selected, per the frozen rule |
+
+## Open items
+
+1. **Stage 5 wave 2** under `PREREG_v2`: nine runs queued. Everything downstream of them — seal manifest, one-shot
+   unseal, the §4 statistics, the winners' pattern analysis — is written and tested on synthetic data (D30, D31),
+   so the remaining work is to run it on the real files.
 2. Decision requests still open for Wendy:
    - `shared/requests/2026-11-21_stage1_kill_conflict.md`: E1·C1 and GiGPO run as secondary arms.
-   - `shared/requests/2026-11-28_stage5_confirm.md`: whether Stage 5 results, which land after the 11/29 freeze, go on the poster as a post-freeze addition.
+   - `shared/requests/2026-11-28_stage5_confirm.md`: whether the Stage 5 results, which land after the 11/29
+     result-freeze target, go on the poster as a post-freeze addition.
