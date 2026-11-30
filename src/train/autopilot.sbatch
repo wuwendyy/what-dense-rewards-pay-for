@@ -73,13 +73,27 @@ while true; do
   # Stage 5 wave 2 (PREREG_v2 §5.1): sealed evals only once every selected arm x seed has finished.
   SEL=/data/user_data/$U/FluxPO/results/babel/stage5/selection.txt
   if [ -s $SEL ]; then
-    ready5=1
-    for k in $(cat $SEL); do for s in 1 2 3; do [ -d $W/runs/${k}_s$s/final_hf ] || ready5=0; done; done
+    ready5=1; have5=0
+    for k in $(cat $SEL); do for s in 1 2 3; do
+      if [ -d $W/runs/${k}_s$s/final_hf ]; then have5=$((have5+1)); else ready5=0; fi
+    done; done
+    # PREREG_v2 §6a: past the cut, evaluate what finished instead of waiting for a run that never will.
+    # Without this the gate below would deadlock on a run short of step 50, and NO sealed eval would be
+    # submitted at all. Runs short of 50 are excluded by their eval tag carrying the real step count.
+    CUT=$(date -d '2026-12-02 00:00:00' +%s 2>/dev/null || echo 0)
+    if [ $ready5 = 0 ] && [ "$CUT" != 0 ] && [ "$(date +%s)" -ge "$CUT" ] && [ $have5 -gt 0 ]; then
+      echo "$(date -Is) stage5 sealed: past the §6a cut with $have5/9 runs finished; proceeding on those"
+      ready5=1
+    fi
     if [ $ready5 = 1 ]; then
       for k in $(cat $SEL); do for s in 1 2 3; do
         run=${k}_s$s; d=$W/runs/$run/final_hf; [ -d "$d" ] || continue
         skipped $run && continue
         n=$(ls $W/runs/$run/fx/traj/step_*.jsonl.gz 2>/dev/null | wc -l); [ "$n" -gt 0 ] || n=50
+        if [ "$n" -lt 50 ]; then
+          echo "$(date -Is) stage5 sealed: SKIP $run, reached step $n of 50 (PREREG_v2 §6a excludes it)"
+          continue
+        fi
         tag=${run}_step${n}
         if [ ! -s $W/eval/sealed_${tag}.jsonl ] && ! queued "fx_ev_sealed_${tag}"; then
           echo "$(date -Is) submit sealed $tag $(FLUXPO_UNSEAL=1 $EV/submit_eval.sh sealed $d $tag)"
