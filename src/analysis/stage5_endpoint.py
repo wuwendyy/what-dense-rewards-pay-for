@@ -56,10 +56,21 @@ def selected():
 
 
 def sealed_path(stem, seed):
-    """Sealed eval file for one run, accepting both the plain and the _step50 form the autopilot writes."""
+    """Sealed eval file for one run, accepting the plain and the _step50 form the autopilot writes.
+
+    The autopilot tags an eval with the run's REAL step count, so a run that stopped one step short is
+    written as `_step49` and would simply not be found here — the seed would vanish from the comparison
+    with no trace. That silent drop is worse than an excluded seed, so anything tagged with a step other
+    than 50 is reported loudly and then excluded (PREREG_v2 §6a excludes it either way).
+    """
     for cand in (f"{W}/eval/sealed_{stem}_s{seed}_step50.jsonl", f"{W}/eval/sealed_{stem}_s{seed}.jsonl"):
         if os.path.exists(cand):
             return cand
+    others = sorted(glob.glob(f"{W}/eval/sealed_{stem}_s{seed}_step*.jsonl"))
+    for o in others:
+        m = re.search(r"_step(\d+)\.jsonl$", o)
+        print(f"EXCLUDED {stem}_s{seed}: sealed eval is tagged step {m.group(1) if m else '?'}, not 50 "
+              f"({os.path.basename(o)}) — the run did not reach step 50, so PREREG_v2 §6a excludes it")
     return None
 
 

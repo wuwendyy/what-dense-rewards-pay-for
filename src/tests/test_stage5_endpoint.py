@@ -106,3 +106,17 @@ def test_verify_passes_on_untouched_files_and_fails_on_a_changed_one(env, capsys
 def test_verify_refuses_before_a_manifest_exists(env):
     with pytest.raises(SystemExit, match="does not exist yet"):
         env.verify()
+
+
+def test_a_seed_that_stopped_short_is_reported_not_silently_dropped(env, capsys):
+    """The autopilot tags an eval with the real step count, so a run short of 50 lands as _step49. Finding
+    nothing and moving on would delete a seed from the comparison without a trace."""
+    import os
+    os.rename(f"{env.W}/eval/sealed_s5_A_s3_step50.jsonl", f"{env.W}/eval/sealed_s5_A_s3_step49.jsonl")
+    os.rename(f"{env.W}/eval/sealed_s5_A_s3_step50.jsonl.meta.json", f"{env.W}/eval/sealed_s5_A_s3_step49.jsonl.meta.json")
+    assert env.sealed_path("s5_A", 3) is None
+    out = capsys.readouterr().out
+    assert "EXCLUDED s5_A_s3" in out and "step 49" in out and "§6a" in out
+    env.manifest()
+    man = json.load(open(env.MAN))
+    assert "s5_A_s3" in man["missing"] and "s5_A_s3" not in man["runs"]

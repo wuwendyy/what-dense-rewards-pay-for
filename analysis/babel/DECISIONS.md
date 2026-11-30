@@ -793,3 +793,26 @@ D25 里写过"所有臂第 1 步的 train 成功率和无效率完全相同，�
 PREREG_v1 的主结果（H1a/H1b/H2）所依赖的证据链确认完整。
 
 配了两个测试：改动一个封存文件后 `verify` 必须失败；清单还不存在时必须明确拒绝而不是假装通过。共 122 个测试通过。
+
+## D48 · 2026-11-30 · 核对评测标签的命名约定；把"跑不满 50 步"从静默丢弃改成大声排除
+
+**端到端核对（结论：对得上）。** D30 把 autopilot 的评测标签从"按阶段猜的步数"改成"实际步数"，
+所以需要确认它和 `stage5_endpoint` 找文件的方式一致。逐个核对：
+
+| 运行 | 轨迹 dump 数 | 步号范围 | 实际产生的评测文件名 |
+|---|---|---|---|
+| `s5_B1_GRAFT_s0`（STEPS=30） | 30 | 000–029 | `seen_s5_B1_GRAFT_s0_step30.jsonl` |
+| `s2_01_C0_s1`（STEPS=50） | 50 | 000–049 | `sealed_s2_01_C0_s1_step50.jsonl` |
+
+而 `sealed_path` 找的正是 `sealed_{stem}_s{seed}_step50.jsonl`。所以第二波只要跑满 50 步，整条链
+（autopilot → 文件名 → 清单 → verify → 解封）就是通的。
+
+**但发现一个会静默失败的情形并修掉。** 如果某个 run 只写出 49 个 dump（少一步），
+autopilot 会把它标成 `_step49`，于是 `sealed_path` 什么都找不到——**那个 seed 就从比较里消失了，不留痕迹。**
+静默丢一个 seed 比显式排除它糟得多：报告会显示"该臂只有 2 个 seed"却说不出第三个去哪了。
+现在 `sealed_path` 会 glob 所有 `_step*` 标签，遇到不是 50 的就打印
+`EXCLUDED <run>: sealed eval is tagged step 49, not 50 ... PREREG_v2 §6a excludes it` 然后才排除。
+PREREG_v2 §6a 本来就规定跑不满 50 步的 run 不进主比较，这个改动只是让它**可见**。
+
+配了测试：把一个封存文件改名成 `_step49` 之后，`sealed_path` 必须返回 None **并且**打印出排除原因，
+清单必须把它列进 `missing` 而不是 `runs`。共 123 个测试通过。
