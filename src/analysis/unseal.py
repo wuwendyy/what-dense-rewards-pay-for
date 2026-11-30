@@ -8,6 +8,9 @@
   FLUXPO_UNSEAL=1 python -m analysis.unseal unseal
                                        # verifies hashes == committed manifest, then computes §4 statistics for
                                        # all primary arms at once -> results/babel/stage2/primary_endpoint.json
+  python -m analysis.unseal verify   # re-check every sealed file against the committed manifests (sha256
+                                     # only, no success parsed, needs no flag). A published endpoint is only
+                                     # as good as this passing.
 Sealed files: fluxpo_work/eval/sealed_s2_<arm>_s<seed>[_step50].jsonl (autopilot writes the _step50 form)
 """
 from __future__ import annotations
@@ -178,5 +181,37 @@ def secondary():
         print(json.dumps(out["signal_content_effective"], indent=1))
 
 
+def verify():
+    """Re-check every sealed file against its committed manifest. Reads file bytes for sha256 only — no
+    success field is parsed — so this needs no FLUXPO_UNSEAL and is safe to run at any time, including
+    before a pre-registration. A published primary endpoint is only as good as this check passing."""
+    tot = ok = bad = miss = 0
+    for man in (MAN, MAN2):
+        if not os.path.exists(man):
+            print(f"{os.path.basename(man)}: absent")
+            continue
+        n_ok = n_bad = n_miss = 0
+        for k, v in json.load(open(man)).items():
+            if not isinstance(v, dict) or "sha256" not in v or "path" not in v:
+                continue
+            tot += 1
+            p = os.path.join(W, v["path"])
+            if not os.path.exists(p):
+                n_miss += 1; miss += 1
+                print(f"   MISSING {k}: {v['path']}")
+                continue
+            h = hashlib.sha256(open(p, "rb").read()).hexdigest()
+            if h == v["sha256"]:
+                n_ok += 1; ok += 1
+            else:
+                n_bad += 1; bad += 1
+                print(f"   MISMATCH {k}: manifest {v['sha256'][:12]} vs file {h[:12]}")
+        print(f"{os.path.basename(man)}: {n_ok} verified, {n_bad} mismatched, {n_miss} missing")
+    print(f"total {tot}: {ok} byte-identical to the committed manifest, {bad} changed, {miss} missing")
+    if bad or miss:
+        sys.exit("sealed evidence does not match the committed manifests")
+
+
 if __name__ == "__main__":
-    {"manifest": manifest, "unseal": unseal, "manifest_v2": manifest_v2, "secondary": secondary}[sys.argv[1]]()
+    {"manifest": manifest, "unseal": unseal, "manifest_v2": manifest_v2, "secondary": secondary,
+     "verify": verify}[(sys.argv[1:] or ["verify"])[0]]()

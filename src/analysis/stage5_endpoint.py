@@ -145,5 +145,26 @@ def unseal():
         print(f"  {k:34} {f(r['diff'])} [{f(r['ci95'][0])}, {f(r['ci95'][1])}] Holm-lb {f(r['holm_lower'])}  {r['claim']}")
 
 
+def verify():
+    """Re-check the Stage 5 sealed files against the committed manifest. sha256 only, no success parsed, no
+    flag needed — run it before unsealing and again when writing the report."""
+    if not os.path.exists(MAN):
+        sys.exit(f"{MAN} does not exist yet; run `manifest` once every selected run has reached step 50")
+    man = json.load(open(MAN))["runs"]
+    ok = bad = miss = 0
+    for k, m in sorted(man.items()):
+        p = f"{W}/eval/{m['file']}"
+        if not os.path.exists(p):
+            miss += 1; print(f"   MISSING {k}: {m['file']}"); continue
+        h = hashlib.sha256(open(p, "rb").read()).hexdigest()
+        if h == m["sha256"]:
+            ok += 1
+        else:
+            bad += 1; print(f"   MISMATCH {k}: manifest {m['sha256'][:12]} vs file {h[:12]}")
+    print(f"{len(man)} hashed: {ok} byte-identical, {bad} changed, {miss} missing")
+    if bad or miss:
+        sys.exit("sealed evidence does not match the committed manifest")
+
+
 if __name__ == "__main__":
-    {"manifest": manifest, "unseal": unseal}[(sys.argv[1:] or ["manifest"])[0]]()
+    {"manifest": manifest, "unseal": unseal, "verify": verify}[(sys.argv[1:] or ["manifest"])[0]]()

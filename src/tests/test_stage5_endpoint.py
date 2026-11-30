@@ -91,3 +91,18 @@ def test_consistent_arm_is_beneficial_and_the_sign_flipping_arm_is_reported_seed
     assert not a["seed_dependent"] and a["holm_lower"] > 0
     b = c["s5_B - C0"]
     assert b["diff"] > 0 and b["seed_dependent"] and b["claim"].startswith("seed-dependent")
+
+
+def test_verify_passes_on_untouched_files_and_fails_on_a_changed_one(env, capsys):
+    env.manifest()
+    env.verify()
+    out = capsys.readouterr().out
+    assert "6 byte-identical" in out and "0 changed" in out
+    open(f"{env.W}/eval/sealed_s5_A_s2_step50.jsonl", "a").write("\n")
+    with pytest.raises(SystemExit, match="does not match"):
+        env.verify()
+
+
+def test_verify_refuses_before_a_manifest_exists(env):
+    with pytest.raises(SystemExit, match="does not exist yet"):
+        env.verify()
