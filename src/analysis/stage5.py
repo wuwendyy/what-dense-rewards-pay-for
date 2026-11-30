@@ -75,6 +75,42 @@ def late(run, k=10):
     return out
 
 
+def task_type(game):
+    return str(game).split("-")[0]
+
+
+def by_task(arms=("s5_B3_MVPO_s0", "s5_N4_C1L_s0", "s5_N7_C0L_s0", "s1_04_E3C1")):
+    """PREREG_v2 §4 secondary: valid_seen per ALFWorld task type, game-paired against C0 inside each type."""
+    c0 = ev("seen", "s1_01_C0")
+    if not c0:
+        return []
+    types = sorted({task_type(g) for g in c0})
+    L = ["", "## valid_seen by task type (PREREG_v2 §4 secondary)", "",
+         "Per-game success averaged over its 4 attempts, then averaged inside each ALFWorld task type; the "
+         "difference is game-paired against Stage 1 seed-0 C0 over the games of that type only. Single seed, "
+         "step 30 — a type holds 17–31 games, so these intervals are wide and are read as direction, not size.", "",
+         "| task type | games | C0 | " + " | ".join(f"{a.replace('s5_', '').replace('s1_', '')}" for a in arms) + " |",
+         "|---" * (len(arms) + 3) + "|"]
+    for t in types:
+        games = [g for g in c0 if task_type(g) == t]
+        cells = []
+        for a in arms:
+            pg = ev("seen", a)
+            if not pg:
+                cells.append("—")
+                continue
+            sub_a = {g: pg[g] for g in games if g in pg}
+            sub_c = {g: c0[g] for g in sub_a}
+            if not sub_a:
+                cells.append("—")
+                continue
+            d = paired_diff(sub_a, sub_c)
+            d.pop("boot")
+            cells.append(f"{100 * d['mean_a']:.1f} ({100 * d['diff']:+.1f} [{100 * d['ci95'][0]:+.1f}, {100 * d['ci95'][1]:+.1f}])")
+        L.append(f"| `{t}` | {len(games)} | {100 * float(np.mean([c0[g] for g in games])):.1f} | " + " | ".join(cells) + " |")
+    return L + ["", "Each cell is the arm's success on that type, with its game-paired difference vs C0 in brackets.", ""]
+
+
 def internals(rows):
     """Each method's own internal quantities (PREREG_v2 §4), long format since the key sets differ per arm."""
     L = ["", "## Each method's internal quantities", "",
@@ -152,6 +188,7 @@ def main():
         L.append(f"| `{r['run']}` | {r['label']} | {r['kind']} | {f(r['dev'].get(10))} | {f(r['dev'].get(20))} | {f(r['dev'].get(30))} | "
                  f"{f(r.get('seen'))} | {diff_ci(r.get('seen_vs_C0'))} | {f(r.get('probe'))} | {'—' if not pv else f'{100 * pv["diff"]:+.1f}'} | "
                  f"{g('fx:invalid_rate')} | {g('fx:zero_advantage_rate')} | {g('tr:vivo_neg_on_progress')} | {g('fx:cycle_mass')} |")
+    L += by_task()
     L += internals(rows)
     L += ["", f"**Selection for wave 2** (PREREG_v2 §3: top 3 by valid_seen vs C0, plus any fusion within one bootstrap SE of the best): "
           f"{'pending, provisional ' if out['selection_wave2'] is None else ''}`{sel}`.",

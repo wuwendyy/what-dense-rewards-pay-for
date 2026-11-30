@@ -23,6 +23,22 @@
 | `s5_N6_E3maxC1_s0` | E3-max · C1 | fusion | 14.8 | 16.4 | — | — | — | — | — | 0.24 | 0.70 | 0.24 | 4.13 |
 | `s5_N7_C0L_s0` | C0 + anti-loop only (control for N4) | control | 28.1 | 45.3 | 45.3 | 42.5 | +28.6 [+23.2, +34.1] | 38.3 | +25.8 | 0.14 | 0.00 | 0.45 | -185.53 |
 
+## valid_seen by task type (PREREG_v2 §4 secondary)
+
+Per-game success averaged over its 4 attempts, then averaged inside each ALFWorld task type; the difference is game-paired against Stage 1 seed-0 C0 over the games of that type only. Single seed, step 30 — a type holds 17–31 games, so these intervals are wide and are read as direction, not size.
+
+| task type | games | C0 | B3_MVPO_s0 | N4_C1L_s0 | N7_C0L_s0 | 04_E3C1 |
+|---|---|---|---|---|---|---|
+| `look_at_obj_in_light` | 13 | 23.1 | 48.1 (+25.0 [+13.5, +38.5]) | 55.8 (+32.7 [+17.3, +50.0]) | 51.9 (+28.8 [+15.4, +44.2]) | 30.8 (+7.7 [+0.0, +17.3]) |
+| `pick_and_place_simple` | 35 | 25.7 | 70.0 (+44.3 [+32.1, +56.4]) | 75.7 (+50.0 [+37.1, +62.1]) | 70.7 (+45.0 [+32.9, +56.4]) | 27.9 (+2.1 [-7.9, +12.1]) |
+| `pick_clean_then_place_in_recep` | 27 | 14.8 | 56.5 (+41.7 [+29.6, +54.6]) | 50.0 (+35.2 [+22.2, +49.1]) | 48.1 (+33.3 [+20.4, +46.3]) | 16.7 (+1.9 [-2.8, +6.5]) |
+| `pick_cool_then_place_in_recep` | 25 | 5.0 | 26.0 (+21.0 [+12.0, +31.0]) | 17.0 (+12.0 [+5.0, +20.0]) | 27.0 (+22.0 [+11.0, +34.0]) | 9.0 (+4.0 [-3.0, +11.0]) |
+| `pick_heat_then_place_in_recep` | 16 | 6.2 | 23.4 (+17.2 [+4.7, +32.8]) | 10.9 (+4.7 [-1.6, +12.5]) | 17.2 (+10.9 [+3.1, +20.3]) | 3.1 (-3.1 [-10.9, +3.1]) |
+| `pick_two_obj_and_place` | 24 | 5.2 | 29.2 (+24.0 [+9.4, +39.6]) | 28.1 (+22.9 [+12.5, +34.4]) | 22.9 (+17.7 [+8.3, +29.2]) | 7.3 (+2.1 [-2.1, +7.3]) |
+
+Each cell is the arm's success on that type, with its game-paired difference vs C0 in brackets.
+
+
 ## Each method's internal quantities
 
 PREREG_v2 §4 requires every coupling's own internal quantities beside the shared dynamics. Mean over the last 10 logged steps. Keys come from `fx:coupling_diag/*` and, for the post-advantage add-ons, the flat `fx:*` keys written by `fluxpo_verl.patches._post_adjust`.

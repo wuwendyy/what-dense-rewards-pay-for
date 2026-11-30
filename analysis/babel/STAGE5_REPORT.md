@@ -98,6 +98,17 @@ already appeared in this trajectory, and the advantage gets `−κ(l_t − mean_
 group. Centring matters: late in training ~80% of transitions revisit a state, so an uncentred penalty is a constant
 shift. It needs no estimator, no planner, no extra rollouts, and no second model.
 
+### The gain is not concentrated in one task family
+
+Per ALFWorld task type on valid_seen, game-paired against C0 inside each type (`STAGE5_SCREEN.md`, "valid_seen by
+task type"): all three selected arms beat C0 on **all six** types, and 17 of those 18 intervals clear zero — the
+exception is N4 on `pick_heat_then_place_in_recep` (+4.7 [−1.6, +12.5]). The progress-only arm E3·C1 is within a
+few points of C0 on every type. The two anti-loop arms also trade places by type (N7 leads on the cool and heat
+tasks, N4 on the simple-placement and light tasks), which is what a near-zero overall N4 − N7 looks like when it
+is not hiding a consistent gap.
+
+A type holds 13–35 games at one seed, so these are read as direction, not size.
+
 ### Why it works, from the dynamics
 
 | arm | train success (late) | invalid | zero-adv rate | cycle mass | proxy−true gap | entropy |
