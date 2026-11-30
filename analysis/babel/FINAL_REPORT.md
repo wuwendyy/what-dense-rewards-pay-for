@@ -4,7 +4,7 @@
 - **Final:** Stages 0–4. The Stage 2 primary endpoint (sealed valid_unseen, 6 arms × 3 seeds, 50 steps) was unsealed per PREREG_v1 §5: manifest `2168c67`, unsealing `f8fde10`.
 - **Secondary Stage 2 arms unsealed** on 2026-11-28 with a second manifest (`45bebf5`), including the E1~shuffle placebo the "signal content effective" rule needs. That rule is **met** (`STAGE2_REPORT.md` §4).
 - **Cancelled (D20)** to free GPUs for the Stage 5 method screen: the 3B confirmation and WebShop seed 1.
-- **Stage 5** (2025-26 method screen plus our fusions, 12 arms) was submitted on 2026-11-28 and is training.
+- **Stage 5** (2025-26 method screen plus our fusions) finished wave 1 on 2026-11-29; wave 2 (3 selected arms × 3 seeds × 50 steps) is training. Pre-registered in `PREREG_v2.md`. **Its wave-1 result changes the answer to Q2** (`STAGE5_REPORT.md`).
 - **Scope:** all numbers are Babel runs (Qwen2.5-1.5B-Instruct; 3B only in the Stage 0 replication).
 
 Notation and conventions:
@@ -21,7 +21,23 @@ Reports (in `analysis/babel/`):
 | dynamics and evals | `DYNAMICS_s{1,2,3,4}.md`, `EVAL_UNSEALED.md` |
 | process | `RUN_HYGIENE.md`, `DECISIONS.md` (D1–D18) |
 
-## Headline (pre-registered primary endpoint, sealed valid_unseen, seeds 1–3 pooled)
+## Headline 1 (Stage 5 wave 1, single seed, unsealed): the gain is anti-looping, not progress credit
+
+A control arm that adds **only** a penalty for revisiting an already-visited state to outcome-only GRPO — no progress
+signal of any kind — captures essentially the whole gain of the best method, and adding a progress term on top adds
+nothing measurable.
+
+| arm | valid_seen | vs C0 [95% CI] |
+|---|---|---|
+| MVPO-style (anchor credit with a loop-fraction penalty) | .452 | **+.312 [+.255, +.368]** |
+| C1L: E3 progress **+** anti-loop | .429 | **+.289 [+.234, +.346]** |
+| **C0L (control): anti-loop only, no progress signal** | .425 | **+.286 [+.232, +.341]** |
+| E3·C1 (the arm PREREG_v1 confirmed) | .162 | +.023 [−.009, +.055] |
+| **C1L − C0L: what the progress term adds** | | **+.004 [−.038, +.045]** |
+
+Single seed, 30 steps, unsealed; wave 2 (3 seeds, 50 steps, sealed) is the confirmation. `STAGE5_REPORT.md` §1.
+
+## Headline 2 (pre-registered primary endpoint, sealed valid_unseen, seeds 1–3 pooled)
 
 | | comparison | diff [95% CI] | Holm lower bound | seed-level | verdict |
 |---|---|---|---|---|---|
@@ -63,8 +79,9 @@ H1b is positive on every seed; H1a is driven mostly by seed 1. Source: `results/
 
 ## Q2. Which coupling is most robust to estimator error?
 
-**Answer: C1 (bounded additive potential-difference shaping, β < ½), in the sense that its credit stays sign-faithful to true progress. It tolerates missed progress and back-pay, but not inert-pay or a content-free signal.**
-**C5/C6 train as well or better, but their credit is ~46% mis-signed. Whether *their* gain survives estimator error was not tested.**
+**Answer, as far as credit fidelity goes: C1 (bounded additive potential-difference shaping, β < ½) is the only coupling whose credit stays sign-faithful to true progress; it tolerates missed progress and back-pay, but not inert-pay or a content-free signal.**
+
+**But the question turns out to be the wrong one.** Stage 5 shows that the couplings which train best (C5, C6, MVPO, C1L) share an anti-looping effect, and that the anti-loop term alone — with no progress signal and therefore no estimator error to be robust to — matches the best of them (+.286 vs C0, against +.289 for progress + anti-loop). Credit fidelity and performance are decoupled: the anti-loop arms still give negative advantage to 45–49% of genuinely progressing steps. So "which coupling is most robust to estimator error" has a well-measured answer (C1) that does not predict which method to use.
 
 - **Credit fidelity:**
   - Offline, C1 mis-signs ≈ .007 of progress credit; C2/C5/C6 mis-sign 30–50%, for every estimator (`STAGE0_REPORT.md`).
@@ -125,6 +142,8 @@ H1b is positive on every seed; H1a is driven mostly by seed 1. Source: `results/
 | works | E3·C1 over outcome-only GRPO: +.071 sealed, 3 seeds | Stage 2 §1 |
 | works | a real progress signal vs the same signal shuffled: +.094 sealed, positive on every seed | Stage 2 §1 |
 | works | dense normalising couplings (C6, C5) on E3: +.05 to +.08, despite ~46% mis-signed credit | Stage 2 §2–3 |
+| works best, new | **a group-centred penalty on revisiting states, added to outcome-only GRPO: +.286 vs C0 with no progress signal at all** (single seed, 30 steps); it drives the zero-advantage rate to 0, which is what C0 lacks in the 65–72% of groups that all fail | Stage 5 §1 |
+| does not work | our own progress-reward fusions on top of it: gating by policy uncertainty (+.012), C6+C1 (+.032), E3-max, and filling GRAFT's failure sinks with an E3 prior (+.018, which also *lowered* value coverage in training) | Stage 5 §2 |
 | works best | **native GiGPO: +.098 (ω=1) and +.109 (ω=.5) over C0, sealed, 3 seeds, every seed positive**; it also beats the primary arm E3·C1 (+.027 and +.039), though that comparison flips sign on seed 1 | Stage 2 §4 |
 | does not work | a shuffled progress signal is worse than none (−.023 sealed) | Stage 2 §2 |
 | does not work | high-precision, low-recall detectors (E2) | Stage 1, Stage 3 |
@@ -141,6 +160,7 @@ H1b is positive on every seed; H1a is driven mostly by seed 1. Source: `results/
 - **The H2 baseline shares the E3 estimator** with the arm it is compared against, and was chosen on the sealed data (pre-registered).
 - **Hardware:** seeds ran on mixed GPU types (A100-80GB / L40 / L40S / 6000 Ada / A6000).
 - **Code:** the h* search cap (D16) changed mid-run for some jobs; it affects only E1 arms and instrument metrics.
+- **The anti-loop finding is single-seed and ALFWorld-specific.** Revisiting a state there is nearly always wasted motion; on WebShop, paging back and forth can be legitimate. Untested outside ALFWorld.
 
 ## Open items (before the 11/29 freeze)
 
