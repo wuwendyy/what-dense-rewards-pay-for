@@ -9,5 +9,5 @@ RUN_ID=$1 MODEL=$2 EST=$3 COUPLING=$4 SEED=$5 STEPS=$6 NGPU=$7; shift 7
 sbatch -p preempt --qos=preempt_qos -J "fx_$RUN_ID" --gres=${GRESSPEC:-gpu:$NGPU} --constraint="${CONSTRAINT:-L40S|L40|A6000|6000Ada|A100_80GB}" \
   --cpus-per-task=$(( NGPU * 6 + 4 )) --mem=$(( NGPU * 128 ))G --time=${TIME:-2-00:00:00} \
   --exclude=${EXCLUDE:-babel-w9-18,babel-p5-16,babel-p5-24,babel-p5-28,babel-s5-16,babel-t5-16,babel-u5-16,babel-s9-24} \
-  --export=ALL,RUN_ID=$RUN_ID,MODEL=$MODEL,EST=$EST,COUPLING=$COUPLING,SEED=$SEED,STEPS=$STEPS,NGPU=$NGPU \
+  --export=ALL,RUN_ID=$RUN_ID,MODEL=$MODEL,EST=$EST,COUPLING=$COUPLING,CKW=${CKW:-},SEED=$SEED,STEPS=$STEPS,NGPU=$NGPU \
   "$@" "$(dirname "$0")/run_arm.sbatch"
