@@ -330,6 +330,7 @@ pre.turn { font-family: var(--f-mono); font-size: 11.5px; line-height: 1.55; bac
     <li><b>这正是 Stage 2 报告里写"缺失"的那个对照。</b>Stage 2 发现 C5/C6 约 46% 的 credit 方向是反的却训练得好，猜测它们起的是"稠密正则 + 反绕圈"的作用。N7 直接验证了这个猜测，而且比预期更强：一旦惩罚绕圈，进度信号的贡献就测不出来了。</li>
     <li><b>为什么有效</b>：1.5B 下 65–72% 的组 8 条尝试全部失败，C0 在这些组里没有梯度；而"谁绕圈更少"能把同一组内的轨迹区分开，零 advantage 率从 .64 降到 0。它不需要估计器、规划器、额外采样或第二个模型。</li>
     <li><b>credit 准不准和效果好不好是脱钩的</b>：反绕圈的臂仍有 45–49% 真正推进任务的步拿到负 advantage。</li>
+    <li><b>这个区间不能读成"进度项等于零"。</b>+0.4 [−3.8, +4.5] 只说明在这个预算下测不出贡献。区间是对 140 个游戏重采样得到的，<b>完全不含 seed 方差</b>；而 Stage 2 同类对比的 seed 间差异是 +14.9 / +3.5 / +2.8 个点，跨度 12 点，是这个区间宽度的三倍。区间上端 +4.5 也高于 +4.0（H1a 经 Holm 校正的下界，本项目认定"有益"的最小效应）。所以第一波给出的是<b>排名</b>，不是等价性；等价性由第二波的预注册对比 P2 检验。</li>
   </ul></div>
   <p class="small">单 seed、30 步、未封存。第二波（入选的 3 个臂 × 3 seed × 50 步，含封存评测）是确认。预注册在 <code>shared/specs/PREREG_v2.md</code>，在第一波出任何结果之前冻结。</p>
 
@@ -469,7 +470,7 @@ const S5 = [
   ["N1", "GRAFT-E3", "新方法", "图价值 + E3 先验，补全失败组的盲区"], ["N2", "C1g", "新方法", "按策略不确定性门控的 FluxPO"],
   ["N3", "GiGPO + E3·C1 + TMN", "新方法", "最强分组 baseline + 已证实的进度项 + 轨迹等权"], ["N4", "C1L", "新方法", "FluxPO + 组内中心化的反绕圈项"],
   ["N5", "C6C1", "新方法", "Tev 终局势能 + FluxPO 逐步项"], ["N6", "E3-max·C1", "新方法", "历史最大值修掉 E3 的抖动"]];
-for (const [i, n, f, d] of S5) IDX.push({stage: "S5", id: "S5-" + i, name: n, fam: f, status: ["warn", "已提交，排队中"], result: d, set: "seed 0 · 30 步（第一波）", ev: "src/couplings/stage5.py"});
+for (const [i, n, f, d] of S5) IDX.push({stage: "S5", id: "S5-" + i, name: n, fam: f, status: ["ok", "第一波已完成（30 步）"], result: d, set: "seed 0 · 30 步（第一波）", ev: "src/couplings/stage5.py"});
 let stageSel = "all";
 function renderIndex() {
   const rows = IDX.filter(r => stageSel === "all" || r.stage === stageSel);
@@ -752,7 +753,7 @@ const GOALS = [
     ["训练动态全记录与分析", "ok", "完成", "每步每条轨迹的进度、advantage、动作；credit 方向是否正确；钻空子信号", "DYNAMICS_s1–s4.md"],
     ["WandB 全程记录", "ok", "完成", "Stage 0–4 共 77 个训练已补传；之后的训练在线记录", "WandB 项目 fluxpo-babel"],
     ["2025–26 方法作 baseline", "ok", "第一波完成（12 个）", "GRAFT、GACA、MVPO、TRCA、BATON-TMN、DAPO", "src/couplings/stage5.py"],
-    ["在 baseline 上融合创新", "ok", "第一波完成；最强的是反绕圈，进度那一半无效", "GRAFT-E3、C1g、GiGPO+E3·C1+TMN、C1L、C6C1、E3-max", "STAGE5_PLAN_v1.md"],
+    ["在 baseline 上融合创新", "ok", "第一波完成；最强的成分是反绕圈，进度那一半的贡献测不出来（单 seed，第二波确认）", "GRAFT-E3、C1g、GiGPO+E3·C1+TMN、C1L、C6C1、E3-max", "STAGE5_PLAN_v1.md"],
     ["有效方法做多 seed 显著性", "warn", "第二波在训练", "入选 MVPO、C1L、C0L，各 3 seed × 50 步；PREREG_v2 已在第一波出结果前冻结", "PREREG_v2.md"],
     ["质量分析：有效方法强化了什么行为", "ok", "完成（Stage 2）", "主要强化了看到就拿、少走没进展的步；E3 系帮到拿起，GiGPO/E1·C1 还帮到收尾。Stage 5 赢家出来后再做", "PATTERNS_STAGE2.md"],
     ["分一块方向给组员", "ok", "完成", "学出来的 PRM 与 turn 级 critic；goal 与说明文件见“组员任务”页", "shared/specs/teammate/"],
