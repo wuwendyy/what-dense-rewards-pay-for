@@ -1,0 +1,131 @@
+# Stage 5 report — 2025-26 method screen, our fusions, and the anti-loop mechanism
+
+Status: **wave 1 complete (12 of 13 arms), wave 2 training.** Pre-registered in `shared/specs/PREREG_v2.md`, frozen before
+any wave-1 valid_seen number existed (D24). Selection applied once by `python -m analysis.stage5` (D28).
+
+Setup: Qwen2.5-1.5B-Instruct, ALFWorld, seed 0, 30 steps, 16 prompts × 8 rollouts, dev at steps 10/20/30, valid_seen and
+train-probe at step 30 — identical to Stage 1, so the Stage 1 seed-0 runs (C0, E3·C1, GiGPO, E3·C5, E3·C6) are reused as
+references and were not re-run. Every run logs to WandB project `fluxpo-babel`.
+
+Evidence: `results/babel/stage5/screen_summary.json`, `analysis/babel/STAGE5_SCREEN.md`, `results/babel/dynamics/runs/s5_*.json`,
+decisions D21–D28.
+
+**Read every wave-1 number as a single-seed screen.** dev is 128 games × 1 attempt; valid_seen is 140 × 4, so the
+valid_seen differences below are the reliable ones, but none of them has a seed-level interval yet.
+
+## 1. The headline: the gain is anti-looping, not progress credit
+
+Three arms separate from everything else, and all three contain a term that punishes returning to an already-visited
+state. The decisive control is **N7 = outcome-only GRPO + the anti-loop penalty and nothing else** (`C1L` with β = 0, so
+no progress signal at all, D25).
+
+| arm | what it adds to GRPO | valid_seen | vs C0 [95% CI] |
+|---|---|---|---|
+| **B3 MVPO-style** | anchor credit, with a region potential that subtracts the loop fraction | .452 | **+.312 [+.255, +.368]** |
+| **N4 C1L** | E3 progress term **+** group-centred anti-loop penalty | .429 | **+.289 [+.234, +.346]** |
+| **N7 C0L (control)** | **only** the group-centred anti-loop penalty | .425 | **+.286 [+.232, +.341]** |
+| reference C0 | — | .139 | — |
+| reference E3·C1 | E3 progress term only | .162 | +.023 [−.009, +.055] |
+
+Paired, game-matched comparisons between them:
+
+| comparison | valid_seen | train-probe |
+|---|---|---|
+| **N4 − N7** (what the progress term adds on top of anti-looping) | **+.004 [−.038, +.045]** | +.035 [−.035, +.109] |
+| B3 MVPO − N7 | +.027 [−.020, +.073] | +.094 [+.023, +.164] |
+| N4 − E3·C1 | +.266 [+.211, +.323] | +.301 [+.227, +.375] |
+| N7 − E3·C1 | +.262 [+.209, +.316] | +.266 [+.195, +.340] |
+
+**On ALFWorld at 1.5B and 30 steps, a one-line penalty on revisiting states captures essentially the entire gain, and
+adding a progress signal on top adds nothing measurable** (+.004, interval spanning zero). Both arms beat E3·C1 — the arm
+PREREG_v1 confirmed as beneficial — by about 26 points.
+
+This is the control that `STAGE2_REPORT.md` §3 named as missing. Stage 2 had observed that C5/C6 mis-sign ~46% of their
+per-step credit yet train well, and hypothesised they act as dense regularisers with anti-looping pressure rather than
+credit assignment. N7 tests that directly and supports it, in a stronger form than expected: the progress term is not
+merely a small part of the effect, it is not detectable at all once looping is penalised.
+
+**What the anti-loop term is** (`couplings/stage5.py`, `C1L`): for each turn, `l_t = 1` if the next state hash has
+already appeared in this trajectory, and the advantage gets `−κ(l_t − mean_group l)`, κ = .15, centred within the GRPO
+group. Centring matters: late in training ~80% of transitions revisit a state, so an uncentred penalty is a constant
+shift. It needs no estimator, no planner, no extra rollouts, and no second model.
+
+### Why it works, from the dynamics
+
+| arm | train success (late) | invalid | zero-adv rate | cycle mass | proxy−true gap | entropy |
+|---|---|---|---|---|---|---|
+| C0 | .128 | .19 | .64 | 0 | 0 | 1510 |
+| E3·C1 | .158 | .22 | .65 | −0.6 | .053 | 1550 |
+| N7 (anti-loop only) | .285 | .14 | **.00** | −186 | .044 | 1038 |
+| N4 (progress + anti-loop) | .309 | .25 | **.00** | −193 | .043 | 942 |
+| B3 MVPO | .338 | .19 | .04 | −250 | .065 | 692 |
+
+- The anti-loop arms drive the **zero-advantage rate to zero**: with 65–72% of groups all-failing at this competence,
+  C0 and E3·C1 have no gradient in most groups, while a revisit penalty differentiates trajectories inside every group.
+  That, not the direction of progress credit, is what changes.
+- Their credit is *not* faithful to true progress: 45–49% of genuinely progressing steps still receive negative
+  advantage (h\* instrument), the same mis-signing C5/C6 showed. Performance and credit fidelity are decoupled.
+- No hacking signature: the proxy−true gap is .04–.07, the range of the healthy Stage 2 arms, and cycle mass is strongly
+  negative by construction. Episode length falls (47.9 → 43.5 turns in training), so the agent genuinely solves faster.
+
+## 2. Full wave-1 screen
+
+| arm | kind | dev@10 | dev@20 | dev@30 | valid_seen | vs C0 [95% CI] | train-probe vs C0 |
+|---|---|---|---|---|---|---|---|
+| B3 MVPO-style | baseline | .305 | .375 | .531 | .452 | **+.312 [+.255, +.368]** | +.352 |
+| N4 C1L | fusion | .336 | .484 | .461 | .429 | **+.289 [+.234, +.346]** | +.293 |
+| N7 C0L | control | .281 | .453 | .453 | .425 | **+.286 [+.232, +.341]** | +.258 |
+| B5 GiGPO + TMN | baseline | .148 | .180 | .305 | .300 | **+.161 [+.120, +.204]** | +.164 |
+| B1 GRAFT | baseline | .141 | .188 | .320 | .268 | **+.129 [+.075, +.184]** | +.168 |
+| B6 DAPO-lite | baseline | .125 | .156 | .305 | .259 | **+.120 [+.080, +.159]** | +.148 |
+| N3 GiGPO + E3·C1 + TMN | fusion | .148 | .188 | .258 | .245 | **+.105 [+.066, +.146]** | +.125 |
+| B4 TRCA-style | baseline | .164 | .234 | .242 | .191 | **+.052 [+.009, +.093]** | +.066 |
+| B2 GACA | baseline | .109 | .164 | .234 | .175 | +.036 [+.002, +.070] | +.094 |
+| N5 C6 + C1 | fusion | .141 | .195 | .172 | .171 | +.032 [−.004, +.066] | +.016 |
+| N1 GRAFT-E3 | fusion | .172 | .203 | .203 | .157 | +.018 [−.018, +.054] | +.035 |
+| N2 C1g (gated FluxPO) | fusion | .180 | .148 | .188 | .152 | +.012 [−.023, +.046] | +.016 |
+| N6 E3-max · C1 | fusion | .148 | .164 | — | — | incomplete | — |
+
+**Selection for wave 2** (frozen rule, PREREG_v2 §3: top 3 by valid_seen vs C0, plus any fusion within one bootstrap SE
+of the best): **B3 MVPO, N4 C1L, N7 C0L**. No extra fusion qualifies — the next one (N3, +.105) is far outside one SE of
+the best. Wave 2 is 3 arms × seeds 1–3 × 50 steps.
+
+### What else the screen says
+
+1. **Several 2025-26 baselines reproduce as improvements over outcome-only GRPO**, in the right order of magnitude but
+   nowhere near their published numbers, as expected at 30 steps versus their 150–300 updates: GiGPO+TMN (BATON) +.161,
+   GRAFT +.129, DAPO-lite +.120, TRCA +.052, GACA +.036.
+2. **GRAFT's graph values are mostly empty at this competence.** Only 36% of its graph nodes get a non-zero Bellman
+   value, and its zero-advantage rate stays at .65 — the same blind spot every grouping method has in all-fail groups.
+   Its gain comes from the 36% that are covered.
+3. **Our GRAFT-E3 fix did not work, and it did not even do what it was designed to do.** The idea was to fill GRAFT's
+   failure sinks with an E3 stage prior so that all-fail groups get values. In an offline batch it worked (value coverage
+   .77 → .91). In training it did the opposite: coverage *fell* to .307 (plain GRAFT .364) and the zero-advantage rate
+   *rose* to .713 (plain GRAFT .651), and the arm is null over C0 (+.018 [−.018, +.054]) and below plain GRAFT.
+   Diagnosis from the trajectory dumps: the prior only fills sink nodes, and at this competence 42–52% of failed
+   trajectories never reach E3 stage 1 at all (the agent never even locates the target), so their sinks get a prior of
+   zero and there is nothing to propagate; meanwhile the added prior rescales the values and pushes more nodes below the
+   coverage threshold. Reported as a negative result for the fusion, with the mechanism identified.
+4. **Gating the progress term by policy uncertainty did not work** (N2 C1g, +.012, null). Nor did combining C6's terminal
+   potential with C1's per-step term (N5, +.032, null), nor the E3-max coverage transform (N6, incomplete but dev@20 .164,
+   no better than E3·C1).
+5. **So of our six fusions, one is a large effect (N4) and the N7 control shows its own progress half is inert.** The
+   honest summary is that our progress-reward designs did not beat the simplest mechanism we found by accident.
+
+## 3. Deviations and limitations
+
+- **Single seed, 30 steps, unsealed.** Everything here is a screen. Wave 2 (3 seeds, 50 steps, sealed valid_unseen) is
+  the confirmation, and PREREG_v2 §4 requires seed-level agreement before any of this is claimed as a method effect.
+- **N6 incomplete:** crashed at step 25 when a compute node's local `/tmp` filled while copying a planner shared library
+  (`OSError: [Errno 28]`), not a quota problem. Per PREREG_v2 §3 incomplete arms are not selected; a resume is queued
+  only to complete the table (D28).
+- **N7 wave 2 was nearly lost.** `preempt_qos` caps submitted jobs per user at 100; with 94 slots held by other work,
+  `sbatch` refused the N7 seeds silently during the wave-2 launch. Found on 11/30 and fixed with
+  `src/train/submit_when_free.sbatch` (D28, request `shared/requests/2026-11-30_qos_submit_limit.md`).
+- **Implementation simplifications**, declared in PREREG_v2 §6: DAPO-lite has no dynamic resampling (verl-agent's
+  multi-turn trainer does not implement it), and BATON contributes only its Trajectory Mass Normalization, not the
+  Bayesian feedback attribution, which would need counterfactual sampling.
+- **Per-step cost is node-bound, not algorithm-bound** (D27): the same arm takes 13 min/step on an L40S and 48 min/step
+  on an A6000, so wave 2 is pinned to L40S.
+- **The anti-loop result is specific to ALFWorld's structure**, where revisiting a state is nearly always wasted motion.
+  It should not be assumed to transfer to WebShop, where paging back and forth can be legitimate. Untested here.
