@@ -46,9 +46,10 @@ What the N4 − N7 interval does and does not license. +.004 [−.038, +.045] me
    the 140 games and nothing else. Stage 2's own H1a (E3·C1 − C0) came out +.149, +.035, +.028 across seeds 1–3 — a
    seed-to-seed spread of 12 points, three times the width of the N4 − N7 interval. A difference of the size being
    declared absent here would be invisible against that spread.
-2. **A null is not an equivalence.** The interval's upper end is +.045, so the data are also consistent with the progress
-   term adding up to 4.5 points — larger than the +.071 H1a effect that Stage 2 confirmed as beneficial is not excluded
-   in seed-pooled terms, because no seed pooling has happened yet.
+2. **A null is not an equivalence.** The interval's upper end is +.045, so the data stay consistent with the progress
+   term contributing as much as 4.5 points. That is above +.040 — the Holm-adjusted lower bound on H1a, the smallest
+   effect this project has called beneficial. The interval therefore does not exclude a progress-term contribution of
+   the size we already treat as worth having.
 
 So the claim this report makes from wave 1 is the **ranking** (anti-loop arms separate from everything else, including
 from the progress-only arm E3·C1), not the equivalence. Whether the progress term is genuinely inert on top of
