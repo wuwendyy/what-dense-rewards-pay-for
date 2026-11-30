@@ -52,9 +52,9 @@ Applying the PREREG §4 decision rules:
   - All three seeds are positive, but only seed 1 is individually clear of zero (+.149). Seeds 2 and 3 are +.035 and +.028, with intervals touching zero.
   - The pooled effect is real at the game level, but much of its size comes from one seed. The honest summary: E3·C1 improves over C0 by +.03 to +.15 depending on the seed, with pooled +.07.
 - **H1b: beneficial.** All three seeds are positive with intervals above zero. This is the most robust result of the study: the same estimator with its values shuffled within each trajectory is clearly worse, and in fact *below* C0 (−.023 [−.044, −.003]).
-- **"Signal content effective"** (PREREG §4) needs H1b and also a lower bound > 0 against the E1~shuffle-matched placebo.
-  - The E1~shuffle·C1 Stage 2 runs (secondary, D14) have not run yet; they were moved to the front of the queue on 11/27.
-  - So this rule is **not yet established** [unverified]. H1b alone already shows that the gain depends on the content of the E3 signal, not on its density.
+- **"Signal content effective"** (PREREG §4) needs H1b and also a lower bound > 0 against the E1~shuffle-matched placebo, at the level H1b received.
+  - **Met** (2026-11-28, second manifest `45bebf5`): +.063 for H1b and +.040 against E1~shuffle at the same adjusted level. Numbers and the declared deviation are in §4 below — the E1~shuffle arm has seeds 1–2, not 1–3, because its third seed was cancelled under D20 when the study stopped running placebos.
+  - H1b alone already shows that the gain depends on the content of the E3 signal, not on its density; the E1~shuffle half adds that this holds against a placebo matched on a different estimator.
 - **H2: null.** E3·C1 is not distinguishable from the best baseline, which is the Tev-style C6 coupling on the *same* E3 estimator.
   - The best baseline was picked on the sealed data itself, as pre-registered ("best of {C5, C6, GiGPO}"). That favours the baseline, so the null is conservative for E3·C1.
   - GiGPO was not eligible: it was killed in Stage 1 by the invalid-action rule (D13).
