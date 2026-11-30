@@ -12,7 +12,7 @@ set -u
 cd "$(dirname "$0")"
 M=Qwen/Qwen2.5-1.5B-Instruct
 export VAL_N=128 TEST_FREQ=10 SAVE_FREQ=5 VAL_BEFORE=False TIME=${TIME:-1-20:00:00}
-export GRESSPEC=${GRESSPEC:-gpu:L40S:2} CONSTRAINT=${CONSTRAINT:-VRAM_48GB|VRAM_80GB}
+export CONSTRAINT=${CONSTRAINT:-L40S|6000Ada|A100_80GB}   # wave 2: only the fast cards, see D29
 STEPS=${STEPS:-50}
 sub() { [ -n "${ONLY:-}" ] && ! [[ " $ONLY " == *" $1 "* ]] && return 0
   for s in ${SEEDS:-1 2 3}; do

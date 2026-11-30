@@ -382,9 +382,22 @@ N4 在第 20 步解出 128 个 dev 游戏中的 62 个，C0 在第 30 步是 22 
 | `timing_s/gen` | 766 s | — |
 | 整步中位耗时 | 47.7 min | **13.4 min** |
 
-即 credit assignment 的开销在整步里占不到千分之一，3.5 倍的差距全部来自卡型。
-因此第二波用 `GRESSPEC=gpu:L40S:2` 钉死在 L40S 上（`submit_arm.sh` 新增 `GRESSPEC`/`CONSTRAINT` 覆盖），
-预期 50 步约 12–18 小时而不是 40 小时。**这也意味着第一波臂之间的 wall-clock 不可比，报告里不能当作方法开销来写。**
+即 credit assignment 的开销在整步里占不到千分之一。
+
+差距也**不是**方法造成的：B3_MVPO 和 N4_C1L 跑在同一种卡（A6000）上却是 47.7 vs 21.5 分钟/步，
+而两者的轨迹长度几乎相同（成功轨迹 20.4 vs 20.7 步，`fx:turns` 都是 50），所以 token 量不是原因。
+剩下的解释是**节点争用**——`preempt` 分区上同节点的其他作业抢 CPU/显存带宽。
+因此第二波改为用节点 feature 约束一组快卡（`CONSTRAINT=L40S|6000Ada|A100_80GB`，`submit_arm.sh` 新增
+`GRESSPEC`/`CONSTRAINT` 覆盖），预期 50 步约 12–20 小时。
+**这意味着第一波臂之间的 wall-clock 完全不可比，报告里绝不能写成方法开销。**
+
+顺带把卡型约束从 `VRAM_48GB|VRAM_80GB` 换成明确的允许列表（`L40S|L40|A6000|6000Ada|A100_80GB`），
+训练和评测脚本都改了：按显存筛会匹配到允许范围之外的卡型，按 feature 点名则不会。
+第一波 13 个臂落脚的节点已逐个核对，都在允许范围内。
+
+**排队时间用实测而不是 Slurm 的估计。** `squeue --start` / `sbatch --test-only` 对这批作业给出的是
+12-01 晚到 12-04，而且对 walltime 完全不敏感——它按严格优先级排序，不建模抢占腾出的空位。
+第一波 13 个作业的实测等待：中位 155 分钟，p25 69，p75 263，最长 506 分钟。规划按实测走。
 
 **修掉 N6 的崩溃原因：** 节点本地 `/tmp` 写满，fast_downward 复制 `libdownward.so` 时 `OSError: [Errno 28]`。
 `run_arm.sbatch` 现在给每个作业分配自己的 `TMPDIR`（`fluxpo_work/tmp/job_$SLURM_JOB_ID`，退出时清理），
