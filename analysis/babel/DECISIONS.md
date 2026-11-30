@@ -431,3 +431,26 @@ N6 只到第 25 步，按规则报告为 incomplete 且不入选。**它现在�
 3. 新增 Stage 5 封存评测的自动提交，门槛严格按 §5.1：**只有每个入选臂的 seed 1–3 全部 final_hf 之后**才提交，
    入选臂从 `results/babel/stage5/selection.txt`（由 `analysis.stage5` 按冻结规则生成）读取。
    autopilot 不打开也不打印任何封存结果；清单提交和解封仍然手动。
+
+## D31 · 2026-11-30 · 赢家的 pattern 分析提前接好；队列只放宽不重提
+
+**PREREG_v2 §4 的次要分析（"把 PATTERNS_STAGE2.md 的行为模式族在赢家上重跑"）已经接好线路。**
+`patterns.py` 的渲染部分（约 500 行）把 Stage 2 的具体臂名编进了叙述文字里，全面泛化不值得，
+所以只参数化**数据层**：
+
+- 运行名现在由 `PREFIX + arm + _s<seed>` 组成，并且允许**单个臂覆盖前缀**（`ARM_PREFIX`）——
+  这正是 Stage 5 需要的：三个赢家读 `s5_*`，而 C0 参照继续读 Stage 2 的 `s2_01_C0_s{1,2,3}`，
+  复用而不重跑（PREREG_v2 §2）。评测步数也从硬编码的 `step50` 变成 `STEP`。
+- **验证方式：改前改后各跑一次（QUICK 模式），`results/babel/patterns/stage2_patterns.json`
+  逐字节相同**——重构没有动过任何一个 Stage 2 的数字。之后把被 QUICK 输出覆盖的已提交结果从 git 恢复。
+- 新增 `src/analysis/patterns_stage5.py`：按冻结的入选名单配置数据层，然后用通用的表格渲染器
+  （每个 family 一张表，一行一个指标，一列一个臂，单元格是 diff [95% CI] 加各 seed 点估计，
+  区间不跨零的加粗）。继承 `_check_path`，所以它**不可能**打开 `eval/sealed_*` 或任何 primary_endpoint。
+- 新增 5 个测试（共 107 个通过）：Stage 2 的运行名未变；Stage 5 的臂解析到 `s5_*` 而 C0 仍在 `s2_*`；
+  评测路径跟随配置；渲染器能处理真实结果结构并且跳过缺失的 family 而不是崩溃；QUICK 模式会在报告里标注，
+  以免开发用的退化输出被当成结果。
+
+**队列：只放宽，不重新提交。** preempt 上有 510 个作业优先级高于我的 5022，而重新提交会清掉已累积的
+age 优先级、让情况更糟。改用 `scontrol update JobId=... Features=...` **原地**放宽 N4 和 N7 六个作业的卡型
+（加入 A6000|L40），优先级保留。B3_MVPO 不放宽：它在 A6000 上 47.7 分钟/步，50 步要 40 小时，赶不上截止时间；
+N4 在 A6000 上是 21.5 分钟/步，N7 更快，都能接受。

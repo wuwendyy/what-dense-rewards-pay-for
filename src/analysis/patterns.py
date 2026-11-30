@@ -57,6 +57,15 @@ LABEL = {"base": "base (untrained)", "01_C0": "C0", "04_E3C1": "E3·C1", "11_E3C
          "09_E3C5c05": "E3·C5(.5)", "13_GiGPOw1": "GiGPO(1)", "14_GiGPOw05": "GiGPO(.5)", "02_E1C1": "E1·C1",
          "06_E3C2": "E3·C2", "05_E3shufC1": "E3~shuffle·C1"}
 SEEDS = (1, 2, 3)
+# Run names are PREFIX + arm + _s<seed>; a single arm may override the prefix, which is how a Stage 5
+# comparison reuses Stage 2's C0 runs as its reference without re-running them (PREREG_v2 §2).
+PREFIX = "s2_"
+ARM_PREFIX: dict[str, str] = {}
+STEP = 50                                    # the eval checkpoint both Stage 2 and Stage 5 wave 2 end on
+
+
+def run_name(arm, seed):
+    return f"{ARM_PREFIX.get(arm, PREFIX)}{arm}_s{seed}"
 EARLY, LATE = tuple(range(0, 10)), tuple(range(40, 50))
 N_BOOT = int(os.environ.get("FX_PATTERNS_BOOT", 4000))
 QUICK = os.environ.get("FX_PATTERNS_QUICK") == "1"     # dev only: a few training steps
@@ -347,7 +356,7 @@ def eval_noop(observations):
 def eval_path(split, arm, seed):
     if arm == "base":
         return _check_path(f"{W}/eval/{split}_q15_base_step0.jsonl")
-    return _check_path(f"{W}/eval/{split}_s2_{arm}_s{seed}_step50.jsonl")
+    return _check_path(f"{W}/eval/{split}_{run_name(arm, seed)}_step{STEP}.jsonl")
 
 
 def iter_eval(path):
@@ -383,7 +392,7 @@ def _adv_key(arm):
 def _load_run(args):
     """Features of every training episode of one run + advantage-by-category tallies per window."""
     arm, seed = args
-    run = f"s2_{arm}_s{seed}"
+    run = run_name(arm, seed)
     d = f"{W}/runs/{run}/fx/traj"
     rows, missing = [], []
     adv = {w: defaultdict(lambda: np.zeros(3)) for w in ("early", "late")}   # cat -> [sum centred adv, n, sum adv]
@@ -423,7 +432,7 @@ def _load_run(args):
 
 
 def load_training():
-    jobs = [(a, s) for a in ARMS for s in SEEDS if os.path.isdir(f"{W}/runs/s2_{a}_s{s}/fx/traj")]
+    jobs = [(a, s) for a in ARMS for s in SEEDS if os.path.isdir(f"{W}/runs/{run_name(a, s)}/fx/traj")]
     rows, cov, advtab = [], {}, {}
     nproc = max(1, min(len(jobs), len(os.sched_getaffinity(0))))      # CPUs actually allocated to this process
     with Pool(nproc) as pool:
@@ -586,7 +595,7 @@ def family1(seen, train, advtab):
     for arm in tarms:
         per_seed = {}
         for s in SEEDS:
-            run = f"s2_{arm}_s{s}"
+            run = run_name(arm, s)
             if run not in advtab:
                 continue
             t = advtab[run]
@@ -782,7 +791,7 @@ def coverage_summary(seen_cov, probe_cov, train_cov):
     miss = dict(seen=[k for k, v in seen_cov.items() if v == "missing"],
                 probe=[k for k, v in probe_cov.items() if v == "missing"],
                 train_missing_steps={k: v["missing_steps"] for k, v in train_cov.items() if v["missing_steps"]},
-                train_runs_absent=[f"s2_{a}_s{s}" for a in ARMS for s in SEEDS if f"s2_{a}_s{s}" not in train_cov])
+                train_runs_absent=[run_name(a, s) for a in ARMS for s in SEEDS if run_name(a, s) not in train_cov])
     return miss
 
 
