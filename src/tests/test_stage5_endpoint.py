@@ -1,0 +1,93 @@
+"""PREREG_v2 §4-5 wiring: the seal manifest and the one-shot unseal, on synthetic sealed files.
+
+Checks the parts that must not be wrong on the day the real files land: the manifest hashes every
+selected run without reading a success field, a changed sealed file is refused, Holm runs over the
+full set of 2 x arms comparisons, and a pooled effect whose seeds disagree in sign is reported as
+seed-dependent rather than claimed.
+"""
+import importlib
+import json
+import os
+import hashlib
+
+import pytest
+
+
+def _write_eval(path, per_game):
+    path = str(path)
+    """One sealed eval file: 4 attempts per game, success rate per game as given."""
+    with open(path, "w") as f:
+        for g, rate in per_game.items():
+            for a in range(4):
+                f.write(json.dumps({"game": g, "attempt": a, "success": a < round(rate * 4)}) + "\n")
+    json.dump({"split": "valid_unseen", "temperature": 0.4, "n_games": len(per_game)}, open(path + ".meta.json", "w"))
+
+
+@pytest.fixture()
+def env(tmp_path, monkeypatch):
+    w, res, ana = tmp_path / "work", tmp_path / "results", tmp_path / "analysis"
+    (w / "eval").mkdir(parents=True)
+    (res / "stage5").mkdir(parents=True)
+    ana.mkdir(parents=True)
+    monkeypatch.setenv("FX_WORK_DIR", str(w))
+    monkeypatch.setenv("FX_RESULTS_DIR", str(res))
+    monkeypatch.setenv("FX_ANALYSIS_DIR", str(ana))
+    monkeypatch.setenv("FLUXPO_UNSEAL", "1")
+    json.dump({"selection_wave2": ["s5_A_s0", "s5_B_s0"]}, open(res / "stage5" / "screen_summary.json", "w"))
+    games = [f"g{i}" for i in range(40)]
+    # arm A beats both references on every seed; arm B is positive pooled but flips sign across seeds
+    for seed in (1, 2, 3):
+        _write_eval(w / "eval" / f"sealed_s5_A_s{seed}_step50.jsonl", {g: 0.75 for g in games})
+        _write_eval(w / "eval" / f"sealed_s5_B_s{seed}_step50.jsonl", {g: (0.75 if seed < 3 else 0.0) for g in games})
+        _write_eval(w / "eval" / f"sealed_s2_01_C0_s{seed}_step50.jsonl", {g: 0.25 for g in games})
+        _write_eval(w / "eval" / f"sealed_s2_04_E3C1_s{seed}_step50.jsonl", {g: 0.5 for g in games})
+    import analysis.stage5_endpoint as se
+    return importlib.reload(se)
+
+
+def test_manifest_hashes_every_selected_run_and_matches_the_bytes(env):
+    env.manifest()
+    man = json.load(open(env.MAN))
+    assert sorted(man["runs"]) == [f"s5_{a}_s{s}" for a in "AB" for s in (1, 2, 3)]
+    assert not man["missing"]
+    for k, m in man["runs"].items():
+        raw = open(f"{env.W}/eval/{m['file']}", "rb").read()
+        assert m["sha256"] == hashlib.sha256(raw).hexdigest()
+        assert m["n_lines"] == 160
+        assert "success" not in m["meta"]          # sealing: the manifest never records an outcome
+
+
+def test_unseal_refuses_a_sealed_file_that_changed_after_sealing(env):
+    env.manifest()
+    p = f"{env.W}/eval/sealed_s5_A_s1_step50.jsonl"
+    open(p, "a").write(json.dumps({"game": "g0", "attempt": 9, "success": True}) + "\n")
+    with pytest.raises(SystemExit, match="HASH MISMATCH"):
+        env.unseal()
+
+
+def test_unseal_refuses_without_the_explicit_flag(env, monkeypatch):
+    env.manifest()
+    monkeypatch.delenv("FLUXPO_UNSEAL")
+    with pytest.raises(SystemExit, match="FLUXPO_UNSEAL"):
+        env.unseal()
+
+
+def test_holm_covers_both_comparisons_of_every_arm(env):
+    env.manifest()
+    env.unseal()
+    out = json.load(open(env.OUT))
+    assert out["n_comparisons"] == 4                     # 2 arms x (P1 vs C0, P2 vs E3C1)
+    assert sorted(out["comparisons"]) == ["s5_A - C0", "s5_A - E3C1", "s5_B - C0", "s5_B - E3C1"]
+    # the strictest Holm alpha is alpha/m over the four comparisons, not alpha/2 per arm
+    assert min(r["holm_alpha"] for r in out["comparisons"].values()) == pytest.approx(0.05 / 4)
+
+
+def test_consistent_arm_is_beneficial_and_the_sign_flipping_arm_is_reported_seed_dependent(env):
+    env.manifest()
+    env.unseal()
+    c = json.load(open(env.OUT))["comparisons"]
+    a = c["s5_A - C0"]
+    assert a["diff"] == pytest.approx(0.5, abs=1e-6) and a["claim"] == "beneficial"
+    assert not a["seed_dependent"] and a["holm_lower"] > 0
+    b = c["s5_B - C0"]
+    assert b["diff"] > 0 and b["seed_dependent"] and b["claim"].startswith("seed-dependent")

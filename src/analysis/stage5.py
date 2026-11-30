@@ -14,6 +14,7 @@ from __future__ import annotations
 import glob
 import json
 import os
+import re
 
 import numpy as np
 
@@ -90,6 +91,9 @@ def main():
                note="single seed (0); 30 steps; vs Stage 1 seed-0 C0; valid_seen 140x4")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(out, open(OUT, "w"), indent=1, default=float)
+    # the finalized selection as a plain list, so the autopilot does not have to parse JSON in bash
+    sel_txt = os.path.join(os.path.dirname(OUT), "selection.txt")
+    open(sel_txt, "w").write("".join(re.sub(r"_s\d+$", "", r) + "\n" for r in (out["selection_wave2"] or [])))
     f = lambda v: "—" if v is None else f"{100 * v:.1f}"
     L = ["# Stage 5 wave 1 screen (auto-generated: `python -m analysis.stage5`)", "",
          f"{len(done)}/{len(ARMS)} new arms evaluated. Single seed (0), 30 steps, 1.5B, same settings as Stage 1; differences are vs Stage 1 "

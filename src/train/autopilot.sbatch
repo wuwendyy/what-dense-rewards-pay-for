@@ -14,7 +14,12 @@
 #   2. once EVERY Stage 2 primary run (D13: 6 arms x seeds 1-3) has final_hf, sealed valid_unseen evals are submitted for all
 #      Stage 2 runs (PREREG §5.1-5.2: --sealed, sha256 only). Nothing here opens or prints any sealed result; the manifest
 #      commit and unsealing stay manual (`analysis.unseal`).
-# Submit: sbatch -p preempt --qos=preempt_cpu_qos src/train/autopilot.sbatch
+#   3. the same for Stage 5 wave 2 (PREREG_v2 §5.1): only once EVERY selected arm x seed 1-3 has final_hf. The selected
+#      arms come from results/babel/stage5/selection.txt, which `python -m analysis.stage5` writes from the frozen rule.
+# The eval tag carries the run's REAL step count (counted from fx/traj), not a per-stage guess: Stage 5 wave 1 is
+# 30 steps and wave 2 is 50, and a wrong tag would label a step-50 model's eval as step 30.
+# Submit: sbatch -p lilab --qos=lilab_qos src/train/autopilot.sbatch     (priority 20000; on preempt_cpu_qos at
+# priority 100 it kept being preempted, and an autopilot that is pending is an autopilot that does nothing)
 set -u
 U=$USER; W=/data/user_data/$U/fluxpo_work; EV=/data/user_data/$U/FluxPO/src/eval
 PRIMARY="01_C0 04_E3C1 05_E3shufC1 06_E3C2 09_E3C5c05 11_E3C6l025"
@@ -29,7 +34,9 @@ while true; do
     [ -d "$d" ] || continue
     run=$(basename $(dirname $d)); case $run in s4_*) continue ;; esac   # WebShop has its own dev/test path
     skipped $run && continue
-    tag="${run}_step$(case $run in s2*) echo 50 ;; *) echo 30 ;; esac)"
+    n=$(ls $W/runs/$run/fx/traj/step_*.jsonl.gz 2>/dev/null | wc -l)        # the run's real step count
+    [ "$n" -gt 0 ] || n=$(case $run in s2*) echo 50 ;; *) echo 30 ;; esac)
+    tag="${run}_step${n}"
     for m in seen probe; do
       f=$W/eval/${m}_${tag}.jsonl
       if [ ! -s $f ] && ! queued "fx_ev_${m}_${tag}"; then
@@ -47,6 +54,25 @@ while true; do
         echo "$(date -Is) submit sealed $tag $(FLUXPO_UNSEAL=1 $EV/submit_eval.sh sealed $d $tag)"
       fi
     done
+  fi
+  # Stage 5 wave 2 (PREREG_v2 §5.1): sealed evals only once every selected arm x seed has finished.
+  SEL=/data/user_data/$U/FluxPO/results/babel/stage5/selection.txt
+  if [ -s $SEL ]; then
+    ready5=1
+    for k in $(cat $SEL); do for s in 1 2 3; do [ -d $W/runs/${k}_s$s/final_hf ] || ready5=0; done; done
+    if [ $ready5 = 1 ]; then
+      for k in $(cat $SEL); do for s in 1 2 3; do
+        run=${k}_s$s; d=$W/runs/$run/final_hf; [ -d "$d" ] || continue
+        skipped $run && continue
+        n=$(ls $W/runs/$run/fx/traj/step_*.jsonl.gz 2>/dev/null | wc -l); [ "$n" -gt 0 ] || n=50
+        tag=${run}_step${n}
+        if [ ! -s $W/eval/sealed_${tag}.jsonl ] && ! queued "fx_ev_sealed_${tag}"; then
+          echo "$(date -Is) submit sealed $tag $(FLUXPO_UNSEAL=1 $EV/submit_eval.sh sealed $d $tag)"
+        fi
+      done; done
+    else
+      echo "$(date -Is) stage5 sealed: waiting, not every selected arm x seed has final_hf yet"
+    fi
   fi
   sleep 900
 done

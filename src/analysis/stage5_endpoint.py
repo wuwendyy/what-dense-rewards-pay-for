@@ -1,0 +1,149 @@
+"""PREREG_v2 §4-5: seal manifest and the one-shot unsealing of the Stage 5 primary endpoint.
+
+  python -m analysis.stage5_endpoint manifest
+      Hash every sealed Stage 5 eval file; write results/babel/stage5/sealed_manifest.json.
+      Reads *.meta.json and the file bytes for sha256 only -- it never parses a success field.
+      The manifest is committed BEFORE any sealed file is opened (§5.2).
+
+  FLUXPO_UNSEAL=1 python -m analysis.stage5_endpoint unseal
+      Verifies the hashes against the committed manifest, then computes the §4 statistics for all
+      selected arms at once -> results/babel/stage5/primary_endpoint.json + analysis/babel/STAGE5_ENDPOINT.md
+
+Primary endpoint: sealed valid_unseen success after step 50, per-game success = mean of 4 attempts,
+seeds pooled by averaging per-game success over seeds, 10,000-replicate game-paired bootstrap.
+Primary comparisons, in order, for every selected arm X:
+    P1: X - C0        does the method beat outcome-only GRPO?
+    P2: X - E3C1      does it beat the arm PREREG_v1 confirmed?
+Holm correction runs over the FULL set of P1 and P2 comparisons (2 x number of selected arms).
+The C0 and E3C1 references are Stage 2's seed-1-3 sealed files, reused with their original manifests
+and never re-hashed or re-evaluated (§2, §5 last paragraph).
+
+A pooled effect whose seeds disagree in sign is reported as seed-dependent and is NOT claimed as a
+method effect, whatever the pooled interval says (§4 decision rule).
+"""
+from __future__ import annotations
+
+import glob
+import hashlib
+import json
+import os
+import re
+import sys
+
+from analysis.endpoint import compare
+
+W = os.environ.get("FX_WORK_DIR") or f"/data/user_data/{os.environ.get('USER', 'wendywu2')}/fluxpo_work"
+RES = os.environ.get("FX_RESULTS_DIR", "results/babel")
+ANA = os.environ.get("FX_ANALYSIS_DIR", "analysis/babel")
+MAN = f"{RES}/stage5/sealed_manifest.json"
+OUT = f"{RES}/stage5/primary_endpoint.json"
+MD = f"{ANA}/STAGE5_ENDPOINT.md"
+SCREEN = f"{RES}/stage5/screen_summary.json"
+SEEDS = (1, 2, 3)
+# references reused from Stage 2 (not re-run, not re-hashed)
+REFS = {"C0": "s2_01_C0", "E3C1": "s2_04_E3C1"}
+LABEL = {"s5_B3_MVPO": "MVPO-style", "s5_N4_C1L": "C1L (FluxPO + anti-loop)",
+         "s5_N7_C0L": "C0 + anti-loop only", "C0": "C0 (GRPO)", "E3C1": "E3·C1 (FluxPO)"}
+
+
+def selected():
+    """The arms the frozen wave-1 rule picked, as run-name stems without the seed suffix."""
+    d = json.load(open(SCREEN))
+    sel = d.get("selection_wave2") or d.get("provisional_selection") or []
+    if not d.get("selection_wave2"):
+        print("WARNING: wave-1 selection is not final in screen_summary.json; using the provisional list")
+    return [re.sub(r"_s\d+$", "", s) for s in sel]
+
+
+def sealed_path(stem, seed):
+    """Sealed eval file for one run, accepting both the plain and the _step50 form the autopilot writes."""
+    for cand in (f"{W}/eval/sealed_{stem}_s{seed}_step50.jsonl", f"{W}/eval/sealed_{stem}_s{seed}.jsonl"):
+        if os.path.exists(cand):
+            return cand
+    return None
+
+
+def manifest():
+    man, missing = {}, []
+    for stem in selected():
+        for s in SEEDS:
+            p = sealed_path(stem, s)
+            if not p:
+                missing.append(f"{stem}_s{s}")
+                continue
+            if not os.path.exists(p + ".meta.json"):
+                print(f"skip (eval still writing, no meta yet): {os.path.basename(p)}")
+                missing.append(f"{stem}_s{s}")
+                continue
+            meta = json.load(open(p + ".meta.json"))
+            man[f"{stem}_s{s}"] = dict(file=os.path.basename(p), sha256=hashlib.sha256(open(p, "rb").read()).hexdigest(),
+                                       n_lines=sum(1 for _ in open(p)), meta={k: meta[k] for k in sorted(meta) if k != "success"})
+    os.makedirs(os.path.dirname(MAN), exist_ok=True)
+    json.dump(dict(runs=man, seeds=list(SEEDS), reused_from_stage2=REFS, missing=missing), open(MAN, "w"), indent=1)
+    print(f"wrote {MAN}: {len(man)} sealed files hashed" + (f"; STILL MISSING {missing}" if missing else "; complete"))
+    if missing:
+        print("PREREG_v2 §5.1: do not unseal until every selected wave-2 run has reached step 50 or been killed under §6.")
+
+
+def unseal():
+    if os.environ.get("FLUXPO_UNSEAL") != "1":
+        sys.exit("refusing: set FLUXPO_UNSEAL=1 (PREREG_v2 §5)")
+    man = json.load(open(MAN))["runs"]
+    if not man:
+        sys.exit(f"{MAN} has no hashed files; run `manifest` first and commit it before unsealing")
+    # 1. verify every hash against the committed manifest BEFORE reading any success field
+    for k, m in sorted(man.items()):
+        p = f"{W}/eval/{m['file']}"
+        h = hashlib.sha256(open(p, "rb").read()).hexdigest()
+        if h != m["sha256"]:
+            sys.exit(f"HASH MISMATCH for {k}: manifest {m['sha256'][:12]} vs file {h[:12]} — the sealed file changed after sealing")
+    print(f"verified {len(man)} sealed hashes against {MAN}")
+
+    arms = {}
+    for stem in selected():
+        paths = [f"{W}/eval/{man[f'{stem}_s{s}']['file']}" for s in SEEDS if f"{stem}_s{s}" in man]
+        if len(paths) != len(SEEDS):
+            print(f"NOTE {stem}: {len(paths)} of {len(SEEDS)} seeds (PREREG_v2 §6 budget cut; shortfall reported)")
+        arms[stem] = paths
+    for name, stem in REFS.items():
+        arms[name] = [p for s in SEEDS if (p := f"{W}/eval/sealed_{stem}_s{s}_step50.jsonl") and os.path.exists(p)]
+        if len(arms[name]) != len(SEEDS):
+            arms[name] = [f"{W}/eval/sealed_{stem}_s{s}.jsonl" for s in SEEDS]
+
+    # 2. all primary comparisons in one call, so Holm runs over the full set (2 x arms)
+    pairs = [(stem, ref) for stem in selected() for ref in ("C0", "E3C1")]
+    res = compare(arms, pairs)
+    for k, r in res.items():
+        signs = {1 if s["diff"] > 0 else (-1 if s["diff"] < 0 else 0) for s in r["seed_level"]}
+        r["seed_dependent"] = bool(len({x for x in signs if x}) > 1)
+        r["claim"] = ("seed-dependent (not claimed as a method effect)" if r["seed_dependent"]
+                      else "beneficial" if r["beneficial"] else "null")
+    out = dict(comparisons=res, arms={k: [os.path.basename(p) for p in v] for k, v in arms.items()},
+               n_comparisons=len(pairs), holm_scope="all P1 and P2 comparisons together", seeds=list(SEEDS))
+    json.dump(out, open(OUT, "w"), indent=1, default=float)
+
+    f = lambda v: f"{100 * v:+.1f}"
+    L = ["# Stage 5 primary endpoint (auto-generated: `python -m analysis.stage5_endpoint unseal`)", "",
+         "Sealed `valid_unseen` after step 50, 4 attempts per game at T = 0.4, seeds pooled by averaging per-game "
+         f"success over seeds {list(SEEDS)}; 10,000-replicate game-paired bootstrap; Holm over all {len(pairs)} "
+         "comparisons together (PREREG_v2 §4). The C0 and E3·C1 references are Stage 2's sealed runs, reused. "
+         f"Hashes verified against `{MAN}` before any success field was read. Data: `{OUT}`.", "",
+         "| comparison | pooled diff | 95% CI | Holm α | Holm lower bound | per-seed diffs | verdict |",
+         "|---|---|---|---|---|---|---|"]
+    for k, r in res.items():
+        a, b = k.split(" - ")
+        seeds = ", ".join(f(s["diff"]) for s in r["seed_level"])
+        L.append(f"| **{LABEL.get(a, a)}** − {LABEL.get(b, b)} | {f(r['diff'])} | [{f(r['ci95'][0])}, {f(r['ci95'][1])}] | "
+                 f"{r['holm_alpha']:.4f} | {f(r['holm_lower'])} | {seeds} | {r['claim']} |")
+    L += ["", "A pooled effect whose seeds disagree in sign is reported as seed-dependent and is not claimed as a method "
+          "effect, whatever the pooled interval says. The three evaluation splits overlap 97.9–99.1% in game templates "
+          "and are not independent replications."]
+    os.makedirs(os.path.dirname(MD), exist_ok=True)
+    open(MD, "w").write("\n".join(L) + "\n")
+    print(f"wrote {MD}")
+    for k, r in res.items():
+        print(f"  {k:34} {f(r['diff'])} [{f(r['ci95'][0])}, {f(r['ci95'][1])}] Holm-lb {f(r['holm_lower'])}  {r['claim']}")
+
+
+if __name__ == "__main__":
+    {"manifest": manifest, "unseal": unseal}[(sys.argv[1:] or ["manifest"])[0]]()
