@@ -194,10 +194,14 @@ pre.turn { font-family: var(--f-mono); font-size: 11.5px; line-height: 1.55; bac
 <section class="view" id="v-overview" hidden>
   <div class="status">
     <div class="stat"><span class="k">预注册主实验</span><span class="v">全部解封</span><p>主臂 11/27 解封（清单 <code>2168c67</code> → <code>f8fde10</code>），次要臂 11/28 用第二份清单解封（<code>45bebf5</code>）。预注册的"信号内容有效"判定成立。</p></div>
-    <div class="stat"><span class="k">排队中</span><span class="v">Stage 5 第一波 12 个</span><p>11/28 按新方向停掉了 placebo 和无效方法的补 seed、WebShop seed 1、3B 确认，GPU 全部留给新方法。</p></div>
-    <div class="stat"><span class="k">下一轮（Stage 5）</span><span class="v">第一波已提交</span><p>12 个新方法（6 个 2025–26 baseline + 6 个我们的融合方法），11/28 01:50 提交，正在排队；每个约 8–10 小时。</p></div>
+    <div class="stat"><span class="k">在跑</span><span class="v">Stage 5 第二波</span><p>MVPO、C1L、C0L 各 3 个 seed、50 步。C0 和 E3·C1 的参照直接复用 Stage 2，不重跑。</p></div>
+    <div class="stat"><span class="k">新方法筛选（Stage 5）</span><span class="v">第一波完成</span><p>12 个方法跑完，入选 3 个进第二波（3 seed × 50 步，含封存评测），正在训练。</p></div>
     <div class="stat"><span class="k">记录</span><span class="v">WandB · fluxpo-babel</span><p>Stage 0–4 共 77 个训练已补传；之后每个训练全程在线记录（按 run 名续写同一个 WandB run）。</p></div>
   </div>
+
+  <div class="concl"><ul>
+    <li><b>最重要的结果（第一波筛选，单 seed，未封存）：收益来自"惩罚绕圈"，不是进度信号。</b>只给 outcome-only GRPO 加一个"回到走过的状态就扣分"的项、完全不给进度信号，就比 C0 高 +28.6 个点；在它之上再加进度项只多 +0.4 [−3.8, +4.5]。两者都比预注册确认过的 E3·C1 高约 26 个点。详见"新方法筛选"页。</li>
+  </ul></div>
 
   <h2>预注册主结果：封存的 valid_unseen（134 个游戏 × 4 次，3 seed 合并）</h2>
   <div class="tbl"><table id="t-primary"></table></div>
@@ -316,21 +320,28 @@ pre.turn { font-family: var(--f-mono); font-size: 11.5px; line-height: 1.55; bac
 
 </section>
 
-<section class="view" id="v-next" hidden>
-  <h2>下一轮：2025–26 方法筛选 + 我们的融合方法</h2>
-  <p>原则：不再跑没有算法创新的 placebo；先单 seed 筛不同算法，只给有效的补 3 seed 做显著性；每个方法都看训练动态，并对有效方法做行为模式分析。完整计划在 <code>shared/specs/STAGE5_PLAN_v1.md</code>。</p>
-  <h3>文献覆盖与分工</h3>
-  <div class="tbl"><table id="t-lit"></table></div>
-  <h3>第一波：单 seed 筛选（seed 0，30 步，Stage 1 的同 seed 结果直接作参照）</h3>
-  <div class="tbl"><table id="t-s5"></table></div>
-  <h3>第二波与时间表</h3>
-  <ol class="time">
-    <li><span class="when">确认后</span><span>提交第一波 12 个训练（每个 2 张卡，约 8–10 小时 + 排队）。</span></li>
-    <li><span class="when">11/29</span><span>按 valid_seen@30 对 C0 排名，取前 3（加上与第 1 名差 1 个标准误以内的融合方法）；提交 PREREG_v2，再交 3 seed × 50 步。</span></li>
-    <li><span class="when">11/30</span><span>第二波训练、封存评测、解封、统计，质量分析。</span></li>
-    <li><span class="when">12/01</span><span>poster。来不及的部分以单 seed 筛选结果呈现并注明。</span></li>
-  </ol>
-  <p class="small">提醒：我们每个训练 30–50 步，论文通常 150–300 次更新，测到的是早期学习效率，收敛时排名可能不同。</p>
+<section class="view" id="v-stage5" hidden>
+  <h2>第一波筛选：收益来自"惩罚绕圈"，不是进度信号</h2>
+  <p>12 个方法（6 个 2025–26 论文 baseline + 6 个我们的融合方法）在和 Stage 1 完全相同的设置下各跑 1 个 seed、30 步。结果里领先的三个臂都含有"回到走过的状态就扣分"这一成分，于是我们加了一个决定性对照：<b>N7 = 只有反绕圈、完全没有进度信号</b>。</p>
+  <div class="tbl"><table id="t-mech"></table></div>
+  <div class="concl"><ul>
+    <li><b>只加一个反绕圈惩罚，就拿到了最好方法几乎全部的收益</b>：N7 对 C0 高 +28.6 个点；在它之上再加进度项（N4）只多 +0.4 [−3.8, +4.5]，区间跨 0。</li>
+    <li><b>两者都远超预注册确认过的 E3·C1</b>（约 +26 个点）。</li>
+    <li><b>这正是 Stage 2 报告里写"缺失"的那个对照。</b>Stage 2 发现 C5/C6 约 46% 的 credit 方向是反的却训练得好，猜测它们起的是"稠密正则 + 反绕圈"的作用。N7 直接验证了这个猜测，而且比预期更强：一旦惩罚绕圈，进度信号的贡献就测不出来了。</li>
+    <li><b>为什么有效</b>：1.5B 下 65–72% 的组 8 条尝试全部失败，C0 在这些组里没有梯度；而"谁绕圈更少"能把同一组内的轨迹区分开，零 advantage 率从 .64 降到 0。它不需要估计器、规划器、额外采样或第二个模型。</li>
+    <li><b>credit 准不准和效果好不好是脱钩的</b>：反绕圈的臂仍有 45–49% 真正推进任务的步拿到负 advantage。</li>
+  </ul></div>
+  <p class="small">单 seed、30 步、未封存。第二波（入选的 3 个臂 × 3 seed × 50 步，含封存评测）是确认。预注册在 <code>shared/specs/PREREG_v2.md</code>，在第一波出任何结果之前冻结。</p>
+
+  <h2>12 个方法的完整筛选表</h2>
+  <div class="chart" id="c-s5"></div>
+  <div class="tbl"><table id="t-s5screen"></table></div>
+  <div class="concl"><ul>
+    <li><b>多个 2025–26 baseline 确实优于只看结果的 GRPO</b>，量级合理但远低于论文数字——论文训 150–300 次更新，我们只有 30 步。</li>
+    <li><b>我们自己的 6 个融合方法里，只有 N4 是大效应，而 N7 对照说明它的进度那一半是无效的。</b>按不确定性门控进度项（N2）、C6+C1（N5）、E3 取历史最大值（N6）都接近 0。</li>
+    <li><b>GRAFT-E3 没有达到设计目的</b>：想用 E3 先验填上失败组的空白，离线测试有效，但训练中价值覆盖率反而从 .364 降到 .307。原因是先验只填"终点"节点，而这个阶段 42–52% 的失败轨迹连目标物都没找到（E3 阶段为 0），没有东西可传播。</li>
+  </ul></div>
+  <p class="small">完整报告、机制诊断和全部限制见 <code>analysis/babel/STAGE5_REPORT.md</code>。</p>
 </section>
 
 <section class="view" id="v-teammate" hidden>
@@ -398,7 +409,7 @@ const sig = c => c && (c[0] > 0 ? "ok" : c[1] < 0 ? "bad" : "flat");
 const chipFor = c => { const s = sig(c); return `<span class="chip ${s}">${s === "ok" ? "高于" : s === "bad" ? "低于" : "无差别"}</span>`; };
 
 // ---------------- routing
-const VIEWS = [["intro", "项目介绍"], ["overview", "概览"], ["experiments", "实验索引"], ["results", "结果"], ["dynamics", "训练动态"], ["next", "下一轮"], ["teammate", "组员任务"], ["log", "运行记录"]];
+const VIEWS = [["intro", "项目介绍"], ["overview", "概览"], ["stage5", "新方法筛选"], ["experiments", "实验索引"], ["results", "结果"], ["dynamics", "训练动态"], ["teammate", "组员任务"], ["log", "运行记录"]];
 $("#tabs").innerHTML = VIEWS.map(([k, t]) => `<a href="#${k}" data-v="${k}">${t}</a>`).join("");
 function route() {
   const h = (location.hash || "#intro").slice(1);
@@ -657,6 +668,49 @@ function forest(items) {
     `<tr><td colspan="2" class="small">偏离：E1 打乱对照只有 seed ${SCE.e1shuffle_seeds.join("、")}（第三个 seed 按新方向取消），两个 seed 都为正。</td></tr></tbody>`;
 })();
 
+
+// ---------------- stage 5
+(function stage5() {
+  const S5 = D.s5, M = D.s5_mech;
+  const key = {"s5_N4_C1L_s0": "C1L：进度 + 反绕圈", "s5_N7_C0L_s0": "C0L：只有反绕圈（对照）", "s5_B3_MVPO_s0": "MVPO：锚点 credit + 绕圈惩罚",
+    "s1_04_E3C1": "E3·C1：只有进度项", "s1_01_C0": "C0：只看结果"};
+  const row = r => S5.rows.find(x => x.run === r);
+  $("#t-mech").innerHTML = `<thead><tr><th>臂</th><th>加了什么</th><th class="n">valid_seen</th><th class="n">对 C0 [95% CI]</th></tr></thead><tbody>` +
+    ["s5_B3_MVPO_s0", "s5_N4_C1L_s0", "s5_N7_C0L_s0", "s1_04_E3C1", "s1_01_C0"].map(k => { const r = row(k); if (!r) return "";
+      const nm = (key[k] || r.label).split("：");
+      return `<tr${k === "s5_N7_C0L_s0" ? ' style="font-weight:600"' : ""}><td>${esc(nm[0])}</td><td class="small">${esc(nm[1] || "")}</td>` +
+        `<td class="n">${pct(r.seen)}</td><td class="n">${r.diff == null ? "—" : pp(r.diff) + " " + ci(r.ci)}</td></tr>`; }).join("") +
+    `<tr class="fam"><td colspan="2">C1L − C0L：进度项在反绕圈之上多贡献了多少</td><td class="n"></td><td class="n">${pp(M["N4-N7"].diff)} ${ci(M["N4-N7"].ci)}</td></tr>` +
+    `<tr><td>C1L − E3·C1</td><td class="small">对比预注册确认过的臂</td><td class="n"></td><td class="n">${pp(M["N4-E3C1"].diff)} ${ci(M["N4-E3C1"].ci)}</td></tr>` +
+    `<tr><td>C0L − E3·C1</td><td class="small">同上，且没有进度信号</td><td class="n"></td><td class="n">${pp(M["N7-E3C1"].diff)} ${ci(M["N7-E3C1"].ci)}</td></tr></tbody>`;
+  const arms = S5.rows.filter(r => r.diff != null && r.kind !== "reference (Stage 1)").sort((a, b) => b.diff - a.diff);
+  const Wd = 760, L = 200, R = 30, rowH = 24, T = 26, Ht = T + arms.length * rowH + 28;
+  const lo = Math.min(-0.03, ...arms.map(a => a.ci[0])), hi = Math.max(...arms.map(a => a.ci[1])) + 0.02;
+  const x = v => L + (v - lo) / (hi - lo) * (Wd - L - R);
+  const col = a => S5.selection.includes(a.run) ? "var(--accent)" : "var(--muted)";
+  let svg = `<svg viewBox="0 0 ${Wd} ${Ht}" role="img" aria-label="第一波各方法对 C0 的 valid_seen 差与区间">`;
+  for (let t = 0; t <= hi; t += 0.1) svg += `<line class="grid" x1="${x(t)}" x2="${x(t)}" y1="${T - 8}" y2="${Ht - 24}"/><text x="${x(t)}" y="${Ht - 8}" text-anchor="middle">${pp(t, 0)}</text>`;
+  svg += `<line class="zero" x1="${x(0)}" x2="${x(0)}" y1="${T - 12}" y2="${Ht - 24}"/><text x="${x(0)}" y="${T - 16}" text-anchor="middle">C0</text>`;
+  arms.forEach((a, i) => { const y = T + i * rowH + rowH / 2;
+    svg += `<text class="lbl" x="${L - 10}" y="${y + 4}" text-anchor="end">${esc(a.label)}</text>` +
+      `<line x1="${x(a.ci[0])}" x2="${x(a.ci[1])}" y1="${y}" y2="${y}" stroke="${col(a)}" stroke-width="2"/>` +
+      `<circle cx="${x(a.diff)}" cy="${y}" r="4.5" fill="${col(a)}" stroke="var(--chart)" stroke-width="2"/>` +
+      `<rect x="0" y="${y - rowH / 2}" width="${Wd}" height="${rowH}" fill="transparent" data-i="${i}"/>`; });
+  svg += `</svg>`; $("#c-s5").innerHTML = svg;
+  $("#c-s5").querySelectorAll("rect[data-i]").forEach(r => { const a = arms[+r.dataset.i];
+    r.addEventListener("mousemove", e => { const b = $("#c-s5").getBoundingClientRect();
+      showTip($("#c-s5"), `${esc(a.label)}<br>valid_seen <b>${pct(a.seen)}%</b><br>对 C0 <b>${pp(a.diff)}</b> ${ci(a.ci).replace(/<[^>]+>/g, "")}${S5.selection.includes(a.run) ? "<br>已入选第二波" : ""}`, e.clientX - b.left, e.clientY - b.top); });
+    r.addEventListener("mouseleave", hideTip); });
+  const kindName = {baseline: "2025–26 baseline", fusion: "我们的融合", control: "机制对照"};
+  $("#t-s5screen").innerHTML = `<thead><tr><th>方法</th><th>类别</th><th class="n">dev@10</th><th class="n">dev@20</th><th class="n">dev@30</th><th class="n">valid_seen</th><th class="n">对 C0 [95% CI]</th><th class="n">零 adv 率</th><th class="n">cycle mass</th><th>第二波</th></tr></thead><tbody>` +
+    S5.rows.filter(r => r.kind !== "reference (Stage 1)" || r.run === "s1_01_C0").map(r => {
+      const lt = r.late, g = k => lt[k] == null ? "—" : lt[k].toFixed(2);
+      const d = k => r.dev[k] == null ? "—" : pct(r.dev[k]);
+      return `<tr><td>${esc(r.label)}</td><td class="small">${esc(kindName[r.kind] || "参照")}</td><td class="n">${d(10)}</td><td class="n">${d(20)}</td><td class="n">${d(30)}</td>` +
+        `<td class="n">${pct(r.seen)}</td><td class="n">${r.diff == null ? "—" : pp(r.diff) + " " + ci(r.ci)}</td><td class="n">${g("fx:zero_advantage_rate")}</td>` +
+        `<td class="n">${lt["fx:cycle_mass"] == null ? "—" : lt["fx:cycle_mass"].toFixed(0)}</td><td>${S5.selection.includes(r.run) ? '<span class="chip main">入选</span>' : ""}</td></tr>`; }).join("") + `</tbody>`;
+})();
+
 // ---------------- behaviour stages chart
 (function stages() {
   const SD = D.patterns.stage_dist, order = ["base", "01_C0", "04_E3C1", "11_E3C6l025", "09_E3C5c05", "13_GiGPOw1", "14_GiGPOw05", "02_E1C1"];
@@ -697,9 +751,9 @@ const GOALS = [
   ["之后追加的目标（11/15–11/28）", [
     ["训练动态全记录与分析", "ok", "完成", "每步每条轨迹的进度、advantage、动作；credit 方向是否正确；钻空子信号", "DYNAMICS_s1–s4.md"],
     ["WandB 全程记录", "ok", "完成", "Stage 0–4 共 77 个训练已补传；之后的训练在线记录", "WandB 项目 fluxpo-babel"],
-    ["2025–26 方法作 baseline", "warn", "第一波已提交（排队中）", "GRAFT、GACA、MVPO、TRCA、BATON-TMN、DAPO", "src/couplings/stage5.py"],
-    ["在 baseline 上融合创新", "warn", "第一波已提交（排队中）", "GRAFT-E3、C1g、GiGPO+E3·C1+TMN、C1L、C6C1、E3-max", "STAGE5_PLAN_v1.md"],
-    ["有效方法做多 seed 显著性", "flat", "计划", "第一波出结果后，前 3 名跑 3 seed × 50 步，先提交 PREREG_v2", "STAGE5_PLAN_v1.md §4"],
+    ["2025–26 方法作 baseline", "ok", "第一波完成（12 个）", "GRAFT、GACA、MVPO、TRCA、BATON-TMN、DAPO", "src/couplings/stage5.py"],
+    ["在 baseline 上融合创新", "ok", "第一波完成；最强的是反绕圈，进度那一半无效", "GRAFT-E3、C1g、GiGPO+E3·C1+TMN、C1L、C6C1、E3-max", "STAGE5_PLAN_v1.md"],
+    ["有效方法做多 seed 显著性", "warn", "第二波在训练", "入选 MVPO、C1L、C0L，各 3 seed × 50 步；PREREG_v2 已在第一波出结果前冻结", "PREREG_v2.md"],
     ["质量分析：有效方法强化了什么行为", "ok", "完成（Stage 2）", "主要强化了看到就拿、少走没进展的步；E3 系帮到拿起，GiGPO/E1·C1 还帮到收尾。Stage 5 赢家出来后再做", "PATTERNS_STAGE2.md"],
     ["分一块方向给组员", "ok", "完成", "学出来的 PRM 与 turn 级 critic；goal 与说明文件见“组员任务”页", "shared/specs/teammate/"],
     ["删掉无用的排队实验", "ok", "完成", "placebo、无效方法的补 seed、WebShop seed 1、3B", "DECISIONS D20"],
