@@ -109,6 +109,24 @@ is not hiding a consistent gap.
 
 A type holds 13–35 games at one seed, so these are read as direction, not size.
 
+### The gain is acquisition, not a trade-off
+
+Against the untrained 1.5B base on valid_seen (`EVAL_UNSEALED.md`; the split is by whether the base solved a game in
+any attempt, 26 solved / 114 unsolved, so both columns are descriptive and regress to the mean):
+
+| arm | base → trained | retention (of the 26 the base could do) | acquisition (of the 114 it could not) |
+|---|---|---|---|
+| C0 | .082 → .139 | .88 | .14 |
+| E3·C1 | .082 → .163 | .92 | .17 |
+| **B3 MVPO** | .082 → .452 | **1.00** | **.61** |
+| **N4 C1L** | .082 → .429 | **1.00** | **.54** |
+| **N7 C0L** | .082 → .425 | **1.00** | **.52** |
+
+The three selected arms keep **every** game the base could already solve and pick up half of what it could not, while
+C0 loses 12% of what the base had. So nothing here is a precision/recall trade against the base policy — which also
+rules out the cheapest sceptical reading of the anti-loop result, that penalising revisits simply makes the agent
+commit early and win the easy games at the cost of the hard ones.
+
 ### Why it works, from the dynamics
 
 | arm | train success (late) | invalid | zero-adv rate | cycle mass | proxy−true gap | entropy |
