@@ -22,11 +22,26 @@
 # priority 100 it kept being preempted, and an autopilot that is pending is an autopilot that does nothing)
 set -u
 U=$USER; W=/data/user_data/$U/fluxpo_work; EV=/data/user_data/$U/FluxPO/src/eval
+# One autopilot acts at a time. Two instances are submitted on different QoS lanes (lilab_qos has priority
+# 20000 but almost no capacity; preempt_cpu_qos has capacity but priority 100), so whichever starts first
+# does the work. Without this, both could submit the same eval and two jobs would write one output file.
+LOCK=$W/autopilot.lock
+hold_lock() {
+  local owner
+  if owner=$(cat $LOCK 2>/dev/null) && [ -n "$owner" ] && [ "$owner" != "$SLURM_JOB_ID" ]; then
+    squeue -h -j "$owner" -o %T 2>/dev/null | grep -q RUNNING && return 1      # another instance is live
+  fi
+  echo "$SLURM_JOB_ID" > $LOCK; return 0
+}
 PRIMARY="01_C0 04_E3C1 05_E3shufC1 06_E3C2 09_E3C5c05 11_E3C6l025"
 queued() { squeue -u $U -h -o "%j" | grep -qx "$1"; }
 SKIP=$W/autopilot_skip.txt          # one run-name prefix per line; those runs are never evaluated (D20)
 skipped() { [ -f $SKIP ] && grep -v '^#' $SKIP | grep -q . && for p in $(grep -v '^#' $SKIP); do [[ "$1" == $p* ]] && return 0; done; return 1; }
 while true; do
+  if ! hold_lock; then
+    echo "$(date -Is) another autopilot ($(cat $LOCK)) is running; idling"
+    sleep 900; continue
+  fi
   for id in $(squeue -u $U -h -t RH,SE -o "%i %j" | awk '$2 ~ /^fx_/ {print $1}'); do
     echo "$(date -Is) release held job $id $(squeue -j $id -h -o '%j %r')"; scontrol release $id
   done
