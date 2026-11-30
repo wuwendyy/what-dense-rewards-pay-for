@@ -44,6 +44,14 @@ width. The wave-1 claim is therefore the **ranking** — arms with an anti-loop 
 including from the progress-only arm E3·C1 — and not the equivalence. PREREG_v2 §7.1 forbids reporting a wave-1
 ranking as a result on its own; the pre-registered test of the equivalence is wave 2's P2.
 
+**And "anti-loop" is not one behaviour.** Decomposing what the term penalises on the arm that isolates it: 59.6%
+is a genuine return to an earlier state, 31.7% is the agent failing to change the world at all ("Nothing
+happens"), and 8.7% is information-gathering — the state key did not move but the environment answered, mostly
+`examine`, `inventory` and `look`, which under partial observability can be the correct action. One penalised
+step in seven actually lowered the true distance to the goal. The claim is therefore *a cheap penalty on not
+changing the state, and on revisiting states, beats every progress estimate we built at this budget*, not
+*looping is the whole story*. Sizes and action breakdown: `STAGE5_MECHANISM.md`.
+
 ## Headline 2 (pre-registered primary endpoint, sealed valid_unseen, seeds 1–3 pooled)
 
 | | comparison | diff [95% CI] | Holm lower bound | seed-level | verdict |

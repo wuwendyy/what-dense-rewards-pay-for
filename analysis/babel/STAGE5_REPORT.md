@@ -56,6 +56,38 @@ from the progress-only arm E3·C1), not the equivalence. Whether the progress te
 anti-looping is exactly what wave 2 tests, pre-registered as P2 with three seeds, 50 steps and a sealed split
 (PREREG_v2 §4, §7.1: a wave-1 ranking is never reported as a result on its own).
 
+### 1a. "Anti-loop" is one line of code but not one behaviour
+
+The term fires whenever the next state key equals a key already seen in the same trajectory. Decomposing what it
+actually penalises, on the arm that isolates it (`analysis/babel/STAGE5_MECHANISM.md`, last 6 logged training steps):
+
+| arm | steps penalised | ineffective (state unchanged, "Nothing happens") | information (state key unchanged, env answered) | genuine return to an earlier state | penalised steps that **did** lower h\* |
+|---|---|---|---|---|---|
+| C0 (no penalty — the distribution the term acts on) | 78.7% | 50.1% | 30.8% | 19.1% | 3.9% |
+| **N7 C0L (anti-loop only)** | **20.2%** | 31.7% | 8.7% | **59.6%** | 13.8% |
+| N4 C1L (progress + anti-loop) | 20.7% | 30.1% | 8.6% | 61.3% | 14.5% |
+| B3 MVPO | 40.4% | 17.1% | 12.8% | 70.1% | 18.6% |
+
+Three things follow, and they matter for how the headline is stated.
+
+1. **The behavioural change is large and in the expected direction.** C0's own trained policy re-enters an
+   already-visited state on 78.7% of transitions, with a 39.4% environment-noop rate. The arm trained with the
+   term runs at 20.2% and 6.4%.
+2. **About 40% of what the term penalises is not looping at all** — it is the agent failing to change the world.
+   Of that, roughly 9 points are **information-gathering**: the state key did not move but the environment did
+   answer, dominated by `examine` (57.5% of that bucket), `inventory` and `look`. ALFWorld is partially
+   observable, so those can be the right action, and the term penalises them anyway. The same bucket catches
+   `clean` and `cool`, whose effects the state key does not encode — a defect of the key, not a behaviour we
+   meant to punish.
+3. **The term is imprecise**: about one penalised step in seven actually decreased the true distance to the goal
+   (13.8%, against 3.9% in C0's distribution — the share rises precisely because the cheap no-op cases have been
+   trained away and what is left is harder to tell from progress).
+
+So the honest statement of the wave-1 result is: *a cheap penalty on failing to change the state, and on
+returning to states already seen, is worth more at this budget than any progress estimate we built* — not *looping
+is the whole story*. Separating the three components needs an arm that penalises genuine returns only. That arm
+does not exist, and it is named as future work rather than claimed here.
+
 This is the control that `STAGE2_REPORT.md` §3 named as missing. Stage 2 had observed that C5/C6 mis-sign ~46% of their
 per-step credit yet train well, and hypothesised they act as dense regularisers with anti-looping pressure rather than
 credit assignment. N7 tests that directly and supports it, in a stronger form than expected: the progress term is not

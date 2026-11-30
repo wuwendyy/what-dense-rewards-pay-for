@@ -1,0 +1,182 @@
+{
+ "s1_01_C0": {
+  "counts": {
+   "transitions": 36210,
+   "env_noop": 14269,
+   "penalised": 28487,
+   "genuine_return": 5447,
+   "pen_hstar_known": 28287,
+   "pen_hstar_down": 1105,
+   "information": 8771,
+   "ineffective": 14269
+  },
+  "n_steps_logged": 6,
+  "verbs": {
+   "genuine_return": {
+    "go to": 3990,
+    "close": 444,
+    "move": 379,
+    "open": 332,
+    "take": 296,
+    "cool": 3,
+    "heat": 3
+   },
+   "information": {
+    "examine": 6877,
+    "inventory": 883,
+    "look": 702,
+    "cool": 132,
+    "use": 65,
+    "clean": 58,
+    "heat": 50,
+    "slice": 4
+   },
+   "ineffective": {
+    "go to": 5933,
+    "examine": 1864,
+    "take": 1141,
+    "look": 917,
+    "move": 756,
+    "open": 730,
+    "close": 181,
+    "put": 130
+   }
+  },
+  "label": "C0 (no penalty \u2014 the distribution the term would act on)"
+ },
+ "s5_N7_C0L_s0": {
+  "counts": {
+   "transitions": 31819,
+   "env_noop": 2033,
+   "penalised": 6422,
+   "ineffective": 2033,
+   "pen_hstar_known": 6346,
+   "pen_hstar_down": 877,
+   "genuine_return": 3829,
+   "information": 560
+  },
+  "n_steps_logged": 6,
+  "verbs": {
+   "ineffective": {
+    "go to": 904,
+    "take": 255,
+    "move": 232,
+    "open": 182,
+    "examine": 107,
+    "look": 29,
+    "close": 18,
+    "clean": 10
+   },
+   "genuine_return": {
+    "go to": 2809,
+    "take": 414,
+    "move": 379,
+    "open": 118,
+    "close": 104,
+    "heat": 3,
+    "cool": 2
+   },
+   "information": {
+    "examine": 322,
+    "use": 66,
+    "inventory": 51,
+    "clean": 42,
+    "cool": 34,
+    "look": 27,
+    "heat": 9,
+    "slice": 9
+   }
+  },
+  "label": "N7 C0L \u2014 anti-loop only"
+ },
+ "s5_N4_C1L_s0": {
+  "counts": {
+   "transitions": 30513,
+   "env_noop": 1905,
+   "penalised": 6319,
+   "genuine_return": 3871,
+   "pen_hstar_known": 6168,
+   "pen_hstar_down": 897,
+   "ineffective": 1905,
+   "information": 543
+  },
+  "n_steps_logged": 6,
+  "verbs": {
+   "genuine_return": {
+    "go to": 2926,
+    "move": 368,
+    "take": 365,
+    "close": 108,
+    "open": 102,
+    "heat": 1,
+    "cool": 1
+   },
+   "ineffective": {
+    "go to": 898,
+    "take": 244,
+    "move": 218,
+    "open": 155,
+    "look": 61,
+    "examine": 59,
+    "close": 14,
+    "put": 7
+   },
+   "information": {
+    "examine": 254,
+    "clean": 97,
+    "use": 66,
+    "inventory": 56,
+    "look": 34,
+    "cool": 23,
+    "heat": 11,
+    "slice": 2
+   }
+  },
+  "label": "N4 C1L \u2014 progress + anti-loop"
+ },
+ "s5_B3_MVPO_s0": {
+  "counts": {
+   "transitions": 29899,
+   "env_noop": 2062,
+   "penalised": 12070,
+   "genuine_return": 8460,
+   "pen_hstar_known": 11837,
+   "pen_hstar_down": 2203,
+   "information": 1548,
+   "ineffective": 2062
+  },
+  "n_steps_logged": 6,
+  "verbs": {
+   "genuine_return": {
+    "go to": 6270,
+    "take": 949,
+    "move": 840,
+    "open": 211,
+    "close": 135,
+    "heat": 30,
+    "cool": 25
+   },
+   "information": {
+    "examine": 962,
+    "cool": 170,
+    "clean": 126,
+    "heat": 108,
+    "use": 85,
+    "inventory": 57,
+    "look": 32,
+    "slice": 8
+   },
+   "ineffective": {
+    "go to": 648,
+    "move": 466,
+    "take": 443,
+    "examine": 208,
+    "open": 104,
+    "close": 20,
+    "put": 16,
+    "clean": 15
+   }
+  },
+  "label": "B3 MVPO \u2014 anchor credit with a loop-fraction potential"
+ }
+}
