@@ -18,11 +18,23 @@ source /data/user_data/$U/miniconda3/etc/profile.d/conda.sh && conda activate ${
 export ALFWORLD_DATA=$W/alfworld_data HF_HOME=/data/user_data/$U/hf_home PYTHONPATH=$SRC:$PYTHONPATH
 export VLLM_WORKER_MULTIPROC_METHOD=spawn VLLM_USE_V1=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
 export RAY_worker_register_timeout_seconds=600 RAY_TMPDIR=/tmp/ray_$SLURM_JOB_ID
-# D26: a full node /tmp killed s5_N6 (fast_downward extracts libdownward.so into TMPDIR).
-# Give every job its own TMPDIR on a filesystem we control, and clean it up on exit.
-export TMPDIR=${FX_TMPDIR:-/data/user_data/$USER/fluxpo_work/tmp/job_$SLURM_JOB_ID}
-mkdir -p "$TMPDIR" && trap 'rm -rf "$TMPDIR"' EXIT
-df -h "$TMPDIR" | tail -1 | sed 's/^/[launch] TMPDIR /'
+# D26/D37: a full node /tmp killed s5_N6 (fast_downward extracts libdownward.so into TMPDIR), but putting
+# TMPDIR on /data (NFS) is WORSE: datasets' multiprocess workers rmtree their temp dirs and NFS leaves
+# .nfsXXXX silly-rename entries behind, so the cleanup raises OSError Errno 39 "Directory not empty", which
+# propagates as a fatal RayTaskError and kills the run. So: prefer node-LOCAL disk, and only fall back to
+# /data if no local filesystem has room. Never make /data the first choice.
+_fx_pick_tmp() {
+  local d free
+  for d in "/scratch/$USER" /scratch /tmp /var/tmp; do
+    [ -d "$d" ] && [ -w "$d" ] || continue
+    free=$(df -Pk "$d" 2>/dev/null | awk 'NR==2{print int($4/1048576)}')
+    [ -n "$free" ] && [ "$free" -ge 20 ] && { echo "$d/fx_${SLURM_JOB_ID}"; return 0; }
+  done
+  echo "/data/user_data/$USER/fluxpo_work/tmp/job_$SLURM_JOB_ID"
+}
+export TMPDIR=${FX_TMPDIR:-$(_fx_pick_tmp)}
+mkdir -p "$TMPDIR" && trap 'rm -rf "$TMPDIR" 2>/dev/null || true' EXIT
+df -h "$TMPDIR" | tail -1 | sed 's/^/[launch] TMPDIR /'; echo "[launch] TMPDIR=$TMPDIR"
 # WandB (D21): every run logs everything to project fluxpo-babel; run id = run name, so requeues resume the same run.
 # Online if the node reaches api.wandb.ai, otherwise offline files under $RUN/wandb, synced later from a login node.
 export WANDB_PROJECT=${WANDB_PROJECT:-fluxpo-babel} WANDB_RUN_ID=$(printf '%s' "$RUN_ID" | tr -c 'A-Za-z0-9_-' '_') \

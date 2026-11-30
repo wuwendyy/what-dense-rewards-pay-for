@@ -185,3 +185,58 @@ def test_post_adjust_dapo_rescale_and_native_plus(tmp_path):
     assert torch.allclose(dp.batch["advantages"], b * f, atol=1e-6)
     _, npl = _run(tmp_path, {"native_plus_beta": 0.25})
     assert not torch.allclose(npl.batch["advantages"], b)                    # E1 progress added on top
+
+
+# ---------------------------------------------------------------- C1L order preservation (the headline arm)
+# `test_outcome_order_preserved` in test_couplings.py cannot cover C1L: its random groups contain zero repeated
+# state keys, so the anti-loop term contributes exactly nothing there and the property passes vacuously.
+# The worst case needs both halves to work against the margin: a SUCCESS trajectory where every transition is a
+# revisit (penalised by kappa*(1-m)) and whose progress estimate FALLS, against a FAILED trajectory with no
+# revisits (relieved by kappa*m) whose estimate climbs.
+def _pair():
+    return [_t(list("aaaa"), True, tid="w"), _t(list("abcd"), False, tid="l")]
+
+
+FALLING = [_phi([1.0, .6, .3, 0.0]), _phi([0, .3, .6, .9])]      # worst case for the margin
+RISING = [_phi([0, .3, .6, 1.0]), _phi([0, .3, .6, .9])]         # progress agrees with the outcome
+KW = dict(delta_scale=0.25, goal_value=1.0)
+SHIPPED = [(0.25, 0.15), (0.0, 0.15)]                            # N4 and N7 as actually launched
+
+
+@pytest.mark.parametrize("beta,kappa", SHIPPED)
+@pytest.mark.parametrize("phis,label", [(FALLING, "progress falls on the winner"), (RISING, "progress agrees")])
+def test_c1l_keeps_success_above_failure_in_the_worst_revisit_case(beta, kappa, phis, label):
+    from couplings import success_failure_margin
+    g = _pair()
+    c = make_coupling("C1L", beta=beta, kappa=kappa)
+    out = c(g, phis, **KW)
+    assert c.order_preserving                       # both shipped settings claim it
+    assert out.diagnostics["loop_rate"] > 0         # the fixture really exercises the term
+    m = success_failure_margin(g, out.advantages)
+    assert m is not None and m > 0, (beta, kappa, label, m)
+
+
+@pytest.mark.parametrize("kappa", [0.05, 0.15, 0.3])
+def test_the_loop_term_costs_the_margin_exactly_kappa(kappa):
+    """Success step penalised kappa*(1-m), failure step relieved kappa*m: the gap closes by exactly kappa."""
+    from couplings import success_failure_margin
+    g = _pair()
+    base = success_failure_margin(g, make_coupling("C1", beta=0.25)(g, FALLING, **KW).advantages)
+    m = success_failure_margin(g, make_coupling("C1L", beta=0.25, kappa=kappa)(g, FALLING, **KW).advantages)
+    assert np.isclose(base - m, kappa, atol=1e-9), (kappa, base, m)
+
+
+def test_the_flag_is_already_false_where_the_loop_term_does_invert_the_order():
+    """beta=.45, kappa=.3: C1 alone keeps success above failure, the loop term pushes it below, flag is False.
+
+    So `order_preserving` is guarding something real rather than being decorative. The flag's condition
+    (beta + kappa < 0.5) is deliberately stricter than the measured requirement (1 - 2*beta > kappa, i.e.
+    beta + kappa/2 < 0.5); being conservative here is the safe direction.
+    """
+    from couplings import success_failure_margin
+    g = _pair()
+    c = make_coupling("C1L", beta=0.45, kappa=0.3)
+    assert not c.order_preserving
+    m_c1 = success_failure_margin(g, make_coupling("C1", beta=0.45)(g, FALLING, **KW).advantages)
+    m = success_failure_margin(g, c(g, FALLING, **KW).advantages)
+    assert m_c1 > 0 > m, (m_c1, m)
