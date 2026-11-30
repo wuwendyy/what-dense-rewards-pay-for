@@ -342,6 +342,26 @@ pre.turn { font-family: var(--f-mono); font-size: 11.5px; line-height: 1.55; bac
     <li><b>我们自己的 6 个融合方法里，只有 N4 是大效应，而 N7 对照说明它的进度那一半是无效的。</b>按不确定性门控进度项（N2）、C6+C1（N5）、E3 取历史最大值（N6）都接近 0。</li>
     <li><b>GRAFT-E3 没有达到设计目的</b>：想用 E3 先验填上失败组的空白，离线测试有效，但训练中价值覆盖率反而从 .364 降到 .307。原因是先验只填"终点"节点，而这个阶段 42–52% 的失败轨迹连目标物都没找到（E3 阶段为 0），没有东西可传播。</li>
   </ul></div>
+  <h2>"反绕圈"是一行代码，但不是一种行为</h2>
+  <p>这一项的触发条件是"进入的状态键已经出现过"，而这包含三种完全不同的情况。下表用隔离该机制的 N7 臂拆开量化（最后 6 个训练步）。</p>
+  <div class="tbl"><table id="t-s5pen"></table></div>
+  <div class="concl"><ul>
+    <li><b>行为改变确实大且方向正确</b>：C0 自己训练出的策略有 78.7% 的转移在重新进入已访问状态，用了这一项之后降到 20.2%。</li>
+    <li><b>但约 40% 被罚的步根本不是绕圈</b>，而是动作没改变世界。其中约 9 个百分点是<b>信息收集动作</b>（<code>examine</code> 占该类 57.5%，还有 <code>inventory</code>、<code>look</code>）——ALFWorld 是部分可观测的，这些动作可能恰恰是对的，却照样被罚。同一类里还抓到 <code>clean</code>/<code>cool</code>，它们的效果状态键没有编码，这是状态键的缺陷。</li>
+    <li><b>并不精确</b>：约七分之一的被罚步实际降低了到目标的真实距离。</li>
+    <li>所以诚实的表述是：<b>在这个预算下，一个便宜的"别让状态原地不动、别回到已访问状态"的惩罚，比我们造的任何进度估计都更有价值</b>——而不是"绕圈就是全部原因"。要把三部分分开需要一个只罚真正绕回的臂，那个臂还不存在，列为后续工作。</li>
+  </ul></div>
+
+  <h2>收益来自学会新游戏，不是取舍</h2>
+  <p>对比未训练的 1.5B 基础模型（valid_seen）。划分按"基础模型是否在任一次尝试里解出"，26 个会 / 114 个不会，两列都是描述性的、会向均值回归。</p>
+  <div class="tbl"><table id="t-s5ra"></table></div>
+  <div class="concl">三个入选臂<b>保住了基础模型原本会做的每一个游戏</b>（retention 1.00），同时学会了它原本不会的一半以上；而 C0 反而丢掉 12%。这排除了对反绕圈结论最省力的那种质疑——"只是让 agent 早做决定、赢下简单局而牺牲难局"：根本不存在这个取舍。</div>
+
+  <h2>按任务类型：收益不集中在某一类</h2>
+  <div class="tbl"><table id="t-s5task"></table></div>
+  <div class="concl">三个入选臂在<b>全部 6 种任务类型</b>上都优于 C0，18 个格子里 17 个区间不跨零（唯一例外是 N4 在 heat 类）。只有进度项的 E3·C1 在每一类上都离 C0 几个点以内。两个反绕圈臂按类型互有胜负（N7 在 cool/heat 领先，N4 在 simple/light 领先），这正是"整体 N4 − N7 接近零且背后没藏着一致缺口"该有的样子。</div>
+  <p class="small">单 seed、30 步、未封存。每类只有 13–35 个游戏，区间很宽，读方向不读大小。</p>
+
   <p class="small">完整报告、机制诊断和全部限制见 <code>analysis/babel/STAGE5_REPORT.md</code>。</p>
 </section>
 
@@ -684,6 +704,45 @@ function forest(items) {
     `<tr class="fam"><td colspan="2">C1L − C0L：进度项在反绕圈之上多贡献了多少</td><td class="n"></td><td class="n">${pp(M["N4-N7"].diff)} ${ci(M["N4-N7"].ci)}</td></tr>` +
     `<tr><td>C1L − E3·C1</td><td class="small">对比预注册确认过的臂</td><td class="n"></td><td class="n">${pp(M["N4-E3C1"].diff)} ${ci(M["N4-E3C1"].ci)}</td></tr>` +
     `<tr><td>C0L − E3·C1</td><td class="small">同上，且没有进度信号</td><td class="n"></td><td class="n">${pp(M["N7-E3C1"].diff)} ${ci(M["N7-E3C1"].ci)}</td></tr></tbody>`;
+  // --- what the anti-loop term penalises (STAGE5_MECHANISM.md)
+  const PEN = D.s5_pen || {};
+  const penOrder = ["s1_01_C0", "s5_N7_C0L_s0", "s5_N4_C1L_s0", "s5_B3_MVPO_s0"];
+  const penName = {"s1_01_C0": "C0（无惩罚，即该项作用的分布）", "s5_N7_C0L_s0": "N7 C0L：只有反绕圈",
+                   "s5_N4_C1L_s0": "N4 C1L：进度 + 反绕圈", "s5_B3_MVPO_s0": "B3 MVPO"};
+  const tp = $("#t-s5pen");
+  if (tp) tp.innerHTML = `<thead><tr><th>臂</th><th class="n">被罚步占比</th><th class="n">无效动作</th><th class="n">信息收集</th><th class="n">真正绕回</th><th class="n">其中真的降低 h*</th></tr></thead><tbody>`
+    + penOrder.filter(k => PEN[k]).map(k => { const r = PEN[k];
+        return `<tr${k === "s5_N7_C0L_s0" ? ' style="font-weight:600"' : ""}><td>${esc(penName[k] || k)}</td>`
+          + `<td class="n">${pct(r.penalised_share)}</td><td class="n">${pct(r.ineffective)}</td>`
+          + `<td class="n">${pct(r.information)}</td><td class="n">${pct(r.genuine_return)}</td>`
+          + `<td class="n">${r.hstar_down == null ? "—" : pct(r.hstar_down)}</td></tr>`; }).join("") + `</tbody>`;
+
+  // --- retention / acquisition vs the untrained base
+  const RA = D.s5_ra || {};
+  const raOrder = ["s1_01_C0", "s1_04_E3C1", "s5_B3_MVPO_s0", "s5_N4_C1L_s0", "s5_N7_C0L_s0"];
+  const raName = {"s1_01_C0": "C0", "s1_04_E3C1": "E3·C1", "s5_B3_MVPO_s0": "B3 MVPO",
+                  "s5_N4_C1L_s0": "N4 C1L", "s5_N7_C0L_s0": "N7 C0L"};
+  const tr2 = $("#t-s5ra");
+  if (tr2) tr2.innerHTML = `<thead><tr><th>臂</th><th class="n">base → 训练后</th><th class="n">retention（26 个）</th><th class="n">acquisition（114 个）</th></tr></thead><tbody>`
+    + raOrder.filter(k => RA[k]).map(k => { const r = RA[k]; const win = k.startsWith("s5_");
+        return `<tr${win ? ' style="font-weight:600"' : ""}><td>${esc(raName[k] || k)}</td>`
+          + `<td class="n">${pct(r.mean_b)} → ${pct(r.mean_a)}</td>`
+          + `<td class="n">${r.retention == null ? "—" : r.retention.toFixed(2)}</td>`
+          + `<td class="n">${r.acquisition == null ? "—" : r.acquisition.toFixed(2)}</td></tr>`; }).join("") + `</tbody>`;
+
+  // --- per task type
+  const TT = D.s5_task || {};
+  const ttArms = ["s5_B3_MVPO_s0", "s5_N4_C1L_s0", "s5_N7_C0L_s0", "s1_04_E3C1"];
+  const tt = $("#t-s5task");
+  if (tt) tt.innerHTML = `<thead><tr><th>任务类型</th><th class="n">游戏数</th><th class="n">C0</th>`
+    + ttArms.map(a => `<th class="n">${esc(raName[a] || a)}</th>`).join("") + `</tr></thead><tbody>`
+    + Object.keys(TT).map(t => { const r = TT[t];
+        return `<tr><td><code>${esc(t)}</code></td><td class="n">${r.n}</td><td class="n">${pct(r.c0)}</td>`
+          + ttArms.map(a => { const x = r.arms[a]; if (!x) return `<td class="n">—</td>`;
+              const clear = x.ci[0] > 0 || x.ci[1] < 0;
+              return `<td class="n">${pct(x.mean)} ${clear ? "<b>" : ""}${pp(x.diff)}${clear ? "</b>" : ""} ${ci(x.ci)}</td>`; }).join("")
+          + `</tr>`; }).join("") + `</tbody>`;
+
   const arms = S5.rows.filter(r => r.diff != null && r.kind !== "reference (Stage 1)").sort((a, b) => b.diff - a.diff);
   const Wd = 760, L = 200, R = 30, rowH = 24, T = 26, Ht = T + arms.length * rowH + 28;
   const lo = Math.min(-0.03, ...arms.map(a => a.ci[0])), hi = Math.max(...arms.map(a => a.ci[1])) + 0.02;

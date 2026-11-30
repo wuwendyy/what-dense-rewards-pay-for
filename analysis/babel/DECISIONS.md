@@ -671,3 +671,20 @@ D29 之后我把 `CKW` 加进了 `submit_arm.sh` 的 `sbatch --export` 显式列
 两个**正在运行**的 `s5_N4_C1L_s1`、`s5_N7_C0L_s1` 不重启（它们占着 lilab 的稀缺位置）：
 它们的 `config.json` 记录的 `CKW` 是截断的，**实际生效的 kappa 是默认值 0.15，即预期值**，在此明示。
 `B3_MVPO`（`CKW` 为空）和 `N6`（单个 kwarg）不受影响。
+
+## D43 · 2026-11-30 · Stage 5 的次要分析上站点，并且这部分数据改为从结果文件生成
+
+站点的 `data.json` 原来是手工拼的，会和仓库漂移。新增 `src/analysis/site_data_stage5.py`：
+只重写 Stage 5 的三个数据块，其余键一个不动（生成后逐块比对确认：20 个原有块全部逐字节不变）：
+
+- `s5_pen`：反绕圈项实际罚了什么的三分拆解（来自 `results/babel/stage5/mechanism.json`）
+- `s5_ra`：对未训练基础模型的 retention / acquisition（来自 `results/babel/eval/unsealed_summary.json`）
+- `s5_task`：按 ALFWorld 任务类型的 valid_seen 与对 C0 的逐局配对差（现算）
+
+页面的 Stage 5 视图相应加了三节。验证方式：`analysis.site_build --check` 确认已提交页面与来源一致；
+把页面里的 `<script>` 抽出来用 `node --check` 做语法检查（通过）；并确认页面不含 Babel 之外的任何内容。
+已发布为 artifact 第 11 版。
+
+值得写进报告的一点：**retention/acquisition 排除了对反绕圈结论最省力的质疑**——
+"惩罚重访只是让 agent 早做决定、赢下简单局而牺牲难局"。三个入选臂 retention 都是 1.00
+（基础模型会的 26 个游戏一个没丢），acquisition 0.52–0.61，而 C0 是 0.88 / 0.14。没有取舍可言。
