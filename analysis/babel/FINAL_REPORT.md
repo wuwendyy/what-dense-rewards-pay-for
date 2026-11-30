@@ -37,6 +37,13 @@ nothing measurable.
 
 Single seed, 30 steps, unsealed; wave 2 (3 seeds, 50 steps, sealed) is the confirmation. `STAGE5_REPORT.md` §1.
 
+**What the last row does not say.** +.004 [−.038, +.045] means the progress term's contribution is not detectable at
+this budget — not that it is zero. The interval resamples the 140 games and nothing else, so it carries no seed
+variance, and Stage 2's seed-level spread on a comparable contrast was 12 points (+.149, +.035, +.028), three times its
+width. The wave-1 claim is therefore the **ranking** — arms with an anti-loop term separate from everything else,
+including from the progress-only arm E3·C1 — and not the equivalence. PREREG_v2 §7.1 forbids reporting a wave-1
+ranking as a result on its own; the pre-registered test of the equivalence is wave 2's P2.
+
 ## Headline 2 (pre-registered primary endpoint, sealed valid_unseen, seeds 1–3 pooled)
 
 | | comparison | diff [95% CI] | Holm lower bound | seed-level | verdict |

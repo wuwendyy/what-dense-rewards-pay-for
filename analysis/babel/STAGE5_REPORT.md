@@ -36,9 +36,24 @@ Paired, game-matched comparisons between them:
 | N4 − E3·C1 | +.266 [+.211, +.323] | +.301 [+.227, +.375] |
 | N7 − E3·C1 | +.262 [+.209, +.316] | +.266 [+.195, +.340] |
 
-**On ALFWorld at 1.5B and 30 steps, a one-line penalty on revisiting states captures essentially the entire gain, and
-adding a progress signal on top adds nothing measurable** (+.004, interval spanning zero). Both arms beat E3·C1 — the arm
-PREREG_v1 confirmed as beneficial — by about 26 points.
+**On ALFWorld at 1.5B and 30 steps, a one-line penalty on revisiting states captures essentially the entire gain of the
+best method.** Both arms beat E3·C1 — the arm PREREG_v1 confirmed as beneficial — by about 26 points.
+
+What the N4 − N7 interval does and does not license. +.004 [−.038, +.045] means the progress term's contribution is
+**not detectable here**; it is not evidence that the contribution is zero. Two reasons to hold it loosely:
+
+1. **The interval covers game sampling only, not seed variance.** These are single-seed runs, so the bootstrap resamples
+   the 140 games and nothing else. Stage 2's own H1a (E3·C1 − C0) came out +.149, +.035, +.028 across seeds 1–3 — a
+   seed-to-seed spread of 12 points, three times the width of the N4 − N7 interval. A difference of the size being
+   declared absent here would be invisible against that spread.
+2. **A null is not an equivalence.** The interval's upper end is +.045, so the data are also consistent with the progress
+   term adding up to 4.5 points — larger than the +.071 H1a effect that Stage 2 confirmed as beneficial is not excluded
+   in seed-pooled terms, because no seed pooling has happened yet.
+
+So the claim this report makes from wave 1 is the **ranking** (anti-loop arms separate from everything else, including
+from the progress-only arm E3·C1), not the equivalence. Whether the progress term is genuinely inert on top of
+anti-looping is exactly what wave 2 tests, pre-registered as P2 with three seeds, 50 steps and a sealed split
+(PREREG_v2 §4, §7.1: a wave-1 ranking is never reported as a result on its own).
 
 This is the control that `STAGE2_REPORT.md` §3 named as missing. Stage 2 had observed that C5/C6 mis-sign ~46% of their
 per-step credit yet train well, and hypothesised they act as dense regularisers with anti-looping pressure rather than
