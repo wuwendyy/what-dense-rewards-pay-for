@@ -269,6 +269,17 @@ pre.turn { font-family: var(--f-mono); font-size: 11.5px; line-height: 1.55; bac
       <p class="small">未训练模型在 128 个 probe 游戏里会 18 个。保留率在 18 个游戏上估计，区间很宽。</p></div>
   </div>
 
+  <h2>有效的方法到底强化了什么行为</h2>
+  <p class="small">Stage 2 的 valid_seen（140 个游戏 × 4 次，3 seed 合并），每格是"该组 − C0"和 95% 配对区间。
+    <b>加粗</b>= 区间不含 0 且三个 seed 同向。最后一列是打乱对照：它拿到的是同样密度、同样耦合、但指错方向的信号。</p>
+  <div class="tbl"><table id="t-pat"></table></div>
+  <div class="concl"><ul>
+    <li><b>拿到目标物</b>是唯一 6 个方法全部稳健强化的行为，而打乱对照反而更差——说明起作用的是信号<em>指向哪里</em>，不是信号变多。</li>
+    <li>E3 系把模型<b>带到物体那里</b>；GiGPO 和 E1·C1 还学会了<b>收尾</b>（物体就绪后完成得更多）。</li>
+    <li>GiGPO(1) 同时学会了<b>乱拿</b>（每局多拿 0.50 个非目标物）；只有 E1·C1 稳健地拿得更少。</li>
+    <li>表面风格（"什么都没发生"率、格式错误、think 长度）在方法之间、甚至同一方法不同 seed 之间方向都不一致，所以没有列进来。</li>
+  </ul></div>
+
   <h2>Stage 1 · 14 组单 seed 筛选（30 步）</h2>
   <div class="tbl"><table id="t-s1"></table></div>
   <p class="small">dev 每次 128 个游戏 × 1 次，两组之差的标准误约 .045，低于 .09 的差别分不出来。淘汰标记来自预注册规则（无效动作率连续 3 步 &gt; 30%）。</p>
@@ -790,6 +801,24 @@ function forest(items) {
               const clear = x.ci[0] > 0 || x.ci[1] < 0;
               return `<td class="n">${pct(x.mean)} ${clear ? "<b>" : ""}${pp(x.diff)}${clear ? "</b>" : ""} ${ci(x.ci)}</td>`; }).join("")
           + `</tr>`; }).join("") + `</tbody>`;
+
+  // --- what the working methods reinforce (Stage 2 behaviour patterns)
+  const PT = D.s2_pat || null;
+  const pt = $("#t-pat");
+  if (pt && PT) pt.innerHTML = `<thead><tr><th>行为</th><th class="n">C0</th>`
+    + PT.arms.map(a => `<th class="n">${esc(PT.labels[a] || a)}</th>`).join("") + `</tr></thead><tbody>`
+    + PT.rows.map(r => `<tr><td>${esc(r.label)}</td>`
+        + `<td class="n">${r.c0 == null ? "—" : (Math.abs(r.c0) >= 2 ? r.c0.toFixed(2) : r.c0.toFixed(3))}</td>`
+        + PT.arms.map(a => { const x = r.arms[a]; if (!x) return `<td class="n">—</td>`;
+            // `pp`/`ci` render percentage points (x100). The see-to-take row is counted in STEPS, so it
+            // needs its own formatting - otherwise -1.10 steps would print as -109.7 and its interval as
+            // [-164, -55]. Rows whose C0 is >= 2 are the counted ones.
+            const steps = Math.abs(r.c0) >= 2;
+            const f = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2);
+            const d = steps ? f(x.diff) : pp(x.diff);
+            const iv = steps ? `<span class="ci">[${f(x.ci[0])}, ${f(x.ci[1])}]</span>` : ci(x.ci);
+            return `<td class="n">${x.robust ? "<b>" : ""}${d}${x.robust ? "</b>" : ""} ${iv}</td>`;
+          }).join("") + `</tr>`).join("") + `</tbody>`;
 
   const arms = S5.rows.filter(r => r.diff != null && r.kind !== "reference (Stage 1)").sort((a, b) => b.diff - a.diff);
   const Wd = 760, L = 200, R = 30, rowH = 24, T = 26, Ht = T + arms.length * rowH + 28;

@@ -188,8 +188,10 @@ interval excludes zero **and** all three seeds agree in sign.
 - **E3 arms get to the object; GiGPO and E1·C1 also learn to finish.** Once the object is ready, GiGPO(1),
   GiGPO(.5) and E1·C1 complete 6–11 points more often, while the E3 arms barely improve and leave *more*
   episodes in "ready but not placed".
-- **GiGPO(1) also learns to grab the wrong things:** +0.50 non-target objects taken per episode. Only E1·C1,
-  whose credit comes from the exact planner, takes fewer.
+- **GiGPO(1) also learns to grab the wrong things:** +0.50 [+.36, +.65] non-target objects taken per episode,
+  robust across seeds. E1·C1, whose credit comes from the exact planner, is the only arm that takes
+  *robustly* fewer (−.100 [−.163, −.039]); E3·C1 and E3·C5 also point down (−.035, −.057) but their
+  intervals cover zero, so the honest claim is "one arm robustly reduces it", not "only one reduces it".
 - **Surface style does not move consistently:** "Nothing happens" rate, format errors and `<think>` length
   disagree in direction across methods and even across seeds of one method.
 
