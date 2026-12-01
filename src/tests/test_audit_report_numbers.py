@@ -149,3 +149,25 @@ def test_stage0_q1_numbers_are_checked_and_a_wrong_one_is_caught(audit, capsys):
     with pytest.raises(SystemExit):
         a.main()
     assert "E3 partial correlation" in capsys.readouterr().out
+
+
+def test_stage1_table_is_checked_and_a_wrong_dev_cell_is_caught(audit, capsys):
+    """Stage 1's dev table selected the Stage 2 arms, so a wrong cell there would mean the pre-registered
+    confirmation ran on the wrong arms. It is the most consequential table in the study."""
+    import json as _j
+    a, ana = audit
+    (ana / "site").mkdir(exist_ok=True)
+    _j.dump({"s1": [{"id": "04_E3C1", "dev10": 0.141, "dev20": 0.164, "dev30": 0.156}]},
+            open(ana / "site" / "data.json", "w"))
+    (ana / "STAGE1_REPORT.md").write_text(
+        "## 1. Dev results and selection\n\n"
+        "| ID | Arm | dev@10 | dev@20 | dev@30 |\n|---|---|---|---|---|\n"
+        "| S1-04 | E3·C1(.25) | .141 | .164 | .156 |\n\n")
+    a.main()
+    out = capsys.readouterr().out
+    assert "stage1 screen: 1 of 1 rows checked across 3 dev columns" in out and "no mismatch" in out
+    p = ana / "STAGE1_REPORT.md"
+    p.write_text(p.read_text().replace("| .164 |", "| .999 |"))
+    with pytest.raises(SystemExit):
+        a.main()
+    assert "dev20" in capsys.readouterr().out

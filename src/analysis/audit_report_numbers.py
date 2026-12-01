@@ -259,8 +259,44 @@ def check_stage4_webshop(problems, notes):
     notes.append(f"stage4 WebShop: {checked} claim(s) checked")
 
 
+def check_stage1_screen(problems, notes):
+    """Stage 1's dev table is what selected the Stage 2 arms, so it is the single most consequential table
+    in the study: a wrong cell there would mean the pre-registered confirmation ran on the wrong arms."""
+    d = _load(f"{ANA}/site/data.json")
+    rows = (d or {}).get("s1") or []
+    table = _table_after(f"{ANA}/STAGE1_REPORT.md", "## 1. Dev results and selection")
+    if not rows or not table:
+        notes.append("skip stage1 screen: source block or the §1 table is absent")
+        return
+    by_arm = {r["id"]: r for r in rows}
+    header = table[0]
+    cols = {}
+    for key, want in (("dev10", "dev@10"), ("dev20", "dev@20"), ("dev30", "dev@30")):
+        i = next((k for k, h in enumerate(header) if h.strip().lower() == want), None)
+        if i is not None:
+            cols[key] = i
+    if not cols:
+        problems.append(f"STAGE1_REPORT §1: no dev@ columns in {header}")
+        return
+    checked = 0
+    for cells in table[1:]:
+        # the row label is like "S1-04 | E3·C1(.25)"; map it back by the numeric id
+        m = re.search(r"S1-(\d+)", cells[0] if cells else "")
+        if not m:
+            continue
+        arm = next((a for a in by_arm if a.startswith(m.group(1))), None)
+        if not arm:
+            continue
+        checked += 1
+        for key, i in cols.items():
+            if i < len(cells) and _nums(cells[i]) and not _has(cells[i], by_arm[arm][key]):
+                problems.append(f"STAGE1_REPORT §1 {arm} {key}: cell {cells[i]!r} lacks {by_arm[arm][key]:.3f}")
+    notes.append(f"stage1 screen: {checked} of {len(table) - 1} rows checked across {len(cols)} dev columns")
+
+
 def main():
     problems, notes = [], []
+    check_stage1_screen(problems, notes)
     check_stage4_webshop(problems, notes)
     check_stage5_screen(problems, notes)
     check_stage3_beta(problems, notes)
