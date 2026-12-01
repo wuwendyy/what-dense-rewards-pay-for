@@ -76,3 +76,27 @@ Checked before submitting:
   `fx.coupling=native`.
 - WandB authenticates from the training environment.
 - All 157 tests pass on Babel, including the three Turn-PPO verl glue tests that are skipped on the Mac.
+
+## P7 · 2026-12-01 · verl-agent's critic does not import at the pinned commit; fixed in our clone only
+
+- **What happened:** `p5_PPO_s0` and `p5_TurnPPO_s0` both died in `critic_init_model` (exit rc 138) on first start
+  with `SyntaxError` at `verl/workers/critic/dp_critic.py:81`.
+- **The cause:** at verl-agent 20bd331 that line is a broken line wrap, `position_ids_rmpad =` with its expression
+  on the next line and no continuation. So `verl.workers.critic` cannot be imported, and every
+  `adv_estimator=gae` run fails, whatever its configuration. The main line never builds a critic, so it never hit
+  this. Turn-PPO's own hook had already installed correctly in the log before the crash
+  (`[prm] installed turn-level GAE (gamma=0.99, lam=0.9)`).
+- **What we did:**
+  - Both jobs were held before they could crash-loop through their automatic retries.
+  - `src/prm_track/fix_verl_agent.sh` (idempotent, keeps a `.orig`) rejoins the two lines in **our** verl-agent
+    clone. The `git diff` is exactly that one line, and the expression is unchanged. It sits on the mrope branch
+    (3-D position ids), which a text model never takes.
+  - Every `.py` file under `verl/`, `agent_system/`, `recipe/` and `examples/` was then compiled: 0 syntax
+    errors, and `verl.workers.critic.dp_critic` imports.
+  - The jobs were released. No training step had run before the fix.
+- **Guards added:**
+  - `launch_track.sh` now refuses to submit a critic rung unless that import succeeds.
+  - `src/prm_track/setup_babel.sh` records the full environment recipe: the main-line installer, the TextWorld pin
+    (P5) and this fix.
+- **Not changed:** any FluxPO main-line file, or the main line's own verl-agent clone. The bug only matters to code
+  that builds a critic.

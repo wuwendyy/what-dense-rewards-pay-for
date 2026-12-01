@@ -17,6 +17,12 @@ critic.model.fsdp_config.optimizer_offload=True"
 
 want() { [ -z "${ONLY:-}" ] || [[ " $ONLY " == *" $1 "* ]]; }
 W=/data/user_data/$USER/fluxpo_work
+# The critic rungs die in critic_init_model if verl-agent's dp_critic.py does not import (DECISIONS P7). Check that
+# here, on the submitting node, rather than finding out after a queue wait.
+if { want PPO || want TurnPPO; } && [ "${DRY:-0}" != 1 ]; then
+  /data/user_data/$USER/miniconda3/envs/fluxpo/bin/python -c "import verl.workers.critic.dp_critic" 2>/dev/null \
+    || { echo "verl-agent critic does not import: run src/prm_track/fix_verl_agent.sh first" >&2; exit 1; }
+fi
 # Submit one training run, then (EVALS=1, default) its end-of-run valid_seen and train-probe evals, held by
 # --dependency=afterok so they start only once training exits 0. run_arm.sbatch requeues itself (same job id) on
 # preemption and crashes, so the dependency waits through those; a run that finally fails leaves the evals
