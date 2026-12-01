@@ -21,7 +21,7 @@ Reports (in `analysis/babel/`):
 | dynamics and evals | `DYNAMICS_s{1,2,3,4}.md`, `EVAL_UNSEALED.md` |
 | process | `RUN_HYGIENE.md`, `DECISIONS.md` (D1–D51; two numbers were used twice by concurrent sessions and are annotated D20b / D34b) |
 
-## Headline 1 (Stage 5 wave 1, single seed, unsealed): the gain is anti-looping, not progress credit
+## Headline 1 (Stage 5 wave 1, single seed, unsealed): what wins is a cheap penalty on not changing the state, not progress credit
 
 A control arm that adds **only** a penalty for revisiting an already-visited state to outcome-only GRPO — no progress
 signal of any kind — captures essentially the whole gain of the best method, and adding a progress term on top adds
@@ -50,7 +50,25 @@ happens"), and 8.7% is information-gathering — the state key did not move but 
 `examine`, `inventory` and `look`, which under partial observability can be the correct action. One penalised
 step in seven actually lowered the true distance to the goal. The claim is therefore *a cheap penalty on not
 changing the state, and on revisiting states, beats every progress estimate we built at this budget*, not
-*looping is the whole story*. Sizes and action breakdown: `STAGE5_MECHANISM.md`.
+*looping is the whole story*. Sizes and action breakdown: `STAGE5_MECHANISM.md`. That is why the heading above
+says "not changing the state" rather than "anti-looping": the term's own name overstates what it does.
+
+**Three further qualifications, all from this study's own data.**
+
+- **The composition shifts over training, and the term gets *less* precise.** Within a single 50-step run, the
+  share of penalised steps that genuinely lowered the true distance to the goal *rises* — 10.2% → 15.5% for C1L
+  and 15.2% → 24.2% for MVPO between all-steps-pooled and the last 6 steps. The cheap mistakes are trained away
+  first and what remains is harder to tell from progress. So the term's cost grows with training, and we cannot
+  say it stays free at the 150–300 updates the published baselines use (`STAGE5_REPORT §1a`).
+- **The two arms stop being the same run after one gradient step.** In wave 2 they start from identical rollouts
+  (same node, same seed: 100% identical actions and states at step 0, with only the advantage differing), and by
+  step 1 share none. So any end-of-run difference between them compares two paths through policy space, not one
+  policy with and without a term (`STAGE5_DIVERGENCE.md`).
+- **A second seed reproduces the ranking.** The wave-2 seed-1 dev curves sit within a few points of wave-1
+  seed 0 at matched steps and keep rising to .60–.69 by step 50, against C0's .17 at step 30 — unsealed dev, one
+  seed per arm, not the confirmation (`STAGE5_REPORT §1b`).
+- **No selected arm trips the §6 hacking flag**, at 30 or at 50 steps: cycle mass stays strongly negative and the
+  proxy−true gap in the .05–.07 band (`STAGE5_REPORT`, §6 section).
 
 ## Headline 2 (pre-registered primary endpoint, sealed valid_unseen, seeds 1–3 pooled)
 
