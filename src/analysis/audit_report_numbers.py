@@ -1,0 +1,194 @@
+"""Check that the numbers quoted in the reports still match their source files.
+
+Reports are hand-written around generated numbers, and both sides move: a table gets edited, a run logs
+more steps, an analysis is re-run. A number that was right when written and is wrong now is worse than no
+number at all, because it carries the authority of a cited result.
+
+Two things this had to get right, learned by getting them wrong first:
+
+* **Anchor every check to one table.** Matching rows by a label substring anywhere in the file made the
+  §2 screen check read §1's tables, where column 5 is not valid_seen, and reported nine mismatches that
+  were all the tool's fault. An audit that cries wolf is worse than no audit.
+* **The reports write `.063` and `+.063`**, with no leading zero, and a cell usually holds a point
+  estimate *and* an interval. Formatting a float as `+0.063` and asking whether that string occurs, or
+  taking "the first number in the cell", compares the wrong thing.
+
+Sealing: reads only committed result json under results/babel/, never an eval file.
+
+PYTHONPATH=src python -m analysis.audit_report_numbers
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+
+RES = os.environ.get("FX_RESULTS_DIR", "results/babel")
+ANA = os.environ.get("FX_ANALYSIS_DIR", "analysis/babel")
+TOL = 0.0006          # reports quote 3 decimals, so half a unit in the last place
+
+
+def _load(p):
+    return json.load(open(p)) if os.path.exists(p) else None
+
+
+def _nums(cell):
+    """Every signed decimal in a cell, accepting the reports' leading-zero-free style."""
+    return [float(m.group(0)) for m in re.finditer(r"[-+]?\d*\.\d+", cell.replace("−", "-"))]
+
+
+def _has(cell, v):
+    return any(abs(x - v) <= TOL for x in _nums(cell))
+
+
+def _row_has(cells, v):
+    return any(_has(c, v) for c in cells)
+
+
+def _tables_after(md_path, heading):
+    """Every markdown table between a heading and the next heading, as lists of cell-lists."""
+    if not os.path.exists(md_path):
+        return []
+    lines = open(md_path).read().split("\n")
+    idx = next((k for k, l in enumerate(lines) if l.strip().startswith(heading)), None)
+    if idx is None:
+        return []
+    tables, cur = [], []
+    for l in lines[idx + 1:]:
+        if l.startswith("#"):
+            break
+        if l.startswith("|"):
+            cells = [c.strip() for c in l.strip().strip("|").split("|")]
+            if not all(set(c) <= set("-: ") for c in cells):
+                cur.append(cells)
+        elif cur:
+            tables.append(cur)
+            cur = []
+    if cur:
+        tables.append(cur)
+    return tables
+
+
+def _table_after(md_path, heading, must_contain=None):
+    """The first table after a heading, or - when must_contain is given - the first whose header row
+    mentions it. A section can hold several tables (STAGE2_REPORT §1 holds a per-seed table before the
+    hypothesis table), and taking "the first" silently checked the wrong one."""
+    tables = _tables_after(md_path, heading)
+    if not tables:
+        return []
+    if must_contain is None:
+        return tables[0]
+    for t in tables:
+        if t and any(must_contain.lower() in c.lower() for c in t[0]):
+            return t
+    return []
+
+
+def _label_tag(cells, tags):
+    """A hypothesis tag only counts when it labels the row, not when it appears inside prose: the label
+    cell must be the tag, allowing markdown bold and a trailing description."""
+    for c in cells[:2]:
+        bare = c.replace("*", "").strip()
+        for t in tags:
+            if bare == t or bare.startswith(t + " "):
+                return t
+    return None
+
+
+def check_stage5_screen(problems, notes):
+    md, js = f"{ANA}/STAGE5_REPORT.md", f"{RES}/stage5/screen_summary.json"
+    d = _load(js)
+    table = _table_after(md, "## 2. Full wave-1 screen")
+    if not d or not table:
+        notes.append("skip stage5 screen: source json or the §2 table is absent")
+        return
+    by_run = {r["run"]: r for r in d["rows"]}
+    label_to_run = {r["label"]: r["run"] for r in d["rows"]}
+    header = table[0]
+    i_seen = next((k for k, h in enumerate(header) if h.lower() == "valid_seen"), None)
+    i_vs = next((k for k, h in enumerate(header) if h.lower().startswith("vs c0")), None)
+    if i_seen is None or i_vs is None:
+        problems.append(f"STAGE5_REPORT §2: no valid_seen / vs C0 column in {header}")
+        return
+    matched = 0
+    for cells in table[1:]:
+        if len(cells) <= max(i_seen, i_vs) or not cells[0]:
+            continue
+        tail = cells[0].split(" ", 1)[-1]
+        run = next((v for k, v in label_to_run.items() if tail and tail in k), None)
+        if not run or run not in by_run:
+            continue
+        r, matched = by_run[run], matched + 1
+        if r.get("seen") is not None and _nums(cells[i_seen]) and not _has(cells[i_seen], r["seen"]):
+            problems.append(f"STAGE5_REPORT §2 {run}: valid_seen cell {cells[i_seen]!r} lacks {r['seen']:.3f}")
+        vs = r.get("seen_vs_C0")
+        if vs and _nums(cells[i_vs]) and not _has(cells[i_vs], vs["diff"]):
+            problems.append(f"STAGE5_REPORT §2 {run}: vs-C0 cell {cells[i_vs]!r} lacks {vs['diff']:+.3f}")
+    notes.append(f"stage5 screen: {matched} of {len(table) - 1} rows matched to the json")
+
+
+def check_primary(problems, notes):
+    js = _load(f"{RES}/stage2/primary_endpoint.json")
+    if not js:
+        notes.append("skip primary endpoint: primary_endpoint.json absent")
+        return
+    prim = js.get("primary") or js
+    tags = {"H1a": "04_E3C1 - 01_C0", "H1b": "04_E3C1 - 05_E3shufC1", "H2": "04_E3C1 - 11_E3C6l025"}
+    for md, heading in ((f"{ANA}/STAGE2_REPORT.md", "## 1. Primary endpoint"),
+                        (f"{ANA}/FINAL_REPORT.md", "## Headline 2")):
+        table = _table_after(md, heading, must_contain="hypothesis") or _table_after(md, heading)
+        if not table:
+            notes.append(f"skip {os.path.basename(md)}: {heading!r} table absent")
+            continue
+        checked = 0
+        for cells in table:
+            tag = _label_tag(cells, tags)
+            if not tag or tags[tag] not in prim:
+                continue
+            r, checked = prim[tags[tag]], checked + 1
+            if not _row_has(cells, r["diff"]):
+                problems.append(f"{os.path.basename(md)} {tag}: row has no diff {r['diff']:+.3f} — {cells[:4]}")
+            lb = r.get("holm_lower")
+            if lb is not None and not _row_has(cells, lb):
+                problems.append(f"{os.path.basename(md)} {tag}: row has no Holm lower bound {lb:+.3f}")
+        notes.append(f"{os.path.basename(md)}: {checked} hypothesis row(s) checked")
+
+
+def check_signal_content(problems, notes):
+    js = _load(f"{RES}/stage2/secondary_endpoint.json")
+    md = f"{ANA}/STAGE2_REPORT.md"
+    sc = (js or {}).get("signal_content_effective")
+    if not sc or not os.path.exists(md):
+        notes.append("skip signal-content: source json or report absent")
+        return
+    txt = open(md).read()
+    nums = _nums(txt)
+    for key, label in (("h1b_holm_lower", "H1b Holm lower bound"),
+                       ("vs_E1shuffle_lower_unadjusted", "unadjusted bound vs E1~shuffle"),
+                       ("vs_E1shuffle_lower_holm_matched", "Holm-matched bound vs E1~shuffle")):
+        v = sc.get(key)
+        if v is not None and not any(abs(x - v) <= TOL for x in nums):
+            problems.append(f"STAGE2_REPORT: {label} {v:+.3f} from the json appears nowhere in the report")
+    if sc.get("met") and "met" not in txt.lower():
+        problems.append("STAGE2_REPORT: the json says the rule is met but the report never says so")
+    notes.append(f"signal-content: met={sc.get('met')}, E1~shuffle seeds {sc.get('e1shuffle_seeds')}")
+
+
+def main():
+    problems, notes = [], []
+    check_stage5_screen(problems, notes)
+    check_primary(problems, notes)
+    check_signal_content(problems, notes)
+    for n in notes:
+        print(f"  {n}")
+    if problems:
+        print(f"\n{len(problems)} MISMATCH(ES):")
+        for p in problems:
+            print(f"  ! {p}")
+        sys.exit(1)
+    print("\nno mismatch between the reports and their source json")
+
+
+if __name__ == "__main__":
+    main()

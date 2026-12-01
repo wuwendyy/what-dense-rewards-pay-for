@@ -1,0 +1,98 @@
+"""The report-number audit must catch a planted mismatch, not just print "no mismatch".
+
+"No mismatch" is worthless unless the checker would have failed on a wrong number - the same trap as a
+sealed-manifest verify that reports success over zero files. Each test plants one error and requires it to
+be found, then confirms the clean copy passes.
+"""
+import importlib
+import json
+
+import pytest
+
+
+@pytest.fixture()
+def audit(tmp_path, monkeypatch):
+    res, ana = tmp_path / "res", tmp_path / "ana"
+    (res / "stage5").mkdir(parents=True)
+    (res / "stage2").mkdir(parents=True)
+    ana.mkdir()
+    json.dump({"rows": [{"run": "s5_A_s0", "label": "A-style", "seen": 0.452,
+                         "seen_vs_C0": {"diff": 0.312, "ci95": [0.255, 0.368], "se": 0.029}}]},
+              open(res / "stage5" / "screen_summary.json", "w"))
+    json.dump({"primary": {"04_E3C1 - 01_C0": {"diff": 0.0709, "holm_lower": 0.0398}}},
+              open(res / "stage2" / "primary_endpoint.json", "w"))
+    json.dump({"signal_content_effective": {"h1b_holm_lower": 0.0634, "met": True, "e1shuffle_seeds": [1, 2]}},
+              open(res / "stage2" / "secondary_endpoint.json", "w"))
+    (ana / "STAGE5_REPORT.md").write_text(
+        "## 2. Full wave-1 screen\n\n"
+        "| arm | kind | valid_seen | vs C0 [95% CI] |\n|---|---|---|---|\n"
+        "| B3 A-style | baseline | .452 | **+.312 [+.255, +.368]** |\n\n")
+    (ana / "STAGE2_REPORT.md").write_text(
+        "## 1. Primary endpoint (sealed)\n\n"
+        "| arm | seed 1 |\n|---|---|\n| C0 | .119 |\n\n"
+        "| hypothesis | diff | Holm lower bound |\n|---|---|---|\n"
+        "| **H1a** E3·C1 - C0 | **+.071** | **+.040** |\n\n"
+        "The rule is met; H1b Holm lower bound +.063.\n")
+    (ana / "FINAL_REPORT.md").write_text("## Headline 2\n\n| | hypothesis | diff | Holm lower bound |\n"
+                                         "|---|---|---|---|\n| H1a | E3·C1 - C0 | +.071 | +.040 |\n\n")
+    monkeypatch.setenv("FX_RESULTS_DIR", str(res))
+    monkeypatch.setenv("FX_ANALYSIS_DIR", str(ana))
+    import analysis.audit_report_numbers as a
+    return importlib.reload(a), ana
+
+
+def test_clean_reports_pass(audit, capsys):
+    a, _ = audit
+    a.main()
+    out = capsys.readouterr().out
+    assert "no mismatch" in out
+    assert "1 of 1 rows matched" in out          # it really did compare the screen row
+    assert "1 hypothesis row(s) checked" in out  # and really did compare H1a
+
+
+def test_a_wrong_screen_number_is_caught(audit, capsys):
+    a, ana = audit
+    p = ana / "STAGE5_REPORT.md"
+    p.write_text(p.read_text().replace("| .452 |", "| .999 |"))
+    with pytest.raises(SystemExit):
+        a.main()
+    assert "valid_seen cell" in capsys.readouterr().out
+
+
+def test_a_wrong_hypothesis_diff_is_caught(audit, capsys):
+    a, ana = audit
+    p = ana / "STAGE2_REPORT.md"
+    p.write_text(p.read_text().replace("**+.071**", "**+.171**"))
+    with pytest.raises(SystemExit):
+        a.main()
+    assert "has no diff" in capsys.readouterr().out
+
+
+def test_a_missing_holm_bound_is_caught(audit, capsys):
+    a, ana = audit
+    p = ana / "STAGE2_REPORT.md"
+    p.write_text(p.read_text().replace("| **+.040** |", "| — |"))
+    with pytest.raises(SystemExit):
+        a.main()
+    assert "Holm lower bound" in capsys.readouterr().out
+
+
+def test_a_bound_absent_from_the_signal_content_text_is_caught(audit, capsys):
+    a, ana = audit
+    p = ana / "STAGE2_REPORT.md"
+    p.write_text(p.read_text().replace("+.063", "+.999"))
+    with pytest.raises(SystemExit):
+        a.main()
+    assert "appears nowhere in the report" in capsys.readouterr().out
+
+
+def test_prose_mentioning_a_tag_is_not_treated_as_a_hypothesis_row(audit, capsys):
+    """A row describing the rule in prose mentions H1b; counting it as the H1b row produced a false
+    mismatch before the label match was tightened."""
+    a, ana = audit
+    p = ana / "FINAL_REPORT.md"
+    p.write_text(p.read_text().replace(
+        "| H1a | E3·C1 - C0 | +.071 | +.040 |\n",
+        "| H1a | E3·C1 - C0 | +.071 | +.040 |\n| — | \"signal content\" (H1b and vs E1~shuffle) | bounds +.063 and +.040 | |\n"))
+    a.main()
+    assert "no mismatch" in capsys.readouterr().out
