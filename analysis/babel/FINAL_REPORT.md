@@ -1,10 +1,12 @@
 # FluxPO on Babel — final report
 
-**Status (2026-11-28 ET): every pre-registered endpoint is unsealed and reported, including the secondary arms and the "signal content effective" condition.**
+**Status (2026-12-01 ET): PREREG_v1's endpoints are all unsealed and reported; PREREG_v2's (Stage 5 wave 2) is
+not — its runs are still training and its sealed split has not been opened.** Live state:
+`python -m analysis.stage5_status`; the steps to finish are in `STAGE5_FINISH_RUNBOOK.md`.
 - **Final:** Stages 0–4. The Stage 2 primary endpoint (sealed valid_unseen, 6 arms × 3 seeds, 50 steps) was unsealed per PREREG_v1 §5: manifest `2168c67`, unsealing `f8fde10`.
 - **Secondary Stage 2 arms unsealed** on 2026-11-28 with a second manifest (`45bebf5`), including the E1~shuffle placebo the "signal content effective" rule needs. That rule is **met** (`STAGE2_REPORT.md` §4).
 - **Cancelled (D20)** to free GPUs for the Stage 5 method screen: the 3B confirmation and WebShop seed 1.
-- **Stage 5** (2025-26 method screen plus our fusions) finished wave 1 on 2026-11-29; wave 2 (3 selected arms × 3 seeds × 50 steps) is training. Pre-registered in `PREREG_v2.md`. **Its wave-1 result changes the answer to Q2** (`STAGE5_REPORT.md`).
+- **Stage 5** (2025-26 method screen plus our fusions) finished wave 1 on 2026-11-29; wave 2 (3 selected arms × 3 seeds × 50 steps) is training, two runs are at step 50 and valid under §6, and **no Stage 5 sealed number has been read**. Pre-registered in `PREREG_v2.md`, with the deadline cut amended once by `PREREG_v3.md` (declared deviation). **Its wave-1 result changes the answer to Q2** (`STAGE5_REPORT.md`).
 - **Scope:** all numbers are Babel runs (Qwen2.5-1.5B-Instruct; 3B only in the Stage 0 replication).
 
 Notation and conventions:
@@ -188,12 +190,16 @@ H1b is positive on every seed; H1a is driven mostly by seed 1. Source: `results/
 
 ## Limitations
 
-- **Scale:** one model size for training (1.5B), 50 steps, 3 seeds. The 3B confirmation did not get GPU time before the freeze.
+- **Scale:** one model size for training (1.5B), 50 steps, 3 seeds. The 3B confirmation was **cancelled** (D20) to free GPUs for the Stage 5 method screen — a choice, not a shortfall of allocation.
 - **H1a's size depends heavily on one seed:** seed 1 is +.149; seeds 2–3 are +.03.
 - **The H2 baseline shares the E3 estimator** with the arm it is compared against, and was chosen on the sealed data (pre-registered).
-- **Hardware:** seeds ran on mixed GPU types (A100-80GB / L40 / L40S / 6000 Ada / A6000).
+- **Hardware:** seeds ran on mixed GPU types (A100-80GB / L40 / L40S / 6000 Ada / A6000). Per-step wall-clock is set by the node, not the method, so it is never reported as method overhead (D29, corrected in D35, confirmed in D51).
 - **Code:** the h* search cap (D16) changed mid-run for some jobs; it affects only E1 arms and instrument metrics.
-- **The anti-loop finding is single-seed and ALFWorld-specific.** Revisiting a state there is nearly always wasted motion; on WebShop, paging back and forth can be legitimate. Untested outside ALFWorld.
+- **The anti-loop result is ALFWorld-specific and not yet confirmed.** Revisiting a state there is nearly always wasted motion; on WebShop, paging back and forth can be legitimate, and it is untested outside ALFWorld. A second seed reproduces the *ranking* on unsealed dev (`STAGE5_REPORT §1b`), but the pre-registered sealed confirmation is still running.
+- **The term grows less precise with training**, so this study cannot say it stays free at the 150–300 updates the published baselines use (`STAGE5_REPORT §1a`).
+- **Its name overstates it:** about 31% of what it penalises is the state not changing at all and ~9% is information-gathering under partial observability, which can be the correct action (`STAGE5_MECHANISM.md`).
+- **PREREG_v2 §6a was not enforced in code until 2026-12-01** (D52): a run reaching step 50 after the cut would have earned a valid sealed file and entered the primary comparison. Fixed, single-sourced, with a test.
+- **The deadline cut was amended once** (`PREREG_v3`, D53), from 12-02 to 12-05, after the 12-07 report deadline was clarified; written before any Stage 5 sealed eval or manifest existed, with what was known at that moment declared in v3 §3.
 
 ## Completion criteria from the goal (§5), item by item
 
