@@ -170,6 +170,32 @@ H1b is positive on every seed; H1a is driven mostly by seed 1. Source: `results/
 - **WebShop:** chrono and shuffle placebos at β = .25 accumulate loop credit (cycle mass 5–8 vs W3 .16) without yet losing performance at 40 steps.
 - **No primary Stage 2 arm shows a hacking signature:** proxy−true gap .04–.05, cycle mass ≤ 0 except the shuffle placebo (3.7).
 
+## Q4 (asked by Wendy, not in the original design). What do the working methods actually reinforce?
+
+**Answer: they get the agent to pick the target object up, and to do it sooner. Surface style does not change.**
+Full tables, definitions and 15 paired cases (same game, method solves it, C0 does not) are in
+`PATTERNS_STAGE2.md`; data `results/babel/patterns/stage2_patterns.json`. Episodes are classified by how far
+they got — target not seen, seen but not held, held but not processed, ready but not placed, success — and each
+method is compared with C0 on the same games, seeds pooled, game-paired bootstrap. "Robust" below means the
+interval excludes zero **and** all three seeds agree in sign.
+
+- **Holding the target is the most consistent reinforced behaviour, robust in 6/6 methods.** C0 holds it in
+  .479 of valid_seen episodes; every method is above that, from **+.070 [+.043, +.098]** (E3·C1) to **+.120**
+  (E3·C6). The shuffle placebo goes the other way (−.076), which is the same split as the sealed endpoint.
+- **Grab-when-seen: the gap from first sighting to pick-up shrinks** by 0.85 to 1.99 steps across methods.
+- **Fewer steps without real progress:** the share of steps where h\* does not decrease falls by .031 to .083.
+- **Examining in place is traded for moving**, and under C5/C6/GiGPO also for take/put.
+- **E3 arms get to the object; GiGPO and E1·C1 also learn to finish.** Once the object is ready, GiGPO(1),
+  GiGPO(.5) and E1·C1 complete 6–11 points more often, while the E3 arms barely improve and leave *more*
+  episodes in "ready but not placed".
+- **GiGPO(1) also learns to grab the wrong things:** +0.50 non-target objects taken per episode. Only E1·C1,
+  whose credit comes from the exact planner, takes fewer.
+- **Surface style does not move consistently:** "Nothing happens" rate, format errors and `<think>` length
+  disagree in direction across methods and even across seeds of one method.
+
+The same families will be re-run on the Stage 5 winners once wave 2 finishes (`analysis.patterns_stage5`,
+PREREG_v2 §4 secondary).
+
 ## What works and what does not (agentic-RL dynamics, 1.5B, Babel)
 
 | | finding | evidence |
