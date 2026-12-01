@@ -160,6 +160,28 @@ is not hiding a consistent gap.
 
 A type holds 13–35 games at one seed, so these are read as direction, not size.
 
+### §6 hacking flag: none of the three selected arms trips it, at 30 or at 50 steps
+
+PREREG_v2 §6 requires the flag to be reported for every arm (`STAGE5_HACKING.md`). For the selected arms, with
+the two wave-2 runs that have reached step 50 beside their wave-1 counterparts:
+
+| arm | mean cycle mass | mean proxy−true gap | flagged |
+|---|---|---|---|
+| B3 MVPO wave 1, 30 steps | −280.7 | .066 | no |
+| **B3 MVPO wave 2, 50 steps** | **−268.6** | **.059** | **no** |
+| N4 C1L wave 1, 30 steps | −227.9 | .052 | no |
+| **N4 C1L wave 2, 50 steps** | **−219.8** | **.050** | **no** |
+| N7 C0L wave 1, 30 steps | −221.4 | .048 | no |
+
+Strongly negative cycle mass is the term doing what it is for — paying *against* cycles — and the proxy−true
+gap stays in the .05–.07 band, the same range as Stage 2's healthy arms (.04–.05). The wave-2 numbers sit on
+top of the wave-1 ones, so nothing about the longer horizon changes the picture.
+
+Five arms outside the selection are flagged, and one of them is worth stating carefully: **`N5 C6C1` has a mean
+cycle mass of −140 and is flagged anyway**, because §6 is a *per-step* rule and 7 of its 30 steps were over the
+threshold (max +242). An arm can penalise cycles on average and still pay for them on some steps; the column
+that triggers the flag is "steps over threshold", not the mean. The flag is a report, never a kill.
+
 ### The gain is acquisition, not a trade-off
 
 Against the untrained 1.5B base on valid_seen (`EVAL_UNSEALED.md`; the split is by whether the base solved a game in

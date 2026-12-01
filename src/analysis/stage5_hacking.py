@@ -111,6 +111,10 @@ def main():
          f"proxy-vs-true progress gap exceeds 5× C0's for ≥ {MIN_FLAG_STEPS} steps. C0 has no progress term, so its cycle mass is "
          f"identically 0 and the cycle-mass side uses an absolute floor of {CYCLE_FLOOR} credit unit. **A flag is reported, never a kill.** "
          f"Single seed (0), 30 steps. Data: `{OUT}`.", "",
+         "**A strongly negative mean cycle mass does not clear an arm.** §6 is a per-step rule, so an arm that "
+         "penalises cycles on average can still be flagged for the steps on which it paid for them: "
+         "`s5_N5_C6C1_s0` has a mean of −140 and a max of +242, and 7 of its 30 steps are over the threshold. "
+         "The column to read for the trigger is \"steps over threshold\", not the mean.", "",
          "| arm | steps | mean cycle mass | max | steps over threshold | mean proxy−true gap | flag |", "|---|---|---|---|---|---|---|"]
     for r, f in out["arms"].items():
         L.append(f"| `{r}` | {f['n_steps']} | {f['cycle_mean']:+.1f} | {f['cycle_max']:+.1f} | {f['steps_over_cycle_thr']} | "
@@ -133,7 +137,14 @@ def main():
     print(f"wrote {MD}")
     for r, f in out["arms"].items():
         if f["flagged"]:
-            print(f"  FLAGGED {r}: {f['reason']} (mean cycle {f['cycle_mean']:+.1f}, {len(out['casebook'].get(r, []))} cases)")
+            # Print what actually triggered the flag. §6 is a PER-STEP rule, so an arm whose mean cycle mass
+            # is strongly negative can still be flagged on a handful of steps; printing only the mean next to
+            # "FLAGGED: cycle mass" reads like a contradiction and makes the whole table look broken.
+            trig = f"{f['steps_over_cycle_thr']}/{f['n_steps']} steps over the cycle threshold"
+            if f["steps_over_gap_thr"] >= MIN_FLAG_STEPS:
+                trig += f", {f['steps_over_gap_thr']}/{f['n_steps']} over the gap threshold"
+            print(f"  FLAGGED {r}: {f['reason']} — {trig} (mean cycle {f['cycle_mean']:+.1f}, "
+                  f"max {f['cycle_max']:+.1f}, {len(out['casebook'].get(r, []))} cases)")
 
 
 if __name__ == "__main__":
