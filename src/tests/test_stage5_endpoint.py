@@ -120,3 +120,29 @@ def test_a_seed_that_stopped_short_is_reported_not_silently_dropped(env, capsys)
     env.manifest()
     man = json.load(open(env.MAN))
     assert "s5_A_s3" in man["missing"] and "s5_A_s3" not in man["runs"]
+
+
+def test_stage5_cut_is_single_sourced():
+    """The §6a cut lives in two places that must agree: the analysis and the autopilot that submits the
+    sealed evals. If they drift, one of them silently applies a different rule than the pre-registration."""
+    import pathlib
+    import analysis.stage5_endpoint as se
+    sbatch = (pathlib.Path(__file__).resolve().parents[1] / "train" / "autopilot.sbatch").read_text()
+    assert f"FX_STAGE5_CUT:-{se.CUT_ISO}" in sbatch, (se.CUT_ISO, "autopilot.sbatch holds a different cut")
+
+
+def test_a_run_that_finished_after_the_cut_is_excluded_even_with_a_valid_step50_file(env, monkeypatch):
+    """§6a excludes on time, not only on the step tag. Without this the autopilot would keep submitting
+    sealed evals after the cut and those runs would quietly join the primary comparison."""
+    import os
+    import time
+    d = f"{env.W}/runs/s5_A_s1/final_hf"
+    os.makedirs(d, exist_ok=True)
+    monkeypatch.setattr(env, "CUT_ISO", "2000-01-01 00:00:00")      # everything finished "after" the cut
+    os.utime(d, (time.time(), time.time()))
+    assert env.finished_after_cut("s5_A", 1) is True
+    env.manifest()
+    man = json.load(open(env.MAN))
+    assert "s5_A_s1" in man["missing"] and "s5_A_s1" not in man["runs"]
+    # a run with no merged actor at all is not misreported as a late finisher
+    assert env.finished_after_cut("s5_A", 2) is False

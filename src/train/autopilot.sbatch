@@ -25,6 +25,9 @@ U=$USER; W=/data/user_data/$U/fluxpo_work; EV=/data/user_data/$U/FluxPO/src/eval
 # One autopilot acts at a time. Two instances are submitted on different QoS lanes (lilab_qos has priority
 # 20000 but almost no capacity; preempt_cpu_qos has capacity but priority 100), so whichever starts first
 # does the work. Without this, both could submit the same eval and two jobs would write one output file.
+# PREREG_v2 §6a cut, kept in ONE place; analysis/stage5_endpoint.py holds the same value and a test asserts
+# the two agree (test_stage5_cut_is_single_sourced). Override only via a committed PREREG_v3.
+FX_STAGE5_CUT=${FX_STAGE5_CUT:-2026-12-02 00:00:00}
 LOCK=$W/autopilot.lock
 hold_lock() {
   local owner
@@ -83,7 +86,7 @@ while true; do
     # PREREG_v2 §6a: past the cut, evaluate what finished instead of waiting for a run that never will.
     # Without this the gate below would deadlock on a run short of step 50, and NO sealed eval would be
     # submitted at all. Runs short of 50 are excluded by their eval tag carrying the real step count.
-    CUT=$(date -d '2026-12-02 00:00:00' +%s 2>/dev/null || echo 0)
+    CUT=$(date -d "$FX_STAGE5_CUT" +%s 2>/dev/null || echo 0)
     if [ $ready5 = 0 ] && [ "$CUT" != 0 ] && [ "$(date +%s)" -ge "$CUT" ] && [ $have5 -gt 0 ]; then
       echo "$(date -Is) stage5 sealed: past the §6a cut with $have5/9 runs finished; proceeding on those"
       ready5=1
@@ -92,9 +95,22 @@ while true; do
       for k in $(cat $SEL); do for s in 1 2 3; do
         run=${k}_s$s; d=$W/runs/$run/final_hf; [ -d "$d" ] || continue
         skipped $run && continue
-        n=$(ls $W/runs/$run/fx/traj/step_*.jsonl.gz 2>/dev/null | wc -l); [ "$n" -gt 0 ] || n=50
+        # Same reason as the unsealed block above: dump count != step count, because _dump_traj failures are
+        # swallowed. A run that really did 50 steps but lost one dump was recorded as "step 49" here and its
+        # sealed eval would NEVER have been submitted. STEPS from fx/config.json is authoritative, and
+        # final_hf only exists when the last checkpoint equals STEPS.
+        n=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['"'"'STEPS'"'"'] or '"'"''"'"')" $W/runs/$run/fx/config.json 2>/dev/null)
+        case "$n" in ''|*[!0-9]*) n=50 ;; esac
         if [ "$n" -lt 50 ]; then
-          echo "$(date -Is) stage5 sealed: SKIP $run, reached step $n of 50 (PREREG_v2 §6a excludes it)"
+          echo "$(date -Is) stage5 sealed: SKIP $run, configured for $n steps, not 50"
+          continue
+        fi
+        # PREREG_v2 §6a applies to TIME, not just to the step count: a run that reaches step 50 after the cut
+        # is excluded "whatever step it reached". Without this check the autopilot would keep submitting
+        # sealed evals after the cut and those runs would silently enter the primary comparison.
+        fin=$(stat -c %Y "$d" 2>/dev/null || echo 0)
+        if [ "$CUT" != 0 ] && [ "$fin" -gt "$CUT" ]; then
+          echo "$(date -Is) stage5 sealed: SKIP $run, finished after the §6a cut ($(date -d @$fin -Is))"
           continue
         fi
         tag=${run}_step${n}

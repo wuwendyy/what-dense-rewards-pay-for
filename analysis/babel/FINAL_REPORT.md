@@ -19,7 +19,7 @@ Reports (in `analysis/babel/`):
 | stage reports | `STAGE0_REPORT.md`, `STAGE1_REPORT.md`, `STAGE2_REPORT.md`, `STAGE3_REPORT.md`, `STAGE4_REPORT.md` |
 | Stage 2 tables | `STAGE2_TABLES.md`, `STAGE2_SECONDARY.md` |
 | dynamics and evals | `DYNAMICS_s{1,2,3,4}.md`, `EVAL_UNSEALED.md` |
-| process | `RUN_HYGIENE.md`, `DECISIONS.md` (D1–D18) |
+| process | `RUN_HYGIENE.md`, `DECISIONS.md` (D1–D51; two numbers were used twice by concurrent sessions and are annotated D20b / D34b) |
 
 ## Headline 1 (Stage 5 wave 1, single seed, unsealed): the gain is anti-looping, not progress credit
 
@@ -198,7 +198,7 @@ Not finished, and marked as such rather than quietly dropped:
 
 | item | state | why |
 |---|---|---|
-| Stage 5 wave 2 (3 arms × 3 seeds × 50 steps, sealed) | **queued, not started** | the cluster has no free CPU beside its free GPUs (D34); the cut rule if it cannot finish is pre-registered in `PREREG_v2 §6a` |
+| Stage 5 wave 2 (3 arms × 3 seeds × 50 steps, sealed) | **partly run** — 2 of 9 at step 50 (`s5_B3_MVPO_s1`, `s5_N4_C1L_s1`), 1 running, 1 resuming from a step-25 checkpoint, 5 still queued | the cluster has no free CPU beside its free GPUs (D34), so the 5 at 0/50 will not reach step 50 before the pre-registered cut; §6a governs the shortfall and the expected delivery is one seed per arm, reported per arm (`shared/requests/2026-12-01_wave2_seed_shortfall.md`) |
 | 3B confirmation | **cancelled** | D20, to free GPUs for the Stage 5 method screen |
 | WebShop beyond seed 0 | **cancelled** | D20, same reason |
 | `s5_N6_E3maxC1` wave-1 arm | **incomplete (step 25 of 30)** | node `/tmp` filled up (D29); reported incomplete and not selected, per the frozen rule |

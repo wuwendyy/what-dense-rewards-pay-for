@@ -18,7 +18,7 @@ source /data/user_data/$U/miniconda3/etc/profile.d/conda.sh && conda activate ${
 export ALFWORLD_DATA=$W/alfworld_data HF_HOME=/data/user_data/$U/hf_home PYTHONPATH=$SRC:$PYTHONPATH
 export VLLM_WORKER_MULTIPROC_METHOD=spawn VLLM_USE_V1=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
 export RAY_worker_register_timeout_seconds=600 RAY_TMPDIR=/tmp/ray_$SLURM_JOB_ID
-# D26/D37: a full node /tmp killed s5_N6 (fast_downward extracts libdownward.so into TMPDIR), but putting
+# D29/D37: a full node /tmp killed s5_N6 (fast_downward extracts libdownward.so into TMPDIR), but putting
 # TMPDIR on /data (NFS) is WORSE: datasets' multiprocess workers rmtree their temp dirs and NFS leaves
 # .nfsXXXX silly-rename entries behind, so the cleanup raises OSError Errno 39 "Directory not empty", which
 # propagates as a fatal RayTaskError and kills the run. So: prefer node-LOCAL disk, and only fall back to

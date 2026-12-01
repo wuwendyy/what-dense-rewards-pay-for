@@ -4,9 +4,11 @@
 #   no extra fusion qualifies (next fusion N3 is +10.5, far outside one bootstrap SE of the best).
 # Seeds 1,2,3 x 50 steps, dev at 10/20/30/40/50. C0 and E3·C1 references are REUSED from Stage 2, not re-run.
 #
-# D27: pinned to L40S. Wave 1 showed the per-step cost is node-bound, not algorithm-bound
-# (B3_MVPO on an A6000: timing_s/adv 0.4s but update_actor 1377s + gen 766s = 48 min/step, vs N7 on an
-# L40S at 13.4 min/step).  At 48 min/step a 50-step run needs 40h and misses the deadline; on L40S it is ~12-18h.
+# D29, corrected by D35 and confirmed by D51: the per-step cost is node-bound, not algorithm-bound. The
+# same-node evidence is N3 vs N4 on babel-u9-28 agreeing to 2% (22.0 vs 21.5 min/step) while two A6000
+# nodes differ 2.2x; D51 adds that two co-located runs do not split a node evenly (training passes take a
+# 2x per-token hit, generation does not). So this does NOT pin one card type - narrowing the pool only
+# starves scheduling. It allows every reported card type and relies on submit_arm.sh's slow-node excludes.
 # ONLY="N4_C1L" and SEEDS="1" restrict the launch.
 set -u
 cd "$(dirname "$0")"
