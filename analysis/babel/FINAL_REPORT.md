@@ -216,7 +216,7 @@ Not finished, and marked as such rather than quietly dropped:
 
 | item | state | why |
 |---|---|---|
-| Stage 5 wave 2 (3 arms × 3 seeds × 50 steps, sealed) | **partly run** — 2 of 9 at step 50 (`s5_B3_MVPO_s1`, `s5_N4_C1L_s1`), 1 running, 1 resuming from a step-25 checkpoint, 5 still queued | the cluster has no free CPU beside its free GPUs (D34), so the 5 at 0/50 will not reach step 50 before the pre-registered cut; §6a governs the shortfall and the expected delivery is one seed per arm, reported per arm (`shared/requests/2026-12-01_wave2_seed_shortfall.md`) |
+| Stage 5 wave 2 (3 arms × 3 seeds × 50 steps, sealed) | **in progress** — `s5_B3_MVPO_s1` and `s5_N4_C1L_s1` have reached step 50 and passed the §6 validity checks; the rest are running or queued. **Live state: `python -m analysis.stage5_status`** | A count written here goes stale within the hour, so it is not repeated. Two scheduling causes were diagnosed and fixed: free GPUs sat beside zero free CPUs (D34), and four runs were not queueing at all but crash-looping on one node whose torch resolves the distributed backend to Ascend HCCL (D56/D57). The deadline cut moved from 12-02 to 12-05 under `PREREG_v3` once the 12-07 report deadline was clarified (D53), so these runs now have time; if any is short at the cut, §6a governs the shortfall per arm (`shared/requests/2026-12-01_wave2_seed_shortfall.md`) |
 | 3B confirmation | **cancelled** | D20, to free GPUs for the Stage 5 method screen |
 | WebShop beyond seed 0 | **cancelled** | D20, same reason |
 | `s5_N6_E3maxC1` wave-1 arm | **incomplete (step 25 of 30)** | node `/tmp` filled up (D29); reported incomplete and not selected, per the frozen rule |

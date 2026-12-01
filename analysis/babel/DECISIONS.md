@@ -1344,3 +1344,26 @@ FINAL_REPORT 的 Headline 1 标题原本是 **"the gain is anti-looping, not pro
 - **没有任何入选臂触发 §6 钻空子标记**，30 步和 50 步都没有。
 
 改完重跑了报告数字审计（无不符）和全部测试（141 通过）。
+
+## D70 · 2026-12-01 · FINAL_REPORT 里第二波那一行有两处实质错误，而且写了一个必然过时的计数
+
+那一行原文：
+
+> **partly run** — 2 of 9 at step 50, 1 running, 1 resuming from a step-25 checkpoint, 5 still queued
+> | the cluster has no free CPU beside its free GPUs (D34), so the 5 at 0/50 will not reach step 50 before
+> the pre-registered cut
+
+三个问题：
+
+1. **计数过时**（实际是 3 个在跑、4 个排队）。但正确的修法不是再改一次数字——
+   **一个会在一小时内失效的计数本就不该写进报告**。改为只写稳定的事实
+   （两个已到第 50 步并通过 §6 有效性检查），并指向活数据源 `python -m analysis.stage5_status`。
+2. **归因错了**。写的是"集群没有空闲 CPU（D34）"，而我后来查明那 4 个 run **根本不在排队**，
+   是在一个坏节点上反复崩溃（torch 把分布式后端解析成昇腾 HCCL，D56/D57）。
+   D34 的 CPU 发现是真的，但它不是那 4 个 run 停滞的原因——**保留错误归因比没有归因更糟**，
+   因为下一个人会照它去查 CPU。
+3. **结论错了**。写的是那 5 个"赶不上预注册的切点"，而切点已在 `PREREG_v3` 下从 12-02 推到 12-05（D53），
+   它们现在时间充裕。
+
+这一条记下来是因为它是个通用毛病：**在还在跑的时候往报告里写进度计数，等于写一个注定要错的句子。**
+能写的是"已完成且验证过的"和"规则如何处理缺口"，剩下的交给活数据源。
