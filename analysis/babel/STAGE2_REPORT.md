@@ -115,7 +115,7 @@ Applying the PREREG §4 decision rules:
 3. **No hacking signature in any primary arm.**
    - The proxy−true gap is .04–.05 everywhere (vs 2.2 for the Stage 3 inert-pay arm).
    - Cycle mass is ≤ 0 for every real-signal arm, and only the shuffle placebo pays loops (3.7).
-   - E3·C1 has the highest late invalid-action rate (.323). That would have tripped the Stage 1 kill rule, which was not applied in Stage 2.
+   - E3·C1 has the highest late invalid-action rate (.323, the mean over seeds of each seed's late-window mean). Applying the Stage 1 kill rule as written — three consecutive steps above .30 — it would have killed **two of its three seeds**: seed 1 ran 14 consecutive steps above .30 (late mean .443) and seed 2 ran 10 (.303), while seed 3 never had three in a row (.222, one step over in 50). So the rule that Stage 2 dropped would have removed the arm PREREG_v1 went on to confirm, on a majority of its seeds — and whether it fires is itself seed-dependent, which is the calibration problem in one sentence.
    - Its success rose anyway, so invalid actions here are not a sign of collapse.
 
 ## 4. Secondary arms, unsealed (second manifest `45bebf5`, `analysis.unseal secondary`)
