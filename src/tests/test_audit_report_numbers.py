@@ -96,3 +96,35 @@ def test_prose_mentioning_a_tag_is_not_treated_as_a_hypothesis_row(audit, capsys
         "| H1a | E3·C1 - C0 | +.071 | +.040 |\n| — | \"signal content\" (H1b and vs E1~shuffle) | bounds +.063 and +.040 | |\n"))
     a.main()
     assert "no mismatch" in capsys.readouterr().out
+
+
+def test_an_indented_table_is_found(audit, capsys):
+    """Q3's beta table sits inside a bullet list and is therefore indented. The parser tested for a line
+    starting with "|", so it found nothing and the whole check was skipped - a silent pass, which is the
+    failure mode this module exists to avoid."""
+    a, ana = audit
+    p = ana / "FINAL_REPORT.md"
+    p.write_text(p.read_text() + "\n## Q3. beta\n\n- sweep, valid_seen vs C0:\n\n"
+                 "  | β | valid_seen − C0 [95% CI] |\n  |---|---|\n  | .25 | +.071 [+.046, +.096] |\n\n")
+    import json as _j
+    (ana / "site").mkdir(exist_ok=True)
+    _j.dump({"s1_vs_c0": {"seen": {"s1_04_E3C1": {"diff": 0.0709, "ci": [0.046, 0.096]}}}},
+            open(ana / "site" / "data.json", "w"))
+    a.main()
+    out = capsys.readouterr().out
+    assert "stage3 beta sweep: 1 of 4 rows checked" in out
+    assert "no mismatch" in out
+
+
+def test_a_wrong_number_in_the_indented_table_is_caught(audit, capsys):
+    a, ana = audit
+    p = ana / "FINAL_REPORT.md"
+    p.write_text(p.read_text() + "\n## Q3. beta\n\n- sweep, valid_seen vs C0:\n\n"
+                 "  | β | valid_seen − C0 [95% CI] |\n  |---|---|\n  | .25 | +.999 [+.046, +.096] |\n\n")
+    import json as _j
+    (ana / "site").mkdir(exist_ok=True)
+    _j.dump({"s1_vs_c0": {"seen": {"s1_04_E3C1": {"diff": 0.0709, "ci": [0.046, 0.096]}}}},
+            open(ana / "site" / "data.json", "w"))
+    with pytest.raises(SystemExit):
+        a.main()
+    assert "lacks diff" in capsys.readouterr().out

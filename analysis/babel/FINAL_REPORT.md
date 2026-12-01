@@ -166,7 +166,7 @@ H1b is positive on every seed; H1a is driven mostly by seed 1. Source: `results/
 
   Stage 2 used β = .25 (pre-registered) and found +.071 on sealed valid_unseen with 3 seeds, so the single-seed Stage 3 sweep understates the β = .25 effect.
 - **Hacking signatures stay flat up to β = .75:** the proxy−true gap goes .045 → .077, and cycle mass becomes *more* negative, i.e. less looping.
-- **An estimator that pays inert steps is hacked already at β = .25:** cycle mass 72, vs ≤ 1 for exact E1.
+- **An estimator that pays inert steps is hacked already at β = .25:** cycle mass 72, vs ≈1 for exact E1.
 - **WebShop:** chrono and shuffle placebos at β = .25 accumulate loop credit (cycle mass 5–8 vs W3 .16) without yet losing performance at 40 steps.
 - **No primary Stage 2 arm shows a hacking signature:** proxy−true gap .04–.05, cycle mass ≤ 0 except the shuffle placebo (3.7).
 

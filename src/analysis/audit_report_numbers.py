@@ -56,10 +56,11 @@ def _tables_after(md_path, heading):
         return []
     tables, cur = [], []
     for l in lines[idx + 1:]:
-        if l.startswith("#"):
+        t = l.strip()
+        if t.startswith("#"):
             break
-        if l.startswith("|"):
-            cells = [c.strip() for c in l.strip().strip("|").split("|")]
+        if t.startswith("|"):                 # a table inside a bullet list is indented; strip before testing
+            cells = [c.strip() for c in t.strip("|").split("|")]
             if not all(set(c) <= set("-: ") for c in cells):
                 cur.append(cells)
         elif cur:
@@ -175,9 +176,36 @@ def check_signal_content(problems, notes):
     notes.append(f"signal-content: met={sc.get('met')}, E1~shuffle seeds {sc.get('e1shuffle_seeds')}")
 
 
+def check_stage3_beta(problems, notes):
+    """Q3's beta sweep is the whole evidence for "which beta is beneficial", so it gets checked too. Source
+    is the site data block built from the Stage 1/3 vs-C0 comparisons."""
+    d = _load(f"{ANA}/site/data.json")
+    sv = (d or {}).get("s1_vs_c0", {}).get("seen", {})
+    table = _table_after(f"{ANA}/FINAL_REPORT.md", "## Q3.", must_contain="valid_seen")
+    if not sv or not table:
+        notes.append("skip stage3 beta: source block or the Q3 table is absent")
+        return
+    runs = {".1": "s3_E3C1b010", ".25": "s1_04_E3C1", ".5": "s3_E3C1b050", ".75": "s3_E3C1b075"}
+    checked = 0
+    for cells in table[1:]:
+        key = cells[0].strip().lstrip("0")
+        run = runs.get(key)
+        if not run or run not in sv:
+            continue
+        checked += 1
+        r = sv[run]
+        if not _has(cells[1], r["diff"]):
+            problems.append(f"FINAL_REPORT Q3 beta={key}: cell {cells[1]!r} lacks diff {r['diff']:+.3f}")
+        for b in r.get("ci", []):
+            if not _has(cells[1], b):
+                problems.append(f"FINAL_REPORT Q3 beta={key}: cell {cells[1]!r} lacks CI bound {b:+.3f}")
+    notes.append(f"stage3 beta sweep: {checked} of 4 rows checked")
+
+
 def main():
     problems, notes = [], []
     check_stage5_screen(problems, notes)
+    check_stage3_beta(problems, notes)
     check_primary(problems, notes)
     check_signal_content(problems, notes)
     for n in notes:
