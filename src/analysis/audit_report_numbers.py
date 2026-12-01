@@ -202,10 +202,41 @@ def check_stage3_beta(problems, notes):
     notes.append(f"stage3 beta sweep: {checked} of 4 rows checked")
 
 
+def check_stage0_q1(problems, notes):
+    """Q1's offline evidence. Stage 0 data is final, so this guards the report against edits rather than
+    against the data moving - which is the direction errors actually come from now."""
+    q15 = _load(f"{RES}/stage0/audit_q15.json")
+    q3b = _load(f"{RES}/stage0/audit_q3b.json")
+    e7f = _load(f"{RES}/stage0/audit_q15_E7.json")
+    md = f"{ANA}/FINAL_REPORT.md"
+    if not q15 or not os.path.exists(md):
+        notes.append("skip stage0 Q1: audit_q15.json or the report is absent")
+        return
+    txt = open(md).read()
+    nums = _nums(txt)
+    est = q15["estimators"]
+    want = [(est["E3"]["partial_corr_given_outcome"], "E3 partial correlation"),
+            (est["E2"]["partial_corr_given_outcome"], "E2 partial correlation"),
+            (est["E6"]["partial_corr_given_outcome"], "E6 partial correlation"),
+            (est["E3"]["allfail_rank_tau"], "E3 all-fail rank tau")]
+    if q3b and "E3" in q3b.get("estimators", {}):
+        want.append((q3b["estimators"]["E3"]["partial_corr_given_outcome"], "E3 partial correlation on 3B"))
+    if e7f and "E7" in e7f.get("estimators", {}):
+        want.append((e7f["estimators"]["E7"]["partial_corr_given_outcome"], "E7 partial correlation"))
+    checked = 0
+    for v, label in want:
+        checked += 1
+        # the report rounds to 2 decimals here, so compare at that precision
+        if not any(abs(x - round(v, 2)) <= 0.0006 for x in nums):
+            problems.append(f"FINAL_REPORT Q1: {label} is {v:.3f} in the json, and {round(v, 2):.2f} appears nowhere")
+    notes.append(f"stage0 Q1: {checked} offline quantity/ies checked")
+
+
 def main():
     problems, notes = [], []
     check_stage5_screen(problems, notes)
     check_stage3_beta(problems, notes)
+    check_stage0_q1(problems, notes)
     check_primary(problems, notes)
     check_signal_content(problems, notes)
     for n in notes:

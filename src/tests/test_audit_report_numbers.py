@@ -128,3 +128,24 @@ def test_a_wrong_number_in_the_indented_table_is_caught(audit, capsys):
     with pytest.raises(SystemExit):
         a.main()
     assert "lacks diff" in capsys.readouterr().out
+
+
+def test_stage0_q1_numbers_are_checked_and_a_wrong_one_is_caught(audit, capsys):
+    """Q1's offline evidence. Stage 0 data is final, so the risk is an edit to the report, not drift in the
+    data - which is why the check compares at the 2 decimals the report actually quotes."""
+    import json as _j
+    a, ana = audit
+    s0 = ana.parent / "res" / "stage0"
+    s0.mkdir(parents=True, exist_ok=True)
+    _j.dump({"estimators": {"E3": {"partial_corr_given_outcome": 0.556, "allfail_rank_tau": 0.752},
+                            "E2": {"partial_corr_given_outcome": 0.264},
+                            "E6": {"partial_corr_given_outcome": 0.138}}}, open(s0 / "audit_q15.json", "w"))
+    p = ana / "FINAL_REPORT.md"
+    p.write_text(p.read_text() + "\n## Q1\n\nE3 .56, E2 .26, E6 .14, all-fail tau .75.\n")
+    a.main()
+    out = capsys.readouterr().out
+    assert "stage0 Q1: 4 offline" in out and "no mismatch" in out
+    p.write_text(p.read_text().replace("E3 .56", "E3 .99"))
+    with pytest.raises(SystemExit):
+        a.main()
+    assert "E3 partial correlation" in capsys.readouterr().out
