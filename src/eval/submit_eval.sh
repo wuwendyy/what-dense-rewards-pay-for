@@ -15,6 +15,6 @@ case $MODE in
   *) echo "bad mode"; exit 1 ;;
 esac
 sbatch --parsable -p preempt --qos=preempt_qos -J "fx_ev_${MODE}_$TAG" --gres=gpu:1 --constraint="${CONSTRAINT:-L40S|L40|A6000|6000Ada|A100_80GB}" \
-  --exclude=${EXCLUDE:-babel-s5-16,babel-t5-16,babel-u5-16,babel-m5-32,babel-s9-24} \
+  --exclude=${EXCLUDE:-babel-s5-16,babel-t5-16,babel-u5-16,babel-m5-32,babel-s9-24,babel-u9-20} \
   --cpus-per-task=32 --mem=160G --time=12:00:00 --export=ALL "$@" \
   "$(dirname "$0")/../stage0/collect.sbatch" "$M" $N $G 50 "$O/${MODE}_${TAG}.jsonl" "${ARGS[@]}"
