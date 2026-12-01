@@ -240,3 +240,44 @@ def test_the_flag_is_already_false_where_the_loop_term_does_invert_the_order():
     m_c1 = success_failure_margin(g, make_coupling("C1", beta=0.45)(g, FALLING, **KW).advantages)
     m = success_failure_margin(g, c(g, FALLING, **KW).advantages)
     assert m_c1 > 0 > m, (m_c1, m)
+
+
+# ---------------------------------------------------------------- C1Lret: genuine returns only (D55)
+def test_c1lret_ignores_self_loops_and_penalises_only_returns():
+    """C1L penalises any revisit; C1Lret must penalise only a return to an earlier DIFFERENT state, so the
+    mechanism decomposition's three behaviours can be separated. Trajectory a,a,b,c,a:
+      turn 0 a->a  state unchanged (a no-op)           -> C1L penalises, C1Lret must not
+      turn 1 a->b  new state                           -> neither penalises
+      turn 2 b->c  new state                           -> neither penalises
+      turn 3 c->a  changed AND a was seen at turn 0    -> both penalise
+    """
+    from couplings import success_failure_margin
+    g = [_t(list("aabca"), True, tid="1"), _t(list("abcde"), False, tid="2")]
+    phis = [_phi([0, .2, .4, .6, .8]), _phi([0, .2, .4, .6, .8])]
+    kw = dict(delta_scale=0.25, goal_value=1.0)
+    c0 = make_coupling("C0")(g, phis, **kw)
+    ret = make_coupling("C1Lret", beta=0.0, kappa=0.15)(g, phis, **kw)
+    any_ = make_coupling("C1L", beta=0.0, kappa=0.15)(g, phis, **kw)
+    pen_ret = [r - c for r, c in zip(ret.advantages[0], c0.advantages[0])]
+    pen_any = [a - c for a, c in zip(any_.advantages[0], c0.advantages[0])]
+    # C1Lret: only turn 3 is below the group mean; C1L: turns 0 and 3 are
+    assert pen_ret[0] > 0 and pen_ret[3] < 0, pen_ret        # the no-op is not penalised, the return is
+    assert pen_any[0] < 0 and pen_any[3] < 0, pen_any        # C1L penalises both
+    assert ret.diagnostics["selfloop_revisits_ignored"] == 1
+    assert ret.diagnostics["ret_share_of_revisits"] == pytest.approx(0.5)
+    # the penalty is still centred across the group, so it adds no net advantage mass
+    net = sum(float(np.sum(np.asarray(r) - np.asarray(c))) for r, c in zip(ret.advantages, c0.advantages))
+    assert np.isclose(net, 0, atol=1e-9), net
+
+
+def test_c1lret_equals_c1l_when_no_self_loops_exist():
+    """With no no-ops in the group the two couplings must be identical, which pins that the only difference
+    is the self-loop exclusion and not some other change to the term."""
+    g = [_t(list("abca"), True, tid="1"), _t(list("abcd"), False, tid="2")]
+    phis = [_phi([0, .3, .6, .9]), _phi([0, .3, .6, .9])]
+    kw = dict(delta_scale=0.25, goal_value=1.0)
+    a = make_coupling("C1L", beta=0.25, kappa=0.15)(g, phis, **kw)
+    b = make_coupling("C1Lret", beta=0.25, kappa=0.15)(g, phis, **kw)
+    for x, y in zip(a.advantages, b.advantages):
+        assert np.allclose(x, y)
+    assert b.diagnostics["selfloop_revisits_ignored"] == 0

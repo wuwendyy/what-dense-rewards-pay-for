@@ -261,6 +261,7 @@ class GACA(Coupling):
 
 
 # ------------------------------------------------------------------ MVPO-style
+
 class MVPO(Coupling):
     name = "MVPO"
     order_preserving = False
@@ -423,6 +424,45 @@ class C1L(C1):
         return out, complete, {**d, "loop_rate": m}
 
 
+class C1Lret(C1L):
+    """C1L, but the anti-loop penalty fires ONLY on a return to an earlier DIFFERENT state.
+
+    D55. `C1L`'s condition is "the next state key was already seen in this trajectory", which the mechanism
+    decomposition (`analysis/stage5_mechanism.py`) showed covers three different behaviours: ~31% of the
+    penalised steps are the agent failing to change the world at all ("Nothing happens"), ~9% are
+    information-gathering whose effect the state key does not encode (`examine`, `inventory`, `look`, and
+    also `clean`/`cool`), and ~60% are genuine navigational returns. The headline therefore cannot say which
+    of the three carries the gain.
+
+    This arm isolates the third: a transition is penalised only when the state actually changed
+    (`key[j+1] != key[j]`) and the new state was seen earlier. No-ops and information-gathering are left
+    alone. Exploratory, outside the PREREG_v2 arm family; it answers a mechanism question, it is not part of
+    the pre-registered confirmation.
+    """
+    name = "C1Lret"
+
+    def compute(self, group, phis, a_out, delta_scale, goal_value):
+        adv, complete, d = C1.compute(self, group, phis, a_out, delta_scale, goal_value)
+        loops, n_self, n_ret = [], 0, 0
+        for t in group:
+            ks = state_keys(t)
+            seen, lp = {ks[0]}, np.zeros(t.T)
+            for j in range(t.T):
+                changed = ks[j + 1] != ks[j]
+                revisit = ks[j + 1] in seen
+                lp[j] = float(changed and revisit)          # genuine return only
+                n_self += int(revisit and not changed)
+                n_ret += int(revisit and changed)
+                seen.add(ks[j + 1])
+            loops.append(lp)
+        L = np.concatenate(loops) if loops else np.zeros(1)
+        m = float(L.mean()) if L.size else 0.0
+        out = [a - self.kappa * (lp - m) for a, lp in zip(adv, loops)]
+        tot = max(n_self + n_ret, 1)
+        return out, complete, {**d, "loop_rate": m, "ret_share_of_revisits": n_ret / tot,
+                               "selfloop_revisits_ignored": n_self}
+
+
 class C6C1(Coupling):
     """Tev-style terminal potential (C6) plus the FluxPO bounded per-step term (C1)."""
     name = "C6C1"
@@ -440,5 +480,5 @@ class C6C1(Coupling):
         return [a + self.beta * p for a, p in zip(a6, ps)], complete, {}
 
 
-STAGE5 = {c.name: c for c in (GRAFT, GACA, MVPO, TRCA, C1g, C1L, C6C1)}
+STAGE5 = {c.name: c for c in (GRAFT, GACA, MVPO, TRCA, C1g, C1L, C1Lret, C6C1)}
 REGISTRY.update(STAGE5)
