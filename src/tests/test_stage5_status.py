@@ -38,7 +38,7 @@ def test_waiting_while_runs_are_short(st):
     m, work, res, cap = st
     _run_dir(work, "s5_A_s1", 10)
     _run_dir(work, "s5_A_s2", 0)
-    m.queue = lambda: {"fx_s5_A_s1": ("RUNNING", "node1", "1:00:00"), "fx_s5_A_s2": ("PENDING", "", "0:00")}
+    m.queue = lambda: {"fx_s5_A_s1": ("RUNNING", "node1", "1:00:00", "111"), "fx_s5_A_s2": ("PENDING", "", "0:00", "112")}
     m.main()
     out = cap.readouterr().out
     assert "2 run(s) short of step 50" in out and "§5.1" in out
@@ -95,3 +95,24 @@ def test_no_frozen_selection_is_refused_clearly(st):
     os.remove(m.SEL_TXT)
     m.main()
     assert "no frozen selection" in cap.readouterr().out
+
+
+def test_failure_flag_reads_only_the_current_jobs_log(st):
+    """D58: globbing every arm_fx_<run>_*.out replayed failures from cancelled, already-resubmitted jobs, so
+    the flag cried wolf after every resubmission - and a stale alarm is what hides a real one."""
+    m, work, res, cap = st
+    logs = work / "logs"
+    logs.mkdir()
+    _run_dir(work, "s5_A_s1", 0)
+    (logs / "arm_fx_s5_A_s1_111.out").write_text("[launch] auto-requeue after rc=1 on babel-bad-01\n")   # old, cancelled
+    (logs / "arm_fx_s5_A_s1_222.out").write_text("starting up, no failure yet\n")                        # current
+    m.queue = lambda: {"fx_s5_A_s1": ("PENDING", "", "0:00", "222")}
+    m.SEEDS = (1,)
+    m.main()
+    out = cap.readouterr().out
+    assert "babel-bad-01" not in out, "a cancelled job's failure was replayed as if current"
+    # and the flag still fires when the CURRENT job is the one failing
+    (logs / "arm_fx_s5_A_s1_222.out").write_text("[launch] auto-requeue after rc=1 on babel-bad-02\n" * 2)
+    m.main()
+    out = cap.readouterr().out
+    assert "2 requeue(s) after failure, 2 on babel-bad-02" in out

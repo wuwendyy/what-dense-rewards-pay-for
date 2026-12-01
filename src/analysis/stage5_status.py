@@ -31,15 +31,15 @@ TOTAL_STEPS = 50
 
 def queue():
     try:
-        out = subprocess.run(["squeue", "-u", os.environ.get("USER", ""), "-h", "-o", "%j|%T|%N|%M"],
+        out = subprocess.run(["squeue", "-u", os.environ.get("USER", ""), "-h", "-o", "%j|%T|%N|%M|%i"],
                              capture_output=True, text=True, timeout=30).stdout
     except Exception:
         return {}
     q = {}
     for line in out.strip().split("\n"):
-        if line.count("|") == 3:
-            j, st, n, t = line.split("|")
-            q[j] = (st, n, t)
+        if line.count("|") == 4:
+            j, st, n, t, jid = line.split("|")
+            q[j] = (st, n, t, jid)
     return q
 
 
@@ -66,14 +66,17 @@ def main():
             final = os.path.isdir(f"{W}/runs/{run}/final_hf")
             tag = f"{run}_step{n if n else TOTAL_STEPS}"
             ev = lambda m: "yes" if os.path.exists(f"{W}/eval/{m}_{tag}.jsonl") else "-"
-            st, node, el = q.get(f"fx_{run}", ("-", "", ""))
+            st, node, el, jid = q.get(f"fx_{run}", ("-", "", "", ""))
             # D56: auto-requeue disguises a hard failure as queueing. A run stuck at 0/50 with restarts and
             # the same node in its requeue lines is crashing there, not waiting in line.
+            # D58: read only the CURRENT job's log. Globbing every arm_fx_<run>_*.out replays failures from
+            # jobs that were already cancelled and resubmitted, so every resubmission kept crying wolf -
+            # and a stale alarm is what hides a real one.
             fails = ""
-            logs = sorted(glob.glob(f"{W}/logs/arm_fx_{run}_*.out"))
-            if logs:
+            log = f"{W}/logs/arm_fx_{run}_{jid}.out" if jid else None
+            if log and os.path.exists(log):
                 try:
-                    txt = open(logs[-1], errors="ignore").read()
+                    txt = open(log, errors="ignore").read()
                     nodes = re.findall(r"auto-requeue after rc=\d+ on (\S+)", txt)
                     if nodes:
                         worst, k = collections.Counter(nodes).most_common(1)[0]
