@@ -154,6 +154,10 @@ while true; do
             && git push -q ) \
             && echo "$(date -Is) stage5: MANIFEST COMMITTED AND PUSHED - the unseal is now unblocked (manual)" \
             || echo "$(date -Is) stage5: manifest built but commit/push failed; commit it by hand before unsealing"
+          # verify is read-only (sha256 of file bytes, no success field parsed), so confirming the hashes
+          # now means whoever picks this up starts from a checked chain rather than taking it on trust.
+          ( cd $REPO && PYTHONPATH=src python -m analysis.stage5_endpoint verify ) 2>&1 | sed 's/^/  /'
+          echo "$(date -Is) stage5: READY TO UNSEAL - run FLUXPO_UNSEAL=1 python -m analysis.stage5_endpoint unseal (see STAGE5_FINISH_RUNBOOK.md)"
         else
           echo "$(date -Is) stage5: manifest still lists $miss missing file(s); not committing"
         fi
