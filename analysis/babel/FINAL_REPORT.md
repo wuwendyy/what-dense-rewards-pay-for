@@ -211,7 +211,7 @@ PREREG_v2 §4 secondary).
 | does not work | learned value (E6) and a frozen LLM judge (E7) as progress estimators: placebo-level offline, not trained | Stage 0 |
 | hazard | estimators that pay for "nothing happened" steps: reward hacking within 30 steps | Stage 3 |
 | hazard | graded WebShop outcome: +.24 score, no success gain | Stage 4 |
-| hazard | **the pre-registered invalid-action kill rule removed the strongest method.** It is noisy at 1.5B (C0 itself reached .31) and it excluded both GiGPO strengths and E1·C1 from the primary family; the sealed secondary results show GiGPO was the best arm | Stage 1 §1, Stage 2 §4, D13 |
+| hazard | **the pre-registered invalid-action kill rule removed the strongest method.** Its 30% threshold sits at the floor model's own peak — C0 touched .310 on one step, though it never had three consecutive steps above .30 and so was never itself eligible for the kill, so the honest form of the complaint is calibration, not that the rule nearly killed C0. It did exclude both GiGPO strengths (max .403, 4 consecutive steps over) and E1·C1 (.429, 4) from the primary family, and the sealed secondary results show GiGPO was the best arm | Stage 1 §1, Stage 2 §4, D13 |
 | null | early dynamics (steps 0–9) barely predict final dev (best: response-length clip ratio, ρ = −.61, n = 14) | `results/babel/dynamics/summary_s1.json` |
 
 ## Limitations
