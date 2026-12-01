@@ -194,8 +194,8 @@ pre.turn { font-family: var(--f-mono); font-size: 11.5px; line-height: 1.55; bac
 <section class="view" id="v-overview" hidden>
   <div class="status">
     <div class="stat"><span class="k">预注册主实验</span><span class="v">全部解封</span><p>主臂 11/27 解封（清单 <code>2168c67</code> → <code>f8fde10</code>），次要臂 11/28 用第二份清单解封（<code>45bebf5</code>）。预注册的"信号内容有效"判定成立。</p></div>
-    <div class="stat"><span class="k">在跑</span><span class="v">Stage 5 第二波</span><p>MVPO、C1L、C0L 各 3 个 seed、50 步。C0 和 E3·C1 的参照直接复用 Stage 2，不重跑。</p></div>
-    <div class="stat"><span class="k">新方法筛选（Stage 5）</span><span class="v">第一波完成</span><p>12 个方法跑完，入选 3 个进第二波（3 seed × 50 步，含封存评测），正在训练。</p></div>
+    <div class="stat"><span class="k">在跑</span><span class="v">Stage 5 第二波</span><p>MVPO、C1L、C0L 各 3 个 seed、50 步。已有 2 个 run 跑满 50 步，其余在跑或排队。C0 和 E3·C1 的参照直接复用 Stage 2，不重跑。</p></div>
+    <div class="stat"><span class="k">新方法筛选（Stage 5）</span><span class="v">第一波完成</span><p>12 个方法跑完，入选 3 个进第二波（3 seed × 50 步，含封存评测）。第二波在跑，已有 2 个 run 完成。</p></div>
     <div class="stat"><span class="k">记录</span><span class="v">WandB · fluxpo-babel</span><p>Stage 0–4 共 77 个训练已补传；之后每个训练全程在线记录（按 run 名续写同一个 WandB run）。</p></div>
   </div>
 
@@ -333,6 +333,25 @@ pre.turn { font-family: var(--f-mono); font-size: 11.5px; line-height: 1.55; bac
     <li><b>这个区间不能读成"进度项等于零"。</b>+0.4 [−3.8, +4.5] 只说明在这个预算下测不出贡献。区间是对 140 个游戏重采样得到的，<b>完全不含 seed 方差</b>；而 Stage 2 同类对比的 seed 间差异是 +14.9 / +3.5 / +2.8 个点，跨度 12 点，是这个区间宽度的三倍。区间上端 +4.5 也高于 +4.0（H1a 经 Holm 校正的下界，本项目认定"有益"的最小效应）。所以第一波给出的是<b>排名</b>，不是等价性；等价性由第二波的预注册对比 P2 检验。</li>
   </ul></div>
   <p class="small">单 seed、30 步、未封存。第二波（入选的 3 个臂 × 3 seed × 50 步，含封存评测）是确认。预注册在 <code>shared/specs/PREREG_v2.md</code>，在第一波出任何结果之前冻结。</p>
+
+  <h2>第二波进度：另一个 seed 上复现了，而且继续上升</h2>
+  <p class="small">[未封存 dev、每臂目前只有 1 个 seed —— <b>这不是预注册的确认</b>]</p>
+  <div class="tbl"><table id="t-w2prog"></table></div>
+  <h3>dev 成功率随训练（128 局 × 1 次，每 10 步）</h3>
+  <div class="tbl"><table id="t-w2dev"></table></div>
+  <div class="concl"><ul>
+    <li><b>第二波 seed 1 的曲线和第一波 seed 0 在相同步数上基本重合</b>（第 10–30 步相差几个点以内），
+      这是第一份说明<b>第一波排名不是 seed 噪声</b>的证据。而且它们在第一波停下的地方（30 步）之后继续上升。</li>
+    <li><b>它不是确认</b>：dev 是未封存的、每局只采一次；主结果端点是封存的 valid_unseen 且要 seed 合并、做 Holm 校正。这里一样都没有。</li>
+    <li><b>一个看着漂亮但不能当结果的数字</b>：MVPO 从第 40 步的 .508 跳到第 50 步的 .688。那是 128 局 × 1 次的单次评测，标准误约 4 个点，<b>不足以当作后期相变的证据</b>。</li>
+    <li><b>两个已完成的 run 都通过了预注册的有效性检查</b>（§6）：50 次更新、无多样性断言失败、无 CUDA/OOM、无重排、任何指标都没有 NaN。</li>
+  </ul></div>
+  <div class="inst"><b>切点改过一次，这是一条申明的偏差。</b>PREREG_v2 §6a 原本把截止切点定在 12-02 00:00，
+  那是按"周三中午"推出来的——而"周三中午"指的是为 12/3 海报场次打印海报，<b>报告截止日是 12/7</b>。
+  按原切点，5 个本来会在 12/2–12/4 跑完的 seed 会因一个并不适用的时间被永久排除。
+  新建 <code>PREREG_v3.md</code> 把切点改到 12-05 00:00，<b>只改这一件事</b>，并且是在
+  任何 Stage 5 封存评测和清单存在之前提交的（两者都先核实为空）。v3 §3 逐项申明了写它时读过和没读过什么。</div>
+
 
   <h2>12 个方法的完整筛选表</h2>
   <div class="chart" id="c-s5"></div>
@@ -704,6 +723,35 @@ function forest(items) {
     `<tr class="fam"><td colspan="2">C1L − C0L：进度项在反绕圈之上多贡献了多少</td><td class="n"></td><td class="n">${pp(M["N4-N7"].diff)} ${ci(M["N4-N7"].ci)}</td></tr>` +
     `<tr><td>C1L − E3·C1</td><td class="small">对比预注册确认过的臂</td><td class="n"></td><td class="n">${pp(M["N4-E3C1"].diff)} ${ci(M["N4-E3C1"].ci)}</td></tr>` +
     `<tr><td>C0L − E3·C1</td><td class="small">同上，且没有进度信号</td><td class="n"></td><td class="n">${pp(M["N7-E3C1"].diff)} ${ci(M["N7-E3C1"].ci)}</td></tr></tbody>`;
+  // --- wave-2 progress and dev curves
+  const W2 = D.s5_w2 || {runs: {}, dev: {}};
+  const w2name = {"s5_B3_MVPO": "MVPO", "s5_N4_C1L": "C1L（进度 + 反绕圈）", "s5_N7_C0L": "C0L（只有反绕圈）"};
+  const tw = $("#t-w2prog");
+  if (tw) {
+    const stems = ["s5_B3_MVPO", "s5_N4_C1L", "s5_N7_C0L"];
+    tw.innerHTML = `<thead><tr><th>臂</th><th class="n">seed 1</th><th class="n">seed 2</th><th class="n">seed 3</th></tr></thead><tbody>`
+      + stems.map(k => `<tr><td>${esc(w2name[k] || k)}</td>` + [1, 2, 3].map(sd => {
+          const r = W2.runs[`${k}_s${sd}`];
+          if (!r) return `<td class="n">—</td>`;
+          const done = r.final && r.steps >= r.total;
+          return `<td class="n">${done ? "<b>50/50 完成</b>" : `${r.steps}/${r.total}`}</td>`;
+        }).join("") + `</tr>`).join("") + `</tbody>`;
+  }
+  const td = $("#t-w2dev");
+  if (td) {
+    const want = [["s5_B3_MVPO_s1", "MVPO · 第二波 seed 1"], ["s5_N4_C1L_s1", "C1L · 第二波 seed 1"],
+                  ["s5_B3_MVPO_s0", "MVPO · 第一波 seed 0（30 步）"], ["s5_N4_C1L_s0", "C1L · 第一波 seed 0（30 步）"],
+                  ["s5_N7_C0L_s0", "C0L · 第一波 seed 0（30 步）"], ["s1_01_C0", "C0 参照（30 步）"]];
+    const steps = [10, 20, 30, 40, 50];
+    td.innerHTML = `<thead><tr><th>run</th>` + steps.map(k => `<th class="n">dev@${k}</th>`).join("") + `</tr></thead><tbody>`
+      + want.filter(([k]) => W2.dev[k]).map(([k, nm]) => {
+          const d = W2.dev[k];
+          return `<tr${k.endsWith("_s1") ? ' style="font-weight:600"' : ""}><td>${esc(nm)}</td>`
+            + steps.map(st => { const v = d[String(st)] ?? d[String(st - 1)];
+                return `<td class="n">${v == null ? "—" : pct(v)}</td>`; }).join("") + `</tr>`;
+        }).join("") + `</tbody>`;
+  }
+
   // --- what the anti-loop term penalises (STAGE5_MECHANISM.md)
   const PEN = D.s5_pen || {};
   const penOrder = ["s1_01_C0", "s5_N7_C0L_s0", "s5_N4_C1L_s0", "s5_B3_MVPO_s0"];
@@ -813,7 +861,7 @@ const GOALS = [
     ["WandB 全程记录", "ok", "完成", "Stage 0–4 共 77 个训练已补传；之后的训练在线记录", "WandB 项目 fluxpo-babel"],
     ["2025–26 方法作 baseline", "ok", "第一波完成（12 个）", "GRAFT、GACA、MVPO、TRCA、BATON-TMN、DAPO", "src/couplings/stage5.py"],
     ["在 baseline 上融合创新", "ok", "第一波完成；最强的成分是反绕圈，进度那一半的贡献测不出来（单 seed，第二波确认）", "GRAFT-E3、C1g、GiGPO+E3·C1+TMN、C1L、C6C1、E3-max", "STAGE5_PLAN_v1.md"],
-    ["有效方法做多 seed 显著性", "warn", "第二波在训练", "入选 MVPO、C1L、C0L，各 3 seed × 50 步；PREREG_v2 已在第一波出结果前冻结", "PREREG_v2.md"],
+    ["有效方法做多 seed 显著性", "warn", "第二波在跑（9 个 run 中 2 个已满 50 步）", "入选 MVPO、C1L、C0L，各 3 seed × 50 步；PREREG_v2 在第一波出结果前冻结，切点由 PREREG_v3 改过一次（申明的偏差）", "PREREG_v2.md、PREREG_v3.md"],
     ["质量分析：有效方法强化了什么行为", "ok", "完成（Stage 2）", "主要强化了看到就拿、少走没进展的步；E3 系帮到拿起，GiGPO/E1·C1 还帮到收尾。Stage 5 赢家出来后再做", "PATTERNS_STAGE2.md"],
     ["分一块方向给组员", "ok", "完成", "学出来的 PRM 与 turn 级 critic；goal 与说明文件见“组员任务”页", "shared/specs/teammate/"],
     ["删掉无用的排队实验", "ok", "完成", "placebo、无效方法的补 seed、WebShop seed 1、3B", "DECISIONS D20"],

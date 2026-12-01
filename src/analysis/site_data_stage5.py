@@ -14,14 +14,17 @@ PYTHONPATH=src python -m analysis.site_data_stage5
 """
 from __future__ import annotations
 
+import glob
 import json
 import os
+import re
 
 import numpy as np
 
 from analysis.endpoint import paired_diff, per_game
 from analysis.stage5 import ev, task_type
 
+W = os.environ.get("FX_WORK_DIR") or f"/data/user_data/{os.environ.get('USER', 'wendywu2')}/fluxpo_work"
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(REPO, "analysis/babel/site/data.json")
 MECH = os.path.join(REPO, "results/babel/stage5/mechanism.json")
@@ -79,9 +82,33 @@ def penalty():
     return out
 
 
+def wave2():
+    """Wave-2 progress and the dev curves of whatever has finished (PREREG_v2 §4 secondary, unsealed)."""
+    out = {"runs": {}, "dev": {}}
+    sel = json.load(open(os.path.join(REPO, "results/babel/stage5/screen_summary.json")))
+    stems = [re.sub(r"_s\d+$", "", x) for x in (sel.get("selection_wave2") or [])]
+    for stem in stems:
+        for seed in (1, 2, 3):
+            run = f"{stem}_s{seed}"
+            n = len(glob.glob(f"{W}/runs/{run}/fx/traj/step_*.jsonl.gz"))
+            out["runs"][run] = {"steps": n, "total": 50,
+                                "final": os.path.isdir(f"{W}/runs/{run}/final_hf")}
+    # dev curves for every run (wave 1 seed 0 and wave 2) that has a dynamics series
+    for p in glob.glob(os.path.join(REPO, "results/babel/dynamics/runs/s5_*.json")) + \
+             [os.path.join(REPO, "results/babel/dynamics/runs/s1_01_C0.json")]:
+        try:
+            s = json.load(open(p))["series"]
+        except Exception:
+            continue
+        dev = {int(k): s[k]["v:val/success_rate"] for k in s if s[k].get("v:val/success_rate") is not None}
+        if dev:
+            out["dev"][os.path.basename(p)[:-5]] = {str(k): v for k, v in sorted(dev.items())}
+    return out
+
+
 def main():
     d = json.load(open(DATA))
-    blocks = {"s5_task": by_task(), "s5_ra": retention(), "s5_pen": penalty()}
+    blocks = {"s5_task": by_task(), "s5_ra": retention(), "s5_pen": penalty(), "s5_w2": wave2()}
     for k, v in blocks.items():
         if v:
             d[k] = v
