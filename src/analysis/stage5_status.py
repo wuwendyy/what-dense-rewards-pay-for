@@ -89,7 +89,8 @@ def main():
         if absent:
             print(f"  ATTENTION: not queued and not finished — resubmit or exclude: {', '.join(absent)}")
         print("  PREREG_v2 §5.1 forbids any sealed eval until every selected arm x seed has reached step 50 or")
-        print("  been excluded; §6a excludes anything short of 50 at the 2026-12-02 00:00 ET cut.")
+        from analysis.stage5_endpoint import CUT_ISO
+        print(f"  been excluded; §6a excludes anything short of 50 at the {CUT_ISO} ET cut (PREREG_v3).")
     elif not man:
         print("  all selected runs are complete -> `python -m analysis.stage5_endpoint manifest`, COMMIT it,")
         print("  then `verify`, and only then `FLUXPO_UNSEAL=1 python -m analysis.stage5_endpoint unseal`")

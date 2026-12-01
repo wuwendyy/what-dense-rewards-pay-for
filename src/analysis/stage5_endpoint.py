@@ -40,11 +40,13 @@ OUT = f"{RES}/stage5/primary_endpoint.json"
 MD = f"{ANA}/STAGE5_ENDPOINT.md"
 SCREEN = f"{RES}/stage5/screen_summary.json"
 SEEDS = (1, 2, 3)
-# PREREG_v2 §6a cut. §6a excludes a run that has not reached step 50 by this moment "whatever step it
-# reached", so it is a deadline on TIME, not only on the step tag: a run that reaches 50 afterwards must not
-# enter the primary comparison. src/train/autopilot.sbatch holds the same value (FX_STAGE5_CUT) and
-# tests/test_stage5_endpoint.py asserts the two agree. Change it only through a committed PREREG_v3.
-CUT_ISO = os.environ.get("FX_STAGE5_CUT", "2026-12-02 00:00:00")
+# The §6a deadline cut, as amended by PREREG_v3 (2026-12-05 00:00 ET; v2 had 2026-12-02, calibrated against
+# the poster-printing date rather than the 2026-12-07 report deadline). §6a excludes a run that has not
+# reached step 50 by this moment "whatever step it reached", so it is a deadline on TIME, not only on the
+# eval step tag: a run that reaches 50 afterwards must not enter the primary comparison.
+# src/train/autopilot.sbatch holds the same value (FX_STAGE5_CUT) and tests/test_stage5_endpoint.py asserts
+# the two agree. Change it only through a new committed PREREG version.
+CUT_ISO = os.environ.get("FX_STAGE5_CUT", "2026-12-05 00:00:00")
 # references reused from Stage 2 (not re-run, not re-hashed)
 REFS = {"C0": "s2_01_C0", "E3C1": "s2_04_E3C1"}
 LABEL = {"s5_B3_MVPO": "MVPO-style", "s5_N4_C1L": "C1L (FluxPO + anti-loop)",

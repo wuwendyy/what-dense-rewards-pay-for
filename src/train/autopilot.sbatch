@@ -25,9 +25,10 @@ U=$USER; W=/data/user_data/$U/fluxpo_work; EV=/data/user_data/$U/FluxPO/src/eval
 # One autopilot acts at a time. Two instances are submitted on different QoS lanes (lilab_qos has priority
 # 20000 but almost no capacity; preempt_cpu_qos has capacity but priority 100), so whichever starts first
 # does the work. Without this, both could submit the same eval and two jobs would write one output file.
-# PREREG_v2 §6a cut, kept in ONE place; analysis/stage5_endpoint.py holds the same value and a test asserts
-# the two agree (test_stage5_cut_is_single_sourced). Override only via a committed PREREG_v3.
-FX_STAGE5_CUT=${FX_STAGE5_CUT:-2026-12-02 00:00:00}
+# The §6a deadline cut as amended by PREREG_v3 (v2 had 2026-12-02, set from the poster-printing date rather
+# than the 2026-12-07 report deadline). Kept in ONE place; analysis/stage5_endpoint.py holds the same value
+# and a test asserts the two agree (test_stage5_cut_is_single_sourced). Change only via a new PREREG version.
+FX_STAGE5_CUT=${FX_STAGE5_CUT:-2026-12-05 00:00:00}
 LOCK=$W/autopilot.lock
 hold_lock() {
   local owner
