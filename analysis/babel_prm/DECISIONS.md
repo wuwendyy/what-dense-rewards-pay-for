@@ -45,3 +45,34 @@ Plan: `shared/specs/teammate/07_TRACK_PLAN_v1.md`. Main-line log: `analysis/babe
   through those. A run that finally fails leaves its evals `DependencyNeverSatisfied`, which shows in `squeue`.
 - This avoids the idle-results problem of the main line's D15 without a CPU autopilot job, which would face P1.
   Never a sealed eval (`05_RULES.md`).
+
+## P5 · 2026-12-01 · TextWorld pinned to the main line's 1.7.0 before any run started
+
+- `install_babel.sh` does not pin TextWorld, and on 12/1 it resolved to **1.8.0**. The main line's environment
+  (`results/babel/env/versions.json`) has **1.7.0**.
+- TextWorld is the engine underneath ALFWorld's observations and admissible commands, so a version change could make
+  the track's runs incomparable with every main-line reference.
+- The three training jobs were held (`scontrol hold`, which keeps queue priority) and 1.7.0 was installed. A smoke
+  test loaded three random training games through `envs.alfworld_env.AlfworldTextEnv`: observations, admissible
+  commands and h\* all came back. The jobs were then released. No run had started before the pin.
+- Remaining recorded difference: pandas 3.1.1 → 3.1.2, analysis-only.
+- `pip check` prints "textworld 1.7.0 is not supported on this platform", a wheel-tag message. It is the same
+  version the main line runs on the same cluster, and the smoke test passes.
+- Versions: `results/babel_prm/env/versions.json`.
+
+## P6 · 2026-12-01 · First submission of the three screening runs
+
+From the host node, at commit 44e747d via `src/prm_track/launch_track.sh`. Job ids:
+
+| run | training | valid_seen eval | train-probe eval |
+|---|---|---|---|
+| `p5_E6C1_s0` | 11351283 | 11351284 | 11351285 |
+| `p5_PPO_s0` | 11351286 | 11351287 | 11351288 |
+| `p5_TurnPPO_s0` | 11351289 | 11351290 | 11351291 |
+
+Checked before submitting:
+- Hydra composes the critic and Turn-PPO overrides: critic `Qwen/Qwen2.5-1.5B-Instruct`, lr 1e-5, CPU offload,
+  16,384 tokens per GPU; `adv_estimator=gae` with verl's γ = λ = 1 for the shipped PPO; `fx.prm=turn_gae` with
+  `fx.coupling=native`.
+- WandB authenticates from the training environment.
+- All 157 tests pass on Babel, including the three Turn-PPO verl glue tests that are skipped on the Mac.
