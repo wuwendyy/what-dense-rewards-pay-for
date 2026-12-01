@@ -1,7 +1,8 @@
 # Stage 5 report — 2025-26 method screen, our fusions, and the anti-loop mechanism
 
-Status: **wave 1 complete (12 of 13 arms), wave 2 training.** Pre-registered in `shared/specs/PREREG_v2.md`, frozen before
-any wave-1 valid_seen number existed (D24). Selection applied once by `python -m analysis.stage5` (D28).
+Status: **wave 1 complete (12 of 13 arms); wave 2 in progress.** Pre-registered in `shared/specs/PREREG_v2.md`, frozen
+before any wave-1 valid_seen number existed (D24), with the deadline cut amended once by `PREREG_v3.md` (§3 below).
+Selection applied once by `python -m analysis.stage5` (D28). Live state: `python -m analysis.stage5_status`.
 
 Setup: Qwen2.5-1.5B-Instruct, ALFWorld, seed 0, 30 steps, 16 prompts × 8 rollouts, dev at steps 10/20/30, valid_seen and
 train-probe at step 30 — identical to Stage 1, so the Stage 1 seed-0 runs (C0, E3·C1, GiGPO, E3·C5, E3·C6) are reused as
@@ -242,5 +243,22 @@ the best. Wave 2 is 3 arms × seeds 1–3 × 50 steps.
   dumps on disk): a run short of step 50 at the cut is excluded from the primary comparisons rather than evaluated at a
   shorter horizon, seeds are given up from the lowest-ranked arm first, and an arm that loses every seed is reported as
   not confirmed with its wave-1 number never promoted into the primary table.
+- **The cut was amended once, and that is a declared deviation** (`PREREG_v3.md`, 2026-12-01). v2 set it at 12-02
+  00:00 ET, derived from "everything finished by Wednesday noon" — which turned out to refer to printing the poster for
+  the 12-03 session, while the report is due 12-07. Under the old cut five wave-2 seeds finishing 12-02–12-04 would have
+  been excluded for no methodological reason. v3 moves the cut to 12-05 00:00 ET and changes nothing else: the arm
+  selection, the endpoint, P1/P2, the Holm scope, the step budget of 50 and all of §6a's ordering stand.
+  - It was written and committed **before any Stage 5 sealed eval or manifest existed** (both verified absent first) and
+    before any wave-2 `valid_seen` or train-probe evaluation had finished.
+  - What was known at that moment is declared in `PREREG_v3.md` §3 rather than left implicit: per-step *training*
+    telemetry for the started runs had been read; per-step *dev* success existed on disk and had not been read, and
+    `analysis.dynamics` excludes runs under 10 logged steps from its tables anyway (D46).
+  - The new cut applies uniformly to all nine runs and is not conditioned on which were ahead; the five it rescues are
+    the five that had not started, which is a fact about queue priority, not about any result.
+- **§6a was not actually enforced in code until 2026-12-01** (D52). It is a deadline on *time* — a run reaching step 50
+  after the cut is excluded whatever step it reached — but the analysis looked only at the eval's step tag and the
+  autopilot kept submitting sealed evals past the cut, so a late finisher would have earned a valid `_step50` sealed file
+  and entered the primary comparison. Both now enforce it on the merged actor's timestamp, from a single-sourced value
+  with a test that the two agree.
 - **The anti-loop result is specific to ALFWorld's structure**, where revisiting a state is nearly always wasted motion.
   It should not be assumed to transfer to WebShop, where paging back and forth can be legitimate. Untested here.
