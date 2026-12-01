@@ -1,4 +1,6 @@
-# Run hygiene and cost record (Babel, through 2026-11-23)
+# Run hygiene and cost record (Babel)
+
+Stages 1–4 through 2026-11-23 below; **Stage 5 has its own section at the end** (2026-12-01), because that is where most of the failure modes of this study actually appeared.
 
 The GOAL_PROMPT §5 run-hygiene requirements, and how each was met:
 - **One job = one arm × seed:** every job is one run, `src/train/submit_arm.sh`.
@@ -47,3 +49,33 @@ A 50-step ALFWorld run takes about 13 h of GPU time at the median. In practice i
 
 - `src/train/autopilot.sbatch` (D15) submits unsealed evaluations for every finished model, and the sealed ones once PREREG §5.1 holds.
 - `fluxpo_work/watch.sh` flags runs that have ended or stalled (no log progress for 3 h).
+
+## Stage 5 (2026-11-26 → 2026-12-01, `s5_*`, from `runs/*/launches.log` and the job logs)
+
+| | count |
+|---|---|
+| runs (wave 1 screen + wave 2 + the exploratory arm) | 23 |
+| job launches, including restarts | 52 |
+| launches that were a restart (`restart>0`) | 26 |
+| automatic requeues after a crash (`run_arm.sbatch`, ≤3 per job) | 12 |
+| preemption / signal terminations | 2 |
+
+**Half of all launches were restarts, and almost none of that was preemption.** Stage 1–4's restarts were
+dominated by `preempt`-partition preemption; Stage 5's were dominated by **single-node faults that
+auto-requeue disguised as queueing**:
+
+| fault | logs affected | what it looks like from outside | decision |
+|---|---|---|---|
+| node resolves the torch distributed backend to Ascend **HCCL**, so any multi-GPU job dies at worker init | 6 | `PENDING (Priority)` at step 0/50, indistinguishable from waiting behind 510 jobs | D56, D57 |
+| node-local **`/tmp` full** while extracting the planner shared library | 2 | run crashes at a mid-training step and requeues | D29 |
+| **`TMPDIR` on NFS** — `datasets` worker cleanup raises `OSError: Errno 39`, which propagates as a fatal Ray error | 2 | job dies within a minute of starting, repeatedly | D37, self-inflicted by the fix for the row above |
+
+**The node that runs landed on most often was the broken one.** `babel-m5-32` received 10 of the 52 launches,
+more than any healthy node, because auto-requeue prefers an idle node and that node is reliably idle
+*precisely because everyone's jobs fail on it*. That is a self-sustaining loop, and it is the quantitative
+form of the lesson in D56: the signal to watch is the restart count and which node the requeues land on, not
+the queue state. `analysis.stage5_status` now prints exactly that for every run.
+
+Both faulty nodes (`babel-m5-32`, `babel-u9-20`) are in the training **and** evaluation exclude lists.
+`src/train/launch_stage5_wave2.sh` now also checks every `sbatch` result and exits non-zero on a refusal,
+because a QOS submit-limit rejection had silently dropped a whole arm from wave 2 once (D28, fixed in D68).

@@ -21,7 +21,7 @@ Reports (in `analysis/babel/`):
 | stage reports | `STAGE0_REPORT.md`, `STAGE1_REPORT.md`, `STAGE2_REPORT.md`, `STAGE3_REPORT.md`, `STAGE4_REPORT.md` |
 | Stage 2 tables | `STAGE2_TABLES.md`, `STAGE2_SECONDARY.md` |
 | dynamics and evals | `DYNAMICS_s{1,2,3,4}.md`, `EVAL_UNSEALED.md` |
-| process | `RUN_HYGIENE.md`, `DECISIONS.md` (D1–D51; two numbers were used twice by concurrent sessions and are annotated D20b / D34b) |
+| process | `RUN_HYGIENE.md` (Stages 1–4 and a separate Stage 5 section), `DECISIONS.md` (D1–D77; two numbers were used twice by concurrent sessions and are annotated D20b / D34b) |
 
 ## Headline 1 (Stage 5 wave 1, single seed, unsealed): what wins is a cheap penalty on not changing the state, not progress credit
 
