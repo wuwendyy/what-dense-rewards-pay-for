@@ -1296,3 +1296,28 @@ N5 的 30 步里有 **7 步**超过阈值（最大 +242）。一个总体在惩�
 只改输出不动判定：控制台现在打印触发条件（`7/30 steps over the cycle threshold`）和最大值，
 报告里加了一段明说"均值为负不等于过关，该看的是 steps over threshold 这一列"。
 **一张看起来自相矛盾的表会让人连带不信整个 §6**，而这一节恰恰是我们声称"主组没有钻空子"的依据。
+
+## D68 · 2026-12-01 · 启动脚本现在检查每个 sbatch 的结果——这正是 11-28 丢掉 N7 的那个形状
+
+查 `preempt_qos` 的余量时发现只剩 **4 个槽位**（96/100 已占，其中 72 个是我们其他项目新提交的
+36 个 `s2st_eval` + 36 个 `q25-text-score`）。自动重排不占新槽位，所以正在跑的 run 不受影响；
+但**一次新的重交只要撞上上限就会被拒**——而这正是 D28 的情形。
+
+于是去查 D28 的教训到底有没有落实到代码里。结果：
+- `submit_arm.sh` **会**把 sbatch 的失败传出去（实测退出码 1）；
+- 但 `launch_stage5_wave2.sh` 的 `sub()` 循环**不检查它**，只会打一行 sbatch 错误然后继续。
+
+**也就是说 D28 的教训当时只写进了文档，没有写进代码。** 这一轮我自己已经因为坏节点重交过 4 次 run，
+只要那时赶上超限，就会再丢一次，而且同样没人发现。
+
+现在启动脚本逐个记录接受/被拒，结尾打印：
+
+```
+SUBMISSION REFUSED for: s5_N4_C1L_s9
+  accepted: none
+  most likely the preempt_qos submit limit (100 jobs per user). Check with: ...
+  Do NOT assume these arms are queued - they are not (D28, D68).
+```
+
+并以非零退出。两条路径都实测过：用一个必然被拒的 QoS 强制失败 → 退出码 1 且打印上面的提示；
+用 `--test-only` 走正常路径 → 打印 `all submissions accepted` 且退出码 0、确认没有真的提交作业。
