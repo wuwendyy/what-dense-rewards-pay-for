@@ -175,9 +175,9 @@ H1b is positive on every seed; H1a is driven mostly by seed 1. Source: `results/
 | works | E3·C1 over outcome-only GRPO: +.071 sealed, 3 seeds | Stage 2 §1 |
 | works | a real progress signal vs the same signal shuffled: +.094 sealed, positive on every seed | Stage 2 §1 |
 | works | dense normalising couplings (C6, C5) on E3: +.05 to +.08, despite ~46% mis-signed credit | Stage 2 §2–3 |
-| works best, new | **a group-centred penalty on revisiting states, added to outcome-only GRPO: +.286 vs C0 with no progress signal at all** (single seed, 30 steps); it drives the zero-advantage rate to 0, which is what C0 lacks in the 65–72% of groups that all fail | Stage 5 §1 |
+| largest effect seen — **but unsealed, one seed, 30 steps** | **a group-centred penalty on a state that was already visited, added to outcome-only GRPO: +.286 vs C0 with no progress signal at all.** It drives the zero-advantage rate to 0, which is what C0 lacks in the 65–72% of groups that all fail. Not "anti-looping": ~31% of what it penalises is the state not changing at all and ~9% is information-gathering (`STAGE5_MECHANISM.md`), and it grows *less* precise with training. **Not comparable with the sealed rows above or below** — different split, one seed, 30 steps instead of 50 | Stage 5 §1, §1a |
 | does not work | our own progress-reward fusions on top of it: gating by policy uncertainty (+.012), C6+C1 (+.032), E3-max, and filling GRAFT's failure sinks with an E3 prior (+.018, which also *lowered* value coverage in training) | Stage 5 §2 |
-| works best | **native GiGPO: +.098 (ω=1) and +.109 (ω=.5) over C0, sealed, 3 seeds, every seed positive**; it also beats the primary arm E3·C1 (+.027 and +.039), though that comparison flips sign on seed 1 | Stage 2 §4 |
+| **best confirmed effect** (sealed, 3 seeds) | **native GiGPO: +.098 (ω=1) and +.109 (ω=.5) over C0, sealed valid_unseen, every seed positive**; it also beats the primary arm E3·C1 (+.027 and +.039), though that comparison flips sign on seed 1 | Stage 2 §4 |
 | does not work | a shuffled progress signal is worse than none (−.023 sealed) | Stage 2 §2 |
 | does not work | high-precision, low-recall detectors (E2) | Stage 1, Stage 3 |
 | does not work | learned value (E6) and a frozen LLM judge (E7) as progress estimators: placebo-level offline, not trained | Stage 0 |

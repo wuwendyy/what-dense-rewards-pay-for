@@ -1367,3 +1367,25 @@ FINAL_REPORT 的 Headline 1 标题原本是 **"the gain is anti-looping, not pro
 
 这一条记下来是因为它是个通用毛病：**在还在跑的时候往报告里写进度计数，等于写一个注定要错的句子。**
 能写的是"已完成且验证过的"和"规则如何处理缺口"，剩下的交给活数据源。
+
+## D71 · 2026-12-01 · "什么有效"表里有两行都标着 "works best"，而那两个数字不可比
+
+那张总结表是被扫读最多的东西，里面有两行同时标 **"works best"**：
+
+- 反绕圈项 **+.286**（第一波，valid_seen，**未封存、1 个 seed、30 步**）
+- 原生 GiGPO **+.098 / +.109**（Stage 2，**封存 valid_unseen、3 个 seed、50 步**）
+
+**读者会直接比大小，而那个比较是无效的**——不同的评测集、不同的 seed 数、不同的步数。
++.286 看起来是 +.098 的三倍，实际上它们连同一个量都不是。
+
+改为把证据等级写进标签本身：
+- GiGPO → **"best confirmed effect（sealed, 3 seeds）"**
+- 反绕圈项 → **"largest effect seen — but unsealed, one seed, 30 steps"**，
+  并在行内明说 **"Not comparable with the sealed rows above or below"**。
+
+同一行还把这一项描述成"penalty on revisiting states"——又是我刚在 Headline 1（D69）修掉的那种夸大。
+改为"a state that was already visited"并补上机制事实：约 31% 罚的是状态根本没变、约 9% 是信息收集，
+而且**随训练变得更不精确**。
+
+教训和 D69 是同一个：**一个结论在报告里会被复述好几遍，改了标题不等于改完了。**
+这一轮我是逐节扫过去才发现这张表里还留着旧说法。
