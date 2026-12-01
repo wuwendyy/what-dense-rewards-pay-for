@@ -1,0 +1,114 @@
+# How to finish Stage 5 — exact steps, in order
+
+For whoever closes this out: Wendy, Hanyu, or a later agent session. Everything below is written and tested;
+this file is the ordering, not new work. `python -m analysis.stage5_status` prints which step you are on.
+
+**The one step that cannot be got wrong:** the sealed manifest must be **committed and pushed before the
+unseal runs**. That commit is the evidence that the hashes were fixed before anyone saw a number. Unsealing
+first and committing after produces the same files and proves nothing.
+
+All commands run from the repo root with `PYTHONPATH=src` and the `fluxpo` conda env active:
+
+```bash
+cd /data/user_data/$USER/FluxPO
+source /data/user_data/$USER/miniconda3/etc/profile.d/conda.sh && conda activate fluxpo
+export PYTHONPATH=src
+export GIT_SSH_COMMAND="env -u SSH_AUTH_SOCK ssh -o IdentitiesOnly=yes -i $HOME/.ssh/id_ed25519"   # D-note: the
+# forwarded agent key belongs to another account and makes push fail with "Repository not found"
+```
+
+## 0. Where things stand
+
+```bash
+python -m analysis.stage5_status
+```
+
+It lists each selected arm × seed with steps, merged actor, which evals exist, and the single next action. A
+run that is neither finished nor queued is flagged `ATTENTION`, and a run crashing in a requeue loop is
+flagged `!! N requeue(s) after failure on <node>` — that is a hard failure disguised as queueing (D56), not
+something to wait out. The fix is to exclude the node in `src/train/submit_arm.sh` and resubmit.
+
+## 1. Wait for the runs, or let the cut decide
+
+The deadline cut is **2026-12-05 00:00 ET** (`PREREG_v3`, amending `PREREG_v2 §6a`). It is enforced in code
+from one place — `analysis.stage5_endpoint.CUT_ISO`, mirrored by `FX_STAGE5_CUT` in `autopilot.sbatch`, with
+`test_stage5_cut_is_single_sourced` asserting the two agree. §6a excludes a run that has not reached step 50
+by then **whatever step it reached**, so do not extend a run past the cut and do not evaluate a partial
+checkpoint as if it were step 50.
+
+If a run is short at the cut: its seed is dropped, seeds are given up from the lowest-ranked selected arm
+first, and an arm that loses every seed is reported as **not confirmed** with its wave-1 number **never**
+promoted into the primary table. If dropping an arm shrinks the Holm scope, say so in the report, because a
+smaller scope flatters the survivors.
+
+## 2. Sealed evals (the autopilot does this; do it by hand only if it is dead)
+
+`PREREG_v2 §5.1` forbids any sealed eval until every selected arm × seed has reached step 50 or been
+excluded. The autopilot enforces that gate and submits them. Check it is alive:
+
+```bash
+squeue -u $USER -o '%.10i %.14j %.8P %.2t %R' | grep autopilot
+```
+
+Two instances run behind a lock file (`$W/autopilot.lock`), one on `lilab`, one on `preempt`. If both are
+gone, resubmit — and remember Slurm freezes the script at submit time, so a code change needs a resubmit
+(D37):
+
+```bash
+sbatch -p lilab --qos=lilab_qos src/train/autopilot.sbatch
+sbatch -p preempt --qos=preempt_cpu_qos src/train/autopilot.sbatch
+```
+
+## 3. Manifest → **commit** → verify → unseal
+
+```bash
+python -m analysis.stage5_endpoint manifest        # hashes only; prints what is still missing
+git add results/babel/stage5/sealed_manifest.json && git commit -m "[stage5] sealed manifest" && git push
+python -m analysis.stage5_endpoint verify          # must print 0 changed, 0 missing
+FLUXPO_UNSEAL=1 python -m analysis.stage5_endpoint unseal
+```
+
+`manifest` reads `*.meta.json` and file bytes for sha256 only and never parses a success field, so it is safe
+to run at any time. `unseal` re-verifies every hash before reading anything, refuses without
+`FLUXPO_UNSEAL=1`, computes P1 (X − C0) and P2 (X − E3·C1) for every selected arm with seeds pooled and a
+10k game-paired bootstrap, and applies Holm over **all** P1 and P2 comparisons together. It writes
+`results/babel/stage5/primary_endpoint.json` and `analysis/babel/STAGE5_ENDPOINT.md`.
+
+A pooled effect whose seeds disagree in sign is reported as **seed-dependent** and is not claimed as a method
+effect, whatever the pooled interval says.
+
+## 4. Secondaries, then the write-up
+
+```bash
+python -m analysis.stage5                  # screen table, selection, per-task-type, coupling internals
+python -m analysis.dynamics extract --runs s5_ && python -m analysis.dynamics report --prefix s5_
+python -m analysis.stage5_mechanism        # what the anti-loop term actually penalises
+python -m analysis.stage5_divergence       # when the paired arms stop being the same run
+python -m analysis.stage5_hacking          # §6 hacking flag + casebook
+python -m analysis.eval_unsealed           # retention / acquisition vs the untrained base
+python -m analysis.patterns_stage5         # behaviour-pattern families on the winners (§4 secondary)
+python -m analysis.export_pergame          # per-game files for collaborators (refuses sealed)
+python -m analysis.audit_report_numbers    # every quoted number vs its source json — must print no mismatch
+python -m analysis.site_data_stage5 && python -m analysis.site_build && python -m analysis.site_build --check
+```
+
+Then publish the page as a new version of the existing artifact (same URL), and update:
+
+- `STAGE5_REPORT.md` — the primary table, and §3 keeps the declared deviations (including the `PREREG_v3`
+  cut amendment and that §6a was not enforced in code until 2026-12-01, D52).
+- `FINAL_REPORT.md` — Headline 1, the §5 completion table, and the unfinished-items table.
+- `DECISIONS.md` — one entry for the unsealing, naming the manifest commit and the unseal commit.
+
+## 5. What must not happen
+
+- Do not move the cut again without a new frozen `PREREG_v4.md` that declares what was already known.
+- Do not report a wave-1 ranking as a result on its own (`PREREG_v2 §7.1`).
+- Do not read `N4 − N7 ≈ 0` as equivalence. The wave-1 interval covers game sampling only, carries no seed
+  variance, and its upper end exceeds the smallest effect this project has called beneficial
+  (`STAGE5_REPORT §1a`). The two arms also stop sharing rollouts after one gradient step
+  (`STAGE5_DIVERGENCE.md`).
+- Do not describe the anti-loop term as a pure anti-loop mechanism: about 40% of what it penalises is the
+  agent failing to change the state and ~9% is information-gathering (`STAGE5_MECHANISM.md`). The arm that
+  separates these, `C1Lret`, is exploratory and outside the pre-registered family (D55, D61).
+- Do not report wall-clock as a method cost. Per-step time is set by the node, not the coupling (D29, D35,
+  D51).
