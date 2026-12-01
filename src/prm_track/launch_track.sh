@@ -16,13 +16,30 @@ critic.ppo_max_token_len_per_gpu=16384 critic.model.fsdp_config.param_offload=Tr
 critic.model.fsdp_config.optimizer_offload=True"
 
 want() { [ -z "${ONLY:-}" ] || [[ " $ONLY " == *" $1 "* ]]; }
-run() { echo "+ $*"; [ "${DRY:-0}" = 1 ] || "$@"; }
+W=/data/user_data/$USER/fluxpo_work
+# Submit one training run, then (EVALS=1, default) its end-of-run valid_seen and train-probe evals, held by
+# --dependency=afterok so they start only once training exits 0. run_arm.sbatch requeues itself (same job id) on
+# preemption and crashes, so the dependency waits through those; a run that finally fails leaves the evals
+# DependencyNeverSatisfied, which is visible in squeue. Never a sealed eval (05_RULES).
+run() {   # run RUN_ID STEPS -- submit-command...
+  local run_id=$1 steps=$2; shift 3
+  echo "+ $*"
+  [ "${DRY:-0}" = 1 ] && return 0
+  local out id; out=$("$@") || { echo "SUBMIT FAILED: $out" >&2; return 1; }
+  echo "$out"; id=$(printf '%s\n' "$out" | awk '/Submitted batch job/ {print $4}' | tail -1)
+  [ -n "$id" ] || { echo "no job id in sbatch output: $out" >&2; return 1; }
+  [ "${EVALS:-1}" = 1 ] || return 0
+  for m in seen probe; do
+    echo "  eval $m ${run_id}_step${steps} after job $id: $(../eval/submit_eval.sh $m $W/runs/$run_id/final_hf \
+      ${run_id}_step${steps} --dependency=afterok:$id)"
+  done
+}
 
 # rung 1: E6 ridge value refit online every step on the policy's own data, as the potential in C1 (beta .25 = E3·C1's)
-want E6C1   && CKW="beta=0.25" run ../train/submit_arm.sh p5_E6C1_s0 $M E6 C1 0 30 2
+want E6C1   && CKW="beta=0.25" run p5_E6C1_s0 30 -- ../train/submit_arm.sh p5_E6C1_s0 $M E6 C1 0 30 2
 # rung 2: verl-agent's PPO as shipped (whole outcome on every turn, GAE inside each turn row, gamma = lam = 1)
-want PPO    && ADV=gae FX_EXTRA="$CRITIC" run ../train/submit_arm.sh p5_PPO_s0 $M E3 native 0 30 2
+want PPO    && ADV=gae FX_EXTRA="$CRITIC" run p5_PPO_s0 30 -- ../train/submit_arm.sh p5_PPO_s0 $M E3 native 0 30 2
 # rung 3: Turn-PPO, turn-level GAE over the trajectory (gamma .99, lam .9), through prm_track.main
 want TurnPPO && ADV=gae FX_EXTRA="$CRITIC +fx.prm=turn_gae +fx.prm_gamma=0.99 +fx.prm_lam=0.9" \
-                run ./submit_prm.sh p5_TurnPPO_s0 $M E3 native 0 30 2
+                run p5_TurnPPO_s0 30 -- ./submit_prm.sh p5_TurnPPO_s0 $M E3 native 0 30 2
 exit 0
