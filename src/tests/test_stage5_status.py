@@ -116,3 +116,29 @@ def test_failure_flag_reads_only_the_current_jobs_log(st):
     m.main()
     out = cap.readouterr().out
     assert "2 requeue(s) after failure, 2 on babel-bad-02" in out
+
+
+def test_cut_projection_flags_a_run_that_cannot_finish(tmp_path, monkeypatch, capsys):
+    """The projection exists to catch a seed that was never going to finish BEFORE the cut drops it, so the
+    case that must not be silent is the one that misses."""
+    import glob as _g
+    import os as _o
+    import time as _t
+    import importlib
+    import analysis.stage5_status as st
+    importlib.reload(st)
+    w = tmp_path / "work"
+    (w / "runs/s5_X_s1/fx/traj").mkdir(parents=True)
+    # three dumps 3 hours apart -> 180 min/step; 47 steps left is ~141 h, far past any near cut
+    now = _t.time()
+    for i, k in enumerate((0, 1, 2)):
+        p = w / f"runs/s5_X_s1/fx/traj/step_{k}.jsonl.gz"
+        p.write_text("")
+        _o.utime(p, (now - (2 - i) * 10800, now - (2 - i) * 10800))
+    monkeypatch.setattr(st, "W", str(w))
+    monkeypatch.setattr(st, "SEEDS", (1,))
+    monkeypatch.setattr("analysis.stage5_endpoint.CUT_ISO",
+                        __import__("datetime").datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+    st.deadline_lines(["s5_X"], {"fx_s5_X_s1": ("RUNNING", "n1", "1:00", "1")})
+    out = capsys.readouterr().out
+    assert "WILL MISS THE CUT" in out and "180 min/step" in out

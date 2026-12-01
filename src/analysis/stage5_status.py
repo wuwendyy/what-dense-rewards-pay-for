@@ -54,6 +54,60 @@ def selected():
     return [l.strip() for l in open(SEL_TXT) if l.strip()]
 
 
+def rate_min_per_step(run):
+    """Minutes per training step, measured from this run's own step dumps rather than assumed. Per-step time
+    is set by the node (D29, D35, D51), so a rate from another run is not transferable."""
+    xs = sorted(glob.glob(f"{W}/runs/{run}/fx/traj/step_*.jsonl.gz"), key=os.path.getmtime)
+    if len(xs) < 3:
+        return None
+    span = os.path.getmtime(xs[-1]) - os.path.getmtime(xs[0])
+    return (span / (len(xs) - 1)) / 60 if span > 0 else None
+
+
+def deadline_lines(arms, q):
+    """Whether each unfinished run can still reach step 50 before the cut, and - for one that has not even
+    started - how long it can keep sitting in the queue and still make it.
+
+    Without this the question is a judgement call made from memory, and the failure mode is discovering on
+    the last day that a seed was never going to finish. §6a then drops it, which shrinks the Holm scope and
+    flatters whatever survives, so the cost of noticing late is a weaker confirmation, not just a lost run.
+    """
+    from analysis.stage5_endpoint import CUT_ISO
+    import datetime as _dt
+    try:
+        cut = _dt.datetime.strptime(CUT_ISO, "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return
+    now = _dt.datetime.now()
+    hours_left = (cut - now).total_seconds() / 3600
+    rates = [r for r in (rate_min_per_step(f"{a}_s{s}") for a in arms for s in SEEDS) if r]
+    typical = sorted(rates)[len(rates) // 2] if rates else None
+    rows = []
+    for stem in arms:
+        for s in SEEDS:
+            run = f"{stem}_s{s}"
+            n = len(glob.glob(f"{W}/runs/{run}/fx/traj/step_*.jsonl.gz"))
+            if n >= TOTAL_STEPS or os.path.isdir(f"{W}/runs/{run}/final_hf"):
+                continue
+            rate = rate_min_per_step(run) or typical
+            if not rate:
+                continue
+            need = (TOTAL_STEPS - n) * rate / 60
+            st = q.get(f"fx_{run}", ("-",))[0]
+            if st == "PENDING" or n == 0:
+                rows.append(f"  {run:24} not started; needs ~{need:.0f} h at {rate:.0f} min/step -> "
+                            f"must start by {(cut - _dt.timedelta(hours=need)).strftime('%m-%d %H:%M')} "
+                            f"({hours_left - need:+.0f} h of slack)")
+            else:
+                rows.append(f"  {run:24} {n}/{TOTAL_STEPS} at {rate:.0f} min/step -> ~{need:.0f} h left, "
+                            f"done {(now + _dt.timedelta(hours=need)).strftime('%m-%d %H:%M')}"
+                            f"{'  *** WILL MISS THE CUT' if need > hours_left else ''}")
+    if rows:
+        print(f"\ncan they make the {CUT_ISO} cut ({hours_left:.0f} h away)?  rates are measured per run, "
+              f"since the node sets them")
+        print("\n".join(rows))
+
+
 def main():
     arms, q = selected(), queue()
     if not arms:
@@ -105,6 +159,7 @@ def main():
     else:
         print("\nautopilot  : ABSENT -> sbatch -p lilab --qos=lilab_qos src/train/autopilot.sbatch")
         print("             nothing will submit the sealed evals, and that looks exactly like 'still training'")
+    deadline_lines(arms, q)
     man = json.load(open(MAN)) if os.path.exists(MAN) else None
     n_hashed = len(man.get("runs", {})) if man else 0
     n_missing = len(man.get("missing", [])) if man else 0
