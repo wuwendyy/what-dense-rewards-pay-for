@@ -167,6 +167,31 @@ commit early and win the easy games at the cost of the hard ones.
 - No hacking signature: the proxy−true gap is .04–.07, the range of the healthy Stage 2 arms, and cycle mass is strongly
   negative by construction. Episode length falls (47.9 → 43.5 turns in training), so the agent genuinely solves faster.
 
+## 1b. Wave 2 so far: the seed-1 runs reproduce the wave-1 trajectory and keep improving to step 50
+
+[unsealed dev, one seed per arm so far — **not** the confirmation] The first two wave-2 runs have finished their 50
+steps. Their dev curves (128 games × 1 attempt, every 10 steps) sit on top of the wave-1 seed-0 curves at matched
+steps and go on rising past step 30, which is where wave 1 stopped:
+
+| run | dev@10 | dev@20 | dev@30 | dev@40 | dev@50 |
+|---|---|---|---|---|---|
+| `s5_B3_MVPO_s1` (wave 2) | 30.5 | 39.1 | 46.9 | 50.8 | **68.8** |
+| `s5_N4_C1L_s1` (wave 2) | 35.9 | 46.9 | 51.6 | 59.4 | **60.2** |
+| `s5_B3_MVPO_s0` (wave 1, 30 steps) | 30.5 | 37.5 | 53.1 | — | — |
+| `s5_N4_C1L_s0` (wave 1, 30 steps) | 33.6 | 48.4 | 46.1 | — | — |
+| `s1_01_C0` reference (30 steps) | 9.4 | 11.7 | 17.2 | — | — |
+
+What this is and is not:
+
+- It **is** the first evidence on a *different seed* that the wave-1 ranking was not seed noise: two arms, two seeds,
+  curves within a few points of each other at steps 10–30.
+- It is **not** the pre-registered confirmation. dev is unsealed, one attempt per game, and the primary endpoint is
+  sealed `valid_unseen` with seeds pooled (§4 of `PREREG_v2`). Nothing here is Holm-corrected or seed-pooled.
+- Both runs pass the §6 validity rules: step 49 reached (50 updates), no diversity-assertion failure, no CUDA or OOM
+  fault, no requeue, no NaN in any metric, late `actor/pg_loss` .21–.23 and `grad_norm` 1.1–1.5.
+- The jump from .508 to .688 for MVPO between steps 40 and 50 is one dev evaluation of 128 games at one attempt each,
+  so its standard error is roughly 4 points; it is not evidence of a late phase change.
+
 ## 2. Full wave-1 screen
 
 | arm | kind | dev@10 | dev@20 | dev@30 | valid_seen | vs C0 [95% CI] | train-probe vs C0 |
