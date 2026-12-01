@@ -741,10 +741,17 @@ def family6(seen):
                 alll[name].append(dl)
                 allp[name] += pairs
         res[a] = blk
-    res["pooled_methods"] = {name: _pair_summary(pd.concat(allw[name]), pd.concat(alll[name]), allp[name])
-                             for name in ("method_wins", "c0_wins")}
-    for name in res["pooled_methods"]:
-        res["pooled_methods"][name].pop("pairs")
+    # D59: pool only over the methods that actually have paired games. With no method present at all -
+    # which PREREG_v2 §6a explicitly allows, since an arm can lose every seed - pd.concat raised
+    # "No objects to concatenate" and took the whole pattern analysis down with it.
+    pooled = {}
+    for name in ("method_wins", "c0_wins"):
+        if allw[name] and alll[name]:
+            pooled[name] = _pair_summary(pd.concat(allw[name]), pd.concat(alll[name]), allp[name])
+            pooled[name].pop("pairs", None)
+        else:
+            pooled[name] = dict(n_pairs=0, note="no method arm had paired games; nothing to pool")
+    res["pooled_methods"] = pooled
     return res
 
 

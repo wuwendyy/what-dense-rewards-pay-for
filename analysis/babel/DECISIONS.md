@@ -1081,3 +1081,31 @@ Slurm 在提交时固化脚本（D37），不重启它们就会继续按 12-02 �
 4 个评测挤在 2 个节点的队首没有意义。
 
 共 133 个测试通过。
+
+## D59 · 2026-12-01 · pattern 分析在"某个臂一个 seed 都没有"时会崩——而那正是 §6a 允许的情况
+
+把整条交付链逐环节试到最后一个还没端到端跑过的地方：评测文件缺失时 `patterns_stage5` 会怎样。
+答案是**直接崩**：
+
+```
+File "src/analysis/patterns.py", line 744, in family6
+    res["pooled_methods"] = {name: _pair_summary(pd.concat(allw[name]), ...
+ValueError: No objects to concatenate
+```
+
+`family6` 在合并各方法的配对局面时无条件 `pd.concat`，所以只要**没有任何方法臂有配对数据**就抛异常，
+把整个 §4 次要交付物带崩。
+
+**这不是假设问题**：PREREG_v2 §6a 明确允许"某个臂的全部 seed 都被排除"，而 §6a 本来就是为
+赶不上切点的情形写的。换句话说，预注册专门规定的那种情形，会让执行它的分析脚本崩掉。
+
+已改为只在确有配对数据时合并，否则返回 `n_pairs: 0` 加一句说明。
+
+**验证（因为改的是 Stage 2 也在用的共享代码）：** 用改前的代码和改后的代码各生成一次 Stage 2 的
+`stage2_patterns.json`，**逐字节相同**——这个修复没有动过任何一个 Stage 2 的数字。
+配了测试：只有参照臂在场时 `family6` 必须返回 `n_pairs: 0` 而不是抛异常。
+
+没有提交 QUICK 模式跑出的 `PATTERNS_STAGE5.md` / `stage5_patterns.json`——
+那是没有评测数据的退化输出，留在仓库里只会误导，等评测到位后重新生成。
+
+顺带把组员那份请求文件 `2026-12-01_stage5_cut_and_autopilot_zh.md` 补进版本库（此前只在工作区里）。

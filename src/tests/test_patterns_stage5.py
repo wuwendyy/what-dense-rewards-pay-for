@@ -71,3 +71,19 @@ def test_renderer_flags_quick_mode_so_a_dev_run_cannot_be_mistaken_for_a_result(
     res = json.load(open(REAL))
     res["meta"]["quick"] = True
     assert "QUICK mode" in P5.render(res, ["04_E3C1"])
+
+
+def test_family6_pools_nothing_instead_of_crashing_when_no_method_has_paired_games():
+    """D59: PREREG_v2 §6a lets an arm lose every seed, and Stage 5's evals simply may not exist yet. With no
+    method arm present, pd.concat raised "No objects to concatenate" and took the whole pattern analysis
+    down - the §4 secondary deliverable would have died on exactly the case the pre-registration allows."""
+    import pandas as pd
+    import analysis.patterns as P
+    cols = ["arm", "game", "seed", "success", "mix_examine", "mix_go to", "T", "noop", "no_new_state"]
+    # only the reference arm is present; every method arm is absent
+    seen = pd.DataFrame([[P.REF, "g1", 1, 1.0, .1, .5, 10, .2, .7],
+                         [P.REF, "g2", 1, 0.0, .1, .5, 12, .3, .8]], columns=cols)
+    res = P.family6(seen)
+    assert res["pooled_methods"]["method_wins"]["n_pairs"] == 0
+    assert "nothing to pool" in res["pooled_methods"]["method_wins"]["note"]
+    assert res["pooled_methods"]["c0_wins"]["n_pairs"] == 0
