@@ -13,6 +13,7 @@ PYTHONPATH=src python -m analysis.stage5_status
 """
 from __future__ import annotations
 
+import collections
 import glob
 import json
 import os
@@ -66,11 +67,24 @@ def main():
             tag = f"{run}_step{n if n else TOTAL_STEPS}"
             ev = lambda m: "yes" if os.path.exists(f"{W}/eval/{m}_{tag}.jsonl") else "-"
             st, node, el = q.get(f"fx_{run}", ("-", "", ""))
+            # D56: auto-requeue disguises a hard failure as queueing. A run stuck at 0/50 with restarts and
+            # the same node in its requeue lines is crashing there, not waiting in line.
+            fails = ""
+            logs = sorted(glob.glob(f"{W}/logs/arm_fx_{run}_*.out"))
+            if logs:
+                try:
+                    txt = open(logs[-1], errors="ignore").read()
+                    nodes = re.findall(r"auto-requeue after rc=\d+ on (\S+)", txt)
+                    if nodes:
+                        worst, k = collections.Counter(nodes).most_common(1)[0]
+                        fails = f"  !! {len(nodes)} requeue(s) after failure, {k} on {worst}"
+                except OSError:
+                    pass
             short = n < TOTAL_STEPS
             done_all = done_all and final and not short
             have_any += int(final and not short)
             print(f"{run:24} {n:3}/{TOTAL_STEPS}  {'yes' if final else '-':5} {ev('seen'):4} {ev('probe'):5} "
-                  f"{ev('sealed'):6}  {st}{' ' + node if node else ''}{' ' + el if el else ''}")
+                  f"{ev('sealed'):6}  {st}{' ' + node if node else ''}{' ' + el if el else ''}{fails}")
     man = json.load(open(MAN)) if os.path.exists(MAN) else None
     n_hashed = len(man.get("runs", {})) if man else 0
     n_missing = len(man.get("missing", [])) if man else 0
