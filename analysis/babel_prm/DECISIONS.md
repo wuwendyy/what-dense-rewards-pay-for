@@ -100,3 +100,50 @@ Checked before submitting:
     (P5) and this fix.
 - **Not changed:** any FluxPO main-line file, or the main line's own verl-agent clone. The bug only matters to code
   that builds a critic.
+
+## P8 · 2026-12-01 · This account's queue priority was transient; the critic rungs now queue behind ~40 GPU jobs
+
+**What changed.** At 03:00 ET this account's fair-share factor was **0.76** (priority ~5,840 on `preempt_qos`, ~12
+pending GPU jobs ranked above). By 12:20 it was **0.26**, and the two critic runs had priority **3,816**, with 41
+pending GPU jobs above them. Slurm's start estimate was 12/3 18:40; the main line found these estimates pessimistic
+(D29).
+
+**Why.** The account's normalised share is tiny (`RawShares 1`, `NormShares` ≈ .0028 of `mdiab`). This morning's
+high priority only reflected no recent usage, and a few GPU-hours of our own runs used it up:
+- the 1-GPU setup host;
+- `p5_E6C1_s0` on 2 GPUs;
+- the two crashed starts (P7).
+
+The same mechanism will keep pulling priority down while our runs train.
+
+**Consequences.**
+- **Critic rungs.** At ~25–30 min/step [estimate: E6·C1's step plus a critic update], 30 steps take ~13–15 h. A start
+  by 12/5 03:00 still meets the track cut (12/5 18:00). The estimated 12/3 18:40 start would finish around 12/4
+  morning.
+- **The lab queue is not a remedy now.** `r3lit-preempt` had 16/16 A100s in use and 5 lab-member jobs pending at
+  ~11,200 on 12/1 12:20. Using it would put us behind lab members and compete with them. It stays unused unless
+  Hanyu decides otherwise.
+- **Lane 0's premise is weaker than plan B0 states.** The priority table in B0 and in
+  `shared/requests/2026-12-01_prm_track_rescope.md` describes 12/1 03:00, not a stable property of this account.
+  B0's procedure already re-checks `sprio` at the trigger time before doing anything. A correction for the main line
+  is drafted, not yet sent.
+
+**First steps of `p5_E6C1_s0`** (12/1 10:18 start, babel-s9-28; single seed, early, not a result):
+
+| step | E6 adv time (s) | complete | zero-adv rate | invalid rate | train success |
+|---|---|---|---|---|---|
+| 0 | 457 (one-off) | 0 (E6 not fitted yet → outcome-only, as designed) | .65 | .15 | .109 |
+| 2 | 63 | 1.0 | .19 | .29 | .117 |
+| 3 | 82 | 1.0 | .22 | .30 | .063 |
+| 4 | 100 | 1.0 | .19 | .44 | .086 |
+
+- **E6's refit cost grows ~19 s per step** with its data, as expected, and should level off near 3–4 min at the
+  60k-row cap. Feature extraction is ~0.4 s/batch and the ridge solves ~25 s at step-1 sizes. The 457 s at step 0
+  is unexplained but did not recur.
+- **The whole step takes ~1,070 s** (gen 378, update_actor 359, adv 100, old_log_prob 86, ref 84), so the run
+  should finish around 20:00 ET on 12/1.
+- **Zero-advantage rate .19–.22 against C0's .65 (T1).** The learned potential separates trajectories inside groups
+  that all fail, as the shuffled placebos also did on the main line (Stage 1–2). What it does with that gradient is
+  T3–T5.
+- **Invalid-action rate .15 → .44 by step 4: watch it.** The main line found this rate noisy early on (C0 itself
+  reached .31 at steps 3–4, D13). Not acted on.
