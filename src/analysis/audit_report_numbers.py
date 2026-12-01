@@ -232,8 +232,36 @@ def check_stage0_q1(problems, notes):
     notes.append(f"stage0 Q1: {checked} offline quantity/ies checked")
 
 
+def check_stage4_webshop(problems, notes):
+    """The WebShop claims. They are about a second environment on one seed, so they are the kind that gets
+    overstated, and their source json is stable - so this guards against the report drifting from it."""
+    d = _load(f"{RES}/stage4/summary.json")
+    md = f"{ANA}/FINAL_REPORT.md"
+    if not d or not os.path.exists(md):
+        notes.append("skip stage4: summary.json or the report is absent")
+        return
+    txt, pairs = open(md).read(), d.get("pairs", {})
+    nums = _nums(txt)
+    want = [("success:W3C1-C0", "W3 vs C0 success"),
+            ("success:W3C1-W3chronoC1", "W3 vs the chrono placebo"),
+            ("score:C0graded-C0", "graded outcome, score")]
+    checked = 0
+    for key, label in want:
+        v = pairs.get(key)
+        if not v:
+            continue
+        checked += 1
+        d3 = round(v["diff"], 3)
+        d2 = round(v["diff"], 2)
+        if not any(abs(x - d3) <= 0.0006 or abs(x - d2) <= 0.0006 for x in nums):
+            problems.append(f"FINAL_REPORT: {label} is {v['diff']:+.4f} in the json and neither "
+                            f"{d3:+.3f} nor {d2:+.2f} appears")
+    notes.append(f"stage4 WebShop: {checked} claim(s) checked")
+
+
 def main():
     problems, notes = [], []
+    check_stage4_webshop(problems, notes)
     check_stage5_screen(problems, notes)
     check_stage3_beta(problems, notes)
     check_stage0_q1(problems, notes)
