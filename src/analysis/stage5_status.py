@@ -25,6 +25,7 @@ W = os.environ.get("FX_WORK_DIR") or f"/data/user_data/{os.environ.get('USER', '
 SEL_TXT = f"{RES}/stage5/selection.txt"
 MAN = f"{RES}/stage5/sealed_manifest.json"
 ENDPOINT = f"{RES}/stage5/primary_endpoint.json"
+ALL = "\0all"          # key under which queue() keeps every row, since job names are not unique
 SEEDS = (1, 2, 3)
 TOTAL_STEPS = 50
 
@@ -35,11 +36,15 @@ def queue():
                              capture_output=True, text=True, timeout=30).stdout
     except Exception:
         return {}
+    # Keyed by job name for the per-run lookup, but several jobs can share a name - the two autopilots do -
+    # and a dict would silently keep only the last. ALL keeps every row so counts are right.
     q = {}
+    q[ALL] = rows = []
     for line in out.strip().split("\n"):
         if line.count("|") == 4:
             j, st, n, t, jid = line.split("|")
             q[j] = (st, n, t, jid)
+            rows.append((j, st, n, t, jid))
     return q
 
 
@@ -66,7 +71,7 @@ def main():
             final = os.path.isdir(f"{W}/runs/{run}/final_hf")
             tag = f"{run}_step{n if n else TOTAL_STEPS}"
             ev = lambda m: "yes" if os.path.exists(f"{W}/eval/{m}_{tag}.jsonl") else "-"
-            st, node, el, jid = q.get(f"fx_{run}", ("-", "", "", ""))
+            st, node, el, jid = q.get(f"fx_{run}", ("-", "", "", ""))  # ALL is keyed out of band
             # D56: auto-requeue disguises a hard failure as queueing. A run stuck at 0/50 with restarts and
             # the same node in its requeue lines is crashing there, not waiting in line.
             # D58: read only the CURRENT job's log. Globbing every arm_fx_<run>_*.out replays failures from
@@ -88,6 +93,18 @@ def main():
             have_any += int(final and not short)
             print(f"{run:24} {n:3}/{TOTAL_STEPS}  {'yes' if final else '-':5} {ev('seen'):4} {ev('probe'):5} "
                   f"{ev('sealed'):6}  {st}{' ' + node if node else ''}{' ' + el if el else ''}{fails}")
+    # The sealed evals are submitted by the autopilot, so "no autopilot" means nothing is driving the
+    # chain - and the symptom is indistinguishable from "the runs are still training". Both instances were
+    # briefly gone on 2026-12-01 after a resubmit, which nothing here would have reported (D81).
+    pilots = [(st, node) for j, st, node, el, jid in q.get(ALL, []) if "autopilot" in j]
+    run_n = sum(1 for st, _ in pilots if st == "RUNNING")
+    if run_n:
+        print(f"\nautopilot  : {run_n} running, {len(pilots) - run_n} queued  (submits the sealed evals)")
+    elif pilots:
+        print(f"\nautopilot  : NONE RUNNING, {len(pilots)} queued  (nothing is submitting sealed evals until one starts)")
+    else:
+        print("\nautopilot  : ABSENT -> sbatch -p lilab --qos=lilab_qos src/train/autopilot.sbatch")
+        print("             nothing will submit the sealed evals, and that looks exactly like 'still training'")
     man = json.load(open(MAN)) if os.path.exists(MAN) else None
     n_hashed = len(man.get("runs", {})) if man else 0
     n_missing = len(man.get("missing", [])) if man else 0
