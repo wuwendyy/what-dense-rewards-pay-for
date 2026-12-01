@@ -21,7 +21,7 @@
 # Submit: sbatch -p lilab --qos=lilab_qos src/train/autopilot.sbatch     (priority 20000; on preempt_cpu_qos at
 # priority 100 it kept being preempted, and an autopilot that is pending is an autopilot that does nothing)
 set -u
-U=$USER; W=/data/user_data/$U/fluxpo_work; EV=/data/user_data/$U/FluxPO/src/eval
+U=$USER; W=/data/user_data/$U/fluxpo_work; REPO=/data/user_data/$U/FluxPO; EV=$REPO/src/eval
 # One autopilot acts at a time. Two instances are submitted on different QoS lanes (lilab_qos has priority
 # 20000 but almost no capacity; preempt_cpu_qos has capacity but priority 100), so whichever starts first
 # does the work. Without this, both could submit the same eval and two jobs would write one output file.
@@ -121,6 +121,43 @@ while true; do
       done; done
     else
       echo "$(date -Is) stage5 sealed: waiting, not every selected arm x seed has final_hf yet"
+    fi
+  fi
+  # D65: build AND COMMIT the Stage 5 sealed manifest as soon as every sealed eval exists.
+  # This is the one step whose ordering carries the whole sealing guarantee - the commit is the evidence
+  # that the hashes were fixed before anyone saw a number - and it is safe to automate because `manifest`
+  # reads *.meta.json and file bytes for sha256 only and never parses a success field. It is also the step
+  # most likely to be done late, or after someone peeks, if it waits for a human.
+  # Hard gates: only when manifest reports zero missing, only the manifest file is staged, and the unseal
+  # is NEVER run here - that one stays manual (STAGE5_FINISH_RUNBOOK.md).
+  if [ -s $SEL ] && [ "${FX_AUTO_MANIFEST:-1}" = 1 ]; then
+    MANF=$REPO/results/babel/stage5/sealed_manifest.json
+    if ! git -C $REPO ls-files --error-unmatch results/babel/stage5/sealed_manifest.json >/dev/null 2>&1; then
+      need=0
+      for k in $(cat $SEL); do for s in 1 2 3; do
+        d=$W/runs/${k}_s$s/final_hf
+        [ -d "$d" ] || { need=1; continue; }
+        n=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['"'"'STEPS'"'"'] or '"'"''"'"')" $W/runs/${k}_s$s/fx/config.json 2>/dev/null)
+        case "$n" in ''|*[!0-9]*) n=50 ;; esac
+        [ -s $W/eval/sealed_${k}_s${s}_step${n}.jsonl ] || need=1
+      done; done
+      if [ $need = 0 ]; then
+        echo "$(date -Is) stage5: every sealed eval exists -> building the manifest"
+        ( cd $REPO && PYTHONPATH=src python -m analysis.stage5_endpoint manifest ) 2>&1 | sed 's/^/  /'
+        miss=$(python3 -c "import json;print(len(json.load(open('$MANF'))['missing']))" 2>/dev/null || echo 99)
+        if [ "$miss" = 0 ]; then
+          export GIT_SSH_COMMAND="env -u SSH_AUTH_SOCK ssh -o IdentitiesOnly=yes -i $HOME/.ssh/id_ed25519"
+          ( cd $REPO && git pull --rebase -q \
+            && git add results/babel/stage5/sealed_manifest.json \
+            && git -c user.name="$(git config user.name)" -c user.email="$(git config user.email)" \
+                 commit -q -m "[stage5] sealed manifest committed by the autopilot before any unseal (D65)" \
+            && git push -q ) \
+            && echo "$(date -Is) stage5: MANIFEST COMMITTED AND PUSHED - the unseal is now unblocked (manual)" \
+            || echo "$(date -Is) stage5: manifest built but commit/push failed; commit it by hand before unsealing"
+        else
+          echo "$(date -Is) stage5: manifest still lists $miss missing file(s); not committing"
+        fi
+      fi
     fi
   fi
   sleep 900

@@ -61,6 +61,16 @@ sbatch -p preempt --qos=preempt_cpu_qos src/train/autopilot.sbatch
 
 ## 3. Manifest → **commit** → verify → unseal
 
+**The autopilot now does the manifest and its commit for you** (D65), as soon as every selected arm × seed
+has both a merged actor and its sealed eval. Watch for this line in its log:
+
+```
+stage5: MANIFEST COMMITTED AND PUSHED - the unseal is now unblocked (manual)
+```
+
+If you see it, skip to `verify`. If it says the commit or push failed, commit the manifest by hand **before**
+unsealing. It never runs the unseal. `FX_AUTO_MANIFEST=0` disables it. The manual sequence is still:
+
 ```bash
 python -m analysis.stage5_endpoint manifest        # hashes only; prints what is still missing
 git add results/babel/stage5/sealed_manifest.json && git commit -m "[stage5] sealed manifest" && git push
