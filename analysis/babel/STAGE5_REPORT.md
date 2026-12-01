@@ -84,6 +84,35 @@ Three things follow, and they matter for how the headline is stated.
    (13.8%, against 3.9% in C0's distribution — the share rises precisely because the cheap no-op cases have been
    trained away and what is left is harder to tell from progress).
 
+#### The composition is not static, and the term gets *less* precise as training goes on
+
+The decomposition above is a late-window number. Comparing, **within the same run**, all 50 steps pooled
+against only the last 6 (so no seed or horizon is confounded, both wave-2 runs that reached step 50):
+
+| run / window | steps penalised | ineffective | information | genuine return | penalised steps that **did** lower h\* |
+|---|---|---|---|---|---|
+| `s5_N4_C1L_s1` · all 50 steps | 36.1% | 37.3% | 13.2% | 49.4% | 10.2% |
+| `s5_N4_C1L_s1` · last 6 steps | **16.9%** | 24.4% | 6.2% | **69.4%** | **15.5%** |
+| `s5_B3_MVPO_s1` · all 50 steps | 49.4% | 25.2% | 15.4% | 59.4% | 15.2% |
+| `s5_B3_MVPO_s1` · last 6 steps | **37.8%** | 19.0% | 8.7% | **72.3%** | **24.2%** |
+
+Both arms move the same way, and three things follow:
+
+1. **The agent stops revisiting.** The share of transitions the term penalises roughly halves over training
+   (36.1% → 16.9%, 49.4% → 37.8%).
+2. **The cheap components are trained away first.** Ineffective actions and information-gathering shrink as a
+   share of what is penalised, and genuine returns grow from about half to about 70%. So the "40% of this is
+   not looping" caveat is strongest early and weakens with training; it is a statement about where the agent
+   starts, not a fixed property of the term.
+3. **The term becomes less precise, not more.** The share of penalised steps that actually reduced the true
+   distance to the goal *rises* — 10.2% → 15.5% for C1L and 15.2% → 24.2% for MVPO. By the end of MVPO's run
+   nearly a quarter of what it penalised was real progress. The easy cases go first and what is left is
+   increasingly hard to tell from progress.
+
+Point 3 is the uncomfortable one and it is a concrete prediction: the cost of this term grows with training,
+so at the 150–300 updates the published baselines use it may stop being free. We cannot test that at this
+budget, and this report does not claim the term is harmless at longer horizons.
+
 So the honest statement of the wave-1 result is: *a cheap penalty on failing to change the state, and on
 returning to states already seen, is worth more at this budget than any progress estimate we built* — not *looping
 is the whole story*. Separating the three components needs an arm that penalises genuine returns only. That arm
