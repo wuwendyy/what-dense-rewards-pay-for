@@ -164,3 +164,44 @@ The same mechanism will keep pulling priority down while our runs train.
 - **When login returns:** run `~/fluxpo_setup/status.sh`, check the E6·C1 evals with `sacct -j 11351284,11351285`,
   then `FX_RESULTS_DIR=results/babel_prm python -m analysis.export_pergame --prefix p5_` and
   `python -m prm_track.screen`.
+
+## P10 · 2026-12-02 · `p5_E6C1_s0` finished; its evals failed on a node and were resubmitted; dynamics extracted
+
+**Run.** Completed 30/30 steps at 12/1 20:36 ET (10 h 18 min on babel-s9-28), and `final_hf` was merged. Dynamics
+are in `results/babel_prm/dynamics/runs/p5_E6C1_s0.json` (`analysis.dynamics extract`, all sources present: console
+30, fx 30, traj 30, gen 30, dev 3).
+
+**Evals.**
+- Both queued evals (11351284/5) started at 09:31 on 12/2 on `babel-v5-20`, as Babel came back from the overnight
+  login outage (P9). Both were killed by signal 53 within 1–126 s, and no log file was ever created. That points to
+  a node that was not ready (`/data` not mounted), not to the eval.
+- Resubmitted as 11360401 (`valid_seen`) and 11360402 (train-probe), with `babel-v5-20` added to the exclude list.
+  The four evals still waiting on the critic runs had it added in place.
+
+**Late training** (mean of the last 10 steps; references are the main line's seed-0 30-step runs):
+
+| | E6·C1 | C0 | E3·C1 | N7 |
+|---|---|---|---|---|
+| train success | .110 | .127 | .101 | .285 |
+| invalid-action rate | **.388** | .193 | .215 | .138 |
+| true-progress turns with negative advantage | .449 | .290 | .245 | .448 |
+| backward turns with positive advantage | **.368** | .056 | .059 | .474 |
+| zero-advantage rate | .195 | .644 | .647 | .000 |
+| revisit rate | .771 | .750 | .769 | .196 |
+| no-op rate | .472 | .383 | — | — |
+
+**Dev success** (128 games × 1, T = 0.4) at steps 10/20/30: **.125 / .125 / .172**. C0's is .094 / .117 / .172,
+so the pre-registered dev score is .149 against C0's .144.
+
+**Reading [single seed; the valid_seen eval is still pending].**
+- **Online refitting does not rescue E6.** The learned potential makes the gradient dense (zero-advantage rate .19
+  against .64), but its credit is mis-signed about as often as the anti-loop arms', with none of their
+  anti-looping. Dev success equals C0's.
+- **One new signature:** the invalid-action rate rises steadily (.15 at step 0, .46 at step 30) and the no-op
+  rate is above C0's.
+- **Hypothesis [unverified]:** an action that changes nothing gets a progress term of exactly 0, while real moves
+  often get a negative one, because a noisy learned value drops between states as often as it rises. So in
+  all-fail groups doing nothing becomes the least-punished option. That is the Stage 3 "pays inert steps" failure,
+  arising without any injected error.
+- **Test (plan T4, from the trajectory dumps):** compare the mean progress term on no-op turns with that on valid
+  moves, and track it over training.
