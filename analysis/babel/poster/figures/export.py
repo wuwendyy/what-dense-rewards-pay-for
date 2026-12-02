@@ -17,18 +17,27 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "Main.dc.html")
 FONTS = "'Source Sans 3','Noto Sans SC',system-ui,sans-serif"
-WANT = [("fig_gate_scatter.svg", "0 0 980 560", 'Agreement is a gate, not a dial'),
-        ("fig_endpoint_forest.svg", "0 0 950 390", 'Our own coupling does not beat the best baseline')]
+# Anchored on the panel heading, not on viewBox dimensions: the geometry is a moving
+# target (it changed three times on 2026-12-02 alone) and a stale dimension here made
+# the script fail closed every time a chart was resized. Same lesson as the audit's
+# label anchoring (D96): anchor to the name, read the value.
+WANT = [("fig_gate_scatter.svg", 'Agreement is a gate, not a dial'),
+        ("fig_endpoint_forest.svg", 'Our own coupling does not beat the best baseline')]
 
 
 def main():
     src = open(SRC, encoding="utf-8").read()
     wrote = 0
-    for name, vb, belongs in WANT:
-        m = re.search(rf'<svg viewBox="{re.escape(vb)}".*?</svg>', src, re.S)
-        if not m:
-            print(f"  {name}: no <svg> with viewBox {vb!r} in the poster — panel renamed or re-cut?")
+    for name, belongs in WANT:
+        h = src.find(belongs)
+        if h < 0:
+            print(f"  {name}: no panel headed {belongs!r} in the poster — heading reworded?")
             continue
+        m = re.search(r'<svg viewBox="0 0 \d+ \d+".*?</svg>', src[h:], re.S)
+        if not m:
+            print(f"  {name}: the panel headed {belongs!r} holds no <svg>")
+            continue
+        vb = re.search(r'viewBox="([^"]+)"', m.group(0)).group(1)
         body = m.group(0)
         w, h = vb.split()[2:]
         body = re.sub(r'^<svg [^>]*>', "", body)
