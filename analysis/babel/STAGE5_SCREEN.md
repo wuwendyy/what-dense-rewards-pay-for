@@ -1,6 +1,6 @@
 # Stage 5 wave 1 screen (auto-generated: `python -m analysis.stage5`)
 
-12/13 new arms evaluated. Single seed (0), 30 steps, 1.5B, same settings as Stage 1; differences are vs Stage 1 seed-0 C0, game-paired bootstrap (valid_seen 140 games × 4 attempts; train-probe 128 × 2). Interval covers game sampling only, not seed variance. Data: `results/babel/stage5/screen_summary.json`.
+13/13 new arms evaluated. Single seed (0), 30 steps, 1.5B, same settings as Stage 1; differences are vs Stage 1 seed-0 C0, game-paired bootstrap (valid_seen 140 games × 4 attempts; train-probe 128 × 2). Interval covers game sampling only, not seed variance. Data: `results/babel/stage5/screen_summary.json`.
 
 | run | method | kind | dev@10 | dev@20 | dev@30 | valid_seen | vs C0 [95% CI] | train-probe | vs C0 | late invalid | late zero-adv | late neg-adv on progress | late cycle mass |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -20,7 +20,7 @@
 | `s5_N3_GiGPOE3TMN_s0` | GiGPO + E3·C1 + TMN | fusion | 14.8 | 18.8 | 25.8 | 24.5 | +10.5 [+6.6, +14.6] | 25.0 | +12.5 | 0.10 | 0.58 | 0.33 | — |
 | `s5_N4_C1L_s0` | C1L (FluxPO + anti-loop) | fusion | 33.6 | 48.4 | 46.1 | 42.9 | +28.9 [+23.4, +34.6] | 41.8 | +29.3 | 0.25 | 0.00 | 0.48 | -193.43 |
 | `s5_N5_C6C1_s0` | C6 + C1 | fusion | 14.1 | 19.5 | 17.2 | 17.1 | +3.2 [-0.4, +6.6] | 14.1 | +1.6 | 0.22 | 0.17 | 0.45 | -232.89 |
-| `s5_N6_E3maxC1_s0` | E3-max · C1 | fusion | 14.8 | 16.4 | — | — | — | — | — | 0.24 | 0.70 | 0.24 | 4.13 |
+| `s5_N6_E3maxC1_s0` | E3-max · C1 | fusion | 14.8 | 16.4 | 16.4 | 19.3 | +5.4 [+2.0, +9.1] | 18.0 | +5.5 | 0.20 | 0.67 | 0.22 | 3.93 |
 | `s5_N7_C0L_s0` | C0 + anti-loop only (control for N4) | control | 28.1 | 45.3 | 45.3 | 42.5 | +28.6 [+23.2, +34.1] | 38.3 | +25.8 | 0.14 | 0.00 | 0.45 | -185.53 |
 
 ## valid_seen by task type (PREREG_v2 §4 secondary)
@@ -68,7 +68,3 @@ PREREG_v2 §4 requires every coupling's own internal quantities beside the share
 **Selection for wave 2** (PREREG_v2 §3: top 3 by valid_seen vs C0, plus any fusion within one bootstrap SE of the best): `['s5_B3_MVPO_s0', 's5_N4_C1L_s0', 's5_N7_C0L_s0']`.
 
 Best arm's bootstrap SE is 2.9 points, so the one-SE window reaches down to +28.4; the best non-selected fusion is +10.5, far outside it, so no fusion is added by clause 2.
-
-**Incomplete arms** (PREREG_v2 §3: reported, not selected):
-
-- `s5_N6_E3maxC1_s0` reached step 25 of 30 — not selected. Its best dev was 16.4, against 37.5 for the weakest selected arm at dev@20, so completing it could not plausibly have entered it into the top 3; that is context, not proof, and the shortfall is reported as a deviation.

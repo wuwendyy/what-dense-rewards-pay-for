@@ -170,7 +170,24 @@ def main():
     json.dump(out, open(OUT, "w"), indent=1, default=float)
     # the finalized selection as a plain list, so the autopilot does not have to parse JSON in bash
     sel_txt = os.path.join(os.path.dirname(OUT), "selection.txt")
-    open(sel_txt, "w").write("".join(re.sub(r"_s\d+$", "", r) + "\n" for r in (out["selection_wave2"] or [])))
+    new_sel = "".join(re.sub(r"_s\d+$", "", r) + "\n" for r in (out["selection_wave2"] or []))
+    # selection.txt is the FROZEN wave-2 arm set (2026-11-30). unseal, stage5_status and the autopilot all
+    # read it, so silently rewriting it would change which arms the pre-registered confirmation is about.
+    # Re-running this module to refresh a stale screen summary looks like routine housekeeping and would
+    # do exactly that, since wave-2 evals now exist and can alter the recomputed screen. So: never
+    # overwrite a differing selection without being told to.
+    if os.path.exists(sel_txt):
+        old_sel = open(sel_txt).read()
+        if old_sel.strip() and old_sel != new_sel:
+            if os.environ.get("FX_REFREEZE_SELECTION") != "1":
+                print(f"REFUSING to overwrite the frozen selection in {sel_txt}.")
+                print(f"  frozen:      {old_sel.split() or '[]'}")
+                print(f"  recomputed:  {new_sel.split() or '[]'}")
+                print("  The pre-registered confirmation is defined over the frozen set. If re-freezing is")
+                print("  genuinely intended, set FX_REFREEZE_SELECTION=1 and record why in DECISIONS.")
+                return out
+            print(f"re-freezing selection on request: {old_sel.split()} -> {new_sel.split()}")
+    open(sel_txt, "w").write(new_sel)
     f = lambda v: "—" if v is None else f"{100 * v:.1f}"
     L = ["# Stage 5 wave 1 screen (auto-generated: `python -m analysis.stage5`)", "",
          f"{len(done)}/{len(ARMS)} new arms evaluated. Single seed (0), 30 steps, 1.5B, same settings as Stage 1; differences are vs Stage 1 "

@@ -20,6 +20,7 @@ PYTHONPATH=src python -m analysis.audit_report_numbers
 from __future__ import annotations
 
 import json
+import glob
 import os
 import re
 import sys
@@ -498,8 +499,46 @@ def check_sign_agreement_table(problems, notes):
     notes.append(f"sign-agreement table: {len(want)} row(s) checked")
 
 
+def check_extracts_current(problems, notes):
+    """Are the dynamics extracts current with the runs on disk?
+
+    This closes the hole D108b fell into: the §6 validity check read extracts that lagged the runs - two
+    arms by 20+ steps and one that was not in them at all - so "no selected arm trips the flag" had been
+    asserted on stale data for two runs and never checked for a third. Nothing noticed, because a stale
+    extract parses fine and the check it feeds returns a clean answer. Every number this audit verifies
+    rests on these files, so their freshness is part of being correct.
+    """
+    work = os.environ.get("FX_WORK_DIR") or f"/data/user_data/{os.environ.get('USER', 'wendywu2')}/fluxpo_work"
+    recs = sorted(glob.glob(f"{RES}/dynamics/runs/s5_*.json"))
+    if not recs:
+        notes.append("skip extract freshness: no Stage 5 dynamics records")
+        return
+    stale = checked = 0
+    for p in recs:
+        run = os.path.basename(p)[:-5]
+        dumps = len(glob.glob(f"{work}/runs/{run}/fx/traj/step_*.jsonl.gz"))
+        if not dumps:
+            continue                      # no run directory here (another machine, or cleaned up)
+        try:
+            series = (json.load(open(p)) or {}).get("series") or {}
+        except (OSError, ValueError):
+            problems.append(f"dynamics extract {run} cannot be read")
+            stale += 1
+            continue
+        checked += 1
+        have = max((int(k) for k in series), default=-1) + 1
+        # one step of slack: a dump can land between the extract and this check
+        if have < dumps - 1:
+            problems.append(f"dynamics extract {run} is STALE: {have} step(s) extracted, {dumps} on disk — "
+                            f"re-run `python -m analysis.dynamics extract --runs s5_` before trusting "
+                            f"anything computed from it (D108b)")
+            stale += 1
+    notes.append(f"extract freshness: {checked} Stage 5 record(s) checked, {stale} stale")
+
+
 def main():
     problems, notes = [], []
+    check_extracts_current(problems, notes)
     check_sign_agreement_table(problems, notes)
     check_inertpay_rule(problems, notes)
     check_poster(problems, notes)
