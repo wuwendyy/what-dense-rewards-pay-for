@@ -439,7 +439,8 @@ def check_poster(problems, notes):
     notes.append(f"poster: {verified}/{len(want)} declared quantity/ies verified"
                  + (f", {cut} no longer shown (content cut)" if cut else "")
                  + f" — the poster's visible text holds about {shown} distinct numbers, so this covers a "
-                   f"subset by design; units are compared as printed, not converted (D116)")
+                   f"subset by design; a value is matched either as the report prints it or converted to percentage "
+                   f"points, which is how the poster states effects (D116)")
 
 
 def check_stage1_screen(problems, notes):
