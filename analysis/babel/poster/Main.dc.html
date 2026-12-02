@@ -128,7 +128,7 @@
         <text x="0" y="560" font-size="29" font-weight="600" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">E7 frozen-LLM score</text>
         <text x="404" y="560" font-size="26" font-weight="700" fill="#b02f2a" font-family="'Noto Sans SC', sans-serif">inert-pay .82 · untrained</text>
       </svg>
-      <p class="note"><b>The usual offline score misranks in both directions.</b> Sign agreement over <i>all</i> transitions gives the placebos <b>.785/.809</b> — level with E3's .909 — because most steps change nothing. Restricted to transitions where progress actually moved: placebos collapse to <b>.105/.074</b>, <b>E3 is a coin flip at .495</b>, and E6/E7 rise to .570/.683, so the convenient metric <i>reverses</i> pairs rather than just adding noise. <b>E4 hindsight distance scores .885 there — best non-oracle — and we never trained it.</b></p>
+      <p class="note"><b>The usual offline score misranks in both directions.</b> Sign agreement over <i>all</i> transitions gives the placebos <b>.785/.809</b> — level with E3's .909 — because most steps change nothing. Restricted to transitions where progress actually moved: placebos collapse to <b>.105/.074</b>, <b>E3 is a coin flip at .495</b>, and E6/E7 rise to .570/.683, so the convenient metric <i>reverses</i> pairs rather than just adding noise. And coverage deceives the same way: E4 looks best at <b>.885</b> but scores only <b>14%</b> of states; forced to score all of them (E4f) it falls to <b>.236</b>, below E3. <b>Report coverage beside any offline score, or you are comparing subsamples.</b></p>
     </div>
 
     <!-- A4 -->

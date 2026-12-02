@@ -217,3 +217,37 @@ def test_per_seed_stats_pair_by_seed_number_not_by_position(tmp_path):
     plain = [mk("a.jsonl", .5), mk("b.jsonl", .5)]
     assert _seed_map(plain) == {}
     assert len(compare({"A": plain, "C0": plain}, [("A", "C0")], n_boot=200)["A - C0"]["seed_level"]) == 2
+
+
+def test_the_whole_chain_runs_with_a_seed_excluded_by_the_cut(env, capsys):
+    """End-to-end over the §6a path: manifest → verify → unseal with one seed excluded.
+
+    Every piece has its own test, but the pieces had never been run in sequence on this path, and that is
+    where the two stalls of D102 lived: `manifest` put an excluded seed in `missing`, and the autopilot gate
+    re-derived the same decision differently. If this ever regresses, the symptom in production is silence.
+    """
+    # arm B loses seed 3: its merged actor appears after the cut
+    os.remove(f"{env.W}/eval/sealed_s5_B_s3_step50.jsonl")
+    os.makedirs(f"{env.W}/runs/s5_B_s3/final_hf", exist_ok=True)
+    os.utime(f"{env.W}/runs/s5_B_s3/final_hf", (2 ** 31, 2 ** 31))   # far future => after any cut
+
+    env.manifest()
+    man = json.load(open(env.MAN))
+    assert not man["missing"], "an excluded seed must not block the manifest"
+    assert any("s5_B_s3" in e for e in man["excluded"])
+    assert "s5_B_s3" not in man["runs"] and len(man["runs"]) == 5
+
+    env.verify()
+    out = capsys.readouterr().out
+    assert "0 changed" in out or "byte-identical" in out
+
+    env.unseal()
+    res = json.load(open(env.OUT))["comparisons"]
+    # both arms still tested; B now pools 2 seeds, and its per-seed entries are labelled 1 and 2
+    assert "s5_A - C0" in res and "s5_B - C0" in res
+    assert [x["seed"] for x in res["s5_B - C0"]["seed_level"]] == [1, 2]
+    assert [x["seed"] for x in res["s5_A - C0"]["seed_level"]] == [1, 2, 3]
+    # And the point of §6a's warning, visible here: arm B flips sign on seed 3, so excluding that seed turns
+    # it from seed-dependent into plainly beneficial. The machinery is right; the REPORT has to say which
+    # seeds each arm actually pooled, which is why seed_level now carries its seed number (D103).
+    assert not res["s5_B - C0"]["seed_dependent"]

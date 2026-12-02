@@ -234,10 +234,25 @@ spending any GPU time.
   E6 and E7 are *penalised* by it (−.23, −.31) and are better than they look on the steps that move. So
   using the convenient metric does not merely add noise, it reverses pairs.
 
-One concrete lead we did not follow: **E4 (hindsight distance from successful trajectories) is the best
-non-oracle estimator on moving transitions at .885**, well above E3's .495, and we never trained it — it was
-dropped on the all-transitions score and on coverage worries. On the §5 criteria its inert-pay is a middling
-.380, so it sits in no clear cell. It is the first thing we would try next.
+**And there is a second way the offline score deceives, which caught us while writing this.** E4 (hindsight
+distance from successful trajectories) appears to be the best non-oracle estimator on moving transitions at
+**.885**, far above E3's .495 — we had it written down as the first thing to try next. But E4 scores only
+**14.3%** of states (complete-trajectory rate .066): the ones lying on or near a successful path, which is
+exactly where progress is easiest to judge. The fill variant **E4f**, which is the same estimator obliged to
+score *every* state, collapses to **.236 on moving transitions** — worse than E3, not far above the placebos'
+.105 — with inert-pay rising from .380 to .434.
+
+| | coverage | sign agreement, all | on moving transitions | inert-pay |
+|---|---|---|---|---|
+| E3 stage rules | 1.000 | .909 | .495 | .209 |
+| E4 hindsight | **0.143** | .866 | **.885** | .380 |
+| E4f hindsight, filled | 1.000 | .875 | **.236** | .434 |
+
+So the .885 was a selection effect, and E4 is **not** a lead worth following at this budget. More usefully,
+this is the same lesson in a second form: an offline score misleads both through **which transitions you
+score** (all versus moving) and through **which states you can score at all** (coverage). E4 against E4f is
+a clean within-family demonstration — one estimator, two coverage regimes, .885 against .236. Any offline
+comparison of progress estimators has to report coverage beside the score, or it is comparing subsamples.
 
 A second environment reaches the same place from the other side: on WebShop a progress estimator beats
 outcome-only (+.059 [+.016, +.105]) but not a placebo that simply pays a little more each turn (−.012 [−.059,
