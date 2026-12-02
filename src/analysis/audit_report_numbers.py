@@ -431,8 +431,15 @@ def check_poster(problems, notes):
     if want and not verified:
         problems.append(f"poster: none of the {len(want)} expected quantities appear — either the poster was "
                         f"rewritten past recognition or this check has gone stale; do not trust it silently")
-    notes.append(f"poster: {verified}/{len(want)} quantity/ies verified"
-                 + (f", {cut} no longer shown (content cut)" if cut else ""))
+    # "10/15 verified" reads like two thirds of the poster is covered. The denominator is what this check
+    # DECLARES, not what the poster shows: D116 counted 49 numbers in its visible text. Report both, so the
+    # line can never be mistaken for full coverage.
+    shown = len(set(re.findall(r"(?<![\w.])[+\u2212-]?\d+\.?\d*(?![\w%])",
+                               re.sub(r"<[^>]+>", " ", re.sub(r'aria-label="[^"]*"', "", txt)))))
+    notes.append(f"poster: {verified}/{len(want)} declared quantity/ies verified"
+                 + (f", {cut} no longer shown (content cut)" if cut else "")
+                 + f" — the poster's visible text holds about {shown} distinct numbers, so this covers a "
+                   f"subset by design; units are compared as printed, not converted (D116)")
 
 
 def check_stage1_screen(problems, notes):
