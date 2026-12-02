@@ -699,8 +699,56 @@ def check_drift_claim(problems, notes):
                  f"{2 * len(drift)} value(s) matched")
 
 
+def check_decomposition_and_cycle_units(problems, notes):
+    """Two more load-bearing tables that a script produces but nothing checked (the D120 lesson applied).
+
+    The three-way split of what the anti-loop term penalises IS Headline 1's "anti-loop is not one
+    behaviour" - the claim that stops us calling the term an anti-loop mechanism at all. And the normalised
+    cycle-mass table is Headline 4, where the raw figures overstate the spread fivefold, so a stale cell
+    there would reinstate exactly the overstatement the section exists to correct.
+    """
+    md = f"{ANA}/FINAL_REPORT.md"
+    if not os.path.exists(md):
+        return
+    txt = open(md).read()
+
+    mech = _load(f"{RES}/stage5/mechanism.json") or {}
+    arm = mech.get("s5_N7_C0L_s0") or {}
+    c = arm.get("counts") or {}
+    if c.get("penalised"):
+        pen = c["penalised"]
+        for key, label in (("genuine_return", "genuine return"), ("ineffective", "nothing happens"),
+                           ("information", "information-gathering")):
+            if c.get(key) is None:
+                continue
+            shown = f"{c[key] / pen * 100:.1f}%"
+            if shown not in txt:
+                problems.append(f"anti-loop decomposition: {label} is {shown} of penalised steps on the arm "
+                                f"that isolates the term, and that figure is not in the report")
+        notes.append("anti-loop decomposition: 3 share(s) checked on s5_N7_C0L_s0")
+    else:
+        notes.append("skip anti-loop decomposition: no penalised count for the isolating arm")
+
+    norm = _load(f"{RES}/stage5/cycle_mass_normalised.json")
+    if norm:
+        i = txt.find("Whether a loop pays or costs")
+        block = txt[i:txt.find("## ", i + 10)] if i >= 0 else ""
+        checked = 0
+        for r in norm:
+            run = r["run"]
+            if run.startswith("s5_X"):          # exploratory, deliberately excluded (D109)
+                continue
+            shown = f"{r['per_cycle_own_units']:+.2f}".replace("-", "\u2212")
+            if block and shown not in block.replace("*", ""):
+                problems.append(f"normalised cycle mass: {run} is {shown} per cycle and that value is not "
+                                f"in Headline 4")
+            checked += 1
+        notes.append(f"normalised cycle mass: {checked} arm(s) checked")
+
+
 def main():
     problems, notes = [], []
+    check_decomposition_and_cycle_units(problems, notes)
     check_drift_claim(problems, notes)
     check_extracts_current(problems, notes)
     check_sign_agreement_table(problems, notes)
