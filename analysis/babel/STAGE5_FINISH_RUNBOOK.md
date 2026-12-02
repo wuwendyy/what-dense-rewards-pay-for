@@ -4,7 +4,9 @@ For whoever closes this out: Wendy, Hanyu, or a later agent session. Everything 
 this file is the ordering, not new work. `python -m analysis.stage5_status` prints which step you are on.
 
 **The one step that cannot be got wrong:** the sealed manifest must be **committed and pushed before the
-unseal runs**. That commit is the evidence that the hashes were fixed before anyone saw a number. Unsealing
+unseal runs**. Once it is committed, `manifest` **refuses to rewrite it** (D110) — rewriting would
+re-hash whatever the sealed files now contain, so `verify` would pass against the new bytes and a change
+would become invisible. If you want to check the files, that is exactly what `verify` is for. That commit is the evidence that the hashes were fixed before anyone saw a number. Unsealing
 first and committing after produces the same files and proves nothing.
 
 All commands run from the repo root with `PYTHONPATH=src` and the `fluxpo` conda env active:

@@ -101,6 +101,19 @@ def finished_after_cut(stem, seed):
     return True
 
 
+def _git_tracked(path):
+    """True if git tracks this path, i.e. the manifest has been committed."""
+    import subprocess
+    try:
+        rel = os.path.relpath(os.path.abspath(path), os.path.dirname(os.path.dirname(
+            os.path.dirname(os.path.abspath(__file__)))))
+        r = subprocess.run(["git", "ls-files", "--error-unmatch", rel],
+                           capture_output=True, text=True, timeout=20)
+        return r.returncode == 0
+    except Exception:
+        return False      # cannot tell -> do not block the normal build
+
+
 def manifest():
     """`missing` and `excluded` are different things and must not share a list.
 
@@ -132,6 +145,17 @@ def manifest():
             meta = json.load(open(p + ".meta.json"))
             man[f"{stem}_s{s}"] = dict(file=os.path.basename(p), sha256=hashlib.sha256(open(p, "rb").read()).hexdigest(),
                                        n_lines=sum(1 for _ in open(p)), meta={k: meta[k] for k in sorted(meta) if k != "success"})
+    # The whole protective value of the manifest is that it was COMMITTED before anyone saw a number: the
+    # commit is what dates the hashes. Rewriting a committed manifest destroys that, and silently - if a
+    # sealed eval had changed in the meantime, re-hashing it makes `verify` pass against the new bytes and
+    # the change becomes invisible. So once the file is git-tracked, refuse. An untracked file is the normal
+    # build-until-complete loop and is rewritten freely.
+    if os.path.exists(MAN) and _git_tracked(MAN) and os.environ.get("FX_REMANIFEST") != "1":
+        sys.exit(f"REFUSING to rewrite {MAN}: it is committed, and that commit is the evidence that the "
+                 f"hashes were fixed before any number was read.\n"
+                 f"  To check the sealed files against it, run `verify` - that is what it is for.\n"
+                 f"  If re-sealing is genuinely intended (e.g. a seed was excluded after the cut), set "
+                 f"FX_REMANIFEST=1 and record why in DECISIONS; the new commit will be dated accordingly.")
     os.makedirs(os.path.dirname(MAN), exist_ok=True)
     json.dump(dict(runs=man, seeds=list(SEEDS), reused_from_stage2=REFS, missing=missing,
                    excluded=excluded), open(MAN, "w"), indent=1)

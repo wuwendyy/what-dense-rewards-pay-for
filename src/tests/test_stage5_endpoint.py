@@ -251,3 +251,19 @@ def test_the_whole_chain_runs_with_a_seed_excluded_by_the_cut(env, capsys):
     # it from seed-dependent into plainly beneficial. The machinery is right; the REPORT has to say which
     # seeds each arm actually pooled, which is why seed_level now carries its seed number (D103).
     assert not res["s5_B - C0"]["seed_dependent"]
+
+
+def test_a_committed_manifest_refuses_to_be_rewritten(env, monkeypatch, capsys):
+    """The manifest's protective value is that its COMMIT dates the hashes. Rewriting a committed one
+    destroys that silently: re-hashing a changed sealed file makes `verify` pass against the new bytes.
+    An untracked manifest is the normal build-until-complete loop and must stay rewritable."""
+    import pytest as _pt
+    env.manifest()                                  # untracked: builds fine
+    assert os.path.exists(env.MAN)
+    env.manifest()                                  # still untracked: still fine
+    monkeypatch.setattr(env, "_git_tracked", lambda p: True)
+    with _pt.raises(SystemExit) as e:
+        env.manifest()
+    assert "REFUSING" in str(e.value) and "verify" in str(e.value)
+    monkeypatch.setenv("FX_REMANIFEST", "1")
+    env.manifest()                                  # explicit override works
