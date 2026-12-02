@@ -1,0 +1,46 @@
+# Poster — 48 × 36 in, English, for the 12/03 session
+
+Source of the published canvas: <https://claude.ai/artifact/58bWmEQiowbcdZfREAuXno> (private; share from the
+page's Share menu). `Main.dc.html` is the artboard, `canvas.json` its index. Export PDF from that page to print.
+
+**Thesis: which *kind* of progress reward works.** Not "our method wins" — the pre-registered comparison against
+the strongest baseline came out null and says so on the poster. The poster's spine is the Stage 3 error-injection
+result, because it is the one finding that tells a reader what to build:
+
+| injected into the exact planner | precision | gain | cycle mass | proxy−true gap |
+|---|---|---|---|---|
+| nothing (exact) | 1.00 | +.045 [+.011, +.080] | 1.1 | 0 |
+| 30% false positives on **backward** steps | .82 | +.066 [+.027, +.107] | 16.5 | .37 |
+| 30% false positives on **inert** steps | .21 | −.014 [−.045, +.016] | **72.2** | **2.22** |
+| misses 75% of progress | 1.00 | −.021 | −12.4 | −0.41 |
+| shuffled placebo (density held fixed) | .13 | **−.043 [−.079, −.007]** | 4.7 | 0 |
+
+Two equal-sized false-positive rates, opposite outcomes: paying for real backward moves still rewards *acting*;
+paying for steps where nothing changes rewards *standing still*, and the policy finds it within a few dozen
+updates. Accuracy per se does not predict the gain once a signal clears a floor.
+
+## Two things the poster must not be allowed to drift back into
+
+- **"Damaged beats perfect" is not a claim we can make.** `STAGE3_REPORT` §: *one seed*, and backward steps are
+  rare, so a 30% back-pay adds little wrong signal. The intervals overlap. `FINAL_REPORT` says **tolerated**. An
+  earlier draft of this poster had promoted it to a headline — fixed, and recorded in D85.
+- **Stage 5 wave 1 is not a result.** `PREREG_v2 §7.1` forbids reporting the wave-1 ranking on its own. It appears
+  only in the bottom-right "in progress" cell.
+
+## Colours and type are the progress page's, not invented
+
+Taken from `analysis/babel/site/template.html` `:root`: bg `#f3f5f4`, panel `#ffffff`, ink `#172220`, muted
+`#5a6866`, rule `#d6dedc`, accent `#1c6a86` / `#dcebf0`, bad `#b02f2a` / `#f7e0de`, warn `#8f5d00` / `#f5ead2`;
+IBM Plex Sans Condensed headings, Noto Sans SC body.
+
+One deliberate deviation: the site's `--ok` green (`#18793f`) and `--bad` red (`#b02f2a`) are nearly equal in
+lightness, so they are not separable under common colour-vision deficiencies — and "works vs fatal" is this
+poster's core contrast. Works is therefore the site's `--accent` blue and fatal its `--bad` red, both from the
+same palette, differing in lightness as well as hue, and **every mark is directly labelled** so colour never
+carries meaning alone.
+
+## Still open
+
+- `Course [NUMBER]` placeholder in the header.
+- Hanyu's own version is a Google Slides deck (`poster.md`); it could not be opened from this environment, so
+  this is an independent integration rather than an edit of hers.
