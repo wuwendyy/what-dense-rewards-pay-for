@@ -757,8 +757,46 @@ def check_decomposition_and_cycle_units(problems, notes):
         notes.append(f"normalised cycle mass: {checked} arm(s) checked")
 
 
+def check_divergence_claim(problems, notes):
+    """The two arms stop sharing rollouts after one gradient step.
+
+    This is why `N4 - N7 ~ 0` may not be read as equivalence - it compares two paths through policy space,
+    not one policy with and without a term - and it is one of the runbook's five "must not happen" items.
+    The claim is prose in the report, so it is checked against the data STRUCTURALLY: if the pairing ever
+    stops looking like this, the sentence has to be rewritten, and silence must not let it stand.
+    """
+    d = _load(f"{RES}/stage5/divergence.json") or {}
+    w2 = next((v for k, v in d.items() if "wave 2" in k), None)
+    md = f"{ANA}/FINAL_REPORT.md"
+    if not w2 or not os.path.exists(md):
+        notes.append("skip divergence claim: divergence.json wave-2 block or the report is absent")
+        return
+    rows = {r.get("step"): r for r in w2.get("rows", [])}
+    txt = open(md).read()
+    s0, s1 = rows.get(0), rows.get(1)
+    if not s0 or not s1:
+        notes.append("skip divergence claim: wave-2 steps 0 and 1 are not both present")
+        return
+    if s0.get("actions") != 1.0 or s0.get("state_hash") != 1.0:
+        problems.append(f"divergence claim: the report says the arms start from IDENTICAL rollouts, but at "
+                        f"step 0 actions={s0.get('actions')} and state_hash={s0.get('state_hash')} — "
+                        f"restate it")
+    if s1.get("actions") not in (0.0, 0):
+        problems.append(f"divergence claim: the report says they share NONE by step 1, but "
+                        f"actions={s1.get('actions')} — restate it")
+    if "100% identical" not in txt or "share none" not in txt:
+        problems.append("divergence claim: the data supports it but the report no longer states it; the "
+                        "wave-2 result must not be read as equivalence without this caveat")
+    # Do not claim a match in the same breath as reporting a problem: a notes line saying "matches the
+    # report" beside an error is the tool describing itself wrongly, which is how output stops being read.
+    hit = sum(1 for p_ in problems if p_.startswith("divergence claim"))
+    notes.append(f"divergence claim: step 0 identical ({s0.get('actions')}), step 1 shares "
+                 f"{s1.get('actions')}" + (f" — {hit} problem(s) above" if hit else " — matches the report"))
+
+
 def main():
     problems, notes = [], []
+    check_divergence_claim(problems, notes)
     check_decomposition_and_cycle_units(problems, notes)
     check_drift_claim(problems, notes)
     check_extracts_current(problems, notes)
