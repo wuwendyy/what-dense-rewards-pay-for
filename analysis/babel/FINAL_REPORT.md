@@ -84,6 +84,50 @@ says "not changing the state" rather than "anti-looping": the term's own name ov
 Pooled success: C0 .144, E3·C1 .215, E3~shuffle .121, E3·C6(.25) .226.
 H1b is positive on every seed; H1a is driven mostly by seed 1. Source: `results/babel/stage2/primary_endpoint.json`, `STAGE2_REPORT.md` §1.
 
+## Headline 3. What a usable progress reward needs — two properties, and accuracy is not one of them
+
+The pieces of this are in Q1 and Q3; this is the synthesis, because it is the only conclusion here that tells
+someone what to build. It comes from injecting errors into the **exact** planner, so the estimator is held fixed
+and only the error structure varies.
+
+| injected into exact E1 | precision | recall | gain vs C0 (valid_seen) | cycle mass | proxy−true gap |
+|---|---|---|---|---|---|
+| nothing (exact) | 1.00 | 1.00 | +.045 [+.011, +.080] | 1.1 | 0 |
+| 30% false positives on **backward** steps | .82 | 1.00 | +.066 [+.027, +.107] | 16.5 | .37 |
+| 30% false positives on **inert** steps | .21 | 1.00 | −.014 [−.045, +.016] | **72.2** | **2.22** |
+| misses 75% of progress | 1.00 | .24 | −.021 [−.057, +.013] | −12.4 | −0.41 |
+| sign flipped (.95/.25) | .94 | .25 | −.025 [−.057, +.005] | −13.1 | −0.39 |
+| shuffled placebo (density and coupling held fixed) | .13 | .13 | **−.043 [−.079, −.007]** | 4.7 | 0 |
+
+**1. The signal must point somewhere real.** The shuffle placebo keeps the estimator's density and its coupling
+and permutes only what it points at — and it loses to having no progress signal at all. Every signal whose
+offline agreement with true progress is below about .3 either does nothing or hurts.
+
+**2. It must never pay for steps where nothing happens.** Two false-positive rates of the *same size* have
+opposite consequences: over-paying genuinely backward steps is tolerated, while the same rate on inert steps
+produces cycle mass 72 and a proxy−true gap of 2.2 — an order of magnitude past anything else we ran — with no
+gain. Backward steps are rare in ALFWorld, so a 30% back-pay adds little wrong signal, and undoing progress is
+self-limiting because the agent has to redo it; paying for standing still is neither.
+
+**3. Accuracy is not a third requirement, in this range.** Above roughly .6 agreement the measured gains scatter
+from −.025 to +.066 with no trend, and the deliberately damaged back-pay arm is statistically
+indistinguishable from the exact planner it was damaged from (intervals overlap, one seed each). Below the floor
+in (1), agreement does separate the placebos from everything else. So agreement acts as a gate, not a dial.
+**This is single-seed, 30 steps, one environment** — it says accuracy stopped predicting *here*, not that
+accuracy is irrelevant.
+
+**4. Recall sets the size of the effect, not its safety.** A planner that misses three quarters of all progress
+is perfectly safe (cycle mass −12.4) and perfectly useless (−.021). Precision alone is not enough either: the
+high-precision, low-recall detectors (E2 at .99/.15, the flip arm at .94/.25) are at or below C0.
+
+A second environment reaches the same place from the other side: on WebShop a progress estimator beats
+outcome-only (+.059 [+.016, +.105]) but not a placebo that simply pays a little more each turn (−.012 [−.059,
++.035]) — the gain there was density, not state information (Stage 4, exploratory, one seed).
+
+The replication seed for the two rows that carry (2) is queued as an exploratory follow-up
+(`analysis.stage3_replication`, D87/D91); with one seed the contrast is a single-seed observation and is
+reported as one.
+
 ## Q1. Which planner-free progress estimator is best?
 
 **Answer: E3, the state-based stage rules.** It is best offline, and in training its gain depends on its content.
