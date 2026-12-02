@@ -282,3 +282,27 @@ Still to come: rungs 2–3 (PPO, Turn-PPO), expected to finish ~23:00 ET on 12/2
   monitoring traffic.
 - The same fault fits the 09:31 eval failures on `babel-v5-20` (P10): jobs killed within seconds and no log file
   created, which is what happens when `/data` is not mounted.
+
+## P14 · 2026-12-02 · Run configs, host and status scripts committed; Lane 0 correction sent to the main line
+
+**Run configs.** The three runs' `fx/config.json` are now in `results/babel_prm/configs/` (`04_LOGGING.md`).
+- `run_arm.sbatch` rewrites the file at every launch. So the critic runs record commit **8ed3bef**, their restart
+  after the verl-agent fix (P7), not 35b7979, their first submission.
+- The Turn-PPO code they run (`src/prm_track/turn_gae.py`) is identical at both commits.
+- No secrets in the files.
+
+**Scripts.**
+- `src/prm_track/host_gpu.sbatch` is the repo copy of the GPU setup host that P1 pointed to in `~/fluxpo_setup/`.
+  It runs `setup_babel.sh`.
+- `src/prm_track/status.sh` prints one status line per run (queue state, steps, errors since the latest launch,
+  `final_hf`, eval files). It runs inside any job through `srun --overlap`.
+- First run, 12/2 ~13:15:
+  - `p5_E6C1_s0` completed, 30/30, evals 560/256 lines (= 140×4 / 128×2);
+  - `p5_PPO_s0` and `p5_TurnPPO_s0` at 9/30, no errors.
+
+**Lane 0.** `shared/requests/2026-12-01_lane0_correction.md` (revised 12/2):
+- This account's fair-share moved 0.76 → 0.26 → 0.69 within a day, with its own usage. B0's priority table was a
+  snapshot.
+- The main line's four pending wave-2 seeds were estimated by Slurm to start ~12/3 08:00 and to finish before the
+  12/5 cut, so Lane 0 is not needed as things stand.
+- B0's own re-check at 12/2 18:00 still applies. The default stays: not run.
