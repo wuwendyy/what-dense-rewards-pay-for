@@ -147,3 +147,20 @@ The same mechanism will keep pulling priority down while our runs train.
   T3–T5.
 - **Invalid-action rate .15 → .44 by step 4: watch it.** The main line found this rate noisy early on (C0 itself
   reached .31 at steps 3–4, D13). Not acted on.
+
+## P9 · 2026-12-02 · Babel login refused from 00:20 ET; monitoring paused, jobs left to run unattended
+
+- **What happened:** from ~00:20 ET on 12/2, both Babel login nodes answered SSH with the banner
+  `Not allowed at this time` and closed the connection. Still the same at 06:22.
+- **Cause not determined:** either a maintenance window or an access rate limit; the banner does not say which.
+  The track's monitoring had made automated SSH connections every 1–5 minutes since 12/1 morning. After six hours
+  of refusals, polling was cut to one attempt every 30 minutes, so that a possible rate limit is not prolonged.
+- **What does not depend on login:**
+  - running training jobs, and checkpoint resume after requeues (`run_arm.sbatch`);
+  - the end-of-run evals, which are queued `afterok` behind their training jobs (P4).
+- **Last state seen (12/1 18:30 ET):**
+  - `p5_E6C1_s0` at step 24/30, about 20 min/step, so it was expected to finish ~20:40 ET;
+  - both critic runs pending, with Slurm's start estimate on 12/2 morning.
+- **When login returns:** run `~/fluxpo_setup/status.sh`, check the E6·C1 evals with `sacct -j 11351284,11351285`,
+  then `FX_RESULTS_DIR=results/babel_prm python -m analysis.export_pergame --prefix p5_` and
+  `python -m prm_track.screen`.
