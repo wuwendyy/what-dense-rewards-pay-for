@@ -60,3 +60,31 @@ carries meaning alone.
   value is fine, a placeholder is not.
 - Hanyu's own version is a Google Slides deck (`poster.md`); it could not be opened from this environment, so
   this is an independent integration rather than an edit of hers.
+
+## What the automated checks do and do not cover
+
+```bash
+python analysis/babel/poster/check_overlap.py     # colliding or clipped chart labels
+python -m analysis.audit_report_numbers           # the poster's load-bearing numbers vs their source
+```
+
+**Coverage is partial, and knowing which part matters.** The poster carries about 49 numbers in visible text.
+The audit verifies 14 of them: the four Stage 3 error-injection quantities for each of the two injected arms,
+the Stage 0 agreement values where they are shown, and the gate claim's two correlations with their group
+sizes. The rest are setup facts (134 held-out games, 1.5B, 50 steps, 3 seeds), axis ticks, or values
+restated from report content that `audit_report_numbers` checks in the report instead.
+
+The audit is **unit-aware**: the poster prints effects as percentage points (+5.9) where the report uses
+fractions (+.059), and a string-only comparison reads that as "no longer shown" while also hiding a value
+that had been edited.
+
+It distinguishes three outcomes, and only the middle one is an error:
+
+| | meaning |
+|---|---|
+| verified | the source value appears |
+| **absent, something similar present** | **likely an edited or stale value — look** |
+| absent, nothing similar | the poster no longer shows it; content was cut, which is a normal edit |
+
+It needs no markup. An earlier version anchored on `<!-- A1 -->` comments; a restructure removed them and
+the whole check skipped while the summary still read "no mismatch" (D113). Do not reintroduce that coupling.

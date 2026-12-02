@@ -397,9 +397,25 @@ def check_poster(problems, notes):
         except ImportError:
             notes.append("poster gate claim: scipy unavailable, correlations unchecked")
 
+    def points(fraction_str):
+        """The same value as percentage POINTS, which is how the poster actually prints effects.
+
+        The editor re-expressed the report's fractions in points (+.059 -> +5.9, -.043 -> -4.3, +.070 ->
+        +7.0) - a sensible presentation choice that a string-only check reads as "no longer shown", and
+        which would also hide a value that had been edited. The audit has to know about units (D116).
+        """
+        try:
+            v = float(fraction_str.replace("\u2212", "-"))
+        except ValueError:
+            return None
+        if abs(v) >= 1.5:
+            return None                     # already in points, or not a rate
+        return f"{v * 100:+.1f}".replace("-", "\u2212")
+
     verified = cut = 0
     for label, computed, shown in want:
-        if computed in txt or shown in txt:
+        in_points = points(computed)
+        if computed in txt or shown in txt or (in_points and in_points in txt):
             verified += 1
             continue
         stale = near(computed)
