@@ -143,8 +143,16 @@ placebos** (+.041, +.052), and with cycle mass **−0.9** and a proxy−true gap
 72.2 and 2.22 of the arm that does hack. So the rule is **8 of 10** on the variants with training data.
 
 **What the exceptions have in common is also measured offline, which completes the rule.** The audit records
-`cycle_violation_mean` — the average net potential a closed loop gains under that estimator, i.e. how much a
-cycle *pays*. It isolates the arm that farmed loops:
+`cycle_violation_mean`: over closed true-state cycles within a trajectory (sᵢ = sⱼ), the mean
+**|Φ(sⱼ) − Φ(sᵢ)|**, divided by that estimator's own `delta_scale`. Two things to read correctly, because the
+name invites a stronger reading than it supports. It is an **absolute** value, so it measures how badly the
+potential fails to close around a loop — path dependence — and **not** how much a loop pays; the signed,
+farmable quantity is the training-time `fx:cycle_mass` in the right-hand column. And the division by
+`delta_scale` (1.0 for the E1 and E3 families, 0.1 for the learned ones) is what makes the column comparable
+across estimators at all: it puts the violation in units of one typical step of that estimator, so the .08 of
+a learned regressor whose steps are 0.1 is not being flattered. Failing to close is a *necessary* condition
+for farming a loop — if Φ returns exactly, there is nothing to farm — and empirically it isolates the one arm
+that did:
 
 | offline, before training | inert-pay | cycle-violation mean | trained cycle mass |
 |---|---|---|---|
@@ -160,10 +168,11 @@ cycle *pays*. It isolates the arm that farmed loops:
 | **E7** (never trained) | .817 | **0.401** | — |
 
 The arm that hacked is the only one above 1.0, at **3.16** against a next-highest 0.98. And it explains both
-exceptions directly: **E6 has inert-pay .810 and a cycle-violation mean of .080 — lower than E3's** — so its
-false positives do not form loops that pay, which is why it was useless rather than hacked. The injection
-pays the same class of transition every time; a learned regressor is wrong as often but not on the same
-transitions.
+exceptions: **E6 has inert-pay .810 and a cycle-violation mean of .080 — lower than E3's** — so its potential
+very nearly closes around loops despite all those false positives, leaving nothing stable to exploit, which is
+why it was useless rather than hacked. The injection mis-pays the same class of transition every time, so the
+violation is systematic; a learned regressor is wrong as often but not on the same transitions, so its
+violations cancel.
 
 So the rule is **three offline numbers**: inert-pay (does it pay for inaction), cycle-violation mean (are
 those errors exploitable as a loop), and recall (can it produce any gain at all). Together they sort all ten
@@ -173,7 +182,7 @@ variants we trained.
 audits at precision .137, recall .699, inert-pay **.817** — but cycle-violation mean **.401**, in the same
 band as flip (.413) and misses-75% (.427), both of which came out *safe but useless*, not hacked. So the
 prediction for E7 is **weak-and-harmless, not dangerous**: it pays for inaction constantly, but those
-payments do not close into profitable loops. An earlier draft of this section guessed the opposite from
+potential closes around loops nearly as well as the two safe arms do, leaving little to exploit. An earlier draft of this section guessed the opposite from
 inert-pay and a hand-waved claim that an LLM's errors are "plausibly systematic" — the offline measurement
 was available and says otherwise. It remains a prediction: we did not train it.
 
