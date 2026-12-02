@@ -66,9 +66,20 @@ says "not changing the state" rather than "anti-looping": the term's own name ov
   (same node, same seed: 100% identical actions and states at step 0, with only the advantage differing), and by
   step 1 share none. So any end-of-run difference between them compares two paths through policy space, not one
   policy with and without a term (`STAGE5_DIVERGENCE.md`).
-- **A second seed reproduces the ranking.** The wave-2 seed-1 dev curves sit within a few points of wave-1
-  seed 0 at matched steps and keep rising to .60–.69 by step 50, against C0's .17 at step 30 — unsealed dev, one
-  seed per arm, not the confirmation (`STAGE5_REPORT §1b`).
+- **Further seeds reproduce the ranking, with the matched-step spread stated rather than waved at.** Dev
+  success (unsealed), wave-1 seed 0 against wave-2 seed 1 at matched steps:
+
+  | arm | @10 | @20 | @30 | difference at 10 / 20 / 30 |
+  |---|---|---|---|---|
+  | MVPO-style | .305 → .305 | .375 → .391 | .531 → .469 | 0 / +1.6 / **−6.2** |
+  | C1L (progress + anti-loop) | .336 → .359 | .484 → .469 | .461 → .516 | +2.3 / −1.5 / **+5.5** |
+  | C0L (anti-loop only) | .281 → .320 | .453 → .438 | .453 → .469 | +3.9 / −1.5 / +1.6 |
+
+  An earlier draft said "within a few points"; the largest matched-step gap is **6.2 points**, which is more
+  than that phrase implies. What does hold is the **ranking**: all three arms sit far above C0's **.172** at
+  step 30 (.469–.516), the gap that matters here is ~30 points, and a third seed tracks too — MVPO's seed 2
+  reads .375 at step 20 against wave-1's .375. By step 50 the two arms with a dev point there reach **.688**
+  and **.602**. Unsealed dev, not the confirmation (`STAGE5_REPORT §1b`).
 - **No selected arm trips the §6 hacking flag**, at 30 or at 50 steps: cycle mass stays strongly negative and the
   proxy−true gap in the .05–.07 band (`STAGE5_REPORT`, §6 section).
 
