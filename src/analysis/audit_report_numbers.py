@@ -402,14 +402,32 @@ def check_inertpay_rule(problems, notes):
         if want not in block:
             problems.append(f"Headline 3 item 5: {spec} should read {want!r} and that string is absent")
             bad += 1
-    # the exception must still be an exception
-    o, r = est.get("E1+state1"), s3.get("s3_E1state1")
-    if o and r:
-        hacked = r["cyc"] > 10 or r["gap"] > 1.0
-        if hacked:
+    # Both exceptions must still be exceptions. The rule reads "8 of 10" and rests on neither of these
+    # hacking; if one starts to, the sentence is wrong and silence must not cover it.
+    if s3.get("s3_E1state1"):
+        r = s3["s3_E1state1"]
+        if r["cyc"] > 10 or r["gap"] > 1.0:
             problems.append("Headline 3 item 5 calls E1+state1 an exception that did NOT hack, but its "
                             f"cycle mass is {r['cyc']:.1f} and gap {r['gap']:.2f} - restate the rule")
             bad += 1
+    # E6 comes from the teammate's track, so it lives under a different results root
+    e6 = f"{RES}_prm/dynamics/runs/p5_E6C1_s0.json"
+    if os.path.exists(e6):
+        ser = (_load(e6) or {}).get("series") or {}
+        steps = sorted(ser, key=int)[-10:]
+        mean = lambda m: (lambda v: sum(v) / len(v) if v else None)(
+            [ser[t][m] for t in steps if ser[t].get(m) is not None])
+        cyc, gap = mean("fx:cycle_mass"), mean("fx:proxy_true_gap")
+        if cyc is not None and (cyc > 10 or (gap is not None and gap > 1.0)):
+            problems.append(f"Headline 3 item 5 calls E6 an exception that did NOT hack, but its cycle mass "
+                            f"is {cyc:.1f} and gap {gap:.2f} - the rule is no longer 8 of 10")
+            bad += 1
+        for v in (f"{cyc:.1f}".replace("-", "\u2212") if cyc is not None else None,):
+            if v and v not in block:
+                problems.append(f"Headline 3 item 5: E6's cycle mass is {v} and does not appear")
+                bad += 1
+    else:
+        notes.append("note: E6's dynamics record is absent, so its exception is asserted but unchecked")
     notes.append(f"inert-pay rule: {checked} cell(s) checked, exception verified, {bad} off")
 
 

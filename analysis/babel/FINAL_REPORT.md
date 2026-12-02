@@ -135,19 +135,27 @@ predict the outcome here; inert-pay and recall do** — and in this environment 
 inert-pay in disguise, because most transitions change nothing. The injection experiment is what pulls the two
 apart.
 
-**The exception, stated because it limits the rule.** `E1+state1` (inert-pay .826, recall .73) belongs in the
-hacked cell and did not hack: gain +.007, cycle mass −0.4. Random state noise appears to make the signal
-incoherent rather than systematically paying for inaction, so it does not reward any particular loop. The rule
-is therefore 9 of 10 on the variants we trained, not 10 of 10.
+**Two exceptions, and together they sharpen the rule.** `E1+state1` (inert-pay .826, recall .73) belongs in
+the hacked cell and did not hack: gain +.007, cycle mass −0.4. And the learned remaining-steps regressor
+**E6** (inert-pay .810, recall .58), which a teammate trained independently on this axis, also belongs there
+and also did not: level with outcome-only (+.009 [−.027, +.045] on valid_seen), **robustly above both shuffle
+placebos** (+.041, +.052), and with cycle mass **−0.9** and a proxy−true gap of **−0.12** — nowhere near the
+72.2 and 2.22 of the arm that does hack. So the rule is **8 of 10** on the variants with training data.
 
-**What this says about two estimators we did not train.** The frozen-LLM scorer (**E7**, a 3B model reading
-P("near completion") off the prefix — the LLM-as-progress-judge design) was audited offline on 1,024
-trajectories: precision **.137**, recall **.699**, inert-pay **.817**. It lands in the same cell as the
-inert-pay injection that hacked — *and* as `E1+state1`, which did not. So the honest statement is that its
-offline profile puts it in the region where the one systematically-wrong arm we trained failed badly, which is
-why we did not train it; it is **not** a claim that it would hack. The learned remaining-steps regressor
-(**E6**, inert-pay .810) sits in the same place, and when a teammate trained it, it came out level with
-outcome-only on both splits — an independent data point we did not plan.
+**What the exceptions have in common is what the rule was missing.** The inert-pay injection pays for inert
+steps *systematically* — the same kind of transition, at a fixed rate, every time — so there is a stable loop
+to exploit. A learned regressor and random state noise are wrong just as often, but not consistently wrong
+about the *same* transitions, so no particular cycle pays reliably. The corrected claim is therefore: **high
+inert-pay is necessary but not sufficient; the errors also have to be systematic enough to be exploitable.**
+That is a sharper statement than the one we started with, and it is the two counterexamples that produce it —
+reading E6's "level with outcome-only" as confirmation would have been exactly backwards.
+
+**So what it says about E7 is a risk flag, not a verdict.** The frozen-LLM scorer (**E7**, a 3B model reading
+P("near completion") off the prefix — the LLM-as-progress-judge design) audits offline at precision **.137**,
+recall **.699**, inert-pay **.817** on 1,024 trajectories. Its inert-pay puts it in the row where hacking
+happens, and an LLM's errors are plausibly *systematic* (the same surface cues read as progress every time),
+which is the condition that distinguishes the arm that hacked from the two that did not. We did not train it,
+so this is a reason for the pre-training check to flag it, not evidence about how it would behave.
 
 A second environment reaches the same place from the other side: on WebShop a progress estimator beats
 outcome-only (+.059 [+.016, +.105]) but not a placebo that simply pays a little more each turn (−.012 [−.059,
