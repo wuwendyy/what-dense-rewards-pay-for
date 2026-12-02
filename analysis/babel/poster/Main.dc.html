@@ -84,19 +84,23 @@
     <!-- A2 -->
     <div class="panel" style="background: #dcebf0; border-color: #1c6a86">
       <div class="kick">A2 · the rule</div>
-      <h2 class="ph">Two properties — and accuracy is not one of them</h2>
-      <div style="display: grid; grid-template-columns: 168px 1fr 1fr; gap: 10px; font-size: 29px">
+      <h2 class="ph">Two offline numbers predict the outcome — precision is not one of them</h2>
+      <p class="psub"><b>Inert-pay</b> = share of an estimator's firings landing on transitions where nothing changed. Measured offline for all 26 variants, <i>before</i> any training.</p>
+      <div style="display: grid; grid-template-columns: 150px 1fr 1fr; gap: 9px; font-size: 27px">
         <div></div>
-        <div style="font-weight: 700; text-align: center; color: #8f5d00; line-height: 1.18">no<br>direction</div>
-        <div style="font-weight: 700; text-align: center; color: #1c6a86; line-height: 1.18">has<br>direction</div>
-        <div style="font-weight: 700; display: flex; align-items: center; line-height: 1.18">pays for<br>inert steps</div>
-        <div style="background: #ffffff; border: 1px dashed #b8c4c1; border-radius: 10px; padding: 18px 10px; text-align: center; color: #8a9794">not run</div>
-        <div style="background: #b02f2a; color: #ffffff; border-radius: 10px; padding: 18px 10px; text-align: center; line-height: 1.3"><b style="font-size: 33px">loop farming</b><br>cycle +72<br>no gain</div>
-        <div style="font-weight: 700; display: flex; align-items: center; line-height: 1.18">does not pay<br>for inert</div>
-        <div style="background: #f5ead2; border: 1px solid #8f5d00; border-radius: 10px; padding: 18px 10px; text-align: center; line-height: 1.3"><b style="font-size: 33px">worse than<br>nothing</b><br>placebo −.043</div>
-        <div style="background: #1c6a86; color: #ffffff; border-radius: 10px; padding: 18px 10px; text-align: center; line-height: 1.3"><b style="font-size: 33px">works</b><br>+.045 exact<br>+.066 back-pay</div>
+        <div style="font-weight: 700; text-align: center; color: #1c6a86">recall high</div>
+        <div style="font-weight: 700; text-align: center; color: #5a6866">recall low</div>
+
+        <div style="font-weight: 700; display: flex; align-items: center; line-height: 1.18">inert-pay<br>≈ 0</div>
+        <div style="background: #1c6a86; color: #ffffff; border-radius: 10px; padding: 16px 12px; line-height: 1.26"><b style="font-size: 31px">works</b><br>E1 .000/1.00 → <b>+.045</b><br>back-pay .000/1.00 → <b>+.066</b></div>
+        <div style="background: #ffffff; border: 1px solid #b8c4c1; border-radius: 10px; padding: 16px 12px; line-height: 1.26"><b style="font-size: 31px">safe, useless</b><br>misses-75% .000/.24 → −.021<br>flip .058/.25 → −.025</div>
+
+        <div style="font-weight: 700; display: flex; align-items: center; line-height: 1.18">inert-pay<br>high</div>
+        <div style="background: #b02f2a; color: #ffffff; border-radius: 10px; padding: 16px 12px; line-height: 1.26"><b style="font-size: 31px">hacked</b><br>inert-pay .786/1.00 → −.014<br>cycle mass <b>+72</b></div>
+        <div style="background: #f5ead2; border: 1px solid #8f5d00; border-radius: 10px; padding: 16px 12px; line-height: 1.26"><b style="font-size: 31px">harmful</b><br>placebos .80/.13 → <b>−.043</b><br>same density, no direction</div>
       </div>
-      <p class="note">A usable progress reward must <b>point somewhere real</b> and <b>never pay for standing still</b>. Nothing we measured supports a stronger requirement. Recall sets only the <i>size</i>: missing 75% of progress is perfectly safe (cycle −12) and perfectly useless (−.021). Sign-flipping the signal gives −.025.</p>
+      <p class="note" style="padding-top: 16px"><b>Why precision fails as the predictor:</b> the back-pay arm has precision .82 yet inert-pay <b>.000</b> — and it is the best arm here. The hacked arm has precision .21 and inert-pay .786. Low precision in this environment is usually inert-pay in disguise, because most transitions change nothing; the injection experiment is what pulls them apart.</p>
+      <p class="note" style="padding-top: 14px; border-top: 1px solid #b8d4dc"><b>It predicts estimators we never trained.</b> The frozen-LLM judge (E7) audits at inert-pay <b>.82</b> and the learned regressor (E6) at <b>.81</b> — both in the risky row, which is why we did not train E7. A teammate did train E6: <b>level with outcome-only</b> on both splits. <b>One exception bounds the rule:</b> state-noise (inert-pay .83, recall .73) belongs in the hacked cell and did not hack — 9 of 10, not 10 of 10.</p>
     </div>
 
     <!-- A3 -->
