@@ -640,7 +640,14 @@ def check_generated_tables_current(problems, notes):
     stale table parses fine and reads plausibly; only its mtime gives it away (D124).
     """
     work = os.environ.get("FX_WORK_DIR") or f"/data/user_data/{os.environ.get('USER', 'wendywu2')}/fluxpo_work"
-    targets = [(f"{ANA}/STAGE2_TABLES.md", f"{work}/eval/seen_s2_*_step50.jsonl", "python -m analysis.stage2"),
+    # The standalone chart exports duplicate content from the poster, so they are a staleness source I
+    # created myself (poster/figures). Guarding it immediately rather than after it bites: if the poster
+    # moves and the figures do not, a deck built from them prints a chart the poster no longer shows.
+    targets = [(f"{ANA}/poster/figures/fig_gate_scatter.svg", f"{ANA}/poster/Main.dc.html",
+                "re-export from Main.dc.html, see poster/figures/README.md"),
+               (f"{ANA}/poster/figures/fig_endpoint_forest.svg", f"{ANA}/poster/Main.dc.html",
+                "re-export from Main.dc.html, see poster/figures/README.md"),
+               (f"{ANA}/STAGE2_TABLES.md", f"{work}/eval/seen_s2_*_step50.jsonl", "python -m analysis.stage2"),
                (f"{ANA}/STAGE3_TABLES.md", f"{work}/eval/seen_s3_*.jsonl", "python -m analysis.stage3"),
                (f"{RES}/stage5/screen_summary.json", f"{work}/eval/seen_s5_*.jsonl", "python -m analysis.stage5")]
     checked = stale = 0
