@@ -508,7 +508,7 @@ Not finished, and marked as such rather than quietly dropped:
 
 | item | state | why |
 |---|---|---|
-| Stage 5 wave 2 (3 arms × 3 seeds × 50 steps, sealed) | **in progress** — `s5_B3_MVPO_s1` and `s5_N4_C1L_s1` have reached step 50 and passed the §6 validity checks; the rest are running or queued. **Live state: `python -m analysis.stage5_status`** | A count written here goes stale within the hour, so it is not repeated. Two scheduling causes were diagnosed and fixed: free GPUs sat beside zero free CPUs (D34), and four runs were not queueing at all but crash-looping on one node whose torch resolves the distributed backend to Ascend HCCL (D56/D57). The deadline cut moved from 12-02 to 12-05 under `PREREG_v3` once the 12-07 report deadline was clarified (D53), so these runs now have time; if any is short at the cut, §6a governs the shortfall per arm (`shared/requests/2026-12-01_wave2_seed_shortfall.md`) |
+| Stage 5 wave 2 (3 arms × 3 seeds × 50 steps, sealed) | **in progress** — **five** of the nine runs have reached step 50 with a merged actor (`B3_MVPO` seeds 1–2, `N4_C1L` seeds 1–2, `N7_C0L` seed 1) and all five pass the §6 validity checks; the remaining four are queued with Slurm starts of 12-03 03:45–04:30, about 20 h of training each, against the `PREREG_v3` cut of 12-05 00:00 ET | `python -m analysis.stage5_status` prints every gate and the latest-safe-start time per run |
 | 3B confirmation | **cancelled** | D20, to free GPUs for the Stage 5 method screen |
 | WebShop beyond seed 0 | **cancelled** | D20, same reason |
 | `s5_N6_E3maxC1` wave-1 arm | **incomplete (step 25 of 30)** | node `/tmp` filled up (D29); reported incomplete and not selected, per the frozen rule |
