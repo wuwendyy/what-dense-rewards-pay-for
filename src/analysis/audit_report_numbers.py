@@ -667,8 +667,41 @@ def check_extracts_current(problems, notes):
     notes.append(f"extract freshness: {checked} Stage 5 record(s) checked, {stale} stale")
 
 
+def check_drift_claim(problems, notes):
+    """Headline 1's most important caveat - the anti-loop term gets LESS precise as training goes on - had
+    eight numbers that existed only as prose typed into two reports; no script produced them and nothing
+    could check them. `stage5_mechanism` now computes them, so they get verified here: every quoted pair
+    must match `_drift`, and the DIRECTION must hold on every run, because the caveat is the direction."""
+    d = _load(f"{RES}/stage5/mechanism.json") or {}
+    drift = d.get("_drift") or {}
+    md = f"{ANA}/FINAL_REPORT.md"
+    if not drift or not os.path.exists(md):
+        notes.append("skip drift claim: mechanism.json `_drift` or the report is absent")
+        return
+    txt = open(md).read()
+    wrong_way = [r for r, v in drift.items()
+                 if v.get("whole_hstar_down") is not None and v.get("late_hstar_down") is not None
+                 and v["late_hstar_down"] <= v["whole_hstar_down"]]
+    if wrong_way:
+        problems.append(f"drift claim: the report says the term gets LESS precise with training, but "
+                        f"{wrong_way} do not drift that way — restate the caveat")
+    missing = []
+    for run, v in sorted(drift.items()):
+        for key in ("whole_hstar_down", "late_hstar_down"):
+            if v.get(key) is None:
+                continue
+            shown = f"{v[key] * 100:.1f}%"
+            if shown not in txt:
+                missing.append(f"{run} {key.split('_')[0]} {shown}")
+    if missing:
+        problems.append(f"drift claim: these computed values are not in the report: {missing}")
+    notes.append(f"drift claim: {len(drift)} run(s), all drifting the stated way, "
+                 f"{2 * len(drift)} value(s) matched")
+
+
 def main():
     problems, notes = [], []
+    check_drift_claim(problems, notes)
     check_extracts_current(problems, notes)
     check_sign_agreement_table(problems, notes)
     check_inertpay_rule(problems, notes)

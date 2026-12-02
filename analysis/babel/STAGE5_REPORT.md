@@ -113,7 +113,10 @@ Both arms move the same way, and three things follow:
    not looping" caveat is strongest early and weakens with training; it is a statement about where the agent
    starts, not a fixed property of the term.
 3. **The term becomes less precise, not more.** The share of penalised steps that actually reduced the true
-   distance to the goal *rises* — 10.2% → 15.5% for C1L and 15.2% → 24.2% for MVPO. By the end of MVPO's run
+   distance to the goal *rises* — and on **all five wave-2 runs that reached step 50**, not just the two
+   quoted when this was written: C1L 10.2% → 15.5% / 10.2% → 16.8%, MVPO 15.2% → 24.2% / 14.9% → 22.3%,
+   C0L 9.6% → 15.0%. Computed per run against its own last 6 steps, so seed and horizon are not
+   confounded (`analysis.stage5_mechanism`, `mechanism.json` `_drift`). By the end of MVPO's run
    nearly a quarter of what it penalised was real progress. The easy cases go first and what is left is
    increasingly hard to tell from progress.
 

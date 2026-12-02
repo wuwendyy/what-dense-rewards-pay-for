@@ -58,8 +58,11 @@ says "not changing the state" rather than "anti-looping": the term's own name ov
 **Three further qualifications, all from this study's own data.**
 
 - **The composition shifts over training, and the term gets *less* precise.** Within a single 50-step run, the
-  share of penalised steps that genuinely lowered the true distance to the goal *rises* — 10.2% → 15.5% for C1L
-  and 15.2% → 24.2% for MVPO between all-steps-pooled and the last 6 steps. The cheap mistakes are trained away
+  share of penalised steps that genuinely lowered the true distance to the goal *rises*, and it does so on
+  **every one of the five wave-2 runs that has reached step 50** — C1L 10.2% → 15.5% and 10.2% → 16.8%,
+  MVPO 15.2% → 24.2% and 14.9% → 22.3%, C0L 9.6% → 15.0%, comparing all logged steps against the last 6 of
+  the same run so neither seed nor horizon is confounded (`analysis.stage5_mechanism`,
+  `results/babel/stage5/mechanism.json` `_drift`). The cheap mistakes are trained away
   first and what remains is harder to tell from progress. So the term's cost grows with training, and we cannot
   say it stays free at the 150–300 updates the published baselines use (`STAGE5_REPORT §1a`).
 - **The two arms stop being the same run after one gradient step.** In wave 2 they start from identical rollouts
