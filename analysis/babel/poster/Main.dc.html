@@ -161,7 +161,17 @@
     </div>
   </div>
 
-  <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 30px; border-top: 3px solid #1F1F1F; padding-top: 18px; margin-top: 26px; font-size: 25px; line-height: 1.36; color: #6D6E71">
+  <!-- tier 3 : compact stats — every remaining result, subordinate by size -->
+  <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px; margin-top: 28px; border-top: 1px solid #D9D9D9; padding-top: 22px">
+    <div><div style="font-size:44px;font-weight:700;color:#C41230;line-height:1">β = .5</div><div style="font-size:24px;line-height:1.3;color:#6D6E71;margin-top:6px">gain peaks there, not at the largest β; hacking signature only .045 → .077</div></div>
+    <div><div style="font-size:44px;font-weight:700;color:#C41230;line-height:1">46%</div><div style="font-size:24px;line-height:1.3;color:#6D6E71;margin-top:6px">of true-progress steps mis-signed by the two <i>best-training</i> couplings</div></div>
+    <div><div style="font-size:44px;font-weight:700;color:#007BC0;line-height:1">6 / 6</div><div style="font-size:24px;line-height:1.3;color:#6D6E71;margin-top:6px">methods robustly hold the target more often (+7 to +12 pts); placebo −7.6</div></div>
+    <div><div style="font-size:44px;font-weight:700;color:#1F1F1F;line-height:1">+5.9 / −1.2</div><div style="font-size:24px;line-height:1.3;color:#6D6E71;margin-top:6px">WebShop: beats no signal, but not a placebo that just pays more each turn</div></div>
+    <div><div style="font-size:44px;font-weight:700;color:#007BC0;line-height:1">+7.0</div><div style="font-size:24px;line-height:1.3;color:#6D6E71;margin-top:6px">on games the base model never solved — the gain is acquisition, not retention</div></div>
+    <div><div style="font-size:44px;font-weight:700;color:#6D6E71;line-height:1">60/32/9</div><div style="font-size:24px;line-height:1.3;color:#6D6E71;margin-top:6px">% of what the anti-loop term hits: real returns / nothing happened / information</div></div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 30px; border-top: 3px solid #1F1F1F; padding-top: 16px; margin-top: 22px; font-size: 25px; line-height: 1.36; color: #6D6E71">
     <div><b style="color:#1F1F1F">Setup.</b> Qwen2.5-1.5B-Instruct, GRPO in verl-agent, 16×8 rollouts, 50 steps, 3 seeds; sealed held-out split 134×4 opened once. Estimators E1–E7 × couplings C1/C2/C5/C6/GiGPO, β .1–.75. Grading instrument: exact planner h*, never shown to the agent.</div>
     <div><b style="color:#1F1F1F">Honesty.</b> Endpoints, comparisons, multiplicity and kill rules pre-registered; eval files hash-committed before unsealing. Placebos hold density and coupling fixed and destroy only direction.</div>
     <div><b style="color:#1F1F1F">Limits.</b> One model size, one main environment, 50 steps against 150–300 in prior work. Our own kill rule would have removed the arm we confirmed on two of three seeds. A three-seed sealed confirmation of the anti-loop control is still running.</div>
