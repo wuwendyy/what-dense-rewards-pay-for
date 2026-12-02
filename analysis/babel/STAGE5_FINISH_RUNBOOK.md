@@ -87,6 +87,12 @@ to run at any time. `unseal` re-verifies every hash before reading anything, ref
 A pooled effect whose seeds disagree in sign is reported as **seed-dependent** and is not claimed as a method
 effect, whatever the pooled interval says.
 
+If an arm loses **every** seed, `unseal` now prints `NOT CONFIRMED <arm>`, drops its two comparisons from
+the Holm scope, and prints the reduced scope — copy that sentence into the report, because a smaller scope
+raises every surviving arm's adjusted threshold and so flatters it. Until 2026-12-02 that case crashed the
+unseal with an opaque `TypeError`, which would have happened after the manifest was committed and under
+deadline; it is the case `PREREG_v2 §6a` explicitly allows, and there is now a test for it.
+
 ## 4. Secondaries, then the write-up
 
 ```bash

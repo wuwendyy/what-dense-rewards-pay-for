@@ -151,8 +151,23 @@ def unseal():
         if len(arms[name]) != len(SEEDS):
             arms[name] = [f"{W}/eval/sealed_{stem}_s{s}.jsonl" for s in SEEDS]
 
-    # 2. all primary comparisons in one call, so Holm runs over the full set (2 x arms)
-    pairs = [(stem, ref) for stem in selected() for ref in ("C0", "E3C1")]
+    # 2. all primary comparisons in one call, so Holm runs over the full set (2 x arms).
+    # §6a allows an arm to lose EVERY seed. Such an arm has no data to compare, so it cannot enter P1/P2:
+    # it is reported as not confirmed and its two comparisons leave the Holm scope. That has to be said out
+    # loud, because a smaller scope raises every surviving arm's adjusted threshold and so flatters it.
+    # Before this guard, compare() died on exactly that case with an opaque TypeError out of pooled([]) -
+    # during a one-shot unseal, after the manifest was already committed.
+    dropped = [stem for stem in selected() if not arms.get(stem)]
+    live = [stem for stem in selected() if arms.get(stem)]
+    for stem in dropped:
+        print(f"NOT CONFIRMED {stem}: no seed reached step 50 by the cut (PREREG_v2 §6a). Its P1 and P2 "
+              f"comparisons are OUT of the Holm scope; the wave-1 number is NOT promoted.")
+    if dropped:
+        print(f"Holm scope is therefore {2 * len(live)} comparisons, not {2 * len(selected())} - a smaller "
+              f"scope raises each surviving arm's adjusted threshold, so state this in the report.")
+    if not live:
+        sys.exit("every selected arm lost every seed; there is no primary endpoint to compute")
+    pairs = [(stem, ref) for stem in live for ref in ("C0", "E3C1")]
     res = compare(arms, pairs)
     for k, r in res.items():
         signs = {1 if s["diff"] > 0 else (-1 if s["diff"] < 0 else 0) for s in r["seed_level"]}

@@ -146,3 +146,29 @@ def test_a_run_that_finished_after_the_cut_is_excluded_even_with_a_valid_step50_
     assert "s5_A_s1" in man["missing"] and "s5_A_s1" not in man["runs"]
     # a run with no merged actor at all is not misreported as a late finisher
     assert env.finished_after_cut("s5_A", 2) is False
+
+
+def test_an_arm_that_lost_every_seed_leaves_the_holm_scope_instead_of_crashing(tmp_path):
+    """PREREG_v2 §6a explicitly allows an arm to lose every seed. Before this was handled, compare() died
+    with an opaque TypeError out of pooled([]) — during the one-shot unseal, after the manifest was already
+    committed. The arm must leave the Holm scope, and the reduced scope must be announced, because a smaller
+    scope raises every survivor's adjusted threshold."""
+    import json as _j
+    import pytest as _pt
+    from analysis.stage5_endpoint import compare
+
+    def mk(name, p):
+        fp = tmp_path / name
+        fp.write_text("\n".join(_j.dumps({"game": f"g{g}", "success": int(g % 10 < p * 10)})
+                                for g in range(40)))
+        return str(fp)
+
+    arms = {"A": [mk("a1.jsonl", .4), mk("a2.jsonl", .4)],
+            "C0": [mk("c1.jsonl", .2), mk("c2.jsonl", .2)],
+            "GONE": []}
+    # the guard refuses clearly instead of dying inside pooled()
+    with _pt.raises(ValueError, match="no per-seed files"):
+        compare(arms, [("A", "C0"), ("GONE", "C0")], n_boot=200)
+    # and with the dead arm left out, the remaining comparison still runs
+    res = compare({k: v for k, v in arms.items() if v}, [("A", "C0")], n_boot=200)
+    assert "A - C0" in res and res["A - C0"]["holm_alpha"] is not None

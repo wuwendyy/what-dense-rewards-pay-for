@@ -59,6 +59,11 @@ def holm(results: dict, alpha=0.05):
 
 def compare(arms: dict[str, list[str]], pairs: list[tuple[str, str]], n_boot=10000):
     """arms: name -> list of per-seed jsonl paths (same seeds for all arms)."""
+    empty = [k for k, v in arms.items() if not v]
+    if empty:
+        raise ValueError(f"compare(): these arms have no per-seed files: {empty}. An arm "
+                         f"with no seeds cannot be compared; drop it from `pairs` and report "
+                         f"it as not confirmed (PREREG_v2 §6a).")
     pool = {k: pooled(v) for k, v in arms.items()}
     res = {}
     for a, b in pairs:
