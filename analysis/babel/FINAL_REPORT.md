@@ -120,6 +120,35 @@ accuracy is irrelevant.
 is perfectly safe (cycle mass −12.4) and perfectly useless (−.021). Precision alone is not enough either: the
 high-precision, low-recall detectors (E2 at .99/.15, the flip arm at .94/.25) are at or below C0.
 
+**5. And the fatal property has an offline measurable, which turns the rule into a pre-training check.**
+The Stage 0 audit records, for every estimator variant, `event_inertpay` — the share of its firings that land
+on transitions where nothing changed. Crossed with recall it sorts almost every variant we trained:
+
+| | recall high | recall low |
+|---|---|---|
+| **inert-pay ≈ 0** | **works** — E1 (.000/1.00) +.045 · back-pay (.000/1.00) **+.066** | safe but useless — misses-75% (.000/.24) −.021 · flip (.058/.25) −.025 · E2 (.011/.15) −.023 |
+| **inert-pay high** | **hacked** — inert-pay (.786/1.00) −.014, cycle mass 72 · *and one exception, below* | harmful — E1~shuffle (.795/.13) −.043 · E3~shuffle (.820/.09) −.032 |
+
+Note what this separates. The back-pay arm has precision .82 yet inert-pay **.000**, and it is the best arm in
+the table; the inert-pay arm has precision .21 and inert-pay .786, and it farms loops. **Precision does not
+predict the outcome here; inert-pay and recall do** — and in this environment low precision is *usually* just
+inert-pay in disguise, because most transitions change nothing. The injection experiment is what pulls the two
+apart.
+
+**The exception, stated because it limits the rule.** `E1+state1` (inert-pay .826, recall .73) belongs in the
+hacked cell and did not hack: gain +.007, cycle mass −0.4. Random state noise appears to make the signal
+incoherent rather than systematically paying for inaction, so it does not reward any particular loop. The rule
+is therefore 9 of 10 on the variants we trained, not 10 of 10.
+
+**What this says about two estimators we did not train.** The frozen-LLM scorer (**E7**, a 3B model reading
+P("near completion") off the prefix — the LLM-as-progress-judge design) was audited offline on 1,024
+trajectories: precision **.137**, recall **.699**, inert-pay **.817**. It lands in the same cell as the
+inert-pay injection that hacked — *and* as `E1+state1`, which did not. So the honest statement is that its
+offline profile puts it in the region where the one systematically-wrong arm we trained failed badly, which is
+why we did not train it; it is **not** a claim that it would hack. The learned remaining-steps regressor
+(**E6**, inert-pay .810) sits in the same place, and when a teammate trained it, it came out level with
+outcome-only on both splits — an independent data point we did not plan.
+
 A second environment reaches the same place from the other side: on WebShop a progress estimator beats
 outcome-only (+.059 [+.016, +.105]) but not a placebo that simply pays a little more each turn (−.012 [−.059,
 +.035]) — the gain there was density, not state information (Stage 4, exploratory, one seed).
