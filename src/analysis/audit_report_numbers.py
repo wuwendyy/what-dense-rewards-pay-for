@@ -428,7 +428,32 @@ def check_inertpay_rule(problems, notes):
                 bad += 1
     else:
         notes.append("note: E6's dynamics record is absent, so its exception is asserted but unchecked")
-    notes.append(f"inert-pay rule: {checked} cell(s) checked, exception verified, {bad} off")
+    # The cycle-violation table is checked ROW BY ROW, not value by value: .000 appears as E1's inert-pay,
+    # as back-pay's inert-pay AND as E1's cycle violation, so a loose presence test is vacuous here (D96).
+    tbl = [("E1 exact", "E1", "s1_02_E1C1"), ("E3 stage rules", "E3", "s1_04_E3C1"),
+           ("back-pay", "E1+err0/0/0.3", "s3_E1err_fpb30"),
+           ("inert-pay", "E1+err0/0.3/0", "s3_E1err_fpi30"),
+           ("misses-75%", "E1+err0.75/0/0", "s3_E1err_fn75"),
+           ("flip(.95/.25)", "E1+flip0.95/0.25", "s3_E1flip95_25"),
+           ("E1+state1", "E1+state1", "s3_E1state1")]
+    rows = 0
+    for label, spec, run in tbl:
+        o, r = est.get(spec), s3.get(run)
+        if not o or not r or o.get("cycle_violation_mean") is None:
+            continue
+        rows += 1
+        ip = f"{o['event_inertpay']:.3f}".lstrip("0")
+        cv = f"{o['cycle_violation_mean']:.3f}"
+        cm = f"{r['cyc']:.1f}".replace("-", "\u2212")
+        # The report bolds the striking cells, so compare against a block with markdown emphasis stripped.
+        # The first version of this check did not, and reported a false hit on every run - which D90 says
+        # is worse than no check at all, because it teaches the reader to ignore the output.
+        want = f"| {label} | {ip} | {cv} | {cm} |"
+        if want not in block.replace("*", ""):
+            problems.append(f"Headline 3 table row for {label} should read {want!r} and does not")
+            bad += 1
+    notes.append(f"inert-pay rule: {checked} cell(s) + {rows} table row(s) checked, "
+                 f"both exceptions verified, {bad} off")
 
 
 def main():
