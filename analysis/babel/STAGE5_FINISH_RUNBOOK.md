@@ -109,6 +109,27 @@ Then publish the page as a new version of the existing artifact (same URL), and 
 - `FINAL_REPORT.md` — Headline 1, the §5 completion table, and the unfinished-items table.
 - `DECISIONS.md` — one entry for the unsealing, naming the manifest commit and the unseal commit.
 
+## 4b. The poster, and the exploratory replication
+
+Neither is on the Stage 5 critical path, but both exist and both have a tool you will not find by guessing:
+
+```bash
+python analysis/babel/poster/check_overlap.py     # colliding or clipped chart labels — run before any reprint
+python -m analysis.audit_report_numbers           # also covers 15 of the poster's numbers, panel-anchored
+python -m analysis.stage3_replication             # the two-false-positives contrast, per seed
+```
+
+- **Poster** (`analysis/babel/poster/`, published at <https://claude.ai/artifact/58bWmEQiowbcdZfREAuXno>):
+  48 × 36 in, Export PDF from that page. Its README states the two claims it must not be allowed to drift
+  back into, the body-text floor of 29px, and why the colours are the progress page's. A 48-inch sheet is
+  reviewed as a thumbnail and first seen full size once printed, so run the overlap check, not your eyes.
+- **Stage 3 replication** (`s3_E1err_fpi30_s1`, `s3_E1err_fpb30_s1`): a second seed for the contrast the
+  poster leads with. Submitted **held** so it cannot take a scheduling window from the four wave-2 runs;
+  a background guard releases it once none of those is queued any more, or release by hand with
+  `scontrol release`. **Exploratory**: Stage 3 is single-seed by design (`PREREG_v1 §3`), so this never
+  enters P1/P2 and must be reported with its n and its origin (D87, D91). With one seed the tool says
+  `n=1, no agreement to assess` — that is deliberate; do not read it as a replication.
+
 ## 5. What must not happen
 
 - Do not move the cut again without a new frozen `PREREG_v4.md` that declares what was already known.
