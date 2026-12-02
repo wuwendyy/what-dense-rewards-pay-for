@@ -206,6 +206,39 @@ potential closes around loops nearly as well as the two safe arms do, leaving li
 inert-pay and a hand-waved claim that an LLM's errors are "plausibly systematic" — the offline measurement
 was available and says otherwise. It remains a prediction: we did not train it.
 
+**6. How you measure an estimator decides which one you pick — and the usual metric misranks in both
+directions.** Sign agreement over all transitions is the natural offline score, and it is close to useless
+here, because most transitions change nothing and a signal that says "no progress" is then trivially right.
+Restricting it to transitions where true progress actually moved (`sign_agreement_moving`) changes the
+ranking:
+
+| estimator | sign agreement, all transitions | on moving transitions only | gap |
+|---|---|---|---|
+| E1 exact planner | 1.000 | 1.000 | 0 |
+| **E3 stage rules** (the one we trained) | .909 | **.495** | +.414 |
+| E2 subgoal certificate | .884 | **.083** | +.801 |
+| **E4 hindsight distance** | .866 | **.885** | −.019 |
+| E6 learned regressor | .342 | .570 | −.227 |
+| E7 frozen-LLM judge | .375 | .683 | −.308 |
+| E1~shuffle / E3~shuffle placebo | .785 / .809 | **.105 / .074** | +.680 / +.735 |
+
+Three things follow, and they are about *measurement*, which is the part a practitioner controls before
+spending any GPU time.
+
+- **The placebos score .785 and .809 overall** — indistinguishable from E3's .909 — and collapse to .105 and
+  .074 on moving transitions. Any metric that cannot separate a permuted signal from a real one is not
+  measuring the thing we care about.
+- **E3, the estimator we selected and that trains well, is a coin flip where it counts** (.495). Taken with
+  §5, this is the same lesson twice: the quantity that predicts training is not accuracy of any kind.
+- **The misranking runs both ways.** E2 and the placebos are *flattered* by the all-transitions score;
+  E6 and E7 are *penalised* by it (−.23, −.31) and are better than they look on the steps that move. So
+  using the convenient metric does not merely add noise, it reverses pairs.
+
+One concrete lead we did not follow: **E4 (hindsight distance from successful trajectories) is the best
+non-oracle estimator on moving transitions at .885**, well above E3's .495, and we never trained it — it was
+dropped on the all-transitions score and on coverage worries. On the §5 criteria its inert-pay is a middling
+.380, so it sits in no clear cell. It is the first thing we would try next.
+
 A second environment reaches the same place from the other side: on WebShop a progress estimator beats
 outcome-only (+.059 [+.016, +.105]) but not a placebo that simply pays a little more each turn (−.012 [−.059,
 +.035]) — the gain there was density, not state information (Stage 4, exploratory, one seed).
