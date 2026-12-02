@@ -863,8 +863,42 @@ def check_credit_fidelity(problems, notes):
     notes.append(f"credit fidelity: {checked} value(s) recomputed from the dynamics records")
 
 
+def check_hacking_casebook(problems, notes):
+    """§6 requires a casebook of >= 10 trajectories for EVERY flagged arm.
+
+    It is a requirement that can lapse silently: an arm newly crossing the threshold without a casebook
+    leaves the rule unsatisfied while every number in the report stays correct. Five arms are flagged as of
+    2026-12-02 (D125), each with exactly 10 cases.
+    """
+    d = _load(f"{RES}/stage5/hacking.json") or {}
+    arms, cb = d.get("arms") or {}, d.get("casebook") or {}
+    if not arms:
+        notes.append("skip §6 casebook: hacking.json has no arms")
+        return
+    flagged = [r for r, v in arms.items() if v.get("flagged")]
+    short = {r: len(cb.get(r) or []) for r in flagged if len(cb.get(r) or []) < 10}
+    if short:
+        problems.append(f"§6 casebook: these flagged arms have fewer than the 10 required cases: {short} — "
+                        f"re-run `python -m analysis.stage5_hacking`, and if the cases do not exist the "
+                        f"flag cannot be reported as §6 requires")
+    sel = []
+    sel_file = f"{RES}/stage5/selection.txt"
+    if os.path.exists(sel_file):
+        sel = [l.strip() for l in open(sel_file) if l.strip()]
+    hit = [r for r in flagged if any(r.startswith(stem) for stem in sel)]
+    if hit:
+        problems.append(f"§6 flag: a SELECTED arm is now flagged ({hit}) — the reports say no selected arm "
+                        f"trips the flag, so that sentence is wrong until this is resolved")
+    # Same self-description trap as D122, which I walked into again: do not state the happy summary on a
+    # run that also reported problems. Write what is true in both cases instead.
+    hit_n = sum(1 for p_ in problems if p_.startswith("§6"))
+    notes.append(f"§6 casebook: {len(flagged)} flagged arm(s)"
+                 + (f" — {hit_n} problem(s) above" if hit_n else ", all with >= 10 cases, none selected"))
+
+
 def main():
     problems, notes = [], []
+    check_hacking_casebook(problems, notes)
     check_generated_tables_current(problems, notes)
     check_credit_fidelity(problems, notes)
     check_divergence_claim(problems, notes)
