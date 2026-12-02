@@ -119,7 +119,10 @@ def test_a_seed_that_stopped_short_is_reported_not_silently_dropped(env, capsys)
     assert "EXCLUDED s5_A_s3" in out and "step 49" in out and "§6a" in out
     env.manifest()
     man = json.load(open(env.MAN))
-    assert "s5_A_s3" in man["missing"] and "s5_A_s3" not in man["runs"]
+    # §6a EXCLUDES it, which is not the same as "still waiting": it must not be in `missing`, or the
+    # manifest can never be committed and the chain stalls forever on a seed that will never arrive (D102).
+    assert "s5_A_s3" not in man["runs"] and not man["missing"]
+    assert any("s5_A_s3" in e for e in man["excluded"])
 
 
 def test_stage5_cut_is_single_sourced():
@@ -143,7 +146,8 @@ def test_a_run_that_finished_after_the_cut_is_excluded_even_with_a_valid_step50_
     assert env.finished_after_cut("s5_A", 1) is True
     env.manifest()
     man = json.load(open(env.MAN))
-    assert "s5_A_s1" in man["missing"] and "s5_A_s1" not in man["runs"]
+    assert "s5_A_s1" not in man["runs"] and not man["missing"]
+    assert any("s5_A_s1" in e for e in man["excluded"])
     # a run with no merged actor at all is not misreported as a late finisher
     assert env.finished_after_cut("s5_A", 2) is False
 
@@ -172,3 +176,14 @@ def test_an_arm_that_lost_every_seed_leaves_the_holm_scope_instead_of_crashing(t
     # and with the dead arm left out, the remaining comparison still runs
     res = compare({k: v for k, v in arms.items() if v}, [("A", "C0")], n_boot=200)
     assert "A - C0" in res and res["A - C0"]["holm_alpha"] is not None
+
+
+def test_a_seed_that_has_not_finished_yet_still_blocks_the_manifest(env, capsys):
+    """The other half of D102: `excluded` must not block, but a seed whose sealed eval has simply not been
+    written yet MUST — otherwise the manifest gets committed before the data it is meant to seal."""
+    os.remove(f"{env.W}/eval/sealed_s5_A_s3_step50.jsonl")      # seed 3 of arm A not evaluated yet
+    env.manifest()
+    man = json.load(open(env.MAN))
+    assert "s5_A_s3" in man["missing"], "an unfinished seed must block the manifest"
+    assert not man.get("excluded"), "nothing is excluded in this scenario"
+    assert "STILL MISSING" in capsys.readouterr().out

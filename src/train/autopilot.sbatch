@@ -133,14 +133,13 @@ while true; do
   if [ -s $SEL ] && [ "${FX_AUTO_MANIFEST:-1}" = 1 ]; then
     MANF=$REPO/results/babel/stage5/sealed_manifest.json
     if ! git -C $REPO ls-files --error-unmatch results/babel/stage5/sealed_manifest.json >/dev/null 2>&1; then
+      # The per-run existence loop that used to live here duplicated what `manifest` already decides, and
+      # the two disagreed on the one case that matters: a seed EXCLUDED by the §6a cut never gets a
+      # merged actor or a sealed eval, so this gate could never open and the manifest was never built -
+      # a silent stall whose symptom is identical to "still training". `manifest` reads only *.meta.json
+      # and file bytes for sha256, never a success field, so it is safe to run at any time; it now
+      # separates `missing` (block) from `excluded` (proceed), and that is the only gate we need.
       need=0
-      for k in $(cat $SEL); do for s in 1 2 3; do
-        d=$W/runs/${k}_s$s/final_hf
-        [ -d "$d" ] || { need=1; continue; }
-        n=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['"'"'STEPS'"'"'] or '"'"''"'"')" $W/runs/${k}_s$s/fx/config.json 2>/dev/null)
-        case "$n" in ''|*[!0-9]*) n=50 ;; esac
-        [ -s $W/eval/sealed_${k}_s${s}_step${n}.jsonl ] || need=1
-      done; done
       if [ $need = 0 ]; then
         echo "$(date -Is) stage5: every sealed eval exists -> building the manifest"
         ( cd $REPO && PYTHONPATH=src python -m analysis.stage5_endpoint manifest ) 2>&1 | sed 's/^/  /'

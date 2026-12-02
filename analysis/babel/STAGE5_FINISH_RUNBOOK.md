@@ -79,7 +79,17 @@ FLUXPO_UNSEAL=1 python -m analysis.stage5_endpoint unseal
 ```
 
 `manifest` reads `*.meta.json` and file bytes for sha256 only and never parses a success field, so it is safe
-to run at any time. `unseal` re-verifies every hash before reading anything, refuses without
+to run at any time. It reports two separate lists and only the first one blocks:
+
+- **`missing`** — the sealed eval has not been written yet. **Wait.**
+- **`excluded`** — §6a has excluded that seed (its merged actor appeared after the cut, or its eval is
+  tagged at a step other than 50). It will never arrive, so it must **not** block, and the manifest is
+  committed without it.
+
+Until 2026-12-02 both landed in `missing`, so one seed missing the cut — the case the pre-registration
+explicitly provides for — left the manifest permanently uncommittable and produced no endpoint at all,
+with a symptom identical to "still training". The autopilot's own duplicate existence check had the same
+blind spot and has been removed; `manifest` is now the single gate. `unseal` re-verifies every hash before reading anything, refuses without
 `FLUXPO_UNSEAL=1`, computes P1 (X − C0) and P2 (X − E3·C1) for every selected arm with seeds pooled and a
 10k game-paired bootstrap, and applies Holm over **all** P1 and P2 comparisons together. It writes
 `results/babel/stage5/primary_endpoint.json` and `analysis/babel/STAGE5_ENDPOINT.md`.

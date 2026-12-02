@@ -102,26 +102,45 @@ def finished_after_cut(stem, seed):
 
 
 def manifest():
-    man, missing = {}, []
+    """`missing` and `excluded` are different things and must not share a list.
+
+    A run still finishing its sealed eval must BLOCK the manifest; a run that §6a has excluded never will
+    have one, and blocking on it stalls the chain forever. Both used to land in `missing`, so any seed that
+    missed the cut - the case the pre-registration explicitly provides for - would have left the manifest
+    permanently uncommittable and produced no endpoint at all, with a symptom indistinguishable from "still
+    waiting" (the D56 and D81 pattern again).
+    """
+    man, missing, excluded = {}, [], []
     for stem in selected():
         for s in SEEDS:
+            run = f"{stem}_s{s}"
             if finished_after_cut(stem, s):
-                missing.append(f"{stem}_s{s}")
+                excluded.append(f"{run} (merged actor appeared after the {CUT_ISO} cut)")
                 continue
             p = sealed_path(stem, s)
             if not p:
-                missing.append(f"{stem}_s{s}")
+                # sealed_path already printed why if it found an eval tagged at the wrong step
+                if glob.glob(f"{W}/eval/sealed_{stem}_s{s}_step*.jsonl"):
+                    excluded.append(f"{run} (sealed eval tagged at a step other than 50)")
+                else:
+                    missing.append(run)
                 continue
             if not os.path.exists(p + ".meta.json"):
                 print(f"skip (eval still writing, no meta yet): {os.path.basename(p)}")
-                missing.append(f"{stem}_s{s}")
+                missing.append(run)
                 continue
             meta = json.load(open(p + ".meta.json"))
             man[f"{stem}_s{s}"] = dict(file=os.path.basename(p), sha256=hashlib.sha256(open(p, "rb").read()).hexdigest(),
                                        n_lines=sum(1 for _ in open(p)), meta={k: meta[k] for k in sorted(meta) if k != "success"})
     os.makedirs(os.path.dirname(MAN), exist_ok=True)
-    json.dump(dict(runs=man, seeds=list(SEEDS), reused_from_stage2=REFS, missing=missing), open(MAN, "w"), indent=1)
+    json.dump(dict(runs=man, seeds=list(SEEDS), reused_from_stage2=REFS, missing=missing,
+                   excluded=excluded), open(MAN, "w"), indent=1)
     print(f"wrote {MAN}: {len(man)} sealed files hashed" + (f"; STILL MISSING {missing}" if missing else "; complete"))
+    for e in excluded:
+        print(f"  EXCLUDED under §6a, not blocking: {e}")
+    if excluded:
+        print(f"  {len(excluded)} seed(s) excluded. An arm that loses EVERY seed is reported as not confirmed and "
+              f"leaves the Holm scope (§6a); `unseal` prints that and the reduced scope — put it in the report.")
     if missing:
         print("PREREG_v2 §5.1: do not unseal until every selected wave-2 run has reached step 50 or been killed under §6.")
 
