@@ -456,8 +456,51 @@ def check_inertpay_rule(problems, notes):
                  f"both exceptions verified, {bad} off")
 
 
+def check_sign_agreement_table(problems, notes):
+    """D104's table (sign agreement over all transitions vs over moving ones) is the measurement argument,
+    and its whole point is that two columns rank the estimators differently - so a single stale cell could
+    reverse the conclusion. Checked row by row for the reason in D96: .105 and .083 are near-neighbours and
+    several cells repeat, so a loose presence test over the section would be vacuous."""
+    est = {}
+    for f in ("audit_q15.json", "audit_q15_err.json", "audit_q15_E7.json"):
+        d = _load(f"{RES}/stage0/{f}")
+        if d:
+            est.update(d.get("estimators") or {})
+    md = f"{ANA}/FINAL_REPORT.md"
+    if not est or not os.path.exists(md):
+        notes.append("skip sign-agreement table: the Stage 0 audit or the report is absent")
+        return
+    txt = open(md).read()
+    i = txt.find("How you measure an estimator decides which one you pick")
+    if i < 0:
+        notes.append("skip sign-agreement table: that section is not in the report")
+        return
+    block = txt[i:i + 3000].replace("*", "")
+    fmt = lambda v: f"{v:.3f}" if v >= 1 else f"{v:.3f}".lstrip("0")
+    pair = lambda spec: (fmt(est[spec]["sign_agreement"]), fmt(est[spec]["sign_agreement_moving"]))
+    # Expectations are built from the DOCUMENT's shape, not the data's: the report puts BOTH placebos on one
+    # row as "| .785 / .809 | .105 / .074 |". The first version of this check assumed one row per estimator
+    # and so reported two false hits on every clean run - the third time in two days I have written a check
+    # that cries wolf by asserting the shape I expected instead of reading the row that is there (D90).
+    want = []
+    for spec in ("E1", "E3", "E2", "E4", "E6", "E7"):
+        o = est.get(spec)
+        if o and o.get("sign_agreement") is not None and o.get("sign_agreement_moving") is not None:
+            a, m = pair(spec)
+            want.append((spec, f"| {a} | {m} |"))
+    if all(est.get(k, {}).get("sign_agreement_moving") is not None for k in ("E1~shuffle", "E3~shuffle")):
+        a1, m1 = pair("E1~shuffle")
+        a2, m2 = pair("E3~shuffle")
+        want.append(("both placebos, on one row", f"| {a1} / {a2} | {m1} / {m2} |"))
+    for label, s_want in want:
+        if s_want not in block:
+            problems.append(f"sign-agreement table: {label} should show {s_want!r} and does not")
+    notes.append(f"sign-agreement table: {len(want)} row(s) checked")
+
+
 def main():
     problems, notes = [], []
+    check_sign_agreement_table(problems, notes)
     check_inertpay_rule(problems, notes)
     check_poster(problems, notes)
     check_stage1_screen(problems, notes)
