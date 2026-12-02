@@ -305,7 +305,7 @@ progress steps one closed loop is worth* — and the ranking changes:
 | B2 GACA | +584 | 4518 | .151 | **+0.86** |
 | N1 GRAFT·E3 | +1432 | 4798 | .365 | **+0.82** |
 | B1 GRAFT | +1536 | 4195 | .501 | **+0.73** |
-| N6 E3-max·C1 | +4 | 4694 | .002 | +0.55 |
+| N6 E3-max·C1 | +4 | 4569 | .002 | +0.44 |
 | B3 MVPO | −250 | 2082 | .321 | −0.38 |
 | N5 C6·C1 | −233 | 4499 | .363 | −0.14 |
 | B4 TRCA | −396 | 4401 | .755 | −0.12 |
@@ -326,6 +326,10 @@ with a large credit scale trips the flag more readily than one with a small scal
 behaviour.** That is why the three baselines above are flagged while the selected arms are not. The flag's
 verdicts are therefore conservative in the direction of flagging large-scale couplings; the normalised
 column is the quantity one should actually use, and a future pre-registration should say so.
+
+The exploratory `C1Lret` arm has a dynamics record too (−0.32 per cycle) and is deliberately **not** in this
+table: it is outside the pre-registered family (D55, D61), and a table whose other rows are pre-registered
+arms is the wrong place to put it.
 
 Wave 1, seed 0, from training diagnostics rather than evaluation. `PREREG_v2 §7.1` forbids reporting the
 wave-1 *ranking of outcomes* as a result, and nothing here does: this is a mechanism measurement, and the
