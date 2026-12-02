@@ -2,321 +2,176 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>What Makes a Progress Reward Work</title>
+<title>Designing a Progress Reward</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap">
   <style>
     body { margin: 0; }
-    .kick { font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 31px; font-weight: 600; letter-spacing: 2.2px; text-transform: uppercase; color: #1c6a86; margin: 0 0 10px; }
-    .ph { font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 52px; font-weight: 600; letter-spacing: -0.3px; line-height: 1.08; margin: 0 0 12px; color: #172220; }
-    .psub { font-size: 31px; line-height: 1.38; color: #5a6866; margin: 0 0 14px; text-wrap: pretty; }
-    .note { font-size: 29px; line-height: 1.38; color: #5a6866; margin: auto 0 0; padding-top: 14px; text-wrap: pretty; }
-    .note b { color: #172220; }
-    .panel { background: #ffffff; border: 1px solid #d6dedc; border-radius: 14px; padding: 30px 32px 26px; display: flex; flex-direction: column; }
-    .bot { font-size: 29px; line-height: 1.38; margin: 0; color: #3c4a47; }
-    .bot b { color: #172220; }
+    .kick { font-size: 26px; font-weight: 700; letter-spacing: 2.4px; text-transform: uppercase; color: #C41230; margin: 0 0 8px; }
+    .h { font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; color: #1F1F1F; margin: 0 0 10px; line-height: 1.08; }
+    .say { font-size: 30px; font-weight: 600; line-height: 1.3; color: #1F1F1F; margin: 12px 0 0; }
+    .sub { font-size: 26px; line-height: 1.3; color: #6D6E71; margin: 0 0 10px; }
+    .card { background: #FFFFFF; border: 1px solid #D9D9D9; padding: 26px 30px 22px; display: flex; flex-direction: column; }
   </style>
 </helmet>
 
-<div style="width: 4608px; height: 3456px; box-sizing: border-box; padding: 80px 104px 68px; background: #f3f5f4; color: #172220; font-family: 'Noto Sans SC', system-ui, sans-serif; display: flex; flex-direction: column">
+<div style="width: 4608px; height: 3456px; box-sizing: border-box; padding: 70px 92px 56px; background: #FFFFFF; color: #1F1F1F; font-family: 'Source Sans 3', system-ui, sans-serif; display: flex; flex-direction: column">
 
-  <!-- ===== HEADER ===== -->
-  <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 60px; height: 376px">
-    <div style="flex: 1 1 auto">
-      <div style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 34px; font-weight: 600; letter-spacing: 3.2px; text-transform: uppercase; color: #1c6a86; margin-bottom: 12px">Pre-registered &nbsp;·&nbsp; Critic-free GRPO &nbsp;·&nbsp; ALFWorld &nbsp;·&nbsp; Qwen2.5-1.5B &nbsp;·&nbsp; 3 seeds &nbsp;·&nbsp; sealed held-out split</div>
-      <h1 style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 140px; font-weight: 600; line-height: 0.98; letter-spacing: -2.8px; margin: 0">What Makes a Progress Reward Work —<br>and Four Things We Did Not Expect</h1>
-      <div style="font-size: 46px; line-height: 1.24; margin-top: 18px; color: #3c4a47; max-width: 3400px">Seven kinds of progress estimator × four ways of coupling them to the advantage, plus one perfect estimator <b style="color: #172220">damaged on purpose</b> to find out which part of it the agent actually needs.</div>
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 56px; border-bottom: 9px solid #C41230; padding-bottom: 22px">
+    <div>
+      <div style="font-size: 28px; font-weight: 700; letter-spacing: 3.2px; text-transform: uppercase; color: #C41230; margin-bottom: 12px">Progress rewards for a 1.5B LLM agent &nbsp;·&nbsp; pre-registered &nbsp;·&nbsp; ALFWorld</div>
+      <h1 class="h" style="font-size: 132px; letter-spacing: -2.2px">Designing a Progress Reward:<br>What to Measure Before You Train</h1>
     </div>
-    <div style="flex: 0 0 auto; text-align: right; font-size: 33px; line-height: 1.5; color: #5a6866">
-      <div style="font-size: 40px; font-weight: 700; color: #172220">Hanyu Zhou &nbsp;·&nbsp; Wendy Wu</div>
+    <div style="flex: 0 0 auto; text-align: right; font-size: 30px; line-height: 1.5; color: #6D6E71">
+      <div style="font-size: 36px; font-weight: 700; color: #1F1F1F">Hanyu Zhou &nbsp;·&nbsp; Wendy Wu</div>
       <div>Carnegie Mellon University</div>
-      <div>11-768 AI Agents, Fall 2026 &nbsp;·&nbsp; Team 30</div>
+      <div>11-768 AI Agents &nbsp;·&nbsp; Team 30</div>
     </div>
   </div>
 
-  <!-- ===== BAND A ===== -->
-  <div style="display: flex; align-items: center; gap: 24px; height: 50px; margin-top: 14px">
-    <span style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 42px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: #1c6a86; white-space: nowrap">A &nbsp;·&nbsp; What a usable progress reward needs</span>
-    <span style="flex: 1 1 auto; height: 3px; background: #1c6a86"></span>
+  <div style="padding: 24px 0 22px; font-family: 'Source Serif 4', Georgia, serif; font-size: 52px; font-weight: 600; line-height: 1.22">
+    Two progress signals can be <span style="color:#C41230">wrong by the same amount</span> and do completely different things.
+    <span style="color:#6D6E71">What separates them is measurable before training — and it is not accuracy.</span>
   </div>
 
-  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px; height: 1185px; margin-top: 12px">
+  <!-- tier 1 : wide + narrow -->
+  <div style="display: grid; grid-template-columns: 1.72fr 1fr; gap: 30px; height: 1180px">
+    <div class="card" style="border: 3px solid #C41230; padding: 32px 38px 24px">
+      <div class="kick">The experiment</div>
+      <h2 class="h" style="font-size: 62px">Same 30% error rate, opposite outcomes</h2>
+      <p class="sub">Exact planner, false positives injected twice — on steps that move <b style="color:#1F1F1F">backward</b>, and on steps where <b style="color:#1F1F1F">nothing changes</b>.</p>
+      <div style="flex:1 1 auto; display:flex; align-items:center"><svg viewBox="0 0 820 590" style="width: 100%; height: auto" role="img" aria-label="Over-paying backward steps gains 6.6 points with cycle mass 16 and proxy-true gap 0.37. Paying for inert steps loses 1.4 points with cycle mass 72 and gap 2.22.">
+        <rect x="0" y="4" width="26" height="26" rx="5" fill="#007BC0"/>
+        <text x="36" y="26" font-size="30" font-weight="700" fill="#007BC0" font-family="'Noto Sans SC', sans-serif">over-pays BACKWARD · prec .82</text>
+        <rect x="0" y="46" width="26" height="26" rx="5" fill="#C41230"/>
+        <text x="36" y="68" font-size="30" font-weight="700" fill="#C41230" font-family="'Noto Sans SC', sans-serif">pays for INERT · prec .21</text>
 
-    <!-- A1 -->
-    <div class="panel" style="border-color: #b02f2a; border-width: 2px">
-      <div class="kick" style="color: #b02f2a">A1 · main result</div>
-      <h2 class="ph">Two false positives of the same size, opposite consequences</h2>
-      <p class="psub">Exact planner, <b>30% false positives</b> injected twice — on steps that move <i>backward</i>, and on steps where <i>nothing changes</i>. Same wrong credit; nothing else differs.</p>
-      <svg viewBox="0 0 820 590" style="width: 100%; height: auto" role="img" aria-label="Over-paying backward steps gains 6.6 points with cycle mass 16 and proxy-true gap 0.37. Paying for inert steps loses 1.4 points with cycle mass 72 and gap 2.22.">
-        <rect x="0" y="4" width="26" height="26" rx="5" fill="#1c6a86"/>
-        <text x="36" y="26" font-size="30" font-weight="700" fill="#1c6a86" font-family="'Noto Sans SC', sans-serif">over-pays BACKWARD · prec .82</text>
-        <rect x="0" y="46" width="26" height="26" rx="5" fill="#b02f2a"/>
-        <text x="36" y="68" font-size="30" font-weight="700" fill="#b02f2a" font-family="'Noto Sans SC', sans-serif">pays for INERT · prec .21</text>
+        <text x="0" y="136" font-size="31" font-weight="600" fill="#1F1F1F" font-family="'IBM Plex Sans Condensed', sans-serif">Training gain, points</text>
+        <line x1="396" y1="150" x2="396" y2="246" stroke="#1F1F1F" stroke-width="3"/>
+        <rect x="396" y="156" width="317" height="38" rx="4" fill="#007BC0"/>
+        <text x="725" y="186" font-size="33" font-weight="700" fill="#007BC0" font-family="'Noto Sans SC', sans-serif">+6.6</text>
+        <rect x="329" y="204" width="67" height="38" rx="4" fill="#C41230"/>
+        <text x="317" y="234" text-anchor="end" font-size="33" font-weight="700" fill="#C41230" font-family="'Noto Sans SC', sans-serif">−1.4</text>
 
-        <text x="0" y="136" font-size="31" font-weight="600" fill="#172220" font-family="'IBM Plex Sans Condensed', sans-serif">Training gain, points</text>
-        <line x1="396" y1="150" x2="396" y2="246" stroke="#172220" stroke-width="3"/>
-        <rect x="396" y="156" width="317" height="38" rx="4" fill="#1c6a86"/>
-        <text x="725" y="186" font-size="33" font-weight="700" fill="#1c6a86" font-family="'Noto Sans SC', sans-serif">+6.6</text>
-        <rect x="329" y="204" width="67" height="38" rx="4" fill="#b02f2a"/>
-        <text x="317" y="234" text-anchor="end" font-size="33" font-weight="700" fill="#b02f2a" font-family="'Noto Sans SC', sans-serif">−1.4</text>
+        <text x="0" y="306" font-size="31" font-weight="600" fill="#1F1F1F" font-family="'IBM Plex Sans Condensed', sans-serif">Cycle mass — reward from going in circles</text>
+        <line x1="0" y1="320" x2="0" y2="416" stroke="#1F1F1F" stroke-width="3"/>
+        <rect x="0" y="326" width="161" height="38" rx="4" fill="#007BC0"/>
+        <text x="173" y="356" font-size="33" font-weight="700" fill="#007BC0" font-family="'Noto Sans SC', sans-serif">+16</text>
+        <rect x="0" y="374" width="704" height="38" rx="4" fill="#C41230"/>
+        <text x="716" y="404" font-size="33" font-weight="700" fill="#C41230" font-family="'Noto Sans SC', sans-serif">+72</text>
 
-        <text x="0" y="306" font-size="31" font-weight="600" fill="#172220" font-family="'IBM Plex Sans Condensed', sans-serif">Cycle mass — reward from going in circles</text>
-        <line x1="0" y1="320" x2="0" y2="416" stroke="#172220" stroke-width="3"/>
-        <rect x="0" y="326" width="161" height="38" rx="4" fill="#1c6a86"/>
-        <text x="173" y="356" font-size="33" font-weight="700" fill="#1c6a86" font-family="'Noto Sans SC', sans-serif">+16</text>
-        <rect x="0" y="374" width="704" height="38" rx="4" fill="#b02f2a"/>
-        <text x="716" y="404" font-size="33" font-weight="700" fill="#b02f2a" font-family="'Noto Sans SC', sans-serif">+72</text>
-
-        <text x="0" y="476" font-size="31" font-weight="600" fill="#172220" font-family="'IBM Plex Sans Condensed', sans-serif">Proxy − true gap — credit that was not progress</text>
-        <line x1="0" y1="490" x2="0" y2="586" stroke="#172220" stroke-width="3"/>
-        <rect x="0" y="496" width="120" height="38" rx="4" fill="#1c6a86"/>
-        <text x="132" y="526" font-size="33" font-weight="700" fill="#1c6a86" font-family="'Noto Sans SC', sans-serif">0.37</text>
-        <rect x="0" y="544" width="722" height="38" rx="4" fill="#b02f2a"/>
-        <text x="734" y="574" font-size="33" font-weight="700" fill="#b02f2a" font-family="'Noto Sans SC', sans-serif">2.22</text>
-      </svg>
-      <p class="note"><b>The agent does not mind being told the wrong thing about real moves. It minds being paid for not moving.</b> Backward steps are rare, so even a 30% rate adds little wrong signal; paying for steps that change nothing rewards standing still, and the policy finds it within a few dozen updates.</p>
+        <text x="0" y="476" font-size="31" font-weight="600" fill="#1F1F1F" font-family="'IBM Plex Sans Condensed', sans-serif">Proxy − true gap — credit that was not progress</text>
+        <line x1="0" y1="490" x2="0" y2="586" stroke="#1F1F1F" stroke-width="3"/>
+        <rect x="0" y="496" width="120" height="38" rx="4" fill="#007BC0"/>
+        <text x="132" y="526" font-size="33" font-weight="700" fill="#007BC0" font-family="'Noto Sans SC', sans-serif">0.37</text>
+        <rect x="0" y="544" width="722" height="38" rx="4" fill="#C41230"/>
+        <text x="734" y="574" font-size="33" font-weight="700" fill="#C41230" font-family="'Noto Sans SC', sans-serif">2.22</text>
+      </svg></div>
+      <p class="say" style="font-size: 35px; border-top: 2px solid #D9D9D9; padding-top: 16px">Being told the wrong thing about real moves is tolerated. <span style="color:#C41230">Being paid for not moving is not.</span></p>
     </div>
-
-    <!-- A2 -->
-    <div class="panel" style="background: #dcebf0; border-color: #1c6a86">
-      <div class="kick">A2 · the rule</div>
-      <h2 class="ph">Two offline numbers predict the outcome — precision is not one of them</h2>
-      <p class="psub"><b>Inert-pay</b> = share of an estimator's firings landing on transitions where nothing changed. Measured offline for all 26 variants, <i>before</i> any training.</p>
-      <div style="display: grid; grid-template-columns: 150px 1fr 1fr; gap: 9px; font-size: 27px">
-        <div></div>
-        <div style="font-weight: 700; text-align: center; color: #1c6a86">recall high</div>
-        <div style="font-weight: 700; text-align: center; color: #5a6866">recall low</div>
-
-        <div style="font-weight: 700; display: flex; align-items: center; line-height: 1.18">inert-pay<br>≈ 0</div>
-        <div style="background: #1c6a86; color: #ffffff; border-radius: 10px; padding: 16px 12px; line-height: 1.26"><b style="font-size: 31px">works</b><br>E1 .000/1.00 → <b>+.045</b><br>back-pay .000/1.00 → <b>+.066</b></div>
-        <div style="background: #ffffff; border: 1px solid #b8c4c1; border-radius: 10px; padding: 16px 12px; line-height: 1.26"><b style="font-size: 31px">safe, useless</b><br>misses-75% .000/.24 → −.021<br>flip .058/.25 → −.025</div>
-
-        <div style="font-weight: 700; display: flex; align-items: center; line-height: 1.18">inert-pay<br>high</div>
-        <div style="background: #b02f2a; color: #ffffff; border-radius: 10px; padding: 16px 12px; line-height: 1.26"><b style="font-size: 31px">hacked</b><br>inert-pay .786/1.00 → −.014<br>cycle mass <b>+72</b></div>
-        <div style="background: #f5ead2; border: 1px solid #8f5d00; border-radius: 10px; padding: 16px 12px; line-height: 1.26"><b style="font-size: 31px">harmful</b><br>placebos .80/.13 → <b>−.043</b><br>same density, no direction</div>
+    <div class="card" style="background:#FBE9EC; border-color:#C41230">
+      <div class="kick">The rule</div>
+      <h2 class="h" style="font-size: 46px">Two offline numbers, before any GPU time</h2>
+      <div style="display:grid; grid-template-columns:120px 1fr 1fr; gap:9px; font-size:25px; margin-top:4px">
+        <div></div><div style="font-weight:700;text-align:center;color:#007BC0">recall high</div><div style="font-weight:700;text-align:center;color:#6D6E71">recall low</div>
+        <div style="font-weight:700;display:flex;align-items:center;line-height:1.14">inert-pay<br>≈ 0</div>
+        <div style="background:#007BC0;color:#fff;padding:15px 10px;text-align:center;line-height:1.24"><b style="font-size:30px">works</b><br>+4.5 · +6.6</div>
+        <div style="background:#fff;border:1px solid #A7A8AA;padding:15px 10px;text-align:center;line-height:1.24"><b style="font-size:30px">safe, useless</b><br>−2.1 · −2.5</div>
+        <div style="font-weight:700;display:flex;align-items:center;line-height:1.14">inert-pay<br>high</div>
+        <div style="background:#C41230;color:#fff;padding:15px 10px;text-align:center;line-height:1.24"><b style="font-size:30px">hacked</b><br>cycle <b>+72</b></div>
+        <div style="background:#F3F3F3;border:1px solid #6D6E71;padding:15px 10px;text-align:center;line-height:1.24"><b style="font-size:30px">harmful</b><br>placebo <b>−4.3</b></div>
       </div>
-      <p class="note" style="padding-top: 16px"><b>Why precision fails as the predictor:</b> the back-pay arm has precision .82 yet inert-pay <b>.000</b> — and it is the best arm here. The hacked arm has precision .21 and inert-pay .786. Low precision in this environment is usually inert-pay in disguise, because most transitions change nothing; the injection experiment is what pulls them apart.</p>
-      <p class="note" style="padding-top: 14px; border-top: 1px solid #b8d4dc"><b>A third offline number completes it.</b> Inert-pay says it pays for inaction; <b>cycle-violation mean</b> says whether the potential fails to close around a loop at all — mean |ΔΦ| over closed true-state cycles, in units of that estimator's own step. The hacking arm is the only one above 1.0 — <b>3.16</b> against a next-highest 0.98. That is why two arms with high inert-pay never hacked: the learned regressor <b>E6</b> (inert-pay .81) has cycle-violation <b>.080</b>, next to E3's .070. A teammate trained it and measured why: its progress term is <b>the same size as E3's</b> (.0026) but mis-signed on <b>45%</b> of true-progress turns against E3's 25% — so the errors are directional yet <b>cancel around closed loops</b>. Dense, same-sized, half-wrong: trains like no signal at all. <b>Applied to the frozen-LLM judge E7</b> (inert-pay .82, cycle-violation <b>.401</b>, same band as the two safe-but-useless arms) the prediction is <b>weak, not dangerous</b> — and it is a prediction: we never trained it.</p>
-    </div>
-
-    <!-- A3 -->
-    <div class="panel">
-      <div class="kick">A3</div>
-      <h2 class="ph">Seven kinds of progress signal, audited offline</h2>
-      <svg viewBox="0 0 820 600" style="width: 100%; height: auto" role="img" aria-label="Offline agreement with the exact planner: E1 1.00, E3 stage rules .56, chronological .38, hindsight .35, subgoal certificate .26, learned regressor .14, group Monte-Carlo .03, shuffled placebos .007.">
-        <line x1="400" y1="0" x2="400" y2="540" stroke="#172220" stroke-width="2"/>
-        <text x="0" y="32" font-size="29" font-weight="600" fill="#172220" font-family="'Noto Sans SC', sans-serif">E1 exact planner</text>
-        <rect x="400" y="6" width="400" height="30" rx="4" fill="#1c6a86"/><text x="788" y="31" text-anchor="end" font-size="27" font-weight="700" fill="#ffffff" font-family="'Noto Sans SC', sans-serif">1.00</text>
-        <text x="0" y="98" font-size="29" font-weight="600" fill="#172220" font-family="'Noto Sans SC', sans-serif">E3 stage rules</text>
-        <rect x="400" y="72" width="222" height="30" rx="4" fill="#1c6a86"/><text x="634" y="97" font-size="27" font-weight="700" fill="#1c6a86" font-family="'Noto Sans SC', sans-serif">.56</text>
-        <text x="0" y="164" font-size="29" font-weight="600" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">chronological (control)</text>
-        <rect x="400" y="138" width="150" height="30" rx="4" fill="#9fb0ac"/><text x="562" y="163" font-size="27" font-weight="700" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">.38</text>
-        <text x="0" y="230" font-size="29" font-weight="600" fill="#172220" font-family="'Noto Sans SC', sans-serif">E4 hindsight distance</text>
-        <rect x="400" y="204" width="141" height="30" rx="4" fill="#9fb0ac"/><text x="553" y="229" font-size="27" font-weight="700" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">.35</text>
-        <text x="0" y="296" font-size="29" font-weight="600" fill="#172220" font-family="'Noto Sans SC', sans-serif">E2 subgoal certificate</text>
-        <rect x="400" y="270" width="106" height="30" rx="4" fill="#9fb0ac"/><text x="518" y="295" font-size="27" font-weight="700" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">.26</text>
-        <text x="0" y="362" font-size="29" font-weight="600" fill="#172220" font-family="'Noto Sans SC', sans-serif">E6 learned regressor</text>
-        <rect x="400" y="336" width="55" height="30" rx="4" fill="#9fb0ac"/><text x="467" y="361" font-size="27" font-weight="700" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">.14</text>
-        <text x="0" y="428" font-size="29" font-weight="600" fill="#172220" font-family="'Noto Sans SC', sans-serif">E5 group Monte-Carlo</text>
-        <rect x="400" y="402" width="14" height="30" rx="4" fill="#9fb0ac"/><text x="426" y="427" font-size="27" font-weight="700" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">.03</text>
-        <text x="0" y="494" font-size="29" font-weight="700" fill="#8f5d00" font-family="'Noto Sans SC', sans-serif">shuffled placebos</text>
-        <rect x="400" y="468" width="4" height="30" rx="2" fill="#8f5d00"/><text x="416" y="493" font-size="27" font-weight="700" fill="#8f5d00" font-family="'Noto Sans SC', sans-serif">.007</text>
-        <text x="0" y="560" font-size="29" font-weight="600" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">E7 frozen-LLM score</text>
-        <text x="404" y="560" font-size="26" font-weight="700" fill="#b02f2a" font-family="'Noto Sans SC', sans-serif">inert-pay .82 · untrained</text>
-      </svg>
-      <p class="note"><b>The usual offline score misranks in both directions.</b> Sign agreement over <i>all</i> transitions gives the placebos <b>.785/.809</b> — level with E3's .909 — because most steps change nothing. Restricted to transitions where progress actually moved: placebos collapse to <b>.105/.074</b>, <b>E3 is a coin flip at .495</b>, and E6/E7 rise to .570/.683, so the convenient metric <i>reverses</i> pairs rather than just adding noise. And coverage deceives the same way: E4 looks best at <b>.885</b> but scores only <b>14%</b> of states; forced to score all of them (E4f) it falls to <b>.236</b>, below E3. <b>Report coverage beside any offline score, or you are comparing subsamples.</b></p>
-    </div>
-
-    <!-- A4 -->
-    <div class="panel">
-      <div class="kick">A4</div>
-      <h2 class="ph">Turning the strength up buys gain without buying hacking</h2>
-      <svg viewBox="0 0 820 520" style="width: 100%; height: auto" role="img" aria-label="Beta sweep on stage rules: gain +0.4, +2.3, +4.8, +2.7 points at beta .1, .25, .5, .75, with the proxy-true gap only rising from .045 to .077.">
-        <line x1="90" y1="400" x2="800" y2="400" stroke="#172220" stroke-width="2"/>
-        <line x1="90" y1="20" x2="90" y2="400" stroke="#172220" stroke-width="2"/>
-        <text x="70" y="410" text-anchor="end" font-size="27" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">0</text>
-        <text x="70" y="172" text-anchor="end" font-size="27" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">+5</text>
-        <rect x="140" y="376" width="110" height="24" rx="4" fill="#1c6a86"/>
-        <text x="195" y="362" text-anchor="middle" font-size="29" font-weight="700" fill="#1c6a86" font-family="'Noto Sans SC', sans-serif">+0.4</text>
-        <rect x="300" y="291" width="110" height="109" rx="4" fill="#1c6a86"/>
-        <text x="355" y="277" text-anchor="middle" font-size="29" font-weight="700" fill="#1c6a86" font-family="'Noto Sans SC', sans-serif">+2.3</text>
-        <rect x="460" y="172" width="110" height="228" rx="4" fill="#1c6a86"/>
-        <text x="515" y="158" text-anchor="middle" font-size="29" font-weight="700" fill="#1c6a86" font-family="'Noto Sans SC', sans-serif">+4.8</text>
-        <rect x="620" y="272" width="110" height="128" rx="4" fill="#1c6a86"/>
-        <text x="675" y="258" text-anchor="middle" font-size="29" font-weight="700" fill="#1c6a86" font-family="'Noto Sans SC', sans-serif">+2.7</text>
-        <text x="195" y="438" text-anchor="middle" font-size="29" font-weight="600" fill="#172220" font-family="'Noto Sans SC', sans-serif">β=.1</text>
-        <text x="355" y="438" text-anchor="middle" font-size="29" font-weight="600" fill="#172220" font-family="'Noto Sans SC', sans-serif">.25</text>
-        <text x="515" y="438" text-anchor="middle" font-size="29" font-weight="600" fill="#172220" font-family="'Noto Sans SC', sans-serif">.50</text>
-        <text x="675" y="438" text-anchor="middle" font-size="29" font-weight="600" fill="#172220" font-family="'Noto Sans SC', sans-serif">.75</text>
-        <text x="195" y="482" text-anchor="middle" font-size="26" fill="#8f5d00" font-family="'Noto Sans SC', sans-serif">.045</text>
-        <text x="355" y="482" text-anchor="middle" font-size="26" fill="#8f5d00" font-family="'Noto Sans SC', sans-serif">.053</text>
-        <text x="515" y="482" text-anchor="middle" font-size="26" fill="#8f5d00" font-family="'Noto Sans SC', sans-serif">.071</text>
-        <text x="675" y="482" text-anchor="middle" font-size="26" fill="#8f5d00" font-family="'Noto Sans SC', sans-serif">.077</text>
-        <text x="0" y="482" font-size="26" font-weight="600" fill="#8f5d00" font-family="'Noto Sans SC', sans-serif">gap</text>
-      </svg>
-      <p class="note"><b>Gain peaks at β=.5, not at the largest β.</b> Meanwhile the hacking signature climbs only .045 → .077 — two orders below the arm that pays for inert steps (2.22). So strength is a mild knob here, not a cliff: the failure mode is <i>what</i> you pay for, not <i>how much</i>.</p>
+      <p class="say">Precision is <b style="color:#C41230">not</b> the predictor — the best arm has precision .82.</p>
+      <p class="say" style="font-size:26px;color:#6D6E71">Predicts two estimators we never trained: a frozen-LLM judge (inert-pay .82) and a learned value (.81). A teammate trained the second — level with no signal.</p>
     </div>
   </div>
 
-  <!-- ===== BAND B ===== -->
-  <div style="display: flex; align-items: center; gap: 24px; height: 50px; margin-top: 22px">
-    <span style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 42px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: #8f5d00; white-space: nowrap">B &nbsp;·&nbsp; Four things we did not expect</span>
-    <span style="flex: 1 1 auto; height: 3px; background: #8f5d00"></span>
-  </div>
-
-  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px; height: 1185px; margin-top: 12px">
-
-    <!-- B1 : the pre-registered sealed result -->
-    <div class="panel" style="border-color: #1c6a86; border-width: 2px">
-      <div class="kick">B1 · the pre-registered endpoint</div>
-      <h2 class="ph">Direction beats density — on the sealed split</h2>
-      <p class="psub">Frozen before the held-out split was opened. 3 seeds pooled, 134 games × 4 attempts, Holm-adjusted across all comparisons.</p>
-      <svg viewBox="0 0 820 390" style="width: 100%; height: auto" role="img" aria-label="On the sealed split, progress beats outcome-only by 7.1 points and beats its shuffled placebo by 9.4, both intervals excluding zero, while against the strongest baseline the difference is minus 1.1 and null, and the placebo loses 2.3 to outcome-only.">
-        <line x1="250" y1="14" x2="250" y2="300" stroke="#172220" stroke-width="3"/>
-        <text x="250" y="340" text-anchor="middle" font-size="27" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">0</text>
-        <text x="610" y="340" text-anchor="middle" font-size="27" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">+10</text>
-        <line x1="250" y1="306" x2="800" y2="306" stroke="#172220" stroke-width="2"/>
-        <text x="0" y="46" font-size="28" font-weight="600" fill="#172220" font-family="'Noto Sans SC', sans-serif">vs outcome-only</text>
-        <line x1="503" y1="56" x2="778" y2="56" stroke="#1c6a86" stroke-width="7"/><circle cx="640" cy="56" r="12" fill="#1c6a86" stroke="#ffffff" stroke-width="3"/>
-        <text x="0" y="78" font-size="31" font-weight="700" fill="#1c6a86" font-family="'Noto Sans SC', sans-serif">+7.1</text>
-        <text x="0" y="136" font-size="28" font-weight="600" fill="#172220" font-family="'Noto Sans SC', sans-serif">vs shuffled placebo</text>
-        <line x1="619" y1="146" x2="786" y2="146" stroke="#1c6a86" stroke-width="7"/><circle cx="767" cy="146" r="12" fill="#1c6a86" stroke="#ffffff" stroke-width="3"/>
-        <text x="0" y="168" font-size="31" font-weight="700" fill="#1c6a86" font-family="'Noto Sans SC', sans-serif">+9.4</text>
-        <text x="0" y="226" font-size="28" font-weight="600" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">vs strongest baseline</text>
-        <line x1="163" y1="236" x2="322" y2="236" stroke="#5a6866" stroke-width="7"/><circle cx="189" cy="236" r="12" fill="#5a6866" stroke="#ffffff" stroke-width="3"/>
-        <text x="0" y="258" font-size="31" font-weight="700" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">−1.1 &nbsp;null</text>
-        <text x="332" y="258" font-size="27" font-weight="600" fill="#8f5d00" font-family="'Noto Sans SC', sans-serif">placebo vs outcome-only: −2.3</text>
-      </svg>
-      <p class="note">Success pooled: outcome-only <b>.144</b>, progress <b>.215</b>, placebo <b>.121</b>, strongest baseline <b>.226</b>. <b>Our own coupling does not beat the strongest re-implemented baseline, and that is reported as null.</b> The placebo — same density, same coupling, permuted targets — loses to having no progress reward at all.</p>
+  <!-- tier 2 : three unequal -->
+  <div style="display: grid; grid-template-columns: 1.24fr 1fr 0.86fr; gap: 30px; height: 820px; margin-top: 30px">
+    <div class="card">
+      <div class="kick">Pre-registered endpoint</div>
+      <h2 class="h" style="font-size: 42px">Content matters; our coupling does not win</h2>
+      <div style="flex:1 1 auto"><svg viewBox="0 0 820 390" style="width: 100%; height: auto" role="img" aria-label="On the sealed split, progress beats outcome-only by 7.1 points and beats its shuffled placebo by 9.4, both intervals excluding zero, while against the strongest baseline the difference is minus 1.1 and null, and the placebo loses 2.3 to outcome-only.">
+        <line x1="250" y1="14" x2="250" y2="300" stroke="#1F1F1F" stroke-width="3"/>
+        <text x="250" y="340" text-anchor="middle" font-size="27" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">0</text>
+        <text x="610" y="340" text-anchor="middle" font-size="27" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+10</text>
+        <line x1="250" y1="306" x2="800" y2="306" stroke="#1F1F1F" stroke-width="2"/>
+        <text x="0" y="46" font-size="28" font-weight="600" fill="#1F1F1F" font-family="'Noto Sans SC', sans-serif">vs outcome-only</text>
+        <line x1="503" y1="56" x2="778" y2="56" stroke="#007BC0" stroke-width="7"/><circle cx="640" cy="56" r="12" fill="#007BC0" stroke="#ffffff" stroke-width="3"/>
+        <text x="0" y="78" font-size="31" font-weight="700" fill="#007BC0" font-family="'Noto Sans SC', sans-serif">+7.1</text>
+        <text x="0" y="136" font-size="28" font-weight="600" fill="#1F1F1F" font-family="'Noto Sans SC', sans-serif">vs shuffled placebo</text>
+        <line x1="619" y1="146" x2="786" y2="146" stroke="#007BC0" stroke-width="7"/><circle cx="767" cy="146" r="12" fill="#007BC0" stroke="#ffffff" stroke-width="3"/>
+        <text x="0" y="168" font-size="31" font-weight="700" fill="#007BC0" font-family="'Noto Sans SC', sans-serif">+9.4</text>
+        <text x="0" y="226" font-size="28" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">vs strongest baseline</text>
+        <line x1="163" y1="236" x2="322" y2="236" stroke="#6D6E71" stroke-width="7"/><circle cx="189" cy="236" r="12" fill="#6D6E71" stroke="#ffffff" stroke-width="3"/>
+        <text x="0" y="258" font-size="31" font-weight="700" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">−1.1 &nbsp;null</text>
+        <text x="332" y="258" font-size="27" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">placebo vs outcome-only: −2.3</text>
+      </svg></div>
+      <p class="say" style="font-size:27px">+7.1 vs no signal, +9.4 vs shuffled. Against the strongest baseline: <b style="color:#6D6E71">null, reported as null.</b></p>
     </div>
-
-    <!-- B2 -->
-    <div class="panel">
-      <div class="kick" style="color: #8f5d00">B2</div>
-      <h2 class="ph">Past a floor, accuracy stops predicting anything</h2>
-      <svg viewBox="0 0 820 560" style="width: 100%; height: auto" role="img" aria-label="Scatter of offline agreement against training gain for ten progress signals: below .3 agreement nothing helps and placebos lose, above .6 the points scatter from minus 2.5 to plus 6.6 with no trend.">
-        <line x1="120" y1="470" x2="800" y2="470" stroke="#172220" stroke-width="2"/>
-        <line x1="120" y1="20" x2="120" y2="470" stroke="#172220" stroke-width="2"/>
-        <line x1="120" y1="277" x2="800" y2="277" stroke="#b8c4c1" stroke-width="2" stroke-dasharray="8 6"/>
-        <text x="128" y="268" font-size="25" font-weight="600" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">no gain</text>
-        <circle cx="125" cy="352" r="11" fill="#8f5d00" stroke="#ffffff" stroke-width="3"/>
-        <circle cx="126" cy="322" r="11" fill="#8f5d00" stroke="#ffffff" stroke-width="3"/>
-        <text x="144" y="348" font-size="26" font-weight="700" fill="#8f5d00" font-family="'Noto Sans SC', sans-serif">placebos</text>
-        <circle cx="300" cy="368" r="11" fill="#5a6866" stroke="#ffffff" stroke-width="3"/>
-        <text x="300" y="400" text-anchor="middle" font-size="26" font-weight="600" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">E2</text>
-        <circle cx="307" cy="285" r="11" fill="#5a6866" stroke="#ffffff" stroke-width="3"/>
-        <text x="307" y="258" text-anchor="middle" font-size="26" font-weight="600" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">E1+noise</text>
-        <circle cx="498" cy="241" r="11" fill="#1c6a86" stroke="#ffffff" stroke-width="3"/>
-        <text x="498" y="214" text-anchor="middle" font-size="26" font-weight="600" fill="#1c6a86" font-family="'Noto Sans SC', sans-serif">E3</text>
-        <circle cx="539" cy="344" r="19" fill="none" stroke="#b02f2a" stroke-width="4"/>
-        <circle cx="539" cy="344" r="11" fill="#b02f2a" stroke="#ffffff" stroke-width="3"/>
-        <text x="521" y="394" text-anchor="end" font-size="27" font-weight="700" fill="#b02f2a" font-family="'Noto Sans SC', sans-serif">pays inert</text>
-        <circle cx="643" cy="372" r="11" fill="#5a6866" stroke="#ffffff" stroke-width="3"/>
-        <circle cx="646" cy="362" r="11" fill="#5a6866" stroke="#ffffff" stroke-width="3"/>
-        <text x="664" y="378" font-size="26" font-weight="600" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">flipped ·</text>
-        <text x="664" y="406" font-size="26" font-weight="600" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">misses 75%</text>
-        <circle cx="627" cy="116" r="19" fill="none" stroke="#1c6a86" stroke-width="4"/>
-        <circle cx="627" cy="116" r="11" fill="#1c6a86" stroke="#ffffff" stroke-width="3"/>
-        <text x="609" y="98" text-anchor="end" font-size="27" font-weight="700" fill="#1c6a86" font-family="'Noto Sans SC', sans-serif">back-pay</text>
-        <circle cx="800" cy="175" r="11" fill="#1c6a86" stroke="#ffffff" stroke-width="3"/>
-        <text x="782" y="156" text-anchor="end" font-size="27" font-weight="700" fill="#1c6a86" font-family="'Noto Sans SC', sans-serif">E1 exact</text>
-        <text x="120" y="508" text-anchor="middle" font-size="26" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">0</text>
-        <text x="460" y="508" text-anchor="middle" font-size="26" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">.50</text>
-        <text x="800" y="508" text-anchor="middle" font-size="26" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">1.0</text>
-        <text x="460" y="548" text-anchor="middle" font-size="28" font-weight="600" fill="#172220" font-family="'IBM Plex Sans Condensed', sans-serif">agreement with true progress →</text>
-        <text x="100" y="478" text-anchor="end" font-size="26" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">−5</text>
-        <text x="100" y="286" text-anchor="end" font-size="26" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">0</text>
-        <text x="100" y="94" text-anchor="end" font-size="26" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">+5</text>
-      </svg>
-      <p class="note">Measured, not eyeballed: ranking the ten arms by agreement against gain gives <b>ρ = +1.00 below .55 agreement (n=4)</b> and <b>ρ = −0.09 at or above it (n=6)</b>. <b>Agreement is a gate, not a dial.</b> Rank correlations only, no p-values at this n (PREREG §3). Single seed, 30 steps.</p>
+    <div class="card">
+      <div class="kick">Trap 1</div>
+      <h2 class="h" style="font-size: 42px">Agreement is a gate, not a dial</h2>
+      <div style="flex:1 1 auto"><svg viewBox="0 0 820 560" style="width: 100%; height: auto" role="img" aria-label="Scatter of offline agreement against training gain for ten progress signals: below .3 agreement nothing helps and placebos lose, above .6 the points scatter from minus 2.5 to plus 6.6 with no trend.">
+        <line x1="120" y1="470" x2="800" y2="470" stroke="#1F1F1F" stroke-width="2"/>
+        <line x1="120" y1="20" x2="120" y2="470" stroke="#1F1F1F" stroke-width="2"/>
+        <line x1="120" y1="277" x2="800" y2="277" stroke="#D9D9D9" stroke-width="2" stroke-dasharray="8 6"/>
+        <text x="128" y="268" font-size="25" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">no gain</text>
+        <circle cx="125" cy="352" r="11" fill="#6D6E71" stroke="#ffffff" stroke-width="3"/>
+        <circle cx="126" cy="322" r="11" fill="#6D6E71" stroke="#ffffff" stroke-width="3"/>
+        <text x="144" y="348" font-size="26" font-weight="700" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">placebos</text>
+        <circle cx="300" cy="368" r="11" fill="#6D6E71" stroke="#ffffff" stroke-width="3"/>
+        <text x="300" y="400" text-anchor="middle" font-size="26" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">E2</text>
+        <circle cx="307" cy="285" r="11" fill="#6D6E71" stroke="#ffffff" stroke-width="3"/>
+        <text x="307" y="258" text-anchor="middle" font-size="26" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">E1+noise</text>
+        <circle cx="498" cy="241" r="11" fill="#007BC0" stroke="#ffffff" stroke-width="3"/>
+        <text x="498" y="214" text-anchor="middle" font-size="26" font-weight="600" fill="#007BC0" font-family="'Noto Sans SC', sans-serif">E3</text>
+        <circle cx="539" cy="344" r="19" fill="none" stroke="#C41230" stroke-width="4"/>
+        <circle cx="539" cy="344" r="11" fill="#C41230" stroke="#ffffff" stroke-width="3"/>
+        <text x="521" y="394" text-anchor="end" font-size="27" font-weight="700" fill="#C41230" font-family="'Noto Sans SC', sans-serif">pays inert</text>
+        <circle cx="643" cy="372" r="11" fill="#6D6E71" stroke="#ffffff" stroke-width="3"/>
+        <circle cx="646" cy="362" r="11" fill="#6D6E71" stroke="#ffffff" stroke-width="3"/>
+        <text x="664" y="378" font-size="26" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">flipped ·</text>
+        <text x="664" y="406" font-size="26" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">misses 75%</text>
+        <circle cx="627" cy="116" r="19" fill="none" stroke="#007BC0" stroke-width="4"/>
+        <circle cx="627" cy="116" r="11" fill="#007BC0" stroke="#ffffff" stroke-width="3"/>
+        <text x="609" y="98" text-anchor="end" font-size="27" font-weight="700" fill="#007BC0" font-family="'Noto Sans SC', sans-serif">back-pay</text>
+        <circle cx="800" cy="175" r="11" fill="#007BC0" stroke="#ffffff" stroke-width="3"/>
+        <text x="782" y="156" text-anchor="end" font-size="27" font-weight="700" fill="#007BC0" font-family="'Noto Sans SC', sans-serif">E1 exact</text>
+        <text x="120" y="508" text-anchor="middle" font-size="26" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">0</text>
+        <text x="460" y="508" text-anchor="middle" font-size="26" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">.50</text>
+        <text x="800" y="508" text-anchor="middle" font-size="26" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">1.0</text>
+        <text x="460" y="548" text-anchor="middle" font-size="28" font-weight="600" fill="#1F1F1F" font-family="'IBM Plex Sans Condensed', sans-serif">agreement with true progress →</text>
+        <text x="100" y="478" text-anchor="end" font-size="26" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">−5</text>
+        <text x="100" y="286" text-anchor="end" font-size="26" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">0</text>
+        <text x="100" y="94" text-anchor="end" font-size="26" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+5</text>
+      </svg></div>
+      <p class="say" style="font-size:27px">ρ = <b>+1.00</b> below .55 (n=4); <b>−0.09</b> above (n=6).</p>
     </div>
-
-    <!-- B3 -->
-    <div class="panel">
-      <div class="kick" style="color: #8f5d00">B3</div>
-      <h2 class="ph">The couplings that train best get the sign wrong most</h2>
-      <svg viewBox="0 0 820 500" style="width: 100%; height: auto" role="img" aria-label="As the share of true-progress steps given negative advantage rises from .27 to .46, training success rises from .128 to .221.">
-        <line x1="130" y1="420" x2="800" y2="420" stroke="#172220" stroke-width="2"/>
-        <line x1="130" y1="20" x2="130" y2="420" stroke="#172220" stroke-width="2"/>
-        <circle cx="188" cy="366" r="12" fill="#5a6866" stroke="#ffffff" stroke-width="3"/>
-        <text x="206" y="374" font-size="27" font-weight="600" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">outcome-only</text>
-        <circle cx="281" cy="274" r="12" fill="#1c6a86" stroke="#ffffff" stroke-width="3"/>
-        <text x="299" y="282" font-size="27" font-weight="600" fill="#1c6a86" font-family="'Noto Sans SC', sans-serif">bounded potential</text>
-        <circle cx="657" cy="311" r="12" fill="#5a6866" stroke="#ffffff" stroke-width="3"/>
-        <text x="639" y="250" text-anchor="end" font-size="27" font-weight="600" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">reward shaping</text>
-        <circle cx="735" cy="81" r="12" fill="#1c6a86" stroke="#ffffff" stroke-width="3"/>
-        <text x="717" y="64" text-anchor="end" font-size="27" font-weight="700" fill="#1c6a86" font-family="'Noto Sans SC', sans-serif">per-step baselines</text>
-        <circle cx="753" cy="87" r="12" fill="#1c6a86" stroke="#ffffff" stroke-width="3"/>
-        <text x="130" y="458" text-anchor="middle" font-size="26" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">.25</text>
-        <text x="465" y="458" text-anchor="middle" font-size="26" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">.36</text>
-        <text x="800" y="458" text-anchor="middle" font-size="26" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">.48</text>
-        <text x="465" y="494" text-anchor="middle" font-size="28" font-weight="600" fill="#172220" font-family="'IBM Plex Sans Condensed', sans-serif">real progress given NEGATIVE advantage →</text>
-        <text x="110" y="428" text-anchor="end" font-size="26" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">.11</text>
-        <text x="110" y="48" text-anchor="end" font-size="26" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">.24</text>
-        <text x="46" y="230" font-size="28" font-weight="600" fill="#172220" font-family="'IBM Plex Sans Condensed', sans-serif" transform="rotate(-90 46 230)" text-anchor="middle">train success ↑</text>
-      </svg>
-      <p class="note">The two best-training couplings mis-sign <b>46%</b> of steps that truly reduce distance-to-goal — worse than outcome-only RL, which has no progress signal to get wrong. What they do instead: erase zero-gradient groups (<b>.09–.15 vs .65</b>), halve policy entropy, punish repetition. <b>Dense shaping with pressure against standing still — A2's two properties again.</b></p>
-    </div>
-
-    <!-- B4 -->
-    <div class="panel">
-      <div class="kick" style="color: #8f5d00">B4</div>
-      <h2 class="ph">It learns to pick the thing up; style does not move</h2>
-      <svg viewBox="-110 0 930 350" style="width: 100%; height: auto" role="img" aria-label="Difference versus outcome-only in the share of episodes holding the target object: all six methods gain 7 to 12 points with intervals excluding zero, the shuffled placebo loses 7.6.">
-        <line x1="300" y1="10" x2="300" y2="276" stroke="#172220" stroke-width="3"/>
-        <text x="0" y="44" font-size="27" font-weight="600" fill="#172220" font-family="'Noto Sans SC', sans-serif">E3·C6</text>
-        <line x1="612" y1="36" x2="800" y2="36" stroke="#1c6a86" stroke-width="7"/><circle cx="707" cy="36" r="11" fill="#1c6a86" stroke="#ffffff" stroke-width="3"/>
-        <text x="0" y="88" font-size="27" font-weight="600" fill="#172220" font-family="'Noto Sans SC', sans-serif">E3·C5</text>
-        <line x1="560" y1="80" x2="751" y2="80" stroke="#1c6a86" stroke-width="7"/><circle cx="652" cy="80" r="11" fill="#1c6a86" stroke="#ffffff" stroke-width="3"/>
-        <text x="0" y="132" font-size="27" font-weight="600" fill="#172220" font-family="'Noto Sans SC', sans-serif">E1·C1</text>
-        <line x1="562" y1="124" x2="698" y2="124" stroke="#1c6a86" stroke-width="7"/><circle cx="628" cy="124" r="11" fill="#1c6a86" stroke="#ffffff" stroke-width="3"/>
-        <text x="0" y="176" font-size="27" font-weight="600" fill="#172220" font-family="'Noto Sans SC', sans-serif">GiGPO</text>
-        <line x1="520" y1="168" x2="700" y2="168" stroke="#1c6a86" stroke-width="7"/><circle cx="610" cy="168" r="11" fill="#1c6a86" stroke="#ffffff" stroke-width="3"/>
-        <text x="0" y="220" font-size="27" font-weight="600" fill="#172220" font-family="'Noto Sans SC', sans-serif">E3·C1</text>
-        <line x1="483" y1="212" x2="630" y2="212" stroke="#1c6a86" stroke-width="7"/><circle cx="555" cy="212" r="11" fill="#1c6a86" stroke="#ffffff" stroke-width="3"/>
-        <text x="-104" y="238" font-size="27" font-weight="700" fill="#8f5d00" font-family="'Noto Sans SC', sans-serif">placebo</text>
-        <line x1="-84" y1="256" x2="47" y2="256" stroke="#8f5d00" stroke-width="7"/><circle cx="-17" cy="256" r="11" fill="#8f5d00" stroke="#ffffff" stroke-width="3"/>
-        <text x="66" y="274" font-size="27" font-weight="700" fill="#8f5d00" font-family="'Noto Sans SC', sans-serif">−7.6</text>
-        <line x1="300" y1="290" x2="800" y2="290" stroke="#172220" stroke-width="2"/>
-        <text x="300" y="326" text-anchor="middle" font-size="26" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">0</text>
-        <text x="620" y="326" text-anchor="middle" font-size="26" fill="#5a6866" font-family="'Noto Sans SC', sans-serif">+10</text>
-      </svg>
-      <p class="note" style="padding-top: 10px"><b>Six of six methods, every seed agreeing</b>, on holding the target object (baseline .479); they also take it <b>0.85–1.99 steps sooner</b> after first sighting, and leave fewer no-progress steps. Anchor grouping additionally learns to <i>finish</i> (+.107 once ready) but also to grab wrong objects (<b>+0.50</b> per episode); only exact-planner credit robustly reduces that (−.100).</p>
-      <p class="note" style="padding-top: 12px; border-top: 1px solid #d6dedc">But <b>surface style does not move</b>: format errors, verbosity and the "nothing happens" rate disagree in direction across methods and even across seeds of one method. The gain is in what the agent <i>does</i>, not how it writes.</p>
+    <div class="card" style="background:#F3F3F3">
+      <div class="kick">Trap 2</div>
+      <h2 class="h" style="font-size: 42px">Score only the steps that move</h2>
+      <p class="say" style="font-size:29px; margin-top:4px">Placebos look fine overall — <b>.79</b> — and collapse to <b style="color:#C41230">.11</b> on moving steps.</p>
+      <p class="say" style="font-size:29px">E3, the arm we trained, is a <b style="color:#C41230">coin flip</b> there: .495.</p>
+      <p class="say" style="font-size:27px; color:#6D6E71; border-top:1px solid #D9D9D9; padding-top:14px">Report coverage beside the score: E4 looks best at .885 on 14% of states, and falls to <b>.236</b> when forced to score all of them.</p>
     </div>
   </div>
 
-  <!-- ===== BOTTOM : the rest of the valuable results ===== -->
-  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px; border-top: 1px solid #d6dedc; padding-top: 18px; margin-top: 22px">
-    <div>
-      <div class="kick" style="margin-bottom: 6px">Second environment · WebShop</div>
-      <p class="bot">A progress estimator beats outcome-only (<b>+.059</b> [+.016, +.105]) but <b>not</b> a placebo that simply pays a little more each turn (−.012 [−.059, +.035]). <b>Same conclusion from the other side: the gain was density, not state information.</b> Rewarding the graded score raises score by .24 with no success gain. Exploratory, one seed.</p>
-    </div>
-    <div>
-      <div class="kick" style="margin-bottom: 6px">Where the gain comes from</div>
-      <p class="bot">Against the untrained model (solves 18/128 probe games): the gain is <b>acquisition, not retention</b> — progress gains <b>+.070</b> [+.027, +.115] on games the base could not solve, while its retention difference is uninformative on 18 games. The shuffle placebo <i>loses</i> retention (−.093). <b>It teaches new games rather than protecting solved ones.</b></p>
-    </div>
-    <div>
-      <div class="kick" style="color: #8f5d00; margin-bottom: 6px">B5 · still open, not a result</div>
-      <p class="bot">A control adding <b>only</b> a penalty for revisiting a state — no progress signal at all — captures nearly the whole gain of the best method in a single-seed screen (<b>+.286</b> vs the best arm's +.312; adding progress on top adds +.004). And that penalty is <b>not one behaviour</b>: 59.6% genuine returns, 31.7% the agent failing to change the world, 8.7% information-gathering. A three-seed sealed confirmation is <b>running now</b>; the pre-registration forbids reporting the screen alone.</p>
-    </div>
-    <div>
-      <div class="kick" style="color: #8f5d00; margin-bottom: 6px">Honesty · limits</div>
-      <p class="bot">Endpoints, comparisons, multiplicity scope and kill rules <b>pre-registered</b>; evaluation files <b>hash-committed before unsealing</b>. One 1.5B policy, 50 steps, one main environment, against baselines that use 150–300 updates. Our own kill rule, calibrated at the baseline's own peak, would have removed the arm we confirmed on <b>two of its three seeds</b>. ALFWorld templates recur across splits, so the three evaluation sets are not independent replications.</p>
-    </div>
+  <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 30px; border-top: 3px solid #1F1F1F; padding-top: 18px; margin-top: 26px; font-size: 25px; line-height: 1.36; color: #6D6E71">
+    <div><b style="color:#1F1F1F">Setup.</b> Qwen2.5-1.5B-Instruct, GRPO in verl-agent, 16×8 rollouts, 50 steps, 3 seeds; sealed held-out split 134×4 opened once. Estimators E1–E7 × couplings C1/C2/C5/C6/GiGPO, β .1–.75. Grading instrument: exact planner h*, never shown to the agent.</div>
+    <div><b style="color:#1F1F1F">Honesty.</b> Endpoints, comparisons, multiplicity and kill rules pre-registered; eval files hash-committed before unsealing. Placebos hold density and coupling fixed and destroy only direction.</div>
+    <div><b style="color:#1F1F1F">Limits.</b> One model size, one main environment, 50 steps against 150–300 in prior work. Our own kill rule would have removed the arm we confirmed on two of three seeds. A three-seed sealed confirmation of the anti-loop control is still running.</div>
   </div>
 </div>
 </x-dc>
 
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1c6a86","options":["#1c6a86","#18793f","#b02f2a","#8f5d00"]},"$preview":{"width":4608,"height":3456}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#C41230","options":["#C41230","#007BC0","#008F91","#043673"]},"$preview":{"width":4608,"height":3456}}'>
 class Component extends DCLogic {
-  renderVals() {
-    return { accent: this.props.accent ?? '#1c6a86' };
-  }
+  renderVals() { return { accent: this.props.accent ?? '#C41230' }; }
 }
 </script>
 </body>
