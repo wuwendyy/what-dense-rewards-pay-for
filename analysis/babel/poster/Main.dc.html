@@ -39,7 +39,7 @@
   </div>
 
   <!-- tier 1 : wide + narrow -->
-  <div style="display: grid; grid-template-columns: 1.72fr 1fr; gap: 30px; height: 1180px">
+  <div style="display: grid; grid-template-columns: 1.78fr 1fr; gap: 30px; align-items: stretch">
     <div class="card" style="border: 3px solid #C41230; padding: 32px 38px 24px">
       <div class="kick">The experiment</div>
       <h2 class="h" style="font-size: 62px">Same 30% error rate, opposite outcomes</h2>
@@ -91,31 +91,10 @@
   </div>
 
   <!-- tier 2 : three unequal -->
-  <div style="display: grid; grid-template-columns: 1.24fr 1fr 0.86fr; gap: 30px; height: 820px; margin-top: 30px">
-    <div class="card">
-      <div class="kick">The comparison we committed to in advance</div>
-      <h2 class="h" style="font-size: 42px">Our own coupling does not beat the best baseline</h2>
-      <div style="flex:1 1 auto"><svg viewBox="0 0 820 390" style="width: 100%; height: auto" role="img" aria-label="On the held-out split, progress beats outcome-only by 7.1 points and beats its shuffled placebo by 9.4, both intervals excluding zero, while against the strongest baseline the difference is minus 1.1 and null, and the placebo loses 2.3 to outcome-only.">
-        <line x1="250" y1="14" x2="250" y2="300" stroke="#1F1F1F" stroke-width="3"/>
-        <text x="250" y="340" text-anchor="middle" font-size="27" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">0</text>
-        <text x="610" y="340" text-anchor="middle" font-size="27" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+10</text>
-        <line x1="250" y1="306" x2="800" y2="306" stroke="#1F1F1F" stroke-width="2"/>
-        <text x="0" y="46" font-size="28" font-weight="600" fill="#1F1F1F" font-family="'Noto Sans SC', sans-serif">vs outcome-only</text>
-        <line x1="503" y1="56" x2="778" y2="56" stroke="#007BC0" stroke-width="7"/><circle cx="640" cy="56" r="12" fill="#007BC0" stroke="#ffffff" stroke-width="3"/>
-        <text x="0" y="78" font-size="31" font-weight="700" fill="#007BC0" font-family="'Noto Sans SC', sans-serif">+7.1</text>
-        <text x="0" y="136" font-size="25" font-weight="400" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">vs shuffled copy (control)</text>
-        <line x1="619" y1="146" x2="786" y2="146" stroke="#A7A8AA" stroke-width="5"/><circle cx="767" cy="146" r="10" fill="#A7A8AA" stroke="#ffffff" stroke-width="3"/>
-        <text x="0" y="168" font-size="25" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+9.4</text>
-        <text x="0" y="226" font-size="28" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">vs strongest baseline</text>
-        <line x1="163" y1="236" x2="322" y2="236" stroke="#6D6E71" stroke-width="7"/><circle cx="189" cy="236" r="12" fill="#6D6E71" stroke="#ffffff" stroke-width="3"/>
-        <text x="0" y="258" font-size="31" font-weight="700" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">−1.1 &nbsp;null</text>
-        
-      </svg></div>
-      <p class="say" style="font-size:27px"><b style="color:#C41230">Null, and reported as null</b> — 3 seeds, corrected for testing several comparisons at once, held-out games opened once. It does beat outcome-only (+7.1) and a shuffled copy of itself (+9.4), but <span style="color:#6D6E71">a randomised signal losing is a sanity check, not a result.</span></p>
-    </div>
+  <div style="display: grid; grid-template-columns: 1.62fr 1fr; gap: 30px; margin-top: 30px; align-items: stretch">
     <div class="card">
       <div class="kick">Trap 1</div>
-      <h2 class="h" style="font-size: 42px">Agreement is a gate, not a dial</h2>
+      <h2 class="h" style="font-size: 40px">Agreement is a gate, not a dial</h2>
       <div style="flex:1 1 auto"><svg viewBox="0 0 820 560" style="width: 100%; height: auto" role="img" aria-label="Scatter of offline agreement against training gain for ten progress signals: below .3 agreement nothing helps and placebos lose, above .6 the points scatter from minus 2.5 to plus 6.6 with no trend.">
         <line x1="120" y1="470" x2="800" y2="470" stroke="#1F1F1F" stroke-width="2"/>
         <line x1="120" y1="20" x2="120" y2="470" stroke="#1F1F1F" stroke-width="2"/>
@@ -154,11 +133,35 @@
     </div>
     <div class="card" style="background:#F3F3F3">
       <div class="kick">The mechanism is not credit</div>
-      <h2 class="h" style="font-size: 42px">The couplings that train best get the sign wrong most</h2>
+      <h2 class="h" style="font-size: 54px">The couplings that train best get the sign wrong most</h2>
       <p class="say" style="font-size:31px; margin-top:4px">The two best-training couplings put <b style="color:#C41230">negative</b> advantage on <b style="color:#C41230">46%</b> of steps that truly reduce distance-to-goal — worse than outcome-only RL, which has no progress signal to get wrong.</p>
       <p class="say" style="font-size:29px">What they do instead: erase zero-gradient groups (<b>.09–.15</b> vs .65), halve policy entropy, punish repetition.</p>
       <p class="say" style="font-size:27px; color:#6D6E71; border-top:1px solid #D9D9D9; padding-top:14px">Dense shaping with pressure against standing still — the same two properties as the rule, reached from the coupling side.</p>
     </div>
+  </div>
+
+  <div class="card" style="margin-top: 30px; border-left: 10px solid #C41230; display: grid; grid-template-columns: 1.15fr 1fr; gap: 34px; align-items: center">
+    <div>
+      <div class="kick">The comparison we committed to in advance</div>
+      <h2 class="h" style="font-size: 44px">Our own coupling does not beat the best baseline</h2>
+      <p class="say" style="font-size:28px"><b style="color:#C41230">Null, and reported as null</b> — 3 seeds, corrected for testing several comparisons at once, held-out games opened once. It does beat outcome-only (+7.1) and a shuffled copy of itself (+9.4), but <span style="color:#6D6E71">a randomised signal losing is a sanity check, not a result.</span></p>
+    </div>
+    <div><svg viewBox="0 0 820 390" style="width: 100%; height: auto" role="img" aria-label="On the held-out split, progress beats outcome-only by 7.1 points and beats its shuffled placebo by 9.4, both intervals excluding zero, while against the strongest baseline the difference is minus 1.1 and null, and the placebo loses 2.3 to outcome-only.">
+        <line x1="250" y1="14" x2="250" y2="300" stroke="#1F1F1F" stroke-width="3"/>
+        <text x="250" y="340" text-anchor="middle" font-size="27" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">0</text>
+        <text x="610" y="340" text-anchor="middle" font-size="27" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+10</text>
+        <line x1="250" y1="306" x2="800" y2="306" stroke="#1F1F1F" stroke-width="2"/>
+        <text x="0" y="46" font-size="28" font-weight="600" fill="#1F1F1F" font-family="'Noto Sans SC', sans-serif">vs outcome-only</text>
+        <line x1="503" y1="56" x2="778" y2="56" stroke="#007BC0" stroke-width="7"/><circle cx="640" cy="56" r="12" fill="#007BC0" stroke="#ffffff" stroke-width="3"/>
+        <text x="0" y="78" font-size="31" font-weight="700" fill="#007BC0" font-family="'Noto Sans SC', sans-serif">+7.1</text>
+        <text x="0" y="136" font-size="25" font-weight="400" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">vs shuffled copy (control)</text>
+        <line x1="619" y1="146" x2="786" y2="146" stroke="#A7A8AA" stroke-width="5"/><circle cx="767" cy="146" r="10" fill="#A7A8AA" stroke="#ffffff" stroke-width="3"/>
+        <text x="0" y="168" font-size="25" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+9.4</text>
+        <text x="0" y="226" font-size="28" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">vs strongest baseline</text>
+        <line x1="163" y1="236" x2="322" y2="236" stroke="#6D6E71" stroke-width="7"/><circle cx="189" cy="236" r="12" fill="#6D6E71" stroke="#ffffff" stroke-width="3"/>
+        <text x="0" y="258" font-size="31" font-weight="700" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">−1.1 &nbsp;null</text>
+        
+      </svg></div>
   </div>
 
   <!-- tier 3 : compact stats — every remaining result, subordinate by size -->
