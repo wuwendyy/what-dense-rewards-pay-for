@@ -630,6 +630,34 @@ def check_sign_agreement_table(problems, notes):
     notes.append(f"sign-agreement table: {len(want)} row(s) checked")
 
 
+def check_generated_tables_current(problems, notes):
+    """Is each generated table newer than the newest input it was built from?
+
+    D110 covered Stage 5 dynamics extracts. This is the same class one step out, and it had a live
+    instance: STAGE2_TABLES.md was committed 11-27 06:09 while three of the evals it reads were written
+    later that day, so the table sat 5 days stale with E1~shuffle showing NO seeds and E1·C1 missing
+    seed 1 - and the report meanwhile states the signal-content rule holds on E1~shuffle seeds 1-2. A
+    stale table parses fine and reads plausibly; only its mtime gives it away (D124).
+    """
+    work = os.environ.get("FX_WORK_DIR") or f"/data/user_data/{os.environ.get('USER', 'wendywu2')}/fluxpo_work"
+    targets = [(f"{ANA}/STAGE2_TABLES.md", f"{work}/eval/seen_s2_*_step50.jsonl", "python -m analysis.stage2"),
+               (f"{ANA}/STAGE3_TABLES.md", f"{work}/eval/seen_s3_*.jsonl", "python -m analysis.stage3"),
+               (f"{RES}/stage5/screen_summary.json", f"{work}/eval/seen_s5_*.jsonl", "python -m analysis.stage5")]
+    checked = stale = 0
+    for out, pattern, how in targets:
+        ins = glob.glob(pattern)
+        if not os.path.exists(out) or not ins:
+            continue
+        checked += 1
+        newest = max(os.path.getmtime(i) for i in ins)
+        if os.path.getmtime(out) < newest - 60:
+            lag = (newest - os.path.getmtime(out)) / 3600
+            stale += 1
+            problems.append(f"{os.path.basename(out)} is {lag:.0f} h older than the newest input it reads "
+                            f"({os.path.basename(max(ins, key=os.path.getmtime))}) — re-run `{how}`")
+    notes.append(f"generated tables: {checked} checked against their inputs, {stale} stale")
+
+
 def check_extracts_current(problems, notes):
     """Are the dynamics extracts current with the runs on disk?
 
@@ -837,6 +865,7 @@ def check_credit_fidelity(problems, notes):
 
 def main():
     problems, notes = [], []
+    check_generated_tables_current(problems, notes)
     check_credit_fidelity(problems, notes)
     check_divergence_claim(problems, notes)
     check_decomposition_and_cycle_units(problems, notes)
