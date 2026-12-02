@@ -150,6 +150,12 @@ python -m analysis.audit_report_numbers           # also covers 15 of the poster
 python -m analysis.stage3_replication             # the two-false-positives contrast, per seed
 ```
 
+- **Printing the poster: export the PDF from the artifact, not from `FluxPO_poster.pptx`.** That pptx was
+  last modified 16:27 on 12-02 and both chart corrections landed after it (D117, D119), so a print from it
+  reproduces a scatter whose axis understates every effect by half and a null row whose interval is drawn
+  [−1.6, +1.3] instead of [−3.4, +1.3]. If the deck must be kept, replace just those two panels from
+  `poster/figures/*.svg` (PowerPoint imports SVG) — `poster/figures/README.md` says what was wrong with
+  each. The audit fails if those figures fall behind the poster.
 - **Poster** (`analysis/babel/poster/`, published at <https://claude.ai/artifact/58bWmEQiowbcdZfREAuXno>):
   48 × 36 in, Export PDF from that page. Its README states the two claims it must not be allowed to drift
   back into, the body-text floor of 29px, and why the colours are the progress page's. A 48-inch sheet is
