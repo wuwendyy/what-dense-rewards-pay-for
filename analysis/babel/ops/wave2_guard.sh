@@ -22,7 +22,10 @@ while :; do
     [ -z "$st" ] && absent="$absent $r"
     [ "$st" = "PENDING" ] && waiting=$((waiting+1))
   done; done
-  # (a) nothing decisive still waiting in line -> the held replication can have the window.
+  # (a) HISTORICAL: the replication used to be released from here. It is now a Slurm dependency
+  # (afterany on the four decisive jobs), so Slurm releases it whether or not this guard - or this
+  # session - is alive. A session-bound process must not be the only thing standing between a queued
+  # job and the window it needs (D120). The block below is harmless if the jobs are already released.
   # `absent` must be empty too: a run that fell out of the queue also drops `waiting` to zero, and that is
   # exactly when NOT to release - that run needs resubmitting and the replication would compete with it.
   # Found by dry-running this condition against live state, not by it going wrong.

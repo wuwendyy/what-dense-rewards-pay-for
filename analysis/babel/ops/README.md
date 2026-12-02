@@ -6,8 +6,16 @@
 - the `PREREG_v3` cut passes → §6a decides the rest
 - a selected run is neither finished nor queued → a hard failure disguised as queueing (D56)
 
-and, as a side effect, releases the two held Stage 3 replication jobs (D87) once no decisive wave-2 run is
-queued any more. Run it from the repo root:
+The Stage 3 replication jobs are **no longer released from here**: they carry a Slurm dependency
+(`afterany` on the four decisive wave-2 jobs), so Slurm releases them whether or not this guard, or the
+session that started it, is still alive. A session-bound process must never be the only thing between a
+queued job and its window (D120). Set one the same way if you ever hold a job again:
+
+```bash
+DEC=$(squeue -u $USER -h -o '%i|%j' | awk -F'|' '$2 ~ /^fx_s5_.*_s[123]$/ {printf "%s%s", s, $1; s=":"}')
+scontrol update JobId=<held> Dependency=afterany:$DEC && scontrol release <held>
+```
+ Run it from the repo root:
 
 ```bash
 nohup bash analysis/babel/ops/wave2_guard.sh >> "$FX_WORK/logs/wave2_guard.log" 2>&1 &
