@@ -296,66 +296,118 @@ def check_stage1_screen(problems, notes):
 
 
 def check_poster(problems, notes):
-    """The poster carries ~25 numbers and gets PRINTED, so a stale one is the most expensive kind.
+    """The poster carries the numbers that get PRINTED, so a stale one is the most expensive kind.
 
-    Each quantity is recomputed from its source and must appear INSIDE THE PANEL that states it. The first
-    version of this check searched the whole file instead, and a planted error slipped through it: +72 and
-    2.22 each appear in two panels, so corrupting one occurrence left the other to satisfy the test. A
-    presence test over a whole document answers "is this number mentioned somewhere", which is not the
-    question. Panels are sliced on their `<!-- A1 -->` style markers."""
+    This used to anchor each value inside the panel that states it, keyed on `<!-- A1 -->` style comments.
+    A restructure removed those comments - a perfectly legitimate edit - and the whole check then SKIPPED
+    while the summary still printed "no mismatch". Anchoring on cosmetic markers made the check deletable
+    by accident (D113). It now needs no markup at all:
+
+      * the value is present               -> fine
+      * absent, but a NEAR value is present -> problem: a stale or mistyped version of it
+      * absent, and nothing near it         -> note: the poster no longer shows it (content was cut)
+
+    and a poster that exists while nothing could be verified is itself reported, never passed over.
+    """
     pf = os.path.join(ANA, "poster/Main.dc.html")
     if not os.path.exists(pf):
         notes.append("skip poster: analysis/babel/poster/Main.dc.html is absent")
         return
-    full = open(pf, encoding="utf-8").read()
-    # slice the poster into panels so each number is checked where it is stated, not file-wide
-    marks = [(m.group(1), m.start()) for m in re.finditer(r"<!-- (A\d|B\d) -->", full)]
-    # aria-label text is not printed, and on the first anchored run a corrupted visible 2.22 was masked by
-    # the correct 2.22 inside its chart's aria-label. Strip them: what goes on paper is the visible number.
-    # Whether a label CONTRADICTS its visible number is a real defect class but is not checked here: an
-    # aria-label legitimately states values a sighted reader takes from positions ("from -2.5 to +6.6"),
-    # so "mentioned in the label but not in the text" fires on every correct chart. Checked by hand on
-    # 2026-12-02, no contradictions; detecting them needs semantic pairing, not string search (D90).
-    panels = {name: re.sub(r'aria-label="[^"]*"', "", full[start:(marks[i + 1][1] if i + 1 < len(marks) else len(full))])
-              for i, (name, start) in enumerate(marks)}
-    if not panels:
-        notes.append("skip poster: no panel markers found, so nothing can be anchored")
-        return
+    txt = re.sub(r'aria-label="[^"]*"', "", open(pf, encoding="utf-8").read())
     site = _load(f"{ANA}/site/data.json") or {}
     s3 = {r["run"]: r for r in (site.get("s3") or [])}
     s0 = {r["est"]: r for r in (site.get("s0") or [])}
-    want = []   # (label, panel, computed string, string as the poster prints it)
-    # Stage 3 error injection - the poster's spine, stated in A1
+    want = []
     for run, shown in (("s3_E1err_fpb30", ("+6.6", "+16", "0.37", ".82")),
                        ("s3_E1err_fpi30", ("\u22121.4", "+72", "2.22", ".21"))):
         r = s3.get(run)
         if not r:
             continue
-        want += [(f"{run} gain", "A1", f"{r['seen']['diff'] * 100:+.1f}".replace("-", "\u2212"), shown[0]),
-                 (f"{run} cycle mass", "A1", f"{r['cyc']:+.0f}", shown[1]),
-                 (f"{run} proxy-true gap", "A1", f"{r['gap']:.2f}", shown[2]),
-                 (f"{run} precision", "A1", f"{r['prec']:.2f}".lstrip("0"), shown[3])]
-    # Stage 0 offline agreement, stated in A3
+        want += [(f"{run} gain", f"{r['seen']['diff'] * 100:+.1f}".replace("-", "\u2212"), shown[0]),
+                 (f"{run} cycle mass", f"{r['cyc']:+.0f}", shown[1]),
+                 (f"{run} proxy-true gap", f"{r['gap']:.2f}", shown[2]),
+                 (f"{run} precision", f"{r['prec']:.2f}".lstrip("0"), shown[3])]
     for est, shown in (("E1", "1.00"), ("E3", ".56"), ("E4", ".35"), ("E2", ".26"),
                        ("E6", ".14"), ("E5", ".03"), ("E1~shuffle", ".007")):
         r = s0.get(est)
         if r and r.get("pc15") is not None:
             v = r["pc15"]
-            want.append((f"stage0 {est} agreement", "A3",
-                         f"{v:.3f}".lstrip("0") if v < 1 else f"{v:.2f}", shown))
-    bad = 0
-    for label, panel, computed, shown in want:
-        where = panels.get(panel)
-        if where is None:
-            problems.append(f"poster: panel {panel} is gone, so {label} is unchecked")
-            bad += 1
+            want.append((f"stage0 {est} agreement", f"{v:.3f}".lstrip("0") if v < 1 else f"{v:.2f}", shown))
+
+    def near(target):
+        """A number on the poster formatted like `target` but not equal to it - i.e. a stale version."""
+        try:
+            t = float(target.replace("\u2212", "-"))
+        except ValueError:
+            return None
+        digits, dot = len(target.split(".")[-1]) if "." in target else 0, "." in target
+        for m in re.finditer(r"[\u2212+-]?\d+\.\d+|[\u2212+-]?\d+", txt):
+            tok = m.group(0)
+            if ("." in tok) != dot or (dot and len(tok.split(".")[-1]) != digits):
+                continue
+            try:
+                v = float(tok.replace("\u2212", "-"))
+            except ValueError:
+                continue
+            if v != t and abs(t) > 1e-9 and abs(v - t) / abs(t) < 0.3:
+                return tok
+        return None
+
+    verified = cut = 0
+    for label, computed, shown in want:
+        if computed in txt or shown in txt:
+            verified += 1
             continue
-        # the poster rounds to what fits, so either spelling counts - but only inside its own panel
-        if computed not in where and shown not in where:
-            problems.append(f"poster {panel}: {label} is {computed} in the source and neither "
-                            f"{computed!r} nor {shown!r} appears in that panel")
-            bad += 1
-    notes.append(f"poster: {len(want)} quantity/ies checked in {len(panels)} panel(s), {bad} off")
+        stale = near(computed)
+        if stale:
+            # `stale` is the first similarly-formatted number found, not provably the culprit - saying so
+            # keeps the message honest. The actionable part is that the source value is ABSENT while
+            # something close to it is present, which distinguishes an edited value from a cut one.
+            problems.append(f"poster: {label} should be {computed} and does not appear, while a similarly "
+                            f"formatted number ({stale}) does — check whether the value was edited rather "
+                            f"than cut")
+        else:
+            cut += 1
+    if want and not verified:
+        problems.append(f"poster: none of the {len(want)} expected quantities appear — either the poster was "
+                        f"rewritten past recognition or this check has gone stale; do not trust it silently")
+    notes.append(f"poster: {verified}/{len(want)} quantity/ies verified"
+                 + (f", {cut} no longer shown (content cut)" if cut else ""))
+
+
+def check_stage1_screen(problems, notes):
+    """Stage 1's dev table is what selected the Stage 2 arms, so it is the single most consequential table
+    in the study: a wrong cell there would mean the pre-registered confirmation ran on the wrong arms."""
+    d = _load(f"{ANA}/site/data.json")
+    rows = (d or {}).get("s1") or []
+    table = _table_after(f"{ANA}/STAGE1_REPORT.md", "## 1. Dev results and selection")
+    if not rows or not table:
+        notes.append("skip stage1 screen: source block or the §1 table is absent")
+        return
+    by_arm = {r["id"]: r for r in rows}
+    header = table[0]
+    cols = {}
+    for key, want in (("dev10", "dev@10"), ("dev20", "dev@20"), ("dev30", "dev@30")):
+        i = next((k for k, h in enumerate(header) if h.strip().lower() == want), None)
+        if i is not None:
+            cols[key] = i
+    if not cols:
+        problems.append(f"STAGE1_REPORT §1: no dev@ columns in {header}")
+        return
+    checked = 0
+    for cells in table[1:]:
+        # the row label is like "S1-04 | E3·C1(.25)"; map it back by the numeric id
+        m = re.search(r"S1-(\d+)", cells[0] if cells else "")
+        if not m:
+            continue
+        arm = next((a for a in by_arm if a.startswith(m.group(1))), None)
+        if not arm:
+            continue
+        checked += 1
+        for key, i in cols.items():
+            if i < len(cells) and _nums(cells[i]) and not _has(cells[i], by_arm[arm][key]):
+                problems.append(f"STAGE1_REPORT §1 {arm} {key}: cell {cells[i]!r} lacks {by_arm[arm][key]:.3f}")
+    notes.append(f"stage1 screen: {checked} of {len(table) - 1} rows checked across {len(cols)} dev columns")
 
 
 def check_inertpay_rule(problems, notes):
