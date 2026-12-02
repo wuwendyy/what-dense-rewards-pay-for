@@ -353,6 +353,50 @@ def check_poster(problems, notes):
                 return tok
         return None
 
+    # The poster states the gate claim as two correlations - "rho = +1.00 below .55 (n=4); -0.09 above
+    # (n=6)" - which is sharper than any prose version and is recomputed here from the same pairs. The
+    # split at .55 is where the largest gap in the sorted agreement values falls (.275 to .556), so it is
+    # data-driven; if the data moves such that the gap moves, these numbers change and this must complain.
+    # The quantity is `partial_corr_given_outcome` from the Stage 0 audit - NOT the site's `s0` block, which
+    # carries only the base estimators, so the perturbed arms (state noise, the error injections, the flip)
+    # are absent there. Building the pairs from `s0` left fewer than the threshold and the whole gate check
+    # SKIPPED silently, so two planted errors went unreported (D115).
+    full = {}
+    for f in ("audit_q15.json", "audit_q15_err.json", "audit_q15_E7.json"):
+        d = _load(f"{RES}/stage0/{f}")
+        if d:
+            full.update(d.get("estimators") or {})
+    pairs = []
+    for run, est in (("s1_03_E1shufC1", "E1~shuffle"), ("s1_05_E3shufC1", "E3~shuffle"),
+                     ("s1_08_E2C1", "E2"), ("s3_E1state1", "E1+state1"), ("s1_04_E3C1", "E3"),
+                     ("s3_E1err_fpi30", "E1+err0/0.3/0"), ("s3_E1err_fpb30", "E1+err0/0/0.3"),
+                     ("s3_E1flip95_25", "E1+flip0.95/0.25"), ("s3_E1err_fn75", "E1+err0.75/0/0"),
+                     ("s1_02_E1C1", "E1")):
+        r, o = s3.get(run), full.get(est)
+        if r and o and o.get("partial_corr_given_outcome") is not None:
+            pairs.append((o["partial_corr_given_outcome"], r["seen"]["diff"]))
+    if "below .55" in txt and len(pairs) < 8:
+        problems.append(f"poster states the gate claim but only {len(pairs)} of 10 (agreement, gain) pairs "
+                        f"could be built, so it was NOT checked — fix the lookup rather than trusting it")
+    if len(pairs) >= 8 and "below .55" in txt:
+        try:
+            from scipy.stats import spearmanr
+            lo = [p for p in pairs if p[0] < 0.55]
+            hi = [p for p in pairs if p[0] >= 0.55]
+            for group, name, n in ((lo, "below .55", len(lo)), (hi, "above .55", len(hi))):
+                if len(group) < 3:
+                    continue
+                rho = spearmanr([g[0] for g in group], [g[1] for g in group]).statistic
+                shown_rho = f"{rho:+.2f}".replace("-", "\u2212").replace("+0.", "+.").replace("\u22120.", "\u2212.")
+                alt = f"{rho:+.2f}".replace("-", "\u2212")
+                if shown_rho not in txt and alt not in txt:
+                    problems.append(f"poster gate claim: Spearman {name} is {rho:+.2f} over n={n} and "
+                                    f"neither {shown_rho!r} nor {alt!r} appears")
+                if f"n={n}" not in txt:
+                    problems.append(f"poster gate claim: the {name} group has n={n} and 'n={n}' does not appear")
+        except ImportError:
+            notes.append("poster gate claim: scipy unavailable, correlations unchecked")
+
     verified = cut = 0
     for label, computed, shown in want:
         if computed in txt or shown in txt:
