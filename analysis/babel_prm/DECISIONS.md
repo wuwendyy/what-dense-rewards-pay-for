@@ -205,3 +205,44 @@ so the pre-registered dev score is .149 against C0's .144.
   arising without any injected error.
 - **Test (plan T4, from the trajectory dumps):** compare the mean progress term on no-op turns with that on valid
   moves, and track it over training.
+
+## P11 · 2026-12-02 · E6·C1: the "doing nothing is least punished" hypothesis (P10) is rejected; its signal fails on direction, not size
+
+`python -m prm_track.credit_by_kind p5_E6C1_s0` assigns each training turn one category (the main line's
+state-key rules, plus validity and h\*). In **all-fail groups** the outcome advantage is exactly 0, so what a turn
+receives there is E6's progress term alone:
+
+| kind | share early → late | mean adv, all-fail groups, late |
+|---|---|---|
+| invalid | .283 → .389 | −.0000 |
+| ineffective (no-op) | .276 → .247 | −.0008 |
+| information | .190 → .139 | +.0001 |
+| genuine return | .117 → .088 | +.0010 |
+| progress (h\* down) | .028 → .032 | +.0032 |
+| other move | .107 → .105 | +.0003 |
+
+- **The P10 hypothesis is rejected.** Valid moves are not penalised more than no-ops or invalid actions: every
+  category is within ±.003. So the rising invalid-action rate is **not** explained by E6's credit. With a progress
+  term this small, the most likely explanation is ordinary drift; C0 itself is noisy on this metric (D13).
+- **E6's signal is not small compared with E3's.** Late mean |progress term|, from `fx:progress_abs_mean_by_kind`:
+
+  | | all-fail groups | mixed groups | progress/outcome ratio |
+  |---|---|---|---|
+  | E6·C1 | .0026 | .0026 | .027 |
+  | E3·C1 seed 0 | .0013 | .0026 | .019 |
+  | E3·C1 Stage 2 s1 | .0018 | .0039 | .020 |
+
+- **The difference is direction.** In all-fail groups the sign of the whole advantage is the sign of the progress
+  term. E6 gives negative advantage to 45% of true-progress turns and positive advantage to 37% of backward turns;
+  E3·C1 gives 25% and 6%. That raises the "mis-signed" rates mechanically compared with C0, which gives exactly 0
+  there.
+- **So, so far, rung 1 reproduces the main line's Stage 2 content result with a learned signal:** a dense potential
+  of the same size as E3's, but pointing the wrong way about half the time, trains like C0. Single seed, and the
+  valid_seen eval is still pending.
+
+Result file: `results/babel_prm/credit_by_kind/p5_E6C1_s0.json`.
+
+**Critic rungs:** both finished step 1 on L40 46 GB cards with the critic offloaded, ~26 min/step (gen ~7.5 min,
+update_critic ~6.3, update_actor ~7.4). No OOM. verl's `perf/max_memory_reserved_gb` reads 57.6, which is not
+physical per-card memory: E6·C1 reported 64.5 on a 48 GB A6000 and finished. At step 1 the critic is untrained, as
+expected (explained variance −0.9 / −48; Turn-PPO `turn_ev_vs_outcome` −4.2). Expected finish ~23:00 ET on 12/2.
