@@ -9,6 +9,8 @@ unsealed splits (dev / valid_seen / train-probe).
 from __future__ import annotations
 
 import json
+import os
+import re
 from collections import defaultdict
 
 import numpy as np
@@ -57,6 +59,17 @@ def holm(results: dict, alpha=0.05):
     return out
 
 
+def _seed_map(paths):
+    """{seed number -> path}, or {} if any path does not carry a readable `_s<N>` seed tag."""
+    out = {}
+    for p in paths:
+        m = re.search(r"_s(\d+)(?:_|\.)", os.path.basename(p))
+        if not m:
+            return {}
+        out[int(m.group(1))] = p
+    return out
+
+
 def compare(arms: dict[str, list[str]], pairs: list[tuple[str, str]], n_boot=10000):
     """arms: name -> list of per-seed jsonl paths (same seeds for all arms)."""
     empty = [k for k, v in arms.items() if not v]
@@ -68,10 +81,26 @@ def compare(arms: dict[str, list[str]], pairs: list[tuple[str, str]], n_boot=100
     res = {}
     for a, b in pairs:
         r = paired_diff(pool[a], pool[b], n_boot)
+        # Pair the per-seed stats BY SEED, not by position. The docstring's "same seeds for all arms" is an
+        # assumption PREREG_v2 §6a can break: an arm that loses its middle seed has [1, 3] against a
+        # reference's [1, 2, 3], and zip() would silently compare seed 3 with seed 2 and drop the rest. The
+        # seed-sign-disagreement rule is computed from these entries, so a mispairing can flip a verdict
+        # from "beneficial" to "seed-dependent" or back, with nothing in the output to show it (D103).
+        sa, sb = _seed_map(arms[a]), _seed_map(arms[b])
+        if sa and sb:
+            shared = sorted(set(sa) & set(sb))
+            dropped = sorted((set(sa) | set(sb)) - set(shared))
+            if dropped:
+                print(f"  {a} - {b}: per-seed stats over seeds {shared}; no counterpart for {dropped}")
+            paired = [(sa[k], sb[k], k) for k in shared]
+        else:
+            print(f"  {a} - {b}: cannot read seed numbers from the filenames, pairing positionally")
+            paired = [(pa, pb, None) for pa, pb in zip(arms[a], arms[b])]
         seeds = []
-        for pa, pb in zip(arms[a], arms[b]):
+        for pa, pb, _seed in paired:
             s = paired_diff(per_game(pa), per_game(pb), 2000)
             s.pop("boot")
+            s["seed"] = _seed
             seeds.append(s)
         r["seed_level"] = seeds
         res[f"{a} - {b}"] = r

@@ -178,6 +178,26 @@ So the rule is **three offline numbers**: inert-pay (does it pay for inaction), 
 those errors exploitable as a loop), and recall (can it produce any gain at all). Together they sort all ten
 variants we trained.
 
+**A teammate's independent measurement on E6 pins the mechanism down, and rules out the easy explanation.**
+It would be natural to say E6 escaped because the C1 bound kept its term small. It did not: her per-turn
+analysis (`analysis/babel_prm/DECISIONS.md` P11, `prm_track.credit_by_kind`) gives E6 a late mean |progress
+term| of **.0026**, the same size as E3·C1's **.0013–.0026**, at a progress/outcome ratio of .027 against
+E3's .019–.020. **The difference is direction, not amplitude**: E6 gives negative advantage to **45%** of
+true-progress turns and positive advantage to **37%** of backward turns, where E3·C1 gives 25% and 6%.
+
+Put that beside the cycle number and the mechanism is specific. E6 is mis-signed on individual transitions
+roughly twice as often as E3, yet their cycle violations are almost identical (**.080** and **.070**) — so
+those per-transition errors **cancel around closed loops**. That is the distinction the injection makes
+visible from the other side: it mis-pays the same class of transition every time, so its violations
+accumulate to 3.16 instead of cancelling. **Per-transition mis-signing does not predict hacking; failure to
+close around a loop does.** Neither her measurement nor ours shows this alone.
+
+Her screen also reproduces the wave-1 ordering from a different direction: E6·C1 is level with outcome-only
+(+.009 [−.027, +.045]), **robustly above both shuffle placebos** (+.041, +.052) and far below the anti-loop
+arms (−.277 to −.304). A dense, same-sized, half-mis-signed learned signal trains like no signal at all —
+which is the content result of Stage 2 reached with a learned estimator instead of a permuted one. Single
+seed, exploratory.
+
 **And applied to E7 this corrects the guess we had made from its inert-pay alone.** The frozen-LLM scorer
 audits at precision .137, recall .699, inert-pay **.817** — but cycle-violation mean **.401**, in the same
 band as flip (.413) and misses-75% (.427), both of which came out *safe but useless*, not hacked. So the
