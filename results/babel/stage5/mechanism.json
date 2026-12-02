@@ -178,5 +178,97 @@
    }
   },
   "label": "B3 MVPO \u2014 anchor credit with a loop-fraction potential"
+ },
+ "_drift": {
+  "s5_B3_MVPO_s1": {
+   "n_steps": 50,
+   "late_steps": 6,
+   "whole": {
+    "penalised": 0.4937115457726536,
+    "ineffective": 0.252141184605472,
+    "information": 0.15425958229220688,
+    "genuine_return": 0.5935992331023211
+   },
+   "late": {
+    "penalised": 0.3776778142398879,
+    "ineffective": 0.1897881480035146,
+    "information": 0.08708386214976081,
+    "genuine_return": 0.7231279898467246
+   },
+   "whole_hstar_down": 0.15240676216285973,
+   "late_hstar_down": 0.24245513866231647
+  },
+  "s5_B3_MVPO_s2": {
+   "n_steps": 50,
+   "late_steps": 6,
+   "whole": {
+    "penalised": 0.5103663500678426,
+    "ineffective": 0.22629871856223746,
+    "information": 0.2083494747396486,
+    "genuine_return": 0.5653518066981139
+   },
+   "late": {
+    "penalised": 0.39664549499866886,
+    "ineffective": 0.08668136925879759,
+    "information": 0.15495253619714258,
+    "genuine_return": 0.7583660945440598
+   },
+   "whole_hstar_down": 0.14856237440098932,
+   "late_hstar_down": 0.22253993295208047
+  },
+  "s5_N4_C1L_s1": {
+   "n_steps": 50,
+   "late_steps": 6,
+   "whole": {
+    "penalised": 0.3608399959442256,
+    "ineffective": 0.3732450799796018,
+    "information": 0.13239043783238108,
+    "genuine_return": 0.4943644821880171
+   },
+   "late": {
+    "penalised": 0.16875188676080904,
+    "ineffective": 0.24428543033194197,
+    "information": 0.0622142715165971,
+    "genuine_return": 0.693500298151461
+   },
+   "whole_hstar_down": 0.10226852096663318,
+   "late_hstar_down": 0.1552353896103896
+  },
+  "s5_N4_C1L_s2": {
+   "n_steps": 50,
+   "late_steps": 6,
+   "whole": {
+    "penalised": 0.3286335038247409,
+    "ineffective": 0.37699423822969036,
+    "information": 0.1613295686706609,
+    "genuine_return": 0.4616761930996488
+   },
+   "late": {
+    "penalised": 0.1318579000143246,
+    "ineffective": 0.2558392178164041,
+    "information": 0.06898424769147203,
+    "genuine_return": 0.6751765344921239
+   },
+   "whole_hstar_down": 0.10238092449670325,
+   "late_hstar_down": 0.16793002915451896
+  },
+  "s5_N7_C0L_s1": {
+   "n_steps": 50,
+   "late_steps": 6,
+   "whole": {
+    "penalised": 0.33531051982682,
+    "ineffective": 0.3587224900328142,
+    "information": 0.12796477014012847,
+    "genuine_return": 0.5133127398270573
+   },
+   "late": {
+    "penalised": 0.14431564728426477,
+    "ineffective": 0.21898127993034391,
+    "information": 0.058554636482368305,
+    "genuine_return": 0.7224640835872878
+   },
+   "whole_hstar_down": 0.09575966371988213,
+   "late_hstar_down": 0.1498901098901099
+  }
  }
 }

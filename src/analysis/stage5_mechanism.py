@@ -38,6 +38,7 @@ ARMS = [("s1_01_C0", "C0 (no penalty — the distribution the term would act on)
         ("s5_N7_C0L_s0", "N7 C0L — anti-loop only"),
         ("s5_N4_C1L_s0", "N4 C1L — progress + anti-loop"),
         ("s5_B3_MVPO_s0", "B3 MVPO — anchor credit with a loop-fraction potential")]
+SEL = f"{os.environ.get('FX_RESULTS_DIR', 'results/babel')}/stage5/selection.txt"
 KINDS = [("ineffective", "state unchanged, environment said nothing happened"),
          ("information", "state key unchanged but the environment answered"),
          ("genuine_return", "returned to an earlier, different state")]
@@ -94,6 +95,46 @@ def main():
             r["label"] = label
             out[run] = r
             print(f"{run}: {r['counts']['penalised']}/{r['counts']['transitions']} transitions penalised")
+    # The drift claim - the term gets LESS precise as training goes on - licenses Headline 1's most
+    # important caveat, and until now its eight numbers existed only as prose typed into two reports: no
+    # script produced them and the audit could not see them. Compute them here instead, for EVERY wave-2
+    # run that reached step 50 (five now, against the two the report quotes), comparing all logged steps
+    # against the last `--steps` within the same run so neither seed nor horizon is confounded.
+    drift = {}
+    for stem in (l.strip() for l in open(SEL) if l.strip()) if os.path.exists(SEL) else []:
+        for seed in (1, 2, 3):
+            run = f"{stem}_s{seed}"
+            n = len(glob.glob(f"{W}/runs/{run}/fx/traj/step_*.jsonl.gz"))
+            if n < 50:
+                continue
+            whole, late = analyse(run, n), analyse(run, a.steps)
+            if not (whole["counts"].get("penalised") and late["counts"].get("penalised")):
+                continue
+            def frac(r, k):
+                c = r["counts"]
+                base = c["penalised"] if k != "penalised" else c["transitions"]
+                return (c.get(k, 0) / base) if base else None
+            drift[run] = {"n_steps": n, "late_steps": a.steps,
+                          "whole": {k: frac(whole, k) for k in ("penalised", "ineffective", "information",
+                                                                "genuine_return")},
+                          "late": {k: frac(late, k) for k in ("penalised", "ineffective", "information",
+                                                              "genuine_return")},
+                          "whole_hstar_down": (whole["counts"].get("pen_hstar_down", 0)
+                                               / whole["counts"]["pen_hstar_known"]) if whole["counts"].get("pen_hstar_known") else None,
+                          "late_hstar_down": (late["counts"].get("pen_hstar_down", 0)
+                                              / late["counts"]["pen_hstar_known"]) if late["counts"].get("pen_hstar_known") else None}
+            d = drift[run]
+            print(f"  drift {run}: penalised {d['whole']['penalised']:.3f} -> {d['late']['penalised']:.3f}; "
+                  f"of those, truly-progress {d['whole_hstar_down']:.3f} -> {d['late_hstar_down']:.3f}"
+                  if d["whole_hstar_down"] is not None and d["late_hstar_down"] is not None else f"  drift {run}: computed")
+    if drift:
+        rising = [r for r, d in drift.items()
+                  if d["late_hstar_down"] is not None and d["whole_hstar_down"] is not None
+                  and d["late_hstar_down"] > d["whole_hstar_down"]]
+        print(f"  the false-positive share RISES late in {len(rising)} of {len(drift)} run(s): {rising}")
+        if len(rising) < len(drift):
+            print("  NOTE: it does not rise everywhere, so state the count rather than 'it gets less precise'")
+    out["_drift"] = drift
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(out, open(OUT, "w"), indent=1)
 
@@ -108,7 +149,7 @@ def main():
          "| arm | transitions | penalised | ineffective (state unchanged, \"Nothing happens\") | information "
          "(state key unchanged, env answered) | genuine return (earlier different state) | penalised steps that "
          "actually decreased h\\* |", "|---|---|---|---|---|---|---|"]
-    for run, r in out.items():
+    for run, r in ((k, v) for k, v in out.items() if k != "_drift"):
         c = r["counts"]
         p = c.get("penalised", 0)
         L.append(f"| `{run}` | {c['transitions']} | {p} ({pct(p, c['transitions'])} of steps) | "

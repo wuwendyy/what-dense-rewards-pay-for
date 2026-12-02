@@ -89,12 +89,20 @@ Three things follow, and they matter for how the headline is stated.
 The decomposition above is a late-window number. Comparing, **within the same run**, all 50 steps pooled
 against only the last 6 (so no seed or horizon is confounded, both wave-2 runs that reached step 50):
 
-| run / window | steps penalised | ineffective | information | genuine return | penalised steps that **did** lower h\* |
-|---|---|---|---|---|---|
-| `s5_N4_C1L_s1` · all 50 steps | 36.1% | 37.3% | 13.2% | 49.4% | 10.2% |
-| `s5_N4_C1L_s1` · last 6 steps | **16.9%** | 24.4% | 6.2% | **69.4%** | **15.5%** |
-| `s5_B3_MVPO_s1` · all 50 steps | 49.4% | 25.2% | 15.4% | 59.4% | 15.2% |
-| `s5_B3_MVPO_s1` · last 6 steps | **37.8%** | 19.0% | 8.7% | **72.3%** | **24.2%** |
+| run | steps penalised, all → last 6 | penalised steps that **did** lower h\*, all → last 6 |
+|---|---|---|
+| `s5_B3_MVPO_s1` | 49.4% → 37.8% | 15.2% → **24.2%** |
+| `s5_B3_MVPO_s2` | 51.0% → 39.7% | 14.9% → **22.3%** |
+| `s5_N4_C1L_s1` | 36.1% → 16.9% | 10.2% → **15.5%** |
+| `s5_N4_C1L_s2` | 32.9% → 13.2% | 10.2% → **16.8%** |
+| `s5_N7_C0L_s1` | 33.5% → 14.4% | 9.6% → **15.0%** |
+
+**The false-positive share rises late in 5 of 5 runs that reached step 50.** When this was first written only
+two runs had finished and the eight numbers were computed by hand and typed in; nothing could regenerate
+them, and the audit could not see them. `analysis.stage5_mechanism` now computes this for every selected
+arm × seed that reaches step 50, writes it to `results/babel/stage5/mechanism.json` under `_drift`, and
+prints the count of runs in which the share rises — so if it ever stops rising everywhere, the output says
+so instead of this sentence quietly going stale.
 
 Both arms move the same way, and three things follow:
 
