@@ -54,6 +54,9 @@ carries meaning alone.
 
 ## Still open
 
-- `Course [NUMBER]` placeholder in the header.
+- **No course number on it.** The header reads "December 2026" only. An earlier draft carried a
+  `Course [NUMBER]` placeholder, which is a printing hazard: export the PDF without filling it and those
+  words go on the wall. If a course number is wanted, put it in that `<div>` next to the date — a filled
+  value is fine, a placeholder is not.
 - Hanyu's own version is a Google Slides deck (`poster.md`); it could not be opened from this environment, so
   this is an independent integration rather than an edit of hers.
