@@ -1,0 +1,38 @@
+#!/bin/bash
+# One wake-up, on whichever comes first. Silence must never mean "fine".
+#  (a) the four decisive runs are RUNNING or done -> release the two held Stage 3 replication jobs (D87),
+#      then keep waiting for (b)/(c)/(d)
+#  (b) every selected arm x seed has a merged actor -> the sealed-eval gate opens (PREREG_v2 §5.1)
+#  (c) the PREREG_v3 cut passes                    -> §6a decides the rest
+#  (d) a selected run is neither finished nor queued -> a hard failure disguised as queueing (D56)
+W=/data/user_data/wendywu2/fluxpo_work
+HELD="11363137 11363138"
+CUT=$(date -d '2026-12-05 00:00:00' +%s)
+cd /data/user_data/wendywu2/FluxPO
+released=0
+while :; do
+  q=$(squeue -u "$USER" -h -o '%j|%T' 2>/dev/null)
+  sel=$(cat results/babel/stage5/selection.txt 2>/dev/null)
+  short=0; absent=""; waiting=0
+  for stem in $sel; do for s in 1 2 3; do
+    r="${stem}_s${s}"
+    [ -d "$W/runs/$r/final_hf" ] && continue
+    short=$((short+1))
+    st=$(grep "^fx_$r|" <<<"$q" | cut -d'|' -f2)
+    [ -z "$st" ] && absent="$absent $r"
+    [ "$st" = "PENDING" ] && waiting=$((waiting+1))
+  done; done
+  # (a) nothing decisive still waiting in line -> the held replication can have the window.
+  # `absent` must be empty too: a run that fell out of the queue also drops `waiting` to zero, and that is
+  # exactly when NOT to release - that run needs resubmitting and the replication would compete with it.
+  # Found by dry-running this condition against live state, not by it going wrong.
+  if [ "$released" -eq 0 ] && [ "$waiting" -eq 0 ] && [ -z "$absent" ]; then
+    for j in $HELD; do scontrol release "$j" 2>/dev/null; done
+    released=1
+    echo "RELEASED the two held Stage 3 replication jobs ($HELD): no decisive wave-2 run is queued any more"
+  fi
+  [ "$short" -eq 0 ] && { echo "ALL COMPLETE: every selected arm x seed has a merged actor - the sealed-eval gate is open"; exit 0; }
+  [ -n "$absent" ] && { echo "ATTENTION:$absent neither finished nor queued - resubmit or exclude the node (D56)"; exit 0; }
+  [ "$(date +%s)" -ge "$CUT" ] && { echo "CUT REACHED: 2026-12-05 00:00 ET passed with $short run(s) short of step 50 - PREREG_v3 §6a decides"; exit 0; }
+  sleep 600
+done
