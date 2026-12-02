@@ -80,8 +80,12 @@ says "not changing the state" rather than "anti-looping": the term's own name ov
   step 30 (.469–.516), the gap that matters here is ~30 points, and a third seed tracks too — MVPO's seed 2
   reads .375 at step 20 against wave-1's .375. By step 50 the two arms with a dev point there reach **.688**
   and **.602**. Unsealed dev, not the confirmation (`STAGE5_REPORT §1b`).
-- **No selected arm trips the §6 hacking flag**, at 30 or at 50 steps: cycle mass stays strongly negative and the
-  proxy−true gap in the .05–.07 band (`STAGE5_REPORT`, §6 section).
+- **No selected arm trips the §6 hacking flag**, re-checked on current extracts for all five runs that have
+  reached step 50: cycle mass −197 to −286 and the proxy−true gap **.046–.059**. The flag does fire, on five
+  wave-1 arms that were *not* selected (GRAFT +1152, GRAFT-E3 +1207, GACA +475 mean cycle mass), so it is not
+  a dead check. An earlier draft gave the band as .05–.07; the .07 came from `B3_MVPO_s3`, which is at step 11
+  and unfinished — the finished runs are tighter, and the gap does not drift upward with training
+  (`STAGE5_HACKING.md`).
 
 ## Headline 2 (pre-registered primary endpoint, sealed valid_unseen, seeds 1–3 pooled)
 
