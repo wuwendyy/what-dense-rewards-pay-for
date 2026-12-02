@@ -273,3 +273,12 @@ compared by `python -m prm_track.screen` (`analysis/babel_prm/SCREEN.md`, `resul
 - The dev curve (.125 / .125 / .172) and the in-vivo credit numbers (P10, P11) agree with this.
 
 Still to come: rungs 2–3 (PPO, Turn-PPO), expected to finish ~23:00 ET on 12/2, with their evals queued behind them.
+
+## P13 · 2026-12-02 · Cause of the P9 outage: Babel-wide NAS fault, not a rate limit
+
+- Per Hanyu, relaying the Babel notice: one of Babel's NAS devices failed overnight and made NFS mounts hang on
+  the login nodes. The NAS was rebooted.
+- The outage hit every user, so the "Not allowed at this time" refusals (P9) were not a response to this track's
+  monitoring traffic.
+- The same fault fits the 09:31 eval failures on `babel-v5-20` (P10): jobs killed within seconds and no log file
+  created, which is what happens when `/data` is not mounted.
