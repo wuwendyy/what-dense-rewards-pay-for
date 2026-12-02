@@ -63,6 +63,12 @@ sbatch -p preempt --qos=preempt_cpu_qos src/train/autopilot.sbatch
 
 ## 3. Manifest → **commit** → verify → unseal
 
+**Committing a WRONG manifest is the one mistake with no cheap undo.** Once the file is git-tracked,
+`manifest` refuses to rewrite it — by design, because the commit is what dates the hashes — so a
+premature or empty manifest would block the real one forever. That happened once on 2026-12-02 and was
+reverted within the minute. If it happens again: `git revert` the bad commit, or set `FX_REMANIFEST=1`
+and record in DECISIONS why re-sealing was legitimate. Never set that flag to "make it work".
+
 **The autopilot now does the manifest and its commit for you** (D65), as soon as every selected arm × seed
 has both a merged actor and its sealed eval. Watch for this line in its log:
 
