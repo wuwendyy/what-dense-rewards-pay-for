@@ -63,7 +63,11 @@ def _seed_map(paths):
     """{seed number -> path}, or {} if any path does not carry a readable `_s<N>` seed tag."""
     out = {}
     for p in paths:
-        m = re.search(r"_s(\d+)(?:_|\.)", os.path.basename(p))
+        # Anchor to the END: a loose `_s(\d+)` matches the ARM prefix too - `sealed_s5_A_s1_step50.jsonl`
+        # gives 5 instead of 1, and `sealed_s2_01_C0_s1_...` gives 2. The first version of this did exactly
+        # that, so the two seed maps shared no keys, the per-seed list came out EMPTY, and `seed_dependent`
+        # could never fire again - the direction that makes every arm look cleaner. A test caught it.
+        m = re.search(r"_s(\d+)(?=_step\d+\.jsonl$|\.jsonl$)", os.path.basename(p))
         if not m:
             return {}
         out[int(m.group(1))] = p

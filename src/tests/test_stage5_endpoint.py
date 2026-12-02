@@ -187,3 +187,33 @@ def test_a_seed_that_has_not_finished_yet_still_blocks_the_manifest(env, capsys)
     assert "s5_A_s3" in man["missing"], "an unfinished seed must block the manifest"
     assert not man.get("excluded"), "nothing is excluded in this scenario"
     assert "STILL MISSING" in capsys.readouterr().out
+
+
+def test_per_seed_stats_pair_by_seed_number_not_by_position(tmp_path):
+    """§6a lets an arm lose its MIDDLE seed, giving [1, 3] against a reference's [1, 2, 3]. Pairing by
+    position then compares seed 3 with seed 2 and drops the rest, and since the seed-sign rule is computed
+    from these entries, a mispairing can flip a verdict either way with nothing in the output to show it.
+
+    The first fix for this parsed the seed with a loose `_s(\\d+)`, which matched the ARM prefix instead -
+    5 from `sealed_s5_A_s1_...` - so the seed maps shared no keys, the per-seed list came out EMPTY and
+    `seed_dependent` could never fire again. That is the direction that makes every arm look cleaner, which
+    is why this test checks the seed numbers themselves and not just that something came back.
+    """
+    from analysis.endpoint import _seed_map, compare
+
+    def mk(name, p):
+        fp = tmp_path / name
+        fp.write_text("\n".join(json.dumps({"game": f"g{g}", "success": int(g % 10 < p * 10)})
+                                for g in range(40)))
+        return str(fp)
+
+    arm = [mk("sealed_s5_A_s1_step50.jsonl", .5), mk("sealed_s5_A_s3_step50.jsonl", .5)]
+    ref = [mk("sealed_s2_01_C0_s1_step50.jsonl", .2), mk("sealed_s2_01_C0_s2_step50.jsonl", .2),
+           mk("sealed_s2_01_C0_s3_step50.jsonl", .2)]
+    assert sorted(_seed_map(arm)) == [1, 3] and sorted(_seed_map(ref)) == [1, 2, 3]
+    res = compare({"A": arm, "C0": ref}, [("A", "C0")], n_boot=200)["A - C0"]
+    assert [x["seed"] for x in res["seed_level"]] == [1, 3]
+    # and a path with no seed tag falls back to positional pairing rather than silently emptying the list
+    plain = [mk("a.jsonl", .5), mk("b.jsonl", .5)]
+    assert _seed_map(plain) == {}
+    assert len(compare({"A": plain, "C0": plain}, [("A", "C0")], n_boot=200)["A - C0"]["seed_level"]) == 2
