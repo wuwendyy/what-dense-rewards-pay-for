@@ -311,6 +311,10 @@ def check_poster(problems, notes):
     marks = [(m.group(1), m.start()) for m in re.finditer(r"<!-- (A\d|B\d) -->", full)]
     # aria-label text is not printed, and on the first anchored run a corrupted visible 2.22 was masked by
     # the correct 2.22 inside its chart's aria-label. Strip them: what goes on paper is the visible number.
+    # Whether a label CONTRADICTS its visible number is a real defect class but is not checked here: an
+    # aria-label legitimately states values a sighted reader takes from positions ("from -2.5 to +6.6"),
+    # so "mentioned in the label but not in the text" fires on every correct chart. Checked by hand on
+    # 2026-12-02, no contradictions; detecting them needs semantic pairing, not string search (D90).
     panels = {name: re.sub(r'aria-label="[^"]*"', "", full[start:(marks[i + 1][1] if i + 1 < len(marks) else len(full))])
               for i, (name, start) in enumerate(marks)}
     if not panels:
