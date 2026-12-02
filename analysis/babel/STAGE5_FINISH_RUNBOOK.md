@@ -97,6 +97,11 @@ blind spot and has been removed; `manifest` is now the single gate. `unseal` re-
 A pooled effect whose seeds disagree in sign is reported as **seed-dependent** and is not claimed as a method
 effect, whatever the pooled interval says.
 
+**State which seeds each arm actually pooled.** Excluding a seed can change a verdict: in the end-to-end
+test, an arm that flips sign on seed 3 becomes plainly *beneficial* once §6a drops that seed. The
+machinery is right — the per-seed entries carry their seed number — but a reader who is not told that the
+arm pooled 2 seeds and not 3 has no way to see why it stopped being seed-dependent.
+
 If an arm loses **every** seed, `unseal` now prints `NOT CONFIRMED <arm>`, drops its two comparisons from
 the Holm scope, and prints the reduced scope — copy that sentence into the report, because a smaller scope
 raises every surviving arm's adjusted threshold and so flatters it. Until 2026-12-02 that case crashed the
