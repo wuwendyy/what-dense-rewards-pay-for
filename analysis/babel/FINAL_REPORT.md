@@ -324,7 +324,11 @@ of magnitude; most of that is scale (its progress term is .501 against .053) and
 
 **And this exposes a weakness in our own pre-registered §6 flag, which we are not fixing after the fact.**
 §6 compares *raw* cycle mass against five times the outcome-only reference, with a floor of 1.0 in raw
-units. C0 has no progress term, so its raw cycle mass is 0 and the floor decides — which means **an arm
+units. **It produces a demonstrable false positive.** Of the five wave-1 arms it flags, `N5 C6·C1` has a
+normalised figure of **−0.14 per cycle** — a closed loop *costs* it credit — yet its raw cycle mass of +242
+clears the raw floor because its credit scale is large (.363). And `N6 E3-max·C1` is flagged on a raw +6.3
+whose per-cycle value is +0.44, mild by any reading. **No selected arm is flagged**, so the reported
+conclusion stands, but the flag as written sorts arms partly by credit magnitude rather than by behaviour. C0 has no progress term, so its raw cycle mass is 0 and the floor decides — which means **an arm
 with a large credit scale trips the flag more readily than one with a small scale, independent of its
 behaviour.** That is why the three baselines above are flagged while the selected arms are not. The flag's
 verdicts are therefore conservative in the direction of flagging large-scale couplings; the normalised
