@@ -17,7 +17,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "Main.dc.html")
 FONTS = "'Source Sans 3','Noto Sans SC',system-ui,sans-serif"
-WANT = [("fig_gate_scatter.svg", "0 0 820 560", 'Agreement is a gate, not a dial'),
+WANT = [("fig_gate_scatter.svg", "0 0 980 560", 'Agreement is a gate, not a dial'),
         ("fig_endpoint_forest.svg", "0 0 950 390", 'Our own coupling does not beat the best baseline')]
 
 
