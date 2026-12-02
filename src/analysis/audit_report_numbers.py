@@ -738,8 +738,19 @@ def check_decomposition_and_cycle_units(problems, notes):
             run = r["run"]
             if run.startswith("s5_X"):          # exploratory, deliberately excluded (D109)
                 continue
-            shown = f"{r['per_cycle_own_units']:+.2f}".replace("-", "\u2212")
-            if block and shown not in block.replace("*", ""):
+            # Accept either rounding convention. Python's format uses the binary value, so .855 becomes
+            # "+0.85" while a person writing the table rounds half up to "+0.86"; and 0.000 formats as
+            # "+0.00" where the report writes "0.00". Insisting on one spelling made this check report three
+            # false hits on its first run - the same cry-wolf failure as D90, D100, D105 and D113, and the
+            # cause every time is my formatting differing from the document's (D121).
+            from decimal import Decimal, ROUND_HALF_UP
+            v = r["per_cycle_own_units"]
+            forms = {f"{v:+.2f}", f"{Decimal(repr(v)).quantize(Decimal('0.01'), ROUND_HALF_UP):+}"}
+            if abs(v) < 5e-3:
+                forms |= {"0.00", "+0.00", "\u22120.00"}
+            forms = {f.replace("-", "\u2212") for f in forms}
+            shown = sorted(forms)[0]
+            if block and not any(f in block.replace("*", "") for f in forms):
                 problems.append(f"normalised cycle mass: {run} is {shown} per cycle and that value is not "
                                 f"in Headline 4")
             checked += 1

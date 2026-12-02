@@ -305,17 +305,17 @@ progress steps one closed loop is worth* — and the ranking changes:
 |---|---|---|---|---|
 | N4 C1L (progress + anti-loop) | −193 | 1117 | .053 | **−3.28** |
 | N7 C0L (anti-loop only) | −186 | 1160 | .049 | **−3.26** |
-| B2 GACA | +584 | 4518 | .151 | **+0.86** |
+| B2 GACA | +584 | 4518 | .151 | **+0.85** |
 | N1 GRAFT·E3 | +1432 | 4798 | .365 | **+0.82** |
 | B1 GRAFT | +1536 | 4195 | .501 | **+0.73** |
 | N6 E3-max·C1 | +4 | 4569 | .002 | +0.44 |
-| B3 MVPO | −250 | 2082 | .321 | −0.38 |
+| B3 MVPO | −250 | 2082 | .321 | −0.37 |
 | N5 C6·C1 | −233 | 4499 | .363 | −0.14 |
 | B4 TRCA | −396 | 4401 | .755 | −0.12 |
 | N2 C1g | 0 | 4648 | .002 | 0.00 |
 
-**Under the three re-implemented baselines a closed loop nets roughly three quarters to nine tenths of one
-typical progress step; under the anti-loop arms it costs about three and a quarter.** That is the same
+**Under the three re-implemented baselines a closed loop nets .73 to .85 of one typical progress step;
+under the anti-loop arms it costs 3.26 to 3.28.** That is the same
 property Headline 3 identifies offline, now measured in vivo on the arms themselves.
 
 **The raw numbers would have overstated this badly.** GRAFT's +1536 against C1L's −193 looks like an order
