@@ -1,5 +1,18 @@
 # Poster — 48 × 36 in, English, for the 12/03 session
 
+**Layout: two halves, because the work answers two questions.** A (four panels) is what a usable
+progress reward needs; B (four panels) is the phenomena we did not expect; the bottom four blocks carry
+the remaining results. Every panel is a chart or a matrix — the first draft was prose and was rightly
+rejected as too dense to read at poster distance.
+
+**Type is sized for 1.5 m viewing distance.** Body 29–31px, which on a 48in sheet at 96 px/in is 22–23pt.
+An earlier draft used 26px = 19.5pt and could not be read when printed. Do not shrink body text below
+29px to fit more in; cut content instead.
+
+**Check collisions mechanically before publishing:** `python analysis/babel/poster/check_overlap.py`.
+A 48in poster is reviewed as a thumbnail and seen at full size only once it is printed, so a colliding
+label survives every human review. It found two real ones on its first run.
+
 Source of the published canvas: <https://claude.ai/artifact/58bWmEQiowbcdZfREAuXno> (private; share from the
 page's Share menu). `Main.dc.html` is the artboard, `canvas.json` its index. Export PDF from that page to print.
 
