@@ -794,8 +794,50 @@ def check_divergence_claim(problems, notes):
                  f"{s1.get('actions')}" + (f" — {hit} problem(s) above" if hit else " — matches the report"))
 
 
+def check_credit_fidelity(problems, notes):
+    """Q2's answer: C1 is the only coupling whose credit stays sign-faithful to true progress.
+
+    The ten numbers behind it were verified by hand in D46 and the module then DOCUMENTED itself as unable
+    to check them, because they are cross-seed means over the last ten steps rather than single json
+    fields. That was a reason not to bother, not a reason it could not be done - so it is done here. The
+    fields are `tr:vivo_neg_on_progress` and `tr:vivo_pos_on_backward`, found by reading the records rather
+    than guessing their names (D106).
+    """
+    import numpy as np
+    arms = [("C0", "s2_01_C0"), ("E3·C1", "s2_04_E3C1"), ("E3·C2", "s2_06_E3C2"),
+            ("E3·C5(.5)", "s2_09_E3C5c05"), ("E3·C6(.25)", "s2_11_E3C6l025")]
+    md = f"{ANA}/STAGE2_REPORT.md"
+    if not os.path.exists(md):
+        notes.append("skip credit fidelity: STAGE2_REPORT.md is absent")
+        return
+    txt = open(md).read()
+
+    def late(run, key, k=10):
+        d = _load(f"{RES}/dynamics/runs/{run}.json")
+        series = (d or {}).get("series") or {}
+        steps = sorted(series, key=int)[-k:]
+        vals = [series[t][key] for t in steps if series[t].get(key) is not None]
+        return float(np.mean(vals)) if vals else None
+
+    checked = 0
+    for label, stem in arms:
+        for key, what in (("tr:vivo_neg_on_progress", "negative advantage on true-progress steps"),
+                          ("tr:vivo_pos_on_backward", "positive advantage on backward steps")):
+            per_seed = [v for v in (late(f"{stem}_s{s}", key) for s in (1, 2, 3)) if v is not None]
+            if not per_seed:
+                continue
+            v = float(np.mean(per_seed))
+            shown = f"{v:.3f}".lstrip("0")
+            checked += 1
+            if shown not in txt:
+                problems.append(f"credit fidelity: {label} {what} is {shown} over seeds 1-3 (last 10 "
+                                f"steps) and that value is not in STAGE2_REPORT")
+    notes.append(f"credit fidelity: {checked} value(s) recomputed from the dynamics records")
+
+
 def main():
     problems, notes = [], []
+    check_credit_fidelity(problems, notes)
     check_divergence_claim(problems, notes)
     check_decomposition_and_cycle_units(problems, notes)
     check_drift_claim(problems, notes)
