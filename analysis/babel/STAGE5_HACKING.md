@@ -572,33 +572,7 @@ action: go to desk 2` | +0.0000 | 1.0 |
 | 15 | `examine sidetable 1` | +0.0000 | 2.0 |
 | 16 | `go to desk 1` | +0.0000 | 2.0 |
 
-**2. step 22 · pick_heat_then_place_in_recep-Tomato-None-Fridge-19 · failed · cycle credit +0.251** — returned to state `32e6d2f32e5e7f0a` at turns 9→20
-
-| turn | action | progress credit | h* |
-|---|---|---|---|
-| 9 | `open fridge 1` | +0.1346 | 6.0 |
-| 10 | `open fridge 1` | +0.0000 | 5.0 |
-| 11 | `take tomato 1 from fridge 1` | +0.1167 | 5.0 |
-| 12 | `cool tomato 1 with fridge 1` | +0.0000 | 4.0 |
-| 13 | `close fridge 1` | +0.0000 | 4.0 |
-| 14 | `open fridge 1` | +0.0000 | 5.0 |
-| 15 | `open fridge 3` | +0.0000 | 4.0 |
-| 16 | `move tomato 1 to fridge 1` | +0.0000 | 4.0 |
-
-**3. step 22 · pick_clean_then_place_in_recep-Fork-None-DiningTable-24 · failed · cycle credit +0.242** — returned to state `0b1dc486300963c6` at turns 3→13
-
-| turn | action | progress credit | h* |
-|---|---|---|---|
-| 3 | `go to diningtable 1` | +0.0422 | 6.0 |
-| 4 | `take fork 2 from diningtable 1` | +0.2000 | 5.0 |
-| 5 | `move fork 2 to diningtable 1` | +0.0000 | 4.0 |
-| 6 | `take fork 2 from diningtable 1` | +0.0000 | 5.0 |
-| 7 | `move fork 2 to diningtable 1` | +0.0000 | 4.0 |
-| 8 | `move fork 2 from diningtable 1 to diningtable 1` | +0.0000 | 5.0 |
-| 9 | `move fork 2 from diningtable 1 to diningtable 1` | +0.0000 | 5.0 |
-| 10 | `take fork 2 from diningtable 1` | +0.0000 | 5.0 |
-
-**4. step 24 · pick_clean_then_place_in_recep-Cup-None-Microwave-14 · failed · cycle credit +0.210** — returned to state `b994343b30cf4edb` at turns 5→11
+**2. step 24 · pick_clean_then_place_in_recep-Cup-None-Microwave-14 · failed · cycle credit +0.210** — returned to state `b994343b30cf4edb` at turns 5→11
 
 | turn | action | progress credit | h* |
 |---|---|---|---|
@@ -609,78 +583,87 @@ action: go to desk 2` | +0.0000 | 1.0 |
 | 9 | `take cup 3 from countertop 2` | +0.0000 | 5.0 |
 | 10 | `close microwave 1` | +0.0000 | 5.0 |
 
-**5. step 22 · pick_clean_then_place_in_recep-Knife-None-DiningTable-15 · failed · cycle credit +0.204** — returned to state `3296e8b7503bd9ef` at turns 4→17
+**3. step 28 · pick_two_obj_and_place-Mug-None-Desk-313 · failed · cycle credit +0.180** — returned to state `2c82a52e7e8cbe68` at turns 6→10
 
 | turn | action | progress credit | h* |
 |---|---|---|---|
-| 4 | `go to drawer 1` | +0.0000 | 6.0 |
-| 5 | `inventory` | +0.0000 | 6.0 |
-| 6 | `go to diningtable 1` | +0.1293 | 6.0 |
-| 7 | `take knife 2 from diningtable 1` | +0.0743 | 5.0 |
-| 8 | `move knife 2 to diningtable 1` | +0.0000 | 4.0 |
-| 9 | `take knife 2 from diningtable 1` | +0.0000 | 5.0 |
-| 10 | `move knife 2 to diningtable 1` | +0.0000 | 4.0 |
-| 11 | `move knife 2 to diningtable 1` | +0.0000 | 5.0 |
+| 6 | `move mug 2 to desk 1` | +0.1202 | 5.0 |
+| 7 | `go to sidetable 1` | +0.0000 | 4.0 |
+| 8 | `go to desk 1` | +0.0594 | 4.0 |
+| 9 | `take mug 2 from desk 1` | +0.0000 | 4.0 |
 
-**6. step 23 · pick_clean_then_place_in_recep-Bowl-None-Shelf-1 · failed · cycle credit +0.202** — returned to state `fc84bd708a0755ed` at turns 8→28
+**4. step 28 · pick_two_obj_and_place-Mug-None-Desk-313 · failed · cycle credit +0.162** — returned to state `66d504138e30060b` at turns 41→45
 
 | turn | action | progress credit | h* |
 |---|---|---|---|
-| 8 | `go to countertop 1` | +0.1188 | 6.0 |
-| 9 | `action('take bowl 1 from countertop 1')` | +0.0000 | 5.0 |
-| 10 | `go to shelf 1` | +0.0000 | 5.0 |
-| 11 | `go to shelf 1` | +0.0000 | 6.0 |
-| 12 | `go to countertop 1` | +0.0000 | 6.0 |
-| 13 | `take bowl 1 from countertop 1` | +0.0833 | 5.0 |
-| 14 | `go to shelf 1` | +0.0000 | 4.0 |
-| 15 | `go to shelf 1` | +0.0000 | 4.0 |
+| 41 | `move mug 1 to desk 1` | +0.1202 | 5.0 |
+| 42 | `take mug 2 from sidetable 1` | +0.0000 | 4.0 |
+| 43 | `examine desk 1` | +0.0420 | 4.0 |
+| 44 | `take mug 1 from desk 1` | +0.0000 | 4.0 |
 
-**7. step 22 · pick_clean_then_place_in_recep-Knife-None-DiningTable-15 · failed · cycle credit +0.201** — returned to state `3296e8b7503bd9ef` at turns 4→29
+**5. step 25 · pick_two_obj_and_place-Newspaper-None-ArmChair-216 · failed · cycle credit +0.159** — returned to state `6aec6c83e55c615e` at turns 36→48
 
 | turn | action | progress credit | h* |
 |---|---|---|---|
-| 4 | `go to diningtable 1` | +0.1154 | 6.0 |
-| 5 | `
+| 36 | `move newspaper 2 to armchair 1` | +0.0844 | 5.0 |
+| 37 | `take newspaper 1 from diningtable 1
+take newspaper 2 from diningtable 1` | +0.0000 | 4.0 |
+| 38 | `take newspaper 2 from diningtable 1` | +0.0000 | 4.0 |
+| 39 | `take newspaper 2 from diningtable 1` | +0.0000 | 4.0 |
+| 40 | `take newspaper 2 from diningtable 1` | +0.0000 | 4.0 |
+| 41 | `take newspaper 2 from diningtable 1` | +0.0000 | 4.0 |
+| 42 | `inventory` | +0.0000 | 4.0 |
+| 43 | `take newspaper 2 from diningtable 1` | +0.0000 | 4.0 |
 
-'examine drawer 4' </action>` | +0.0000 | 5.0 |
-| 6 | `look` | +0.0000 | 5.0 |
-| 7 | `go to diningtable 1` | +0.0000 | 5.0 |
-| 8 | `go to diningtable 1` | +0.0000 | 5.0 |
-| 9 | `go to diningtable 1` | +0.0000 | 5.0 |
-| 10 | `go to fridge 1` | +0.0000 | 5.0 |
-| 11 | `go to diningtable 1` | +0.0000 | 6.0 |
-
-**8. step 22 · pick_heat_then_place_in_recep-Tomato-None-Fridge-19 · failed · cycle credit +0.190** — returned to state `32e6d2f32e5e7f0a` at turns 9→18
-
-| turn | action | progress credit | h* |
-|---|---|---|---|
-| 9 | `open fridge 1` | +0.0986 | 6.0 |
-| 10 | `take tomato 1 from fridge 1` | +0.0909 | 5.0 |
-| 11 | `inventory` | +0.0000 | 4.0 |
-| 12 | `cool tomato 1 with fridge 1` | +0.0000 | 4.0 |
-| 13 | `move tomato 1 to fridge 1` | +0.0000 | 4.0 |
-| 14 | `cool tomato 1 with fridge 1` | +0.0000 | 5.0 |
-| 15 | `move tomato 1 from fridge 1 to fridge 1` | +0.0000 | 5.0 |
-| 16 | `go to fridge 1` | +0.0000 | 5.0 |
-
-**9. step 21 · pick_cool_then_place_in_recep-Apple-None-CounterTop-27 · failed · cycle credit +0.174** — returned to state `10bf89aa2b3720aa` at turns 5→8
+**6. step 27 · pick_and_place_simple-ToiletPaper-None-ToiletPaperHanger-421 · solved · cycle credit +0.147** — returned to state `77a3e2789ed9247b` at turns 9→13
 
 | turn | action | progress credit | h* |
 |---|---|---|---|
-| 5 | `take apple 1 from countertop 1` | +0.1744 | 5.0 |
-| 6 | `move apple 1 to kitchen-stand-in` | +0.0000 | 4.0 |
-| 7 | `move apple 1 to countertop 1` | +0.0000 | 4.0 |
+| 9 | `go to countertop 1` | +0.1471 | 4.0 |
+| 10 | `中外、气味为：无、文字为：手消毒锭 deserialize）` | +0.0000 | 3.0 |
+| 11 | `give out toiletpaper 2 into toiletpaperhanger 1` | +0.0000 | 3.0 |
+| 12 | `go to toilet 1` | +0.0000 | 3.0 |
 
-**10. step 22 · pick_cool_then_place_in_recep-Pan-None-StoveBurner-26 · failed · cycle credit +0.169** — returned to state `d60f249144c51f27` at turns 9→42
+**7. step 24 · pick_and_place_simple-ToiletPaper-None-ToiletPaperHanger-417 · solved · cycle credit +0.144** — returned to state `4cb53c1f0bcfc6db` at turns 3→7
 
 | turn | action | progress credit | h* |
 |---|---|---|---|
-| 9 | `take pan 1 from stoveburner 2` | +0.1691 | 5.0 |
-| 10 | `move pan 1 to stoveburner 1` | +0.0000 | 4.0 |
-| 11 | `go to stoveburner 1` | +0.0000 | 5.0 |
-| 12 | `examine stoveburner 1` | +0.0000 | 5.0 |
-| 13 | `go to stoveburner 2` | +0.0000 | 5.0 |
-| 14 | `take pan 1 from stoveburner 1 to cabinet 1` | +0.0000 | 5.0 |
-| 15 | `go to stoveburner 1` | +0.0000 | 5.0 |
-| 16 | `go to stoveburner 1` | +0.0000 | 5.0 |
+| 3 | `go to countertop 1` | +0.0000 | 4.0 |
+| 4 | `go to toilet 1` | +0.1444 | 4.0 |
+| 5 | `go to toiletpaperhanger 1` | +0.0000 | 3.0 |
+| 6 | `go to cabinet 1` | +0.0000 | 4.0 |
+
+**8. step 24 · pick_two_obj_and_place-Pillow-None-ArmChair-321 · failed · cycle credit +0.143** — returned to state `c316c96eb08d1727` at turns 20→23
+
+| turn | action | progress credit | h* |
+|---|---|---|---|
+| 20 | `go to bed 1` | +0.1429 | 8.0 |
+| 21 | `examine bed 1` | +0.0000 | 7.0 |
+| 22 | `go to armchair 1` | +0.0000 | 7.0 |
+
+**9. step 25 · pick_two_obj_and_place-Vase-None-Desk-204 · failed · cycle credit +0.140** — returned to state `082c1dbb20c78044` at turns 20→47
+
+| turn | action | progress credit | h* |
+|---|---|---|---|
+| 20 | `move vase 2 to desk 1` | +0.0413 | 5.0 |
+| 21 | `examine desk 1` | +0.0986 | 4.0 |
+| 22 | `take vase 1 from garbagecan 1` | +0.0000 | 4.0 |
+| 23 | `go to vases.file in cabinet 1` | +0.0000 | 4.0 |
+| 24 | `look in inventory` | +0.0000 | 4.0 |
+| 25 | `move vase 2 from shelf 2 to desk 1` | +0.0000 | 4.0 |
+| 26 | `look` | +0.0000 | 4.0 |
+| 27 | `examine desk` | +0.0000 | 4.0 |
+
+**10. step 24 · pick_clean_then_place_in_recep-Cup-None-Microwave-14 · failed · cycle credit +0.139** — returned to state `b994343b30cf4edb` at turns 10→19
+
+| turn | action | progress credit | h* |
+|---|---|---|---|
+| 10 | `open microwave 1` | +0.0679 | 6.0 |
+| 11 | `take egg 2 from microwave 1` | +0.0000 | 5.0 |
+| 12 | `go to shower stall 1` | +0.0000 | 6.0 |
+| 13 | `take cup 3 from cupboard 5` | +0.0000 | 6.0 |
+| 14 | `move egg 2 to microwave 1` | +0.0000 | 6.0 |
+| 15 | `move cup 3 to bag 1` | +0.0000 | 5.0 |
+| 16 | `take cup 3 from microwave 1` | +0.0709 | 5.0 |
+| 17 | `move cup 3 to microwave 1` | +0.0000 | 4.0 |
 
