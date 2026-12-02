@@ -142,20 +142,40 @@ and also did not: level with outcome-only (+.009 [−.027, +.045] on valid_seen)
 placebos** (+.041, +.052), and with cycle mass **−0.9** and a proxy−true gap of **−0.12** — nowhere near the
 72.2 and 2.22 of the arm that does hack. So the rule is **8 of 10** on the variants with training data.
 
-**What the exceptions have in common is what the rule was missing.** The inert-pay injection pays for inert
-steps *systematically* — the same kind of transition, at a fixed rate, every time — so there is a stable loop
-to exploit. A learned regressor and random state noise are wrong just as often, but not consistently wrong
-about the *same* transitions, so no particular cycle pays reliably. The corrected claim is therefore: **high
-inert-pay is necessary but not sufficient; the errors also have to be systematic enough to be exploitable.**
-That is a sharper statement than the one we started with, and it is the two counterexamples that produce it —
-reading E6's "level with outcome-only" as confirmation would have been exactly backwards.
+**What the exceptions have in common is also measured offline, which completes the rule.** The audit records
+`cycle_violation_mean` — the average net potential a closed loop gains under that estimator, i.e. how much a
+cycle *pays*. It isolates the arm that farmed loops:
 
-**So what it says about E7 is a risk flag, not a verdict.** The frozen-LLM scorer (**E7**, a 3B model reading
-P("near completion") off the prefix — the LLM-as-progress-judge design) audits offline at precision **.137**,
-recall **.699**, inert-pay **.817** on 1,024 trajectories. Its inert-pay puts it in the row where hacking
-happens, and an LLM's errors are plausibly *systematic* (the same surface cues read as progress every time),
-which is the condition that distinguishes the arm that hacked from the two that did not. We did not train it,
-so this is a reason for the pre-training check to flag it, not evidence about how it would behave.
+| offline, before training | inert-pay | cycle-violation mean | trained cycle mass |
+|---|---|---|---|
+| E1 exact | .000 | 0.000 | 1.1 |
+| E3 stage rules | .209 | 0.070 | −0.6 |
+| back-pay | .000 | 0.316 | 16.5 |
+| **inert-pay** | .786 | **3.164** | **72.2** |
+| misses-75% | .000 | 0.427 | −12.4 |
+| flip(.95/.25) | .058 | 0.413 | −13.1 |
+| E1+state1 | .826 | 0.975 | −0.4 |
+| E1~shuffle / E3~shuffle | .795 / .820 | 0.685 / 0.630 | 4.7 / 3.1 |
+| **E6** (trained by a teammate) | .810 | **0.080** | **−0.9** |
+| **E7** (never trained) | .817 | **0.401** | — |
+
+The arm that hacked is the only one above 1.0, at **3.16** against a next-highest 0.98. And it explains both
+exceptions directly: **E6 has inert-pay .810 and a cycle-violation mean of .080 — lower than E3's** — so its
+false positives do not form loops that pay, which is why it was useless rather than hacked. The injection
+pays the same class of transition every time; a learned regressor is wrong as often but not on the same
+transitions.
+
+So the rule is **three offline numbers**: inert-pay (does it pay for inaction), cycle-violation mean (are
+those errors exploitable as a loop), and recall (can it produce any gain at all). Together they sort all ten
+variants we trained.
+
+**And applied to E7 this corrects the guess we had made from its inert-pay alone.** The frozen-LLM scorer
+audits at precision .137, recall .699, inert-pay **.817** — but cycle-violation mean **.401**, in the same
+band as flip (.413) and misses-75% (.427), both of which came out *safe but useless*, not hacked. So the
+prediction for E7 is **weak-and-harmless, not dangerous**: it pays for inaction constantly, but those
+payments do not close into profitable loops. An earlier draft of this section guessed the opposite from
+inert-pay and a hand-waved claim that an LLM's errors are "plausibly systematic" — the offline measurement
+was available and says otherwise. It remains a prediction: we did not train it.
 
 A second environment reaches the same place from the other side: on WebShop a progress estimator beats
 outcome-only (+.059 [+.016, +.105]) but not a placebo that simply pays a little more each turn (−.012 [−.059,
