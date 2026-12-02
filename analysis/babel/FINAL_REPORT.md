@@ -227,7 +227,7 @@ PREREG_v2 §4 secondary).
 - **The term grows less precise with training**, so this study cannot say it stays free at the 150–300 updates the published baselines use (`STAGE5_REPORT §1a`).
 - **Its name overstates it:** about 31% of what it penalises is the state not changing at all and ~9% is information-gathering under partial observability, which can be the correct action (`STAGE5_MECHANISM.md`).
 - **PREREG_v2 §6a was not enforced in code until 2026-12-01** (D52): a run reaching step 50 after the cut would have earned a valid sealed file and entered the primary comparison. Fixed, single-sourced, with a test.
-- **The deadline cut was amended once** (`PREREG_v3`, D53), from 12-02 to 12-05, after the 12-07 report deadline was clarified; written before any Stage 5 sealed eval or manifest existed, with what was known at that moment declared in v3 §3.
+- **The deadline cut was amended once** (`PREREG_v3`, D53), from 12-02 to 12-05, after the report deadline was clarified as 12-07 (later moved to 12-06; the 12-05 cut still clears it); written before any Stage 5 sealed eval or manifest existed, with what was known at that moment declared in v3 §3.
 
 ## Completion criteria from the goal (§5), item by item
 

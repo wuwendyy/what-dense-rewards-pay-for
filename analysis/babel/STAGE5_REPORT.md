@@ -321,7 +321,8 @@ the best. Wave 2 is 3 arms × seeds 1–3 × 50 steps.
   not confirmed with its wave-1 number never promoted into the primary table.
 - **The cut was amended once, and that is a declared deviation** (`PREREG_v3.md`, 2026-12-01). v2 set it at 12-02
   00:00 ET, derived from "everything finished by Wednesday noon" — which turned out to refer to printing the poster for
-  the 12-03 session, while the report is due 12-07. Under the old cut five wave-2 seeds finishing 12-02–12-04 would have
+  the 12-03 session, while the report was then due 12-07 — and has since been moved to **12-06** (2026-12-02), which the
+  12-05 cut still clears with a day to spare. Under the old cut five wave-2 seeds finishing 12-02–12-04 would have
   been excluded for no methodological reason. v3 moves the cut to 12-05 00:00 ET and changes nothing else: the arm
   selection, the endpoint, P1/P2, the Holm scope, the step budget of 50 and all of §6a's ordering stand.
   - It was written and committed **before any Stage 5 sealed eval or manifest existed** (both verified absent first) and
