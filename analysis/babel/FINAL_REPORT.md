@@ -109,12 +109,24 @@ produces cycle mass 72 and a proxy−true gap of 2.2 — an order of magnitude p
 gain. Backward steps are rare in ALFWorld, so a 30% back-pay adds little wrong signal, and undoing progress is
 self-limiting because the agent has to redo it; paying for standing still is neither.
 
-**3. Accuracy is not a third requirement, in this range.** Above roughly .6 agreement the measured gains scatter
-from −.025 to +.066 with no trend, and the deliberately damaged back-pay arm is statistically
-indistinguishable from the exact planner it was damaged from (intervals overlap, one seed each). Below the floor
-in (1), agreement does separate the placebos from everything else. So agreement acts as a gate, not a dial.
-**This is single-seed, 30 steps, one environment** — it says accuracy stopped predicting *here*, not that
-accuracy is irrelevant.
+**3. Accuracy is not a third requirement, in this range — and that is measured, not read off a scatter.**
+Ranking the ten arms by offline agreement against their measured gain (Spearman, as `PREREG_v1 §3` requires:
+rank correlations only, no p-values at n ≈ 10):
+
+| subset | ρ(agreement, gain) | n |
+|---|---|---|
+| all arms | **+0.58** | 10 |
+| agreement **below** .55 | **+1.00** | 4 |
+| agreement **at or above** .55 | **−0.09** | 6 |
+
+Below the floor the ordering is perfect: the two placebos (.007, .008) are worst, then E2 (.264), then state
+noise (.275). Above it there is nothing — the ranks are as good as uncorrelated, and the deliberately damaged
+back-pay arm is statistically indistinguishable from the exact planner it was damaged from (intervals
+overlap, one seed each). **So agreement is a gate, not a dial.**
+
+With n = 4 and n = 6 these correlations describe the sample and nothing more; the pre-registration forbids
+p-values here for exactly that reason, and we do not report them. Single seed, 30 steps, one environment: the
+claim is that agreement stopped predicting *here*, not that accuracy is irrelevant.
 
 **4. Recall sets the size of the effect, not its safety.** A planner that misses three quarters of all progress
 is perfectly safe (cycle mass −12.4) and perfectly useless (−.021). Precision alone is not enough either: the
