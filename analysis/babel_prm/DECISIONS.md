@@ -246,3 +246,30 @@ Result file: `results/babel_prm/credit_by_kind/p5_E6C1_s0.json`.
 update_critic ~6.3, update_actor ~7.4). No OOM. verl's `perf/max_memory_reserved_gb` reads 57.6, which is not
 physical per-card memory: E6·C1 reported 64.5 on a 48 GB A6000 and finished. At step 1 the critic is untrained, as
 expected (explained variance −0.9 / −48; Turn-PPO `turn_ev_vs_outcome` −4.2). Expected finish ~23:00 ET on 12/2.
+
+## P12 · 2026-12-02 · Rung 1 screened: online-refit E6·C1 trains like outcome-only GRPO
+
+The resubmitted evals (11360401/2) completed at 10:54 ET. Exported with
+`FX_RESULTS_DIR=results/babel_prm python -m analysis.export_pergame --prefix p5_` (sealed files refused);
+compared by `python -m prm_track.screen` (`analysis/babel_prm/SCREEN.md`, `results/babel_prm/screen_summary.json`).
+
+| p5_E6C1_s0, seed 0, 30 steps | valid_seen (140×4) | train-probe (128×2) |
+|---|---|---|
+| success | .148 | .148 |
+| vs C0 | +.009 [−.027, +.045] | +.023 [−.016, +.062] |
+| vs E3·C1 | −.014 [−.052, +.023] | +.031 [−.012, +.074] |
+| vs GiGPO(1) | **−.057 [−.095, −.021]** | **−.055 [−.105, −.004]** |
+| vs N7 (anti-loop only) | **−.277 [−.329, −.227]** | **−.234 [−.301, −.168]** |
+| vs N4 / MVPO | **−.280 / −.304** | **−.270 / −.328** |
+| vs E3~shuffle / E1~shuffle placebos | **+.041 / +.052** | — |
+
+**Reading (single seed: intervals cover games, not seeds; never a result on its own):**
+- **The plan's first question, whether online learning fixes E6's offline failure, gets a no** at this budget.
+  Refitting the same ridge value every step on the policy's own data gives a potential the same size as E3's
+  (P11). It is mis-signed about half the time, and the policy ends level with C0 on both splits.
+- **It is not harmful.** It sits above both shuffled placebos, which were below C0 on this split. So a wrong-half
+  learned signal behaves like noise the C1 bound keeps small, not like an anti-signal.
+- **It is far below the free anti-loop penalty**, which is the bar plan Part C set.
+- The dev curve (.125 / .125 / .172) and the in-vivo credit numbers (P10, P11) agree with this.
+
+Still to come: rungs 2–3 (PPO, Turn-PPO), expected to finish ~23:00 ET on 12/2, with their evals queued behind them.
