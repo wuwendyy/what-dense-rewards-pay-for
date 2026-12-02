@@ -285,6 +285,48 @@ The replication seed for the two rows that carry (2) is queued as an exploratory
 (`analysis.stage3_replication`, D87/D91); with one seed the contrast is a single-seed observation and is
 reported as one.
 
+## Headline 4. Whether a loop pays or costs, measured in each method's own units
+
+The single quantity that separates the couplings is not how much progress credit they hand out but **what a
+closed loop collects**. Raw `cycle_mass` cannot answer that, because it is a *sum* over cycles of the arm's
+own progress term: it scales with the credit magnitude and with the number of cycles, both of which differ by
+an order of magnitude across arms. Dividing by the cycle count and by the arm's own mean |progress term|
+(`fx:progress_abs_mean_by_kind`, weighted by group kind) gives a dimensionless figure — *how many typical
+progress steps one closed loop is worth* — and the ranking changes:
+
+| arm | raw cycle mass | cycles | own mean &#124;progress term&#124; | **per cycle, in own units** |
+|---|---|---|---|---|
+| N4 C1L (progress + anti-loop) | −193 | 1117 | .053 | **−3.28** |
+| N7 C0L (anti-loop only) | −186 | 1160 | .049 | **−3.26** |
+| B2 GACA | +584 | 4518 | .151 | **+0.86** |
+| N1 GRAFT·E3 | +1432 | 4798 | .365 | **+0.82** |
+| B1 GRAFT | +1536 | 4195 | .501 | **+0.73** |
+| N6 E3-max·C1 | +4 | 4694 | .002 | +0.55 |
+| B3 MVPO | −250 | 2082 | .321 | −0.38 |
+| N5 C6·C1 | −233 | 4499 | .363 | −0.14 |
+| B4 TRCA | −396 | 4401 | .755 | −0.12 |
+| N2 C1g | 0 | 4648 | .002 | 0.00 |
+
+**Under the three re-implemented baselines a closed loop nets roughly three quarters to nine tenths of one
+typical progress step; under the anti-loop arms it costs about three and a quarter.** That is the same
+property Headline 3 identifies offline, now measured in vivo on the arms themselves.
+
+**The raw numbers would have overstated this badly.** GRAFT's +1536 against C1L's −193 looks like an order
+of magnitude; most of that is scale (its progress term is .501 against .053) and cycle count (4195 against
+1117). Normalised, the baselines sit near +1, not near +10. We report the normalised figure.
+
+**And this exposes a weakness in our own pre-registered §6 flag, which we are not fixing after the fact.**
+§6 compares *raw* cycle mass against five times the outcome-only reference, with a floor of 1.0 in raw
+units. C0 has no progress term, so its raw cycle mass is 0 and the floor decides — which means **an arm
+with a large credit scale trips the flag more readily than one with a small scale, independent of its
+behaviour.** That is why the three baselines above are flagged while the selected arms are not. The flag's
+verdicts are therefore conservative in the direction of flagging large-scale couplings; the normalised
+column is the quantity one should actually use, and a future pre-registration should say so.
+
+Wave 1, seed 0, from training diagnostics rather than evaluation. `PREREG_v2 §7.1` forbids reporting the
+wave-1 *ranking of outcomes* as a result, and nothing here does: this is a mechanism measurement, and the
+arms' success rates are not being compared.
+
 ## Q1. Which planner-free progress estimator is best?
 
 **Answer: E3, the state-based stage rules.** It is best offline, and in training its gain depends on its content.
