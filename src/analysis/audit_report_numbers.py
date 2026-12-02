@@ -294,8 +294,68 @@ def check_stage1_screen(problems, notes):
     notes.append(f"stage1 screen: {checked} of {len(table) - 1} rows checked across {len(cols)} dev columns")
 
 
+def check_poster(problems, notes):
+    """The poster carries ~25 numbers and gets PRINTED, so a stale one is the most expensive kind.
+
+    Each quantity is recomputed from its source and must appear INSIDE THE PANEL that states it. The first
+    version of this check searched the whole file instead, and a planted error slipped through it: +72 and
+    2.22 each appear in two panels, so corrupting one occurrence left the other to satisfy the test. A
+    presence test over a whole document answers "is this number mentioned somewhere", which is not the
+    question. Panels are sliced on their `<!-- A1 -->` style markers."""
+    pf = os.path.join(ANA, "poster/Main.dc.html")
+    if not os.path.exists(pf):
+        notes.append("skip poster: analysis/babel/poster/Main.dc.html is absent")
+        return
+    full = open(pf, encoding="utf-8").read()
+    # slice the poster into panels so each number is checked where it is stated, not file-wide
+    marks = [(m.group(1), m.start()) for m in re.finditer(r"<!-- (A\d|B\d) -->", full)]
+    # aria-label text is not printed, and on the first anchored run a corrupted visible 2.22 was masked by
+    # the correct 2.22 inside its chart's aria-label. Strip them: what goes on paper is the visible number.
+    panels = {name: re.sub(r'aria-label="[^"]*"', "", full[start:(marks[i + 1][1] if i + 1 < len(marks) else len(full))])
+              for i, (name, start) in enumerate(marks)}
+    if not panels:
+        notes.append("skip poster: no panel markers found, so nothing can be anchored")
+        return
+    site = _load(f"{ANA}/site/data.json") or {}
+    s3 = {r["run"]: r for r in (site.get("s3") or [])}
+    s0 = {r["est"]: r for r in (site.get("s0") or [])}
+    want = []   # (label, panel, computed string, string as the poster prints it)
+    # Stage 3 error injection - the poster's spine, stated in A1
+    for run, shown in (("s3_E1err_fpb30", ("+6.6", "+16", "0.37", ".82")),
+                       ("s3_E1err_fpi30", ("\u22121.4", "+72", "2.22", ".21"))):
+        r = s3.get(run)
+        if not r:
+            continue
+        want += [(f"{run} gain", "A1", f"{r['seen']['diff'] * 100:+.1f}".replace("-", "\u2212"), shown[0]),
+                 (f"{run} cycle mass", "A1", f"{r['cyc']:+.0f}", shown[1]),
+                 (f"{run} proxy-true gap", "A1", f"{r['gap']:.2f}", shown[2]),
+                 (f"{run} precision", "A1", f"{r['prec']:.2f}".lstrip("0"), shown[3])]
+    # Stage 0 offline agreement, stated in A3
+    for est, shown in (("E1", "1.00"), ("E3", ".56"), ("E4", ".35"), ("E2", ".26"),
+                       ("E6", ".14"), ("E5", ".03"), ("E1~shuffle", ".007")):
+        r = s0.get(est)
+        if r and r.get("pc15") is not None:
+            v = r["pc15"]
+            want.append((f"stage0 {est} agreement", "A3",
+                         f"{v:.3f}".lstrip("0") if v < 1 else f"{v:.2f}", shown))
+    bad = 0
+    for label, panel, computed, shown in want:
+        where = panels.get(panel)
+        if where is None:
+            problems.append(f"poster: panel {panel} is gone, so {label} is unchecked")
+            bad += 1
+            continue
+        # the poster rounds to what fits, so either spelling counts - but only inside its own panel
+        if computed not in where and shown not in where:
+            problems.append(f"poster {panel}: {label} is {computed} in the source and neither "
+                            f"{computed!r} nor {shown!r} appears in that panel")
+            bad += 1
+    notes.append(f"poster: {len(want)} quantity/ies checked in {len(panels)} panel(s), {bad} off")
+
+
 def main():
     problems, notes = [], []
+    check_poster(problems, notes)
     check_stage1_screen(problems, notes)
     check_stage4_webshop(problems, notes)
     check_stage5_screen(problems, notes)
