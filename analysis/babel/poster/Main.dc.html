@@ -91,7 +91,7 @@
   </div>
 
   <!-- tier 2 : three unequal -->
-  <div style="display: grid; grid-template-columns: 1fr 1.35fr; gap: 30px; margin-top: 30px; align-items: stretch">
+  <div style="display: grid; grid-template-columns: 1.25fr 1.1fr 0.7fr; gap: 30px; margin-top: 30px; align-items: stretch">
     <div class="card">
       <div class="kick">Trap 1</div>
       <h2 class="h" style="font-size: 52px">Agreement is a gate, not a dial</h2>
@@ -138,6 +138,14 @@
       <p class="say" style="font-size:29px">What they do instead: erase zero-gradient groups (<b>.09–.15</b> vs .65), halve policy entropy, punish repetition.</p>
       <p class="say" style="font-size:29px; color:#6D6E71; border-top:1px solid #D9D9D9; padding-top:14px">Dense shaping with pressure against standing still — the same two properties as the rule, reached from the coupling side.</p>
     </div>
+      <div class="card" style="background:#FBE9EC; display:flex; flex-direction:column; justify-content:space-between; gap:14px">
+      <div><div style="font-size:44px;font-weight:700;color:#C41230;line-height:1">β = .5</div><div style="font-size:29px;line-height:1.3;color:#6D6E71;margin-top:6px">gain peaks there, not at the largest β; hacking signature only .045 → .077</div></div>
+      <div><div style="font-size:44px;font-weight:700;color:#C41230;line-height:1">.885 → .236</div><div style="font-size:29px;line-height:1.3;color:#6D6E71;margin-top:6px">E4 looks best on 14% of states; forced to score all of them it falls below E3. Report coverage.</div></div>
+      <div><div style="font-size:44px;font-weight:700;color:#007BC0;line-height:1">6 / 6</div><div style="font-size:29px;line-height:1.3;color:#6D6E71;margin-top:6px">methods robustly hold the target more often, +7 to +12 pts, every seed agreeing</div></div>
+      <div><div style="font-size:44px;font-weight:700;color:#1F1F1F;line-height:1">+5.9 / −1.2</div><div style="font-size:29px;line-height:1.3;color:#6D6E71;margin-top:6px">WebShop: beats no signal, but not a placebo that just pays more each turn</div></div>
+      <div><div style="font-size:44px;font-weight:700;color:#007BC0;line-height:1">+7.0</div><div style="font-size:29px;line-height:1.3;color:#6D6E71;margin-top:6px">on games the base model never solved — the gain is acquisition, not retention</div></div>
+      <div><div style="font-size:44px;font-weight:700;color:#6D6E71;line-height:1">60/32/9</div><div style="font-size:29px;line-height:1.3;color:#6D6E71;margin-top:6px">% of what the anti-loop term hits: real returns / nothing happened / information</div></div>
+    </div>
   </div>
 
   <div class="card" style="margin-top: 30px; border-left: 10px solid #C41230; display: grid; grid-template-columns: 1.15fr 1fr; gap: 34px; align-items: center">
@@ -166,14 +174,7 @@
   </div>
 
   <!-- tier 3 : compact stats — every remaining result, subordinate by size -->
-  <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px; margin-top: 28px; border-top: 1px solid #D9D9D9; padding-top: 22px">
-    <div><div style="font-size:44px;font-weight:700;color:#C41230;line-height:1">β = .5</div><div style="font-size:29px;line-height:1.3;color:#6D6E71;margin-top:6px">gain peaks there, not at the largest β; hacking signature only .045 → .077</div></div>
-    <div><div style="font-size:44px;font-weight:700;color:#C41230;line-height:1">.885 → .236</div><div style="font-size:29px;line-height:1.3;color:#6D6E71;margin-top:6px">E4 looks best on 14% of states; forced to score all of them it falls below E3. Report coverage.</div></div>
-    <div><div style="font-size:44px;font-weight:700;color:#007BC0;line-height:1">6 / 6</div><div style="font-size:29px;line-height:1.3;color:#6D6E71;margin-top:6px">methods robustly hold the target more often, +7 to +12 pts, every seed agreeing</div></div>
-    <div><div style="font-size:44px;font-weight:700;color:#1F1F1F;line-height:1">+5.9 / −1.2</div><div style="font-size:29px;line-height:1.3;color:#6D6E71;margin-top:6px">WebShop: beats no signal, but not a placebo that just pays more each turn</div></div>
-    <div><div style="font-size:44px;font-weight:700;color:#007BC0;line-height:1">+7.0</div><div style="font-size:29px;line-height:1.3;color:#6D6E71;margin-top:6px">on games the base model never solved — the gain is acquisition, not retention</div></div>
-    <div><div style="font-size:44px;font-weight:700;color:#6D6E71;line-height:1">60/32/9</div><div style="font-size:29px;line-height:1.3;color:#6D6E71;margin-top:6px">% of what the anti-loop term hits: real returns / nothing happened / information</div></div>
-  </div>
+  
 
   <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 30px; border-top: 3px solid #1F1F1F; padding-top: 16px; margin-top: 22px; font-size: 29px; line-height: 1.36; color: #6D6E71; ">
     <div style="max-width: 1250px"><b style="color:#1F1F1F">Setup.</b> Qwen2.5-1.5B-Instruct, GRPO in verl-agent, 16×8 rollouts, 50 steps, 3 seeds; 134 held-out games × 4 attempts, hashed in advance and opened once. Estimators E1–E7 × couplings C1/C2/C5/C6/GiGPO, β .1–.75. Grading instrument: exact planner h*, never shown to the agent.</div>
