@@ -121,6 +121,8 @@ python -m analysis.patterns_stage5         # behaviour-pattern families on the w
 python -m analysis.export_pergame          # per-game files for collaborators (refuses sealed)
 python -m analysis.audit_report_numbers    # every quoted number vs its source json — must print no mismatch
 python -m analysis.site_data_stage5 && python -m analysis.site_build && python -m analysis.site_build --check
+# then PUBLISH it — `--check` only proves repo-vs-sources, never repo-vs-live (D111):
+#   Artifact publish, url https://claude.ai/artifact/8s3Qx3k1S5LWCC2fkLz8Dg, analysis/babel/site/fluxpo_progress.html
 ```
 
 Then publish the page as a new version of the existing artifact (same URL), and update:
