@@ -44,7 +44,14 @@ def boxes(body):
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "Main.dc.html")
     src = open(path, encoding="utf-8").read()
-    svgs = re.findall(r'<svg viewBox="([^"]+)"(.*?)</svg>', src, re.S)
+    # Match viewBox ANYWHERE in the opening tag. Requiring it first silently found zero charts the moment a
+    # standalone export put xmlns and width before it - and the script then printed "no overlap", which is
+    # a check disabled by an attribute order (the D113 pattern again, third time).
+    svgs = [(m.group(2), m.group(0)) for m in
+            re.finditer(r'(<svg\b[^>]*?viewBox="([^"]+)"[^>]*>)(.*?)</svg>', src, re.S)]
+    svgs = [(vb, body) for vb, body in
+            ((m.group(2), m.group(3)) for m in
+             re.finditer(r'(<svg\b[^>]*?viewBox="([^"]+)"[^>]*>)(.*?)</svg>', src, re.S))]
     problems = 0
     for n, (vb, body) in enumerate(svgs, 1):
         mx, my, vw, vh = (float(v) for v in vb.split())
@@ -66,6 +73,10 @@ def main():
             if x < mx - 2 or x + w > mx + vw + 2 or y < my - 2 or y + h > my + vh + 2:
                 problems += 1
                 print(f"  svg{n}: rect outside the viewBox — ({x:.0f},{y:.0f},{w:.0f},{h:.0f})")
+    if not svgs:
+        print(f"NO CHARTS FOUND in {path} — either it has none, or this script's svg matching has gone "
+              f"stale; do not read the absence of complaints as a pass")
+        sys.exit(1)
     print(f"{len(svgs)} chart(s); " + (f"{problems} thing(s) to look at" if problems else "no overlap, nothing clipped"))
     sys.exit(1 if problems else 0)
 

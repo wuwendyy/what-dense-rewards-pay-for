@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="390" viewBox="0 0 950 390" style="width: 100%; height: auto" role="img" aria-label="On the held-out split, progress beats outcome-only by 7.1 points and beats its shuffled placebo by 9.4, both intervals excluding zero, while against the strongest baseline the difference is minus 1.1 and null, and the placebo loses 2.3 to outcome-only."><style>
+  text { font-family: 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif }
+  .hd { font-family: 'IBM Plex Sans Condensed', Arial, sans-serif; font-weight:600 }
+</style>
+<rect x="0" y="0" width="950" height="390" fill="#ffffff"/>
+
+        <line x1="250" y1="14" x2="250" y2="300" stroke="#1F1F1F" stroke-width="3"/>
+        <text x="250" y="340" text-anchor="middle" font-size="27" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">0</text>
+        <text x="800" y="340" text-anchor="middle" font-size="27" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+10</text>
+        <text x="525" y="340" text-anchor="middle" font-size="26" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+5</text>
+        <line x1="250" y1="306" x2="900" y2="306" stroke="#1F1F1F" stroke-width="2"/>
+        <text x="0" y="46" font-size="28" font-weight="600" fill="#1F1F1F" font-family="'Noto Sans SC', sans-serif">vs outcome-only</text>
+        <line x1="503" y1="56" x2="778" y2="56" stroke="#007BC0" stroke-width="7"/><circle cx="640" cy="56" r="12" fill="#007BC0" stroke="#ffffff" stroke-width="3"/>
+        <text x="0" y="78" font-size="31" font-weight="700" fill="#007BC0" font-family="'Noto Sans SC', sans-serif">+7.1</text>
+        <text x="0" y="136" font-size="25" font-weight="400" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">vs shuffled copy (control)</text>
+        <line x1="616" y1="146" x2="917" y2="146" stroke="#A7A8AA" stroke-width="5"/><circle cx="767" cy="146" r="10" fill="#A7A8AA" stroke="#ffffff" stroke-width="3"/>
+        <text x="0" y="168" font-size="25" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+9.4</text>
+        <text x="0" y="226" font-size="28" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">vs strongest baseline</text>
+        <line x1="62" y1="236" x2="322" y2="236" stroke="#6D6E71" stroke-width="7"/><circle cx="189" cy="236" r="12" fill="#6D6E71" stroke="#ffffff" stroke-width="3"/>
+        <text x="0" y="258" font-size="31" font-weight="700" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">−1.1 &nbsp;null</text>
+        
+      </svg>
