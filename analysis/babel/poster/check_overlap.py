@@ -41,6 +41,31 @@ def boxes(body):
     return out
 
 
+def shapes(body):
+    """Bounding boxes of the marks text can collide with.
+
+    The first version of this script compared text against text and against the viewBox only. It therefore
+    reported "no overlap" while a grey dot sat on top of a row label and an interval line struck through a
+    value - three real collisions in one chart. A checker that cannot see the marks is not checking the
+    picture. Stroke width is included because a 7px interval line covers 7px, not a hairline.
+    """
+    out = []
+    for m in re.finditer(r"<line ([^>]*)>", body):
+        a = m.group(1)
+        g = lambda k, d=0.0: float((re.search(rf'{k}="(-?[\d.]+)"', a) or [None, d])[1]
+                                  if re.search(rf'{k}="(-?[\d.]+)"', a) else d)
+        w = g("stroke-width", 1.0) / 2 + 1
+        x1, y1, x2, y2 = g("x1"), g("y1"), g("x2"), g("y2")
+        out.append((min(x1, x2) - w, min(y1, y2) - w, max(x1, x2) + w, max(y1, y2) + w, "line"))
+    for m in re.finditer(r"<circle ([^>]*)>", body):
+        a = m.group(1)
+        g = lambda k, d=0.0: float((re.search(rf'{k}="(-?[\d.]+)"', a) or [None, d])[1]
+                                  if re.search(rf'{k}="(-?[\d.]+)"', a) else d)
+        cx, cy, r = g("cx"), g("cy"), g("r", 1.0) + g("stroke-width", 0.0) / 2
+        out.append((cx - r, cy - r, cx + r, cy + r, "mark"))
+    return out
+
+
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "Main.dc.html")
     src = open(path, encoding="utf-8").read()
@@ -64,6 +89,13 @@ def main():
                 if ox > MIN_X and oy > MIN_Y:
                     problems += 1
                     print(f"  svg{n}: labels overlap {ox:.0f}x{oy:.0f}px — {a[4]!r} / {b[4]!r}")
+        for t in bs:
+            for sx0, sy0, sx1, sy1, kind in shapes(body):
+                ox = min(t[2], sx1) - max(t[0], sx0)
+                oy = min(t[3], sy1) - max(t[1], sy0)
+                if ox > MIN_X and oy > MIN_Y:
+                    problems += 1
+                    print(f"  svg{n}: text sits on a {kind} by {ox:.0f}x{oy:.0f}px — {t[4]!r}")
         for b in bs:
             if b[0] < mx - 2 or b[2] > mx + vw + 2 or b[1] < my - 2 or b[3] > my + vh + 2:
                 problems += 1
