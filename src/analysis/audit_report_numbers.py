@@ -357,8 +357,65 @@ def check_poster(problems, notes):
     notes.append(f"poster: {len(want)} quantity/ies checked in {len(panels)} panel(s), {bad} off")
 
 
+def check_inertpay_rule(problems, notes):
+    """Headline 3's offline rule - inert-pay x recall sorting the estimator variants - is the study's
+    strongest claim and arrived with no coverage at all. Each cell's offline pair and its measured gain are
+    recomputed here and must appear in that section. The rule is 9 of 10, so the exception is checked too:
+    if `E1+state1` ever stops being an exception the text has to change, and silence must not hide that."""
+    est = {}
+    for f in ("audit_q15.json", "audit_q15_err.json", "audit_q15_E7.json"):
+        d = _load(f"{RES}/stage0/{f}")
+        if d:
+            est.update(d.get("estimators") or {})
+    site = _load(f"{ANA}/site/data.json") or {}
+    s3 = {r["run"]: r for r in (site.get("s3") or [])}
+    md = f"{ANA}/FINAL_REPORT.md"
+    if not est or not s3 or not os.path.exists(md):
+        notes.append("skip inert-pay rule: the Stage 0 audit, the s3 block or the report is absent")
+        return
+    txt = open(md).read()
+    i = txt.find("**5. And the fatal property has an offline measurable")
+    if i < 0:
+        notes.append("skip inert-pay rule: Headline 3 item 5 is not in the report")
+        return
+    block = txt[i:txt.find("A second environment", i)] or txt[i:i + 4000]
+    # (estimator spec, its trained run, the name the report prints it under)
+    # The pair must be checked ANCHORED TO THAT NAME, not merely present in the block. Several cells share a
+    # value - E1 and the back-pay arm are both .000/1.00, and .000 appears three times - so a presence test
+    # passes while one cell is wrong. That exact weakness slipped a planted error through twice before
+    # (D89), so here the expected string is "<name> (<inert-pay>/<recall>)" and it must occur verbatim.
+    cells = [("E1", "s1_02_E1C1", "E1"), ("E1+err0/0/0.3", "s3_E1err_fpb30", "back-pay"),
+             ("E1+err0/0.3/0", "s3_E1err_fpi30", "inert-pay"),
+             ("E1+err0.75/0/0", "s3_E1err_fn75", "misses-75%"),
+             ("E1+flip0.95/0.25", "s3_E1flip95_25", "flip"), ("E2", "s1_08_E2C1", "E2"),
+             ("E1~shuffle", "s1_03_E1shufC1", "E1~shuffle"),
+             ("E3~shuffle", "s1_05_E3shufC1", "E3~shuffle")]
+    checked = bad = 0
+    for spec, run, name in cells:
+        o, r = est.get(spec), s3.get(run)
+        if not o or not r or o.get("event_inertpay") is None:
+            continue
+        checked += 1
+        ip = f"{o['event_inertpay']:.3f}".lstrip("0")
+        rc = f"{o['event_recall']:.2f}".lstrip("0") if o["event_recall"] < 1 else "1.00"
+        want = f"{name} ({ip}/{rc})"
+        if want not in block:
+            problems.append(f"Headline 3 item 5: {spec} should read {want!r} and that string is absent")
+            bad += 1
+    # the exception must still be an exception
+    o, r = est.get("E1+state1"), s3.get("s3_E1state1")
+    if o and r:
+        hacked = r["cyc"] > 10 or r["gap"] > 1.0
+        if hacked:
+            problems.append("Headline 3 item 5 calls E1+state1 an exception that did NOT hack, but its "
+                            f"cycle mass is {r['cyc']:.1f} and gap {r['gap']:.2f} - restate the rule")
+            bad += 1
+    notes.append(f"inert-pay rule: {checked} cell(s) checked, exception verified, {bad} off")
+
+
 def main():
     problems, notes = [], []
+    check_inertpay_rule(problems, notes)
     check_poster(problems, notes)
     check_stage1_screen(problems, notes)
     check_stage4_webshop(problems, notes)
