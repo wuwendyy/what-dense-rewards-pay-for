@@ -116,7 +116,7 @@ and only the error structure varies.
 
 **1. The signal must point somewhere real.** The shuffle placebo keeps the estimator's density and its coupling
 and permutes only what it points at — and it loses to having no progress signal at all. Every signal whose
-offline agreement with true progress is below about .3 either does nothing or hurts.
+**outcome-controlled partial correlation** with the planner's true distance-to-goal — the Stage 0 measure Q1 reports with intervals — is below about .3 either does nothing or hurts. We name the quantity rather than calling it "agreement", because this very section argues that the choice of metric decides the ranking, and a vague word for one's own metric is the first way that argument goes wrong.
 
 **2. It must never pay for steps where nothing happens.** Two false-positive rates of the *same size* have
 opposite consequences: over-paying genuinely backward steps is tolerated, while the same rate on inert steps
