@@ -493,6 +493,17 @@ def check_sign_agreement_table(problems, notes):
         a1, m1 = pair("E1~shuffle")
         a2, m2 = pair("E3~shuffle")
         want.append(("both placebos, on one row", f"| {a1} / {a2} | {m1} / {m2} |"))
+    # E4 vs E4f is the coverage-effect argument, and it is load-bearing: it is the reason the report does NOT
+    # chase E4's .885 as the best non-oracle estimator. Anchored per row for the D96 reason.
+    for spec, cov in (("E3", "1.000"), ("E4", "0.143"), ("E4f", "1.000")):
+        o = est.get(spec)
+        if not o or o.get("coverage_state") is None:
+            continue
+        a, m = pair(spec)
+        ip = fmt(o["event_inertpay"])
+        row = f"| {cov} | {a} | {m} | {ip} |"
+        if row not in block:
+            want.append((f"{spec} coverage row", row))
     for label, s_want in want:
         if s_want not in block:
             problems.append(f"sign-agreement table: {label} should show {s_want!r} and does not")
