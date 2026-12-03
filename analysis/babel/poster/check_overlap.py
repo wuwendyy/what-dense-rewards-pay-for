@@ -205,9 +205,14 @@ def main():
             for sx0, sy0, sx1, sy1, kind in shapes(body):
                 ox = min(t[2], sx1) - max(t[0], sx0)
                 oy = min(t[3], sy1) - max(t[1], sy0)
-                if ox > MIN_X and oy > MIN_Y:
+                # A vertical rule is only stroke-width wide, so a label lying across it overlaps by 2-3px
+                # and slipped under MIN_X. On 2026-12-03 an axis ran straight through a row label and the
+                # checker stayed quiet; the PDF showed it at once. A thin mark is crossed, not overlapped.
+                thin = (sx1 - sx0) < 12 or (sy1 - sy0) < 12
+                hit = (ox > 1 and oy > 1) if thin else (ox > MIN_X and oy > MIN_Y)
+                if hit:
                     problems += 1
-                    print(f"  svg{n}: text sits on a {kind} by {ox:.0f}x{oy:.0f}px — {t[4]!r}")
+                    print(f"  svg{n}: text crosses a {kind} by {ox:.0f}x{oy:.0f}px — {t[4]!r}")
         for b in bs:
             if b[0] < mx - 2 or b[2] > mx + vw + 2 or b[1] < my - 2 or b[3] > my + vh + 2:
                 problems += 1
