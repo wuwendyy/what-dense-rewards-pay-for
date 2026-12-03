@@ -26,7 +26,7 @@ gain = lambda run: dict(v=pct(s3[run]["seen"]["diff"]), lo=pct(s3[run]["seen"]["
 # motivation tiles
 gk = a15["group_kinds"]
 scr = {r["run"]: r for r in R("results/babel/stage5/screen_summary.json")["rows"]}
-D["motivation"] = dict(allfail=round(100 * gk["all_fail"] / sum(gk.values())), n_traj=a15["n_traj"],
+D["motivation"] = dict(allfail=round(100 * gk["all_fail"] / sum(gk.values())), n_traj=a15["n_traj"], base_success=a15["success_rate"],
                        zero_adv=round(pct(scr["s1_01_C0"]["late"]["fx:zero_advantage_rate"])))
 
 # RQ1: preregistered sealed endpoint (valid_unseen, seeds 1-3 pooled, 50 steps)
@@ -50,11 +50,11 @@ ws = R("results/babel/stage4/summary.json")["pairs"]
 D["webshop"] = dict(vs_c0=d(ws["success:W3C1-C0"]), vs_chrono=d(ws["success:W3C1-W3chronoC1"]))
 
 # RQ2: error injection into the exact planner (Stage 3, valid_seen, seed 0, 30 steps)
-INJ = [("s1_02_E1C1", "Exact planner", "works"), ("s3_E1err_fpb30", "+ pays 30% backward steps", "works"),
+INJ = [("s1_02_E1C1", "Exact planner", "works"), ("s3_E1err_fpb30", "+ pays 30% of backward steps", "works"),
        ("s3_E1err_fpi30", "+ pays 30% of inert steps", "hacked"),
        ("s3_E1err_fn75", "+ misses 75% of progress", "useless"), ("s3_E1flip95_25", "+ detects only 25% (flip)", "useless"),
        ("s1_03_E1shufC1", "Shuffled planner (placebo)", "harmful")]
-D["injection"] = [dict(run=r, label=l, role=o, cyc=round(s3[r]["cyc"], 1), gap=round(s3[r]["gap"], 2),
+D["injection"] = [dict(run=r, label=l, role=o, cyc=round(s3[r]["cyc"], 4), gap=round(s3[r]["gap"], 4),
                        prec=round(s3[r]["prec"], 2), **gain(r)) for r, l, o in INJ]
 # RQ2 stability: beta sweep for task-stage progress (E3·C1) vs the inert-pay arm (beta .25)
 BETA = [(0.1, "s3_E3C1b010"), (0.25, "s1_04_E3C1"), (0.5, "s3_E3C1b050"), (0.75, "s3_E3C1b075")]
@@ -82,13 +82,13 @@ RULE = [("E1+err0/0.3/0", "s3_E1err_fpi30", "Planner + pays inert steps", "hacke
 rule = []
 for spec, run, label, cls in RULE:
     o = est[spec]
-    row = dict(label=label, cls=cls, inertpay=round(o["event_inertpay"], 3), recall=round(o["event_recall"], 2),
-               cycviol=round(o["cycle_violation_mean"], 3))
+    row = dict(label=label, cls=cls, inertpay=round(o["event_inertpay"], 6), recall=round(o["event_recall"], 6),
+               cycviol=round(o["cycle_violation_mean"], 6))
     if run == "E6":
-        row.update(cyc=round(m10("fx:cycle_mass"), 1), gap=round(m10("fx:proxy_true_gap"), 2),
+        row.update(cyc=round(m10("fx:cycle_mass"), 4), gap=round(m10("fx:proxy_true_gap"), 4),
                    v=pct(e6p["diff"]), lo=pct(e6p["ci95"][0]), hi=pct(e6p["ci95"][1]))
     elif run:
-        row.update(cyc=round(s3[run]["cyc"], 1), gap=round(s3[run]["gap"], 2), **gain(run))
+        row.update(cyc=round(s3[run]["cyc"], 4), gap=round(s3[run]["gap"], 4), **gain(run))
     rule.append(row)
 D["rule"] = rule
 cv = sorted([r["cycviol"] for r in rule if r["cls"] != "untrained"], reverse=True)
@@ -98,8 +98,8 @@ D["rule_meta"] = dict(top=cv[0], second=cv[1])
 AG = [("E3", "Task-stage rules"), ("E2", "Subgoal certificate"), ("E4", "Hindsight distance (scores 14% of states)"),
       ("E4f", "Hindsight distance, all states"), ("E6", "Learned value"), ("E7", "Frozen LLM judge"),
       ("E1~shuffle", "Shuffled planner (placebo)"), ("E3~shuffle", "Shuffled stage rules (placebo)")]
-D["agreement"] = [dict(spec=s, label=l, all=round(est[s]["sign_agreement"], 3), moving=round(est[s]["sign_agreement_moving"], 3),
-                       coverage=round(est[s]["coverage_state"], 3)) for s, l in AG]
+D["agreement"] = [dict(spec=s, label=l, all=round(est[s]["sign_agreement"], 6), moving=round(est[s]["sign_agreement_moving"], 6),
+                       coverage=round(est[s]["coverage_state"], 6)) for s, l in AG]
 assert abs(est["E4"]["coverage_state"] - 0.143) < 0.001          # the label above states it
 # gate: Spearman(offline partial correlation, valid_seen gain) over the 10 Stage 1/3 arms, split at .55
 GATE = [("s1_03_E1shufC1", "E1~shuffle"), ("s1_05_E3shufC1", "E3~shuffle"), ("s1_08_E2C1", "E2"), ("s3_E1state1", "E1+state1"),

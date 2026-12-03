@@ -99,7 +99,7 @@ rect(bx, by, COLW, bh, C.accent1, { r: 0.2, name: "measureBox" });
 text("MEASURE THESE THREE, BEFORE TRAINING", bx + 0.45, by + 0.25, COLW - 0.9, 0.5,
      { fontSize: 22, bold: true, color: C.background1, charSpacing: 2, valign: "middle" });
 const MEAS = [["Inert-pay", "does it pay steps that don't change the distance to the goal?", 5.4],
-              ["Recall", "how much real progress does it pay for?", 4.2], ["Loop closure", "does going in a circle pay?", 4.0]];
+              ["Recall", "how much real progress does it pay for?", 4.2], ["Loop closure", "does its score return after a loop?", 4.0]];
 let mx = bx + 0.45;
 MEAS.forEach(([k, v, w]) => {
   text(k, mx, by + 0.8, w, 0.62, { fontSize: 34, bold: true, color: C.background1, valign: "middle" });
@@ -110,7 +110,7 @@ text([B("Accuracy is not one of them. "), T("All three are measured on a sample 
       + "progress (here, an exact planner).", { bold: false })], bx + 0.45, by + 2.5, COLW - 0.9, 1.3,
      { fontSize: 22, italic: true, color: C.background1, valign: "middle" });
 s.addShape(pres.shapes.RECTANGLE, { x: M, y: 4.55, w: FULLW, h: 0.06, fill: { color: C.accent1 }, line: { color: C.accent1, width: 0 }, objectName: "rule" });
-text([T("Two progress rewards with the "), B("same error rate", { color: C.accent1 }), T(" sent training in opposite directions. "),
+text([T("Two progress rewards with the "), B("same error rate", { color: C.accent1 }), T(" had opposite outcomes: one helped, the other was gamed. "),
       T("Three numbers measured before training predicted which; accuracy did not.", { color: C.text2 })],
      M, 4.7, FULLW, 0.8, { fontSize: 32, valign: "middle" });
 
@@ -121,9 +121,9 @@ const TOP = 5.75, HA = 13.95, YB = TOP + HA + GAP, FOOT = 33.9, HB = FOOT - 0.35
 const HP = 7.2;
 let c = card(COLX[0], COLW, TOP, HP, 1, "Problem");
 text("A small LLM agent rarely succeeds on long tasks, so outcome-only RL (GRPO [1]) gets almost no signal. "
-     + "Dense progress rewards [2–4] add one, but can be gamed.", c.x, c.y - 0.08, c.w, 1.15, { fontSize: 26 });
+     + "Dense progress rewards [2, 3] add one, but can be gamed.", c.x, c.y - 0.08, c.w, 1.15, { fontSize: 26 });
 const tw = (c.w - 0.6) / 3, mo = D.motivation, ty = c.y + 1.2;
-tile(c.x, ty, tw, 1.9, "6–8%", [{ text: "base success of", options: { breakLine: true } }, { text: "Qwen2.5-1.5B" }]);
+tile(c.x, ty, tw, 1.9, `${Math.round(100 * D.motivation.base_success)}%`, [{ text: "base success of", options: { breakLine: true } }, { text: "Qwen2.5-1.5B" }]);
 tile(c.x + tw + 0.3, ty, tw, 1.9, `${mo.allfail}%`, "of task groups fail all 8 attempts");
 tile(c.x + 2 * (tw + 0.3), ty, tw, 1.9, `${mo.zero_adv}%`, "of turns get zero learning signal");
 const rqy = ty + 2.05;
@@ -148,8 +148,8 @@ const fbw = (c.w - 3 * 0.42) / 4, fbh = 1.4;
   if (i < 3) s.addShape(pres.shapes.LINE, { x: fx + fbw + 0.04, y: c.y - 0.1 + fbh / 2, w: 0.34, h: 0, objectName: nm("arrow"),
     line: { color: C.text2, width: 3, endArrowType: "triangle" } });
 });
-text([B("Compared: "), T("7 estimators, from stage rules to a frozen LLM judge, × 6 couplings, plus shuffled placebos "
-      + "and an exact planner with injected errors.")], c.x, c.y + fbh + 0.1, c.w, 0.82, { fontSize: 22 });
+text([B("Compared: "), T("7 estimators, from stage rules to a frozen LLM judge (all audited offline, 4 trained), 6 couplings, "
+      + "shuffled placebos, and an exact planner with injected errors.")], c.x, c.y + fbh + 0.1, c.w, 0.82, { fontSize: 22 });
 // the three tiers of evidence; their marks are the legend for the label under every result heading
 const py = c.y + fbh + 0.95, pw = (c.w - 2 * 0.42) / 3, ph = 1.55;
 [["offline", "Offline audit", "1,024 attempts, no training"], ["explore", "Exploratory", "dev games, 1 seed × 30 steps"],
@@ -213,7 +213,7 @@ yy = evidence(c, "offline", "Before training · checked on dev games, 1 seed");
 const lw = 2.7, cw2 = (c.w - lw - 0.2) / 2, hh = 0.45, rh = 1.0;
 text("recall high", c.x + lw + 0.1, yy, cw2, hh, { fontSize: 22, bold: true, align: "center", color: C.text2, valign: "middle" });
 text("recall low", c.x + lw + 0.2 + cw2, yy, cw2, hh, { fontSize: 22, bold: true, align: "center", color: C.text2, valign: "middle" });
-[["inert-pay ≈ 0", [["WORKS", HEX.sky, HEX.white, "exact · pays backward"], ["SAFE, USELESS", HEX.gray, HEX.ink, "misses · detects 25%"]]],
+[["inert-pay ≈ 0", [["WORKS", HEX.sky, HEX.white, "exact · pays backward"], ["SAFE, USELESS", HEX.gray, HEX.ink, "misses 75% · detects 25%"]]],
  ["inert-pay high", [["HACKED", HEX.red, HEX.white, "pays inert steps*"], ["HARMFUL", HEX.dark, HEX.white, "shuffled placebos"]]]]
   .forEach(([rl, cs], ri) => {
     const ry = yy + hh + 0.08 + ri * (rh + 0.1);
@@ -250,7 +250,7 @@ c = card(COLX[2], COLW, YB, H5, 6, "It holds on unseen games");
 yy = evidence(c, "confirm", `Preregistered · ${134} held-out games · 3 seeds × 50 steps`);
 fg = figure("fig_forest.png", c.x - 0.15, yy - 0.05);
 const ho = D.heldout, aq = D.acquisition, ws = D.webshop;
-text([T(`${sg(aq.v)} pts on games the untrained model never solved; beats its shuffled copy on all 3 seeds. `),
+text([T("Beats its shuffled copy on all 3 seeds. "), T(`Secondary: ${sg(aq.v)} pts on probe games the untrained model never solved. `),
       T(`WebShop (exploratory): ${sg(ws.vs_c0.v)} vs outcome-only, ${sg(ws.vs_chrono.v)} vs a pay-per-turn placebo.`, { color: C.text2 })],
      c.x, yy + fg.h + 0.05, c.w, 1.55, { fontSize: 25 });
 takeaway(c, yy + fg.h + 1.65, c.bottom - (yy + fg.h + 1.65),
@@ -269,7 +269,7 @@ const FT = [
   [B("References. "), T("[1] Shao et al. 2024 (GRPO)  [2] Ma et al. 2026 (ProCredit), arXiv:2609.27532  [3] Hu et al. 2026 (Tev), "
      + "arXiv:2610.18868  [4] Feng et al. 2025 (GiGPO, verl-agent)  [5] Shridhar et al. 2021 (ALFWorld)  [6] Yao et al. 2022 (WebShop)")],
   [B("How we kept ourselves honest. "), T("Comparisons, win conditions and exclusion rules were committed before any held-out "
-     + "number was read; held-out results were sealed and opened once. The main comparison came out null and is reported as null.")],
+     + "number was read; held-out results were sealed and opened once. The test against the strongest baseline came out null and is reported as null.")],
   [B("Limits. "), T("One model size, one main environment, 30–50 training steps (prior work: 150–300). Error injection, strength and the "
      + "rule are one seed on dev games; the rule is fit on 10 rewards. The three numbers need a reference for true progress.")],
 ];
