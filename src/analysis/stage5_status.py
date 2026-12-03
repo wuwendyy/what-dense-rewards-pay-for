@@ -60,8 +60,27 @@ def rate_min_per_step(run):
     xs = sorted(glob.glob(f"{W}/runs/{run}/fx/traj/step_*.jsonl.gz"), key=os.path.getmtime)
     if len(xs) < 3:
         return None
-    span = os.path.getmtime(xs[-1]) - os.path.getmtime(xs[0])
-    return (span / (len(xs) - 1)) / 60 if span > 0 else None
+    ts = [os.path.getmtime(x) for x in xs]
+    # Measure only the CURRENT contiguous segment. A preempted run sits idle for hours and then resumes
+    # from its checkpoint; averaging across that gap charges the stall to the steps. On 2026-12-02
+    # s5_B3_MVPO_s3 was reported at 238 min/step and "WILL MISS THE CUT" while it was actually running at
+    # 37 - the gap between 12-01 and its 21:31 restart was being divided among the steps. Acting on that
+    # number means resubmitting or writing off a healthy run (D56 is the opposite error, and both are
+    # expensive). A gap over 6x the local median starts a new segment.
+    gaps = [b - a for a, b in zip(ts, ts[1:])]
+    if not gaps:
+        return None
+    med = sorted(gaps)[len(gaps) // 2]
+    cut = 0
+    for i in range(len(gaps) - 1, -1, -1):
+        if med > 0 and gaps[i] > 6 * med:
+            cut = i + 1
+            break
+    seg = ts[cut:]
+    if len(seg) < 2:
+        seg = ts[-2:]
+    span = seg[-1] - seg[0]
+    return (span / (len(seg) - 1)) / 60 if span > 0 else None
 
 
 def deadline_lines(arms, q):
