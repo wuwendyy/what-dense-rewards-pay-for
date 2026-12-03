@@ -306,3 +306,65 @@ Still to come: rungs 2–3 (PPO, Turn-PPO), expected to finish ~23:00 ET on 12/2
 - The main line's four pending wave-2 seeds were estimated by Slurm to start ~12/3 08:00 and to finish before the
   12/5 cut, so Lane 0 is not needed as things stand.
 - B0's own re-check at 12/2 18:00 still applies. The default stays: not run.
+
+## P15 · 2026-12-03 · Rungs 2–3 screened: turn-level PPO is the one rung above C0; the B5 gate is not met
+
+**Runs.** Both completed 30/30 steps; their four step-30 evals completed by 03:41 ET on 12/3. `p5_TurnPPO_s0` was
+preempted and relaunched four times (five launches); the last resumed from the step-20 checkpoint, so its
+`fx_steps.jsonl` has one duplicated row (31 for 30 steps) and the dynamics extract keeps 30. `p5_PPO_s0` has the
+two launches of the 12/2 `dp_critic.py` fix (P2) and no errors since. Processed by a requeueable batch job
+(`~/fluxpo_setup/prm_post.sbatch`: `analysis.dynamics extract`, `analysis.export_pergame --prefix p5_`,
+`prm_track.screen`, `prm_track.credit_by_kind`), committed from the Babel clone as `13236da`.
+
+**Screen** (seed 0, 30 steps; game-paired bootstrap; `analysis/babel_prm/SCREEN.md`):
+
+| valid_seen (140×4) | success | vs C0 | vs E3·C1 | vs GiGPO(1) | vs N7 anti-loop | vs E3~shuffle / E1~shuffle |
+|---|---|---|---|---|---|---|
+| E6·C1 (rung 1) | .148 | +.009 [−.027, +.045] | −.014 | **−.057** | **−.277** | **+.041 / +.052** |
+| PPO (rung 2) | .166 | +.027 [−.007, +.062] | +.004 | **−.039 [−.077, −.002]** | **−.259** | **+.059 / +.070** |
+| **Turn-PPO (rung 3)** | **.216** | **+.077 [+.037, +.118]** | **+.054 [+.016, +.093]** | +.011 [−.027, +.050] | **−.209 [−.255, −.161]** | **+.109 / +.120** |
+
+Train-probe (128×2): PPO .164, +.039 [−.012, +.094] vs C0; Turn-PPO .168, +.043 [−.004, +.090] vs C0, +.051
+[+.000, +.102] vs E3·C1.
+
+**In-training dev** (128×1, T = .4) at steps 10/20/30: PPO .117 / .141 / .188 (dev score .165); Turn-PPO .086 /
+.102 / .180 (dev score .141); C0 .094 / .117 / .172 (.144). **The dev score does not agree with valid_seen for
+Turn-PPO** (below C0 there, +.077 here): one seed, and dev is a single attempt per game.
+
+**Late training** (mean of the last 10 steps):
+
+| | PPO | Turn-PPO | reference |
+|---|---|---|---|
+| critic explained variance | .007 | .052 | — |
+| turn-level value at the start: success / fail episodes | — | .062 / .060 | — |
+| mean \|advantage\| in all-fail groups (turn-level) | — | .019 | — |
+| invalid-action rate | **.418** | .295 | C0 .193, E3·C1 .215 |
+| revisit rate | .778 | .753 | C0 .750 |
+| no-op rate | .473 | .401 | C0 .383 |
+| policy entropy loss | 1932 | 1128 | E6·C1 1661 |
+
+**Credit by kind of turn** (`results/babel_prm/credit_by_kind/`), mean advantage inside all-fail groups:
+- PPO: every kind gets −.19 to −.21 early and −.25 late, progress turns included. The episode-level critic gives a
+  failing group a uniform push, with no step singled out.
+- Turn-PPO, early: progress turns **+.179** and other moves +.148, against −.07 to −.10 for invalid, inert,
+  information and genuine-return turns. Late: every kind −.17 to −.18. The early separation is gone by the end.
+
+**Reading (single seed: intervals cover games, not seeds; a screen, never a result on its own):**
+- **Turn-level GAE is the only rung above outcome-only GRPO on valid_seen**, by +.077, also above E3·C1 (+.054)
+  and level with GiGPO(1). Its train-probe gain points the same way but its interval reaches zero, and the
+  in-training dev score disagrees. Suggestive, not established.
+- **The gain is not explained by a good value function.** The critic explains about 5% of return variance and
+  values success and failure starts the same (.062 vs .060). The one place its credit was directional is early
+  training, when progress turns in all-fail groups got positive advantage. Whether that early window is what
+  helped is a hypothesis this run cannot test.
+- **PPO with verl-agent's episode-level critic is level with C0** (+.027), its critic explains nothing (.007), and
+  its invalid-action rate climbs to .42, the highest of the track. This matches the prior stated in B5 (PPO below
+  GRPO at 150 steps in the GiGPO paper).
+- **All three rungs sit above both shuffle placebos and far below the anti-loop arms** (−.21 to −.30). The free
+  penalty that does not learn anything remains the bar no learned value reached.
+- **B5 gate: not met.** No track arm beats N7 with a positive lower bound (best: Turn-PPO, −.209), so per plan
+  there are no seeds 1–3, no `PREREG_v2_prm.md` and no sealed eval. The track reports three single-seed screens.
+
+**Next:** `PRM_TRACK_REPORT.md` and this track's section of the report by the 12/5 18:00 cut (plan B6), with the
+ladder (T6) and these credit-by-kind tables. For the main line: turn-level PPO landing level with GiGPO(1) on
+valid_seen is one sentence in the learned-signal discussion, labelled single-seed.
