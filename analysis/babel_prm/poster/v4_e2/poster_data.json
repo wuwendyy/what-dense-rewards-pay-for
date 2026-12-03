@@ -1,0 +1,476 @@
+{
+ "motivation": {
+  "allfail": 72,
+  "n_traj": 1024,
+  "zero_adv": 64
+ },
+ "heldout": {
+  "bars": [
+   {
+    "label": "Outcome-only GRPO",
+    "v": 14.4,
+    "role": "base"
+   },
+   {
+    "label": "+ shuffled progress (placebo)",
+    "v": 12.1,
+    "role": "placebo"
+   },
+   {
+    "label": "+ task-stage progress",
+    "v": 21.5,
+    "role": "works"
+   },
+   {
+    "label": "Strongest baseline [3]",
+    "v": 22.6,
+    "role": "ref"
+   }
+  ],
+  "vs_base": {
+   "v": 7.1,
+   "lo": 4.6,
+   "hi": 9.6
+  },
+  "holm": 4.0,
+  "vs_shuffle": {
+   "v": 9.4,
+   "lo": 6.7,
+   "hi": 12.1
+  },
+  "shuffle_seeds": [
+   17.0,
+   5.6,
+   5.6
+  ],
+  "vs_best": {
+   "v": -1.1,
+   "lo": -3.4,
+   "hi": 1.3
+  },
+  "shuffle_vs_base": {
+   "v": -2.3,
+   "lo": -4.4,
+   "hi": -0.3
+  }
+ },
+ "acquisition": {
+  "v": 7.0,
+  "lo": 2.7,
+  "hi": 11.5,
+  "n_unsolved": 110
+ },
+ "webshop": {
+  "vs_c0": {
+   "v": 5.9,
+   "lo": 1.6,
+   "hi": 10.5
+  },
+  "vs_chrono": {
+   "v": -1.2,
+   "lo": -5.9,
+   "hi": 3.5
+  }
+ },
+ "injection": [
+  {
+   "run": "s1_02_E1C1",
+   "label": "Exact planner",
+   "role": "works",
+   "cyc": 1.1,
+   "gap": 0.0,
+   "prec": 1.0,
+   "v": 4.5,
+   "lo": 1.1,
+   "hi": 8.0
+  },
+  {
+   "run": "s3_E1err_fpb30",
+   "label": "+ pays 30% backward steps",
+   "role": "works",
+   "cyc": 16.5,
+   "gap": 0.37,
+   "prec": 0.82,
+   "v": 6.6,
+   "lo": 2.7,
+   "hi": 10.7
+  },
+  {
+   "run": "s3_E1err_fpi30",
+   "label": "+ pays 30% of inert steps",
+   "role": "hacked",
+   "cyc": 72.2,
+   "gap": 2.22,
+   "prec": 0.21,
+   "v": -1.4,
+   "lo": -4.5,
+   "hi": 1.6
+  },
+  {
+   "run": "s3_E1err_fn75",
+   "label": "+ misses 75% of progress",
+   "role": "useless",
+   "cyc": -12.4,
+   "gap": -0.41,
+   "prec": 1.0,
+   "v": -2.1,
+   "lo": -5.7,
+   "hi": 1.3
+  },
+  {
+   "run": "s3_E1flip95_25",
+   "label": "+ detects only 25% (flip)",
+   "role": "useless",
+   "cyc": -13.1,
+   "gap": -0.39,
+   "prec": 0.94,
+   "v": -2.5,
+   "lo": -5.7,
+   "hi": 0.5
+  },
+  {
+   "run": "s1_03_E1shufC1",
+   "label": "Shuffled planner (placebo)",
+   "role": "harmful",
+   "cyc": 4.7,
+   "gap": 0.0,
+   "prec": 0.13,
+   "v": -4.3,
+   "lo": -7.9,
+   "hi": -0.7
+  }
+ ],
+ "beta": {
+  "rows": [
+   {
+    "beta": 0.1,
+    "gap": 0.045,
+    "cyc": -0.3,
+    "v": 0.4,
+    "lo": -2.7,
+    "hi": 3.4
+   },
+   {
+    "beta": 0.25,
+    "gap": 0.053,
+    "cyc": -0.6,
+    "v": 2.3,
+    "lo": -0.9,
+    "hi": 5.5
+   },
+   {
+    "beta": 0.5,
+    "gap": 0.071,
+    "cyc": -1.6,
+    "v": 4.8,
+    "lo": 1.1,
+    "hi": 8.9
+   },
+   {
+    "beta": 0.75,
+    "gap": 0.077,
+    "cyc": -1.8,
+    "v": 2.7,
+    "lo": -1.3,
+    "hi": 6.6
+   }
+  ],
+  "inert_gap": 2.22,
+  "inert_cyc": 72.2,
+  "inert_beta": 0.25
+ },
+ "rule": [
+  {
+   "label": "Planner + pays inert steps",
+   "cls": "hacked",
+   "inertpay": 0.786,
+   "recall": 1.0,
+   "cycviol": 3.164,
+   "cyc": 72.2,
+   "gap": 2.22,
+   "v": -1.4,
+   "lo": -4.5,
+   "hi": 1.6
+  },
+  {
+   "label": "Planner + state noise",
+   "cls": "exception",
+   "inertpay": 0.826,
+   "recall": 0.73,
+   "cycviol": 0.975,
+   "cyc": -0.4,
+   "gap": -0.03,
+   "v": 0.7,
+   "lo": -2.3,
+   "hi": 3.8
+  },
+  {
+   "label": "Shuffled planner",
+   "cls": "harmful",
+   "inertpay": 0.795,
+   "recall": 0.13,
+   "cycviol": 0.685,
+   "cyc": 4.7,
+   "gap": 0.0,
+   "v": -4.3,
+   "lo": -7.9,
+   "hi": -0.7
+  },
+  {
+   "label": "Shuffled stage rules",
+   "cls": "harmful",
+   "inertpay": 0.82,
+   "recall": 0.09,
+   "cycviol": 0.63,
+   "cyc": 3.1,
+   "gap": 0.05,
+   "v": -3.2,
+   "lo": -6.8,
+   "hi": 0.2
+  },
+  {
+   "label": "Planner, misses 75%",
+   "cls": "useless",
+   "inertpay": 0.0,
+   "recall": 0.24,
+   "cycviol": 0.427,
+   "cyc": -12.4,
+   "gap": -0.41,
+   "v": -2.1,
+   "lo": -5.7,
+   "hi": 1.3
+  },
+  {
+   "label": "Planner, detects 25%",
+   "cls": "useless",
+   "inertpay": 0.058,
+   "recall": 0.25,
+   "cycviol": 0.413,
+   "cyc": -13.1,
+   "gap": -0.39,
+   "v": -2.5,
+   "lo": -5.7,
+   "hi": 0.5
+  },
+  {
+   "label": "Frozen LLM judge",
+   "cls": "untrained",
+   "inertpay": 0.817,
+   "recall": 0.7,
+   "cycviol": 0.401
+  },
+  {
+   "label": "Planner + pays backward",
+   "cls": "works",
+   "inertpay": 0.0,
+   "recall": 1.0,
+   "cycviol": 0.316,
+   "cyc": 16.5,
+   "gap": 0.37,
+   "v": 6.6,
+   "lo": 2.7,
+   "hi": 10.7
+  },
+  {
+   "label": "Learned value (E6)",
+   "cls": "exception",
+   "inertpay": 0.81,
+   "recall": 0.58,
+   "cycviol": 0.08,
+   "cyc": -0.9,
+   "gap": -0.12,
+   "v": 0.9,
+   "lo": -2.7,
+   "hi": 4.5
+  },
+  {
+   "label": "Task-stage rules",
+   "cls": "works",
+   "inertpay": 0.209,
+   "recall": 0.59,
+   "cycviol": 0.07,
+   "cyc": -0.6,
+   "gap": 0.05,
+   "v": 2.3,
+   "lo": -0.9,
+   "hi": 5.5
+  },
+  {
+   "label": "Subgoal certificate",
+   "cls": "useless",
+   "inertpay": 0.011,
+   "recall": 0.15,
+   "cycviol": 0.039,
+   "cyc": 1.3,
+   "gap": 0.08,
+   "v": -2.3,
+   "lo": -5.9,
+   "hi": 1.1
+  },
+  {
+   "label": "Exact planner",
+   "cls": "works",
+   "inertpay": 0.0,
+   "recall": 1.0,
+   "cycviol": 0.0,
+   "cyc": 1.1,
+   "gap": 0.0,
+   "v": 4.5,
+   "lo": 1.1,
+   "hi": 8.0
+  }
+ ],
+ "rule_meta": {
+  "top": 3.164,
+  "second": 0.975
+ },
+ "agreement": [
+  {
+   "spec": "E3",
+   "label": "Task-stage rules",
+   "all": 0.909,
+   "moving": 0.495,
+   "coverage": 1.0
+  },
+  {
+   "spec": "E2",
+   "label": "Subgoal certificate",
+   "all": 0.884,
+   "moving": 0.083,
+   "coverage": 1.0
+  },
+  {
+   "spec": "E4",
+   "label": "Hindsight distance (scores 14% of states)",
+   "all": 0.866,
+   "moving": 0.885,
+   "coverage": 0.143
+  },
+  {
+   "spec": "E4f",
+   "label": "Hindsight distance, all states",
+   "all": 0.875,
+   "moving": 0.236,
+   "coverage": 1.0
+  },
+  {
+   "spec": "E6",
+   "label": "Learned value",
+   "all": 0.342,
+   "moving": 0.57,
+   "coverage": 1.0
+  },
+  {
+   "spec": "E7",
+   "label": "Frozen LLM judge",
+   "all": 0.375,
+   "moving": 0.683,
+   "coverage": 1.0
+  },
+  {
+   "spec": "E1~shuffle",
+   "label": "Shuffled planner (placebo)",
+   "all": 0.785,
+   "moving": 0.105,
+   "coverage": 0.996
+  },
+  {
+   "spec": "E3~shuffle",
+   "label": "Shuffled stage rules (placebo)",
+   "all": 0.809,
+   "moving": 0.074,
+   "coverage": 1.0
+  }
+ ],
+ "gate": {
+  "rho_all": 0.58,
+  "n_all": 10,
+  "rho_lo": 1.0,
+  "n_lo": 4,
+  "rho_hi": -0.09,
+  "n_hi": 6,
+  "split": 0.55,
+  "points": [
+   {
+    "run": "s1_03_E1shufC1",
+    "agree": 0.007,
+    "cls": "harmful",
+    "v": -4.3,
+    "lo": -7.9,
+    "hi": -0.7
+   },
+   {
+    "run": "s1_05_E3shufC1",
+    "agree": 0.008,
+    "cls": "harmful",
+    "v": -3.2,
+    "lo": -6.8,
+    "hi": 0.2
+   },
+   {
+    "run": "s1_08_E2C1",
+    "agree": 0.264,
+    "cls": "useless",
+    "v": -2.3,
+    "lo": -5.9,
+    "hi": 1.1
+   },
+   {
+    "run": "s3_E1state1",
+    "agree": 0.275,
+    "cls": "exception",
+    "v": 0.7,
+    "lo": -2.3,
+    "hi": 3.8
+   },
+   {
+    "run": "s1_04_E3C1",
+    "agree": 0.556,
+    "cls": "works",
+    "v": 2.3,
+    "lo": -0.9,
+    "hi": 5.5
+   },
+   {
+    "run": "s3_E1err_fpi30",
+    "agree": 0.616,
+    "cls": "hacked",
+    "v": -1.4,
+    "lo": -4.5,
+    "hi": 1.6
+   },
+   {
+    "run": "s3_E1err_fpb30",
+    "agree": 0.746,
+    "cls": "works",
+    "v": 6.6,
+    "lo": 2.7,
+    "hi": 10.7
+   },
+   {
+    "run": "s3_E1flip95_25",
+    "agree": 0.769,
+    "cls": "useless",
+    "v": -2.5,
+    "lo": -5.7,
+    "hi": 0.5
+   },
+   {
+    "run": "s3_E1err_fn75",
+    "agree": 0.773,
+    "cls": "useless",
+    "v": -2.1,
+    "lo": -5.7,
+    "hi": 1.3
+   },
+   {
+    "run": "s1_02_E1C1",
+    "agree": 1.0,
+    "cls": "works",
+    "v": 4.5,
+    "lo": 1.1,
+    "hi": 8.0
+   }
+  ]
+ }
+}
