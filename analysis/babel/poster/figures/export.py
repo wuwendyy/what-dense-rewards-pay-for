@@ -21,11 +21,12 @@ FONTS = "'Source Sans 3','Noto Sans SC',system-ui,sans-serif"
 # target (it changed three times on 2026-12-02 alone) and a stale dimension here made
 # the script fail closed every time a chart was resized. Same lesson as the audit's
 # label anchoring (D96): anchor to the name, read the value.
-# Anchored on the SECTION NUMBER, not the heading text: headings get rewritten (2026-12-03, the whole
+# Anchored on the SECTION NUMBER ALONE. '3 · Trap 1' was renamed twice in one evening; '3 · ' never
+# moved. Anchor on the part that is an identifier, not on the part that is prose: headings get rewritten (2026-12-03, the whole
 # poster was reworded away from an AI-sounding register) and every rewrite broke this lookup. The
 # numbered kicker is the stable name of a panel.
-WANT = [("fig_gate_scatter.svg", '3 \u00b7 Trap 1'),
-        ("fig_endpoint_forest.svg", '6 \u00b7 Confirmation test')]
+WANT = [("fig_gate_scatter.svg", '3 \u00b7 '),
+        ("fig_endpoint_forest.svg", '6 \u00b7 ')]
 
 
 def main():
