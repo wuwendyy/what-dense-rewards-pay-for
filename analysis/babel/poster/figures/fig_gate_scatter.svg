@@ -17,11 +17,11 @@
         <text x="834" y="189" text-anchor="middle" font-size="24" font-weight="600" fill="#007BC0" font-family="'Noto Sans SC', sans-serif">E3</text>
         <circle cx="903" cy="335" r="19" fill="none" stroke="#C41230" stroke-width="4"/>
         <circle cx="903" cy="335" r="11" fill="#C41230" stroke="#ffffff" stroke-width="3"/>
-        <text x="872" y="387" text-anchor="end" font-size="24" font-weight="700" fill="#C41230" font-family="'Noto Sans SC', sans-serif">pays inert</text>
+        <text x="903" y="385" text-anchor="middle" font-size="24" font-weight="700" fill="#C41230" font-family="'Noto Sans SC', sans-serif">pays inert</text>
         <circle cx="1077" cy="370" r="11" fill="#6D6E71" stroke="#ffffff" stroke-width="3"/>
         <circle cx="1082" cy="357" r="11" fill="#6D6E71" stroke="#ffffff" stroke-width="3"/>
         <text x="1132" y="368" font-size="24" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">flipped ·</text>
-        <text x="1132" y="398" font-size="24" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">misses 75%</text>
+        <text x="1132" y="402" font-size="24" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">misses 75%</text>
         <circle cx="1050" cy="79" r="19" fill="none" stroke="#007BC0" stroke-width="4"/>
         <circle cx="1050" cy="79" r="11" fill="#007BC0" stroke="#ffffff" stroke-width="3"/>
         <text x="1021" y="61" text-anchor="end" font-size="24" font-weight="700" fill="#007BC0" font-family="'Noto Sans SC', sans-serif">back-pay</text>
