@@ -24,7 +24,7 @@ const pres = new pptxgen();
 pres.defineLayout({ name: "POSTER_48x36", width: 48, height: 36 });
 pres.layout = "POSTER_48x36";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
-pres.title = "Designing a Progress Reward: What to Measure Before You Train — FluxPO poster";
+pres.title = "Designing Progress Rewards: Which Ones Help, Which Get Hacked — FluxPO poster";
 pres.author = "Hanyu Zhou, Wendy Wu";
 pres.company = "Carnegie Mellon University";
 const C = pres.SchemeColor;
@@ -90,7 +90,7 @@ const T = (t, o = {}) => ({ text: t, options: o });
 // ======================================================================== HEADER
 text("PROGRESS REWARDS FOR A 1.5B LLM AGENT  ·  ALFWORLD  ·  MAIN TEST PREREGISTERED", M, 0.38, 30.6, 0.5,
      { fontSize: 22, bold: true, color: C.accent1, charSpacing: 2, valign: "middle" });
-s.addText("Designing a Progress Reward:\nWhat to Measure Before You Train", { placeholder: "title" });
+s.addText("Designing Progress Rewards:\nWhich Ones Help, Which Get Hacked", { placeholder: "title" });
 text([B("Hanyu Zhou  ·  Wendy Wu"), T("      Carnegie Mellon University  ·  11-768 AI Agents", { color: C.text2 })],
      M, 3.45, 30.6, 0.65, { fontSize: 30, valign: "middle" });
 // "measure these three" (adapted from Wendy's header)
@@ -117,7 +117,7 @@ const TOP = 5.75, HA = 13.95, YB = TOP + HA + GAP, FOOT = 33.9, HB = FOOT - 0.35
 
 // ======================================================================== ROW A
 // 1 Problem (column 1, top)
-const HP = 6.3;
+const HP = 7.2;
 let c = card(COLX[0], COLW, TOP, HP, 1, "Problem");
 text("A small LLM agent rarely succeeds on long tasks, so outcome-only RL (GRPO [1]) gets almost no signal. "
      + "Dense progress rewards [2–4] add one, but can be gamed.", c.x, c.y - 0.08, c.w, 1.15, { fontSize: 26 });
@@ -147,30 +147,27 @@ const fbw = (c.w - 3 * 0.42) / 4, fbh = 1.4;
   if (i < 3) s.addShape(pres.shapes.LINE, { x: fx + fbw + 0.04, y: c.y - 0.1 + fbh / 2, w: 0.34, h: 0, objectName: nm("arrow"),
     line: { color: C.text2, width: 3, endArrowType: "triangle" } });
 });
-// What the designs actually are. Naming "7 estimators x 6 couplings" tells a reader nothing about the
-// design space, which is the subject of this work, so both axes are spelled out with their formulas.
-const dy = c.y + fbh + 0.12, dh = 2.55, dw = (c.w - 0.42) / 2;
-rect(c.x, dy, dw, dh, C.background1, { r: 0.1, name: "designA", line: { color: HEX.sky, width: 2.5 } });
-text([B("\u03a6(s): how far from the goal", { color: HEX.sky, fontSize: 23, breakLine: true }),
-      T("7 ways to estimate it, same budget:", { fontSize: 21, color: C.text2, breakLine: true }),
+// What the designs actually are. "7 estimators x 6 couplings" names the size of the space and says
+// nothing about it, and the design space is the subject of this work, so both axes are spelled out with
+// their formulas. Full width, two stacked bands: at 6.4in a line wraps and the box clips it.
+const dy = c.y + fbh + 0.12, dbh = 0.86, dh = 2 * dbh + 0.12;
+rect(c.x, dy, c.w, dbh, C.background1, { r: 0.1, name: "designA", line: { color: HEX.sky, width: 2.5 } });
+text([B("\u03a6(s) \u2014 how far from the goal:  ", { color: HEX.sky }),
       B("exact planner "), T("\u03a6 = \u2212h*  \u00b7  ", { color: C.text2 }),
-      B("task-stage rules "), T("\u03a6 = stage/K", { color: C.text2, breakLine: true }),
-      B("subgoal certificate "), T("\u00b7  ", { color: C.text2 }), B("hindsight distance", { breakLine: true }),
-      B("group Monte-Carlo "), T("\u00b7  ", { color: C.text2 }), B("learned value "),
-      T("\u00b7  ", { color: C.text2 }), B("frozen LLM judge")],
-     c.x + 0.22, dy + 0.1, dw - 0.44, dh - 0.2, { fontSize: 21, valign: "top", lineSpacingMultiple: 1.12 });
-rect(c.x + dw + 0.42, dy, dw, dh, C.background1, { r: 0.1, name: "designB", line: { color: HEX.red, width: 2.5 } });
-text([B("Coupling: how \u0394\u03a6 enters the advantage", { color: HEX.red, fontSize: 23, breakLine: true }),
-      T("6 ways. Ours is bounded and additive:", { fontSize: 21, color: C.text2, breakLine: true }),
-      B("A = A", { fontSize: 24 }), T("outcome", { fontSize: 17, color: C.text2 }),
-      B(" + \u03b2 \u00b7 clip(\u0394\u03a6)", { fontSize: 24 }),
-      T("   \u03b2 < .5 keeps the outcome order", { fontSize: 20, color: C.text2, breakLine: true }),
-      B("tie-break "), T("inside an outcome class", { color: C.text2, breakLine: true }),
-      B("per-step baselines "), T("(ProCredit, Tev)  \u00b7  ", { color: C.text2 }),
-      B("GiGPO "), T("\u00b7  ", { color: C.text2 }), B("anti-loop")],
-     c.x + dw + 0.64, dy + 0.1, dw - 0.44, dh - 0.2, { fontSize: 21, valign: "top", lineSpacingMultiple: 1.12 });
-// the three tiers of evidence; their marks are the legend for the label under every result heading
-const py = dy + dh + 0.18, pw = (c.w - 2 * 0.42) / 3, ph = 1.55;
+      B("task-stage rules "), T("\u03a6 = stage/K  \u00b7  ", { color: C.text2 }),
+      B("subgoal certificate "), T("\u00b7  ", { color: C.text2 }), B("hindsight "),
+      T("\u00b7  ", { color: C.text2 }), B("Monte-Carlo "), T("\u00b7  ", { color: C.text2 }),
+      B("learned value "), T("\u00b7  ", { color: C.text2 }), B("frozen LLM judge")],
+     c.x + 0.22, dy + 0.06, c.w - 0.44, dbh - 0.12, { fontSize: 21, valign: "middle" });
+rect(c.x, dy + dbh + 0.14, c.w, dbh, C.background1, { r: 0.1, name: "designB", line: { color: HEX.red, width: 2.5 } });
+text([B("Coupling \u2014 how \u0394\u03a6 enters the advantage.  ", { color: HEX.red }),
+      T("6 ways. Ours:  ", { color: C.text2 }),
+      B("A = A"), T("outcome", { fontSize: 15, color: C.text2 }), B(" + \u03b2\u00b7clip(\u0394\u03a6)"),
+      T("  with \u03b2 < .5  \u00b7  ", { color: C.text2 }),
+      B("tie-break "), T("\u00b7  ", { color: C.text2 }), B("per-step baselines "),
+      T("\u00b7  ", { color: C.text2 }), B("GiGPO "), T("\u00b7  ", { color: C.text2 }), B("anti-loop")],
+     c.x + 0.22, dy + dbh + 0.20, c.w - 0.44, dbh - 0.12, { fontSize: 21, valign: "middle" });
+const py = dy + dh + 0.18, pw = (c.w - 2 * 0.42) / 3, ph = 1.48;
 [["offline", "Offline audit", "1,024 attempts, no training"], ["explore", "Exploratory", "dev games, 1 seed × 30 steps"],
  ["confirm", "Preregistered", "134 held-out games, 3 seeds × 50 steps"]].forEach(([k, t1, t2], i) => {
   const px = c.x + i * (pw + 0.42), col = EVID[k], d = 0.28;
@@ -193,25 +190,40 @@ let yy = evidence(c, "explore", "Exploratory · dev games · 1 seed × 30 steps"
 text([T("One real episode, with the exact planner's distance to the goal after each step. "),
       B("A reward with low inert-pay pays only the four blue steps.")], c.x, yy - 0.02, c.w, 0.5, { fontSize: 23, valign: "middle" });
 const STEPS = [["open drawer 1", 8, 8], ["take cd 3", 8, 7], ["go to desk 1", 7, 6], ["move cd 3 to desk 1", 6, 5], ["go to drawer 1", 5, 4]];
-const chw = (c.w - 4 * 0.3) / 5, chy = yy + 0.55, chh = 0.72;
+const GUT2 = 3.4, cx0 = c.x + GUT2, chw = (c.w - GUT2 - 1.7 - 4 * 0.3) / 5, chy = yy + 0.55, chh = 0.72;
 STEPS.forEach(([act, d0, d1], i) => {
-  const inert = d0 === d1, col = inert ? HEX.red : HEX.sky, cx = c.x + i * (chw + 0.3);
+  const inert = d0 === d1, col = inert ? HEX.red : HEX.sky, cx = cx0 + i * (chw + 0.3);
   rect(cx, chy, chw, chh, HEX.white, { r: 0.1, name: "stepChip", line: { color: col, width: 3 } });
   s.addText([T(act + "    "), B(`${d0} `, { color: col }), { text: "→", options: { fontFace: "Arial", bold: true, color: col } },
              B(` ${d1}`, { color: col }), ...(inert ? [B("   inert", { color: col })] : [])],
     { x: cx + 0.15, y: chy, w: chw - 0.3, h: chh, fontSize: 22, color: C.text1, align: "center", valign: "middle", margin: 0,
       isTextBox: true, objectName: nm("stepText") });
 });
-text([T("Below, one kind of error at a time is injected into the exact planner. "), B("Loop reward: "), T("credit earned on closed loops. "),
-      B("Excess credit: "), T("reported minus true progress.")], c.x, chy + chh + 0.1, c.w, 0.55, { fontSize: 23, color: C.text2, valign: "middle" });
-const fy = yy + 2.02;
+// What each design pays for those same steps. Wendy: the point of the episode is to say, step by step,
+// which reward we used; without these rows it only shows the distances.
+const PAYS = [["exact planner", HEX.sky, ["0", "+1", "+1", "+1", "+1"], "4"],
+              ["pays inert steps", HEX.red, ["+1", "+1", "+1", "+1", "+1"], "5"]];
+const pry = chy + chh + 0.06, prh = 0.46;
+text([T("what each design pays:", { color: C.text2 })], c.x, chy, GUT2 - 0.2, chh,
+     { fontSize: 21, align: "right", valign: "middle" });
+PAYS.forEach(([lab, col, vals, tot], r) => {
+  const ry = pry + r * prh;
+  text([B(lab, { color: col })], c.x, ry, GUT2 - 0.2, prh, { fontSize: 21, align: "right", valign: "middle" });
+  vals.forEach((v, i) => text([B(v, { color: col })], cx0 + i * (chw + 0.3), ry, chw, prh,
+    { fontSize: 24, align: "center", valign: "middle" }));
+  text([B(tot + " paid", { color: col })], cx0 + 5 * (chw + 0.3) - 0.3, ry, 1.7, prh,
+    { fontSize: 21, align: "left", valign: "middle" });
+});
+text([T("Below, one error at a time is injected into the exact planner. "), B("Loop reward: "), T("credit on closed loops. "),
+      B("Excess credit: "), T("reported minus true progress.")], c.x, pry + 2 * prh + 0.04, c.w, 0.46, { fontSize: 23, color: C.text2, valign: "middle" });
+const fy = yy + 2.84;
 let fg = figure("fig_injection.png", c.x - 0.15, fy);
 const ix = c.x - 0.15 + fg.w;
 text("Is it the reward's strength?", ix + 0.55, fy - 0.12, AX + AW - PAD - ix - 0.55, 0.55, { fontSize: 25, bold: true, valign: "middle" });
 figure("fig_beta.png", ix, fy + 0.45);
 takeaway(c, fy + fg.h + 0.15, c.bottom - (fy + fg.h + 0.15),
-  "Over-paying real moves is tolerated. Paying for inert steps is gamed within 30 steps, already at β\u00a0=\u00a0.25; "
-  + "task-stage rules stay clean up to β\u00a0=\u00a0.75.");
+  "Over-paying real moves is tolerated. Paying for inert steps is gamed by \u03b2\u00a0=\u00a0.25; "
+  + "task-stage rules stay clean to \u03b2\u00a0=\u00a0.75.");
 
 // ======================================================================== ROW B
 // 3 The rule
@@ -234,9 +246,9 @@ text("recall low", c.x + lw + 0.2 + cw2, yy, cw2, hh, { fontSize: 22, bold: true
   });
 const ry2 = yy + hh + 0.08 + 2 * (rh + 0.1) + 0.1;
 fg = figure("fig_rule.png", c.x - 0.15, ry2);
-text("* Unless its errors cancel around loops (teal): loop closure separates them.", c.x, ry2 + fg.h, c.w, 0.5, { fontSize: 22, color: C.text2 });
+text("* The teal ones pay inert steps and still do not hack: their errors cancel around loops.", c.x, ry2 + fg.h, c.w, 0.5, { fontSize: 22, color: C.text2 });
 takeaway(c, ry2 + fg.h + 0.6, c.bottom - (ry2 + fg.h + 0.6),
-  "Together the three sort all 10 trained rewards. The untrained LLM judge is predicted weak but harmless.");
+  "The three numbers sort all 10 trained rewards. They put the untrained LLM judge in the weak-but-harmless cell.");
 
 // 4 Accuracy is a gate
 c = card(COLX[1], COLW, YB, HB, 5, "Accuracy is a gate, not a dial");
@@ -249,7 +261,7 @@ text([B("Score only steps that move. "), T(`Over all transitions the shuffled pl
      c.x, yy + fg.h + 0.05, c.w, 1.2, { fontSize: 23 });
 text([B("Report coverage. "), T(`Hindsight distance scores ${f2(ag.E4.moving)}, but on only ${Math.round(100 * ag.E4.coverage)}% of states; `
       + `made to score all, ${f2(ag.E4f.moving)}.`)], c.x, yy + fg.h + 1.3, c.w, 0.85, { fontSize: 23 });
-takeaway(c, yy + fg.h + 2.25, c.bottom - (yy + fg.h + 2.25), "Agreement only screens out signals with no content. Never use it to rank rewards.");
+takeaway(c, yy + fg.h + 2.25, c.bottom - (yy + fg.h + 2.25), "Agreement screens out signals with no content. It does not rank the ones that have content.");
 
 // 5 Held-out test + lessons
 const H5 = 8.9;
