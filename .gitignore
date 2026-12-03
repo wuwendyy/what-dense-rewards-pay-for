@@ -12,3 +12,6 @@ __pycache__/
 results/**/rollouts/
 results/**/validation/
 slurm-*.out
+analysis/babel/poster/_poster.png
+analysis/babel/poster/_fig*.png
+analysis/babel/poster/_shot.html
