@@ -7,9 +7,9 @@ import asyncio, pathlib, re
 from playwright.async_api import async_playwright
 
 HERE = pathlib.Path(__file__).parent
-WANT = [("chart1_experiment.png", 'Same 30% error rate'),
-        ("chart2_gate.png",       'Agreement is a gate'),
-        ("chart3_endpoint.png",   'Our own coupling does not beat')]
+WANT = [("chart1_experiment.png", '1 \u00b7 Experiment'),
+        ("chart2_gate.png",       '3 \u00b7 Trap 1'),
+        ("chart3_endpoint.png",   '6 \u00b7 Confirmation test')]
 
 async def main():
     src = (HERE / "Main.dc.html").read_text(encoding="utf-8")

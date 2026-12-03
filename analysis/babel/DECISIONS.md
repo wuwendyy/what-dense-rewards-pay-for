@@ -3558,3 +3558,34 @@ MD 和 JSON 不会互相矛盾(同一个函数写的两者),所以查的不是�
 改成用 Bash 工具的 `run_in_background`(harness 跟踪,**退出即信号**),
 旧的 nohup 那个按 PID 停掉。启动方式写进了脚本头部,因为这不是脚本内容的属性,
 而是**启动方式**的属性——读脚本看不出来,只有写下来才留得住。
+
+## D138 · 2026-12-03 · 海报通篇是 AI 腔，锚点也不该锚在会改的文字上
+
+Wendy:「这个很AI」「不要防御性写作」「你自己去学习poster的文风」「不可以AI」。
+查了实证依据:Wolfe 等的对照研究发现海报偏好**完整断言式标题**(Complete Assertion Headings),
+Northwestern 要求标题写成"读者该带走什么"的完整意思,多家指南明确**反对俏皮措辞**,
+并要求平实短句、主动语态。
+
+我原来的标题几乎每一条都是 AI 腔的对仗:
+「Agreement is a gate, not a dial」(不是X而是Y)、「The mechanism is not credit」(否定式)、
+「The couplings that train best get the sign wrong most」(最高级反转)、
+「Being told the wrong thing… is tolerated. Being paid… is not.」(工整对仗)、
+「— and neither is accuracy」(破折号转折收尾)。
+
+全部改成平实的完整断言:「Agreement stops predicting gain above 0.55」、
+「The best-training couplings push the wrong way on 46% of real steps」、
+「Errors on real moves cost little. Errors that pay for standing still cause hacking.」。
+主标题按她选的改成「Designing Progress Rewards: Which Ones Help, Which Get Hacked」。
+写了个 AI 腔扫描(对仗否定、破折号转折、"what X really means"、"rather than"、"turns out"),
+改完剩 0 处真命中。
+
+**顺带暴露一个锚点设计错误。** 三个导出脚本都锚在**面板标题文字**上(D123 我还把它当成"比写死尺寸更稳"),
+改文案时三个全断。标题是会被改的内容,不是标识符。
+改成锚在**章节编号**(`1 · Experiment`、`3 · Trap 1`、`6 · Confirmation test`)上——那才是面板的稳定名字。
+导出脚本这次又是**拒绝出活而不是发旧文件**,所以我当场就知道断了。
+
+**空白同时在改。** 按 9x12 网格量内容密度:整页 9.0%,108 格里 25 格几乎全空。
+三处主因:页眉右半(0–1%)、散点面板左半(0–6%)、底部主结果条。
+页眉右侧填入「要测的三个数」(标题承诺的答案);
+散点里把 **0.55 那道门槛画出来**并标出两侧的 ρ——那片空白恰好就是这张图要讲的事。
+密度 9.0% → 9.9%。
