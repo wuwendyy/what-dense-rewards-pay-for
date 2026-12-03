@@ -22,6 +22,8 @@ import re
 
 import analysis.patterns as P
 
+TOTAL = 50          # PREREG_v2 §2: wave 2 is 50 steps
+
 REPO = P.REPO
 ARMS5 = ["B3_MVPO", "N4_C1L", "N7_C0L"]
 LABEL5 = {"01_C0": "C0 (GRPO)", "B3_MVPO": "MVPO-style", "N4_C1L": "C1L (progress + anti-loop)",
@@ -97,6 +99,20 @@ def render(res, arms):
          f"runs, reused rather than re-run. {meta['n_boot']} bootstrap replicates; seeds {list(P.SEEDS)} pooled per game; "
          "**bold** marks an interval clear of zero. Per-seed point estimates are in parentheses. "
          "Data: `results/babel/patterns/stage5_patterns.json`.", ""]
+    # Say so when the input is not all there. This file reads as final - its own table is headed
+    # "success at step 50" - and on 2026-12-03 it was generated while four of the nine runs were still
+    # training, with steps 19-50 simply absent. Nothing in the text said so, which is how a provisional
+    # number gets quoted as a result. The banner is emitted by the generator, not remembered by a person.
+    tr = (meta.get("coverage") or {}).get("train") or {}
+    # Count the steps, do not take the largest step number: steps are 0-indexed, so a finished run tops out
+    # at 49 and a max-based test calls every run unfinished. Caught by reading the banner it produced.
+    seen_steps = {r: (len(v.get("steps") or []) if isinstance(v, dict) else 0) for r, v in tr.items()}
+    short = [f"`{r}` {n}/{TOTAL}" for r, n in sorted(seen_steps.items()) if n < TOTAL]
+    if short:
+        L[2:2] = [f"> **PROVISIONAL \u2014 {len(short)} of {len(seen_steps)} runs had not finished when this was "
+                  f"generated: {', '.join(short)}. Every number below is computed on the steps that existed at "
+                  f"the time, including the table headed \u201cat step {TOTAL}\u201d. Re-run once the "
+                  f"last run reaches step {TOTAL}.**", ""]
     if meta.get("quick"):
         L += ["> Generated in QUICK mode (a few training steps only) — not for reporting.", ""]
     s = res.get("success", {}).get("seen", {})
