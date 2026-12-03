@@ -1,5 +1,7 @@
 # 请求：Stage 2 剩余 7 个主臂 run 可能赶不上 11/29 冻结（2026-11-23）
 
+> **已结案 2026-12-03（事态变化，无需你决定）** —— Stage 2 的 7 个主臂已全部跑完并解封，PREREG_v1 的端点都已报告（`stage2/primary_endpoint.json`）。
+
 **现状：** Stage 2 的 18 个主臂 run 已完成 11 个。剩余 7 个（E3·C1 s3、C0 s2、E3·C2 s2/s3、E3·C6(.25) s1/s3、E3~shuffle s1）全部在 preempt 上排队。
 FluxPO 的优先级因为 fair-share 用量已从约 5100 降到约 2600，你账号下其他任务（sk-*、opsd-*）约 13900，所以 GPU 空出来都先给了它们。11/23 17:55 时，FluxPO 只有 1 个训练在跑。
 
