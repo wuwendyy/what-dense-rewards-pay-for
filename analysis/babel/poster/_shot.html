@@ -242,7 +242,7 @@
 
   <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 30px; border-top: 3px solid #1F1F1F; padding-top: 10px; margin-top: 12px; font-size: 36px; line-height: 1.36; color: #6D6E71; ">
     <div style="max-width: 1250px"><b style="color:#1F1F1F">Setup.</b> Qwen2.5-1.5B-Instruct, GRPO in verl-agent, 16×8 rollouts, 50 steps, 3 seeds. 134 held-out games × 4 attempts, hashed in advance. Estimators E1–E7 × couplings C1/C2/C5/C6/GiGPO.</div>
-    <div style="max-width: 1250px"><b style="color:#1F1F1F">How we kept ourselves honest.</b> Before any held-out number was read we wrote down and committed which comparisons we would run, what would count as a win, how we would adjust for testing several things at once, and what would disqualify an arm. The evaluation files were then hashed and committed, so they could not be swapped afterwards. The main comparison came out <b style="color:#1F1F1F">null</b>, and is reported null.</div>
+    <div style="max-width: 1250px"><b style="color:#1F1F1F">How we kept ourselves honest.</b> Every comparison, its win condition and its disqualifier were committed before any held-out number was read, and the evaluation files hashed so they could not be swapped. The main comparison came out <b style="color:#1F1F1F">null</b> and is reported null.</div>
     <div style="max-width: 1250px"><b style="color:#1F1F1F">Limits.</b> One model size, one environment, 50 steps against 150–300 in prior work. Our own exclusion rule would have dropped the configuration we went on to confirm. The anti-loop confirmation is still running.</div>
   </div>
 </div>
