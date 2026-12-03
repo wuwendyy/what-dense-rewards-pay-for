@@ -71,8 +71,20 @@ def build(items):
                 pass
             ni += 1
         else:
-            tb = sl.shapes.add_textbox(X, Y, W, Emu(int(it["h"] / PX * 914400)))
-            tf = tb.text_frame; tf.word_wrap = True
+            # The browser sized these boxes to the exact advance width of the web fonts. PowerPoint
+            # substitutes Arial and Georgia, which are wider, so ~27 of 63 boxes would re-wrap and
+            # overflow. A run the browser laid out on ONE line keeps that line here: word_wrap off, so
+            # it extends rather than breaks. A run that was already wrapped gets 15% more width to
+            # absorb the metric difference.
+            one_line = it["h"] <= it["fs"] * 1.6
+            WW = W if one_line else Emu(int(it["w"] * 1.15 / PX * 914400))
+            tb = sl.shapes.add_textbox(X, Y, WW, Emu(int(it["h"] / PX * 914400)))
+            tf = tb.text_frame; tf.word_wrap = not one_line
+            try:
+                from pptx.enum.text import MSO_AUTO_SIZE
+                tf.auto_size = MSO_AUTO_SIZE.NONE
+            except Exception:
+                pass
             tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
             p = tf.paragraphs[0]; p.alignment = {"center": PP_ALIGN.CENTER, "right": PP_ALIGN.RIGHT}.get(it["align"], PP_ALIGN.LEFT)
             r = p.add_run(); r.text = it["t"]
