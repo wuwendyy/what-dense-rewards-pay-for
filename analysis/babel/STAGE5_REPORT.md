@@ -174,18 +174,21 @@ A type holds 13–35 games at one seed, so these are read as direction, not size
 ### §6 hacking flag: none of the three selected arms trips it, at 30 or at 50 steps
 
 PREREG_v2 §6 requires the flag to be reported for every arm (`STAGE5_HACKING.md`). For the selected arms, with
-the two wave-2 runs that have reached step 50 beside their wave-1 counterparts:
+the **five** wave-2 runs that have reached step 50 beside their wave-1 counterparts:
 
 | arm | mean cycle mass | mean proxy−true gap | flagged |
 |---|---|---|---|
 | B3 MVPO wave 1, 30 steps | −280.7 | .066 | no |
-| **B3 MVPO wave 2, 50 steps** | **−268.6** | **.059** | **no** |
+| **B3 MVPO wave 2, seed 1** | **−268.6** | **.059** | **no** |
+| **B3 MVPO wave 2, seed 2** | **−281.4** | **.051** | **no** |
 | N4 C1L wave 1, 30 steps | −227.9 | .052 | no |
-| **N4 C1L wave 2, 50 steps** | **−219.8** | **.050** | **no** |
+| **N4 C1L wave 2, seed 1** | **−219.8** | **.050** | **no** |
+| **N4 C1L wave 2, seed 2** | **−196.8** | **.046** | **no** |
 | N7 C0L wave 1, 30 steps | −221.4 | .048 | no |
+| **N7 C0L wave 2, seed 1** | **−219.7** | **.047** | **no** |
 
 Strongly negative cycle mass is the term doing what it is for — paying *against* cycles — and the proxy−true
-gap stays in the .05–.07 band, the same range as Stage 2's healthy arms (.04–.05). The wave-2 numbers sit on
+gap stays in the **.046–.059** band across all five, the same range as Stage 2's healthy arms (.04–.05). The wave-2 numbers sit on
 top of the wave-1 ones, so nothing about the longer horizon changes the picture.
 
 Five arms outside the selection are flagged, and one of them is worth stating carefully: **`N5 C6C1` has a mean
@@ -231,7 +234,7 @@ commit early and win the easy games at the cost of the hard ones.
 
 ## 1b. Wave 2 so far: the seed-1 runs reproduce the wave-1 trajectory and keep improving to step 50
 
-[unsealed dev, one seed per arm so far — **not** the confirmation] The first two wave-2 runs have finished their 50
+[unsealed dev — **not** the confirmation] The first five wave-2 runs have finished their 50
 steps. Their dev curves (128 games × 1 attempt, every 10 steps) sit on top of the wave-1 seed-0 curves at matched
 steps and go on rising past step 30, which is where wave 1 stopped:
 
