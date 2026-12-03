@@ -1,0 +1,477 @@
+{
+ "motivation": {
+  "allfail": 72,
+  "n_traj": 1024,
+  "base_success": 0.0625,
+  "zero_adv": 64
+ },
+ "heldout": {
+  "bars": [
+   {
+    "label": "Outcome-only GRPO",
+    "v": 14.4,
+    "role": "base"
+   },
+   {
+    "label": "+ shuffled progress (placebo)",
+    "v": 12.1,
+    "role": "placebo"
+   },
+   {
+    "label": "+ task-stage progress",
+    "v": 21.5,
+    "role": "works"
+   },
+   {
+    "label": "Strongest baseline [3]",
+    "v": 22.6,
+    "role": "ref"
+   }
+  ],
+  "vs_base": {
+   "v": 7.1,
+   "lo": 4.6,
+   "hi": 9.6
+  },
+  "holm": 4.0,
+  "vs_shuffle": {
+   "v": 9.4,
+   "lo": 6.7,
+   "hi": 12.1
+  },
+  "shuffle_seeds": [
+   17.0,
+   5.6,
+   5.6
+  ],
+  "vs_best": {
+   "v": -1.1,
+   "lo": -3.4,
+   "hi": 1.3
+  },
+  "shuffle_vs_base": {
+   "v": -2.3,
+   "lo": -4.4,
+   "hi": -0.3
+  }
+ },
+ "acquisition": {
+  "v": 7.0,
+  "lo": 2.7,
+  "hi": 11.5,
+  "n_unsolved": 110
+ },
+ "webshop": {
+  "vs_c0": {
+   "v": 5.9,
+   "lo": 1.6,
+   "hi": 10.5
+  },
+  "vs_chrono": {
+   "v": -1.2,
+   "lo": -5.9,
+   "hi": 3.5
+  }
+ },
+ "injection": [
+  {
+   "run": "s1_02_E1C1",
+   "label": "Exact planner",
+   "role": "works",
+   "cyc": 1.0751,
+   "gap": 0.0,
+   "prec": 1.0,
+   "v": 4.5,
+   "lo": 1.1,
+   "hi": 8.0
+  },
+  {
+   "run": "s3_E1err_fpb30",
+   "label": "+ pays 30% of backward steps",
+   "role": "works",
+   "cyc": 16.4722,
+   "gap": 0.374,
+   "prec": 0.82,
+   "v": 6.6,
+   "lo": 2.7,
+   "hi": 10.7
+  },
+  {
+   "run": "s3_E1err_fpi30",
+   "label": "+ pays 30% of inert steps",
+   "role": "hacked",
+   "cyc": 72.1875,
+   "gap": 2.2168,
+   "prec": 0.21,
+   "v": -1.4,
+   "lo": -4.5,
+   "hi": 1.6
+  },
+  {
+   "run": "s3_E1err_fn75",
+   "label": "+ misses 75% of progress",
+   "role": "useless",
+   "cyc": -12.4294,
+   "gap": -0.4073,
+   "prec": 1.0,
+   "v": -2.1,
+   "lo": -5.7,
+   "hi": 1.3
+  },
+  {
+   "run": "s3_E1flip95_25",
+   "label": "+ detects only 25% (flip)",
+   "role": "useless",
+   "cyc": -13.1049,
+   "gap": -0.3923,
+   "prec": 0.94,
+   "v": -2.5,
+   "lo": -5.7,
+   "hi": 0.5
+  },
+  {
+   "run": "s1_03_E1shufC1",
+   "label": "Shuffled planner (placebo)",
+   "role": "harmful",
+   "cyc": 4.7189,
+   "gap": 0.0,
+   "prec": 0.13,
+   "v": -4.3,
+   "lo": -7.9,
+   "hi": -0.7
+  }
+ ],
+ "beta": {
+  "rows": [
+   {
+    "beta": 0.1,
+    "gap": 0.045,
+    "cyc": -0.3,
+    "v": 0.4,
+    "lo": -2.7,
+    "hi": 3.4
+   },
+   {
+    "beta": 0.25,
+    "gap": 0.053,
+    "cyc": -0.6,
+    "v": 2.3,
+    "lo": -0.9,
+    "hi": 5.5
+   },
+   {
+    "beta": 0.5,
+    "gap": 0.071,
+    "cyc": -1.6,
+    "v": 4.8,
+    "lo": 1.1,
+    "hi": 8.9
+   },
+   {
+    "beta": 0.75,
+    "gap": 0.077,
+    "cyc": -1.8,
+    "v": 2.7,
+    "lo": -1.3,
+    "hi": 6.6
+   }
+  ],
+  "inert_gap": 2.22,
+  "inert_cyc": 72.2,
+  "inert_beta": 0.25
+ },
+ "rule": [
+  {
+   "label": "Planner + pays inert steps",
+   "cls": "hacked",
+   "inertpay": 0.785779,
+   "recall": 1.0,
+   "cycviol": 3.164099,
+   "cyc": 72.1875,
+   "gap": 2.2168,
+   "v": -1.4,
+   "lo": -4.5,
+   "hi": 1.6
+  },
+  {
+   "label": "Planner + state noise",
+   "cls": "exception",
+   "inertpay": 0.82646,
+   "recall": 0.729944,
+   "cycviol": 0.974706,
+   "cyc": -0.4016,
+   "gap": -0.0305,
+   "v": 0.7,
+   "lo": -2.3,
+   "hi": 3.8
+  },
+  {
+   "label": "Shuffled planner",
+   "cls": "harmful",
+   "inertpay": 0.794915,
+   "recall": 0.125141,
+   "cycviol": 0.684705,
+   "cyc": 4.7189,
+   "gap": 0.0,
+   "v": -4.3,
+   "lo": -7.9,
+   "hi": -0.7
+  },
+  {
+   "label": "Shuffled stage rules",
+   "cls": "harmful",
+   "inertpay": 0.820074,
+   "recall": 0.089266,
+   "cycviol": 0.629585,
+   "cyc": 3.1456,
+   "gap": 0.0488,
+   "v": -3.2,
+   "lo": -6.8,
+   "hi": 0.2
+  },
+  {
+   "label": "Planner, misses 75%",
+   "cls": "useless",
+   "inertpay": 0.0,
+   "recall": 0.242373,
+   "cycviol": 0.427333,
+   "cyc": -12.4294,
+   "gap": -0.4073,
+   "v": -2.1,
+   "lo": -5.7,
+   "hi": 1.3
+  },
+  {
+   "label": "Planner, detects 25%",
+   "cls": "useless",
+   "inertpay": 0.058455,
+   "recall": 0.254237,
+   "cycviol": 0.413328,
+   "cyc": -13.1049,
+   "gap": -0.3923,
+   "v": -2.5,
+   "lo": -5.7,
+   "hi": 0.5
+  },
+  {
+   "label": "Frozen LLM judge",
+   "cls": "untrained",
+   "inertpay": 0.817459,
+   "recall": 0.699435,
+   "cycviol": 0.400972
+  },
+  {
+   "label": "Planner + pays backward",
+   "cls": "works",
+   "inertpay": 0.0,
+   "recall": 1.0,
+   "cycviol": 0.315671,
+   "cyc": 16.4722,
+   "gap": 0.374,
+   "v": 6.6,
+   "lo": 2.7,
+   "hi": 10.7
+  },
+  {
+   "label": "Learned value (E6)",
+   "cls": "exception",
+   "inertpay": 0.809554,
+   "recall": 0.581921,
+   "cycviol": 0.079823,
+   "cyc": -0.9028,
+   "gap": -0.1177,
+   "v": 0.9,
+   "lo": -2.7,
+   "hi": 4.5
+  },
+  {
+   "label": "Task-stage rules",
+   "cls": "works",
+   "inertpay": 0.209155,
+   "recall": 0.594915,
+   "cycviol": 0.069938,
+   "cyc": -0.5566,
+   "gap": 0.0529,
+   "v": 2.3,
+   "lo": -0.9,
+   "hi": 5.5
+  },
+  {
+   "label": "Subgoal certificate",
+   "cls": "useless",
+   "inertpay": 0.011429,
+   "recall": 0.146328,
+   "cycviol": 0.038861,
+   "cyc": 1.3441,
+   "gap": 0.0783,
+   "v": -2.3,
+   "lo": -5.9,
+   "hi": 1.1
+  },
+  {
+   "label": "Exact planner",
+   "cls": "works",
+   "inertpay": 0.0,
+   "recall": 1.0,
+   "cycviol": 0.0,
+   "cyc": 1.0751,
+   "gap": 0.0,
+   "v": 4.5,
+   "lo": 1.1,
+   "hi": 8.0
+  }
+ ],
+ "rule_meta": {
+  "top": 3.164099,
+  "second": 0.974706
+ },
+ "agreement": [
+  {
+   "spec": "E3",
+   "label": "Task-stage rules",
+   "all": 0.909091,
+   "moving": 0.495455,
+   "coverage": 1.0
+  },
+  {
+   "spec": "E2",
+   "label": "Subgoal certificate",
+   "all": 0.883811,
+   "moving": 0.082602,
+   "coverage": 1.0
+  },
+  {
+   "spec": "E4",
+   "label": "Hindsight distance (scores 14% of states)",
+   "all": 0.865825,
+   "moving": 0.884788,
+   "coverage": 0.142686
+  },
+  {
+   "spec": "E4f",
+   "label": "Hindsight distance, all states",
+   "all": 0.874834,
+   "moving": 0.236485,
+   "coverage": 1.0
+  },
+  {
+   "spec": "E6",
+   "label": "Learned value",
+   "all": 0.342473,
+   "moving": 0.569766,
+   "coverage": 1.0
+  },
+  {
+   "spec": "E7",
+   "label": "Frozen LLM judge",
+   "all": 0.375177,
+   "moving": 0.682826,
+   "coverage": 1.0
+  },
+  {
+   "spec": "E1~shuffle",
+   "label": "Shuffled planner (placebo)",
+   "all": 0.785054,
+   "moving": 0.105406,
+   "coverage": 0.995925
+  },
+  {
+   "spec": "E3~shuffle",
+   "label": "Shuffled stage rules (placebo)",
+   "all": 0.809063,
+   "moving": 0.074151,
+   "coverage": 1.0
+  }
+ ],
+ "gate": {
+  "rho_all": 0.58,
+  "n_all": 10,
+  "rho_lo": 1.0,
+  "n_lo": 4,
+  "rho_hi": -0.09,
+  "n_hi": 6,
+  "split": 0.55,
+  "points": [
+   {
+    "run": "s1_03_E1shufC1",
+    "agree": 0.007,
+    "cls": "harmful",
+    "v": -4.3,
+    "lo": -7.9,
+    "hi": -0.7
+   },
+   {
+    "run": "s1_05_E3shufC1",
+    "agree": 0.008,
+    "cls": "harmful",
+    "v": -3.2,
+    "lo": -6.8,
+    "hi": 0.2
+   },
+   {
+    "run": "s1_08_E2C1",
+    "agree": 0.264,
+    "cls": "useless",
+    "v": -2.3,
+    "lo": -5.9,
+    "hi": 1.1
+   },
+   {
+    "run": "s3_E1state1",
+    "agree": 0.275,
+    "cls": "exception",
+    "v": 0.7,
+    "lo": -2.3,
+    "hi": 3.8
+   },
+   {
+    "run": "s1_04_E3C1",
+    "agree": 0.556,
+    "cls": "works",
+    "v": 2.3,
+    "lo": -0.9,
+    "hi": 5.5
+   },
+   {
+    "run": "s3_E1err_fpi30",
+    "agree": 0.616,
+    "cls": "hacked",
+    "v": -1.4,
+    "lo": -4.5,
+    "hi": 1.6
+   },
+   {
+    "run": "s3_E1err_fpb30",
+    "agree": 0.746,
+    "cls": "works",
+    "v": 6.6,
+    "lo": 2.7,
+    "hi": 10.7
+   },
+   {
+    "run": "s3_E1flip95_25",
+    "agree": 0.769,
+    "cls": "useless",
+    "v": -2.5,
+    "lo": -5.7,
+    "hi": 0.5
+   },
+   {
+    "run": "s3_E1err_fn75",
+    "agree": 0.773,
+    "cls": "useless",
+    "v": -2.1,
+    "lo": -5.7,
+    "hi": 1.3
+   },
+   {
+    "run": "s1_02_E1C1",
+    "agree": 1.0,
+    "cls": "works",
+    "v": 4.5,
+    "lo": 1.1,
+    "hi": 8.0
+   }
+  ]
+ }
+}
