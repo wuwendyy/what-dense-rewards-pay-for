@@ -42,6 +42,15 @@ while :; do
   fi
   [ "$short" -eq 0 ] && { echo "ALL COMPLETE: every selected arm x seed has a merged actor - the sealed-eval gate is open"; exit 0; }
   [ -n "$absent" ] && { echo "ATTENTION:$absent neither finished nor queued - resubmit or exclude the node (D56)"; exit 0; }
+  # (e) a selected run is one preemption from being held forever. MaxBatchRequeue is 5, so Restarts=5 means
+  # the next preemption parks the job and nothing says so: the symptom is a run that simply stops being
+  # scheduled. s5_B3_MVPO_s3 reached Restarts=3 on 2026-12-03 after a 1h37 segment, so this is live.
+  for stem in $sel; do for s in 1 2 3; do
+    jid=$(squeue -u "$USER" -h -o '%i|%j' | grep "|fx_${stem}_s${s}$" | cut -d'|' -f1)
+    [ -z "$jid" ] && continue
+    rs=$(scontrol show job "$jid" 2>/dev/null | grep -oE 'Restarts=[0-9]+' | cut -d= -f2)
+    [ -n "$rs" ] && [ "$rs" -ge 5 ] && { echo "ATTENTION: fx_${stem}_s${s} (job $jid) is at Restarts=$rs - the next preemption holds it forever; resubmit it as a NEW job (it resumes from its checkpoint) or move it off preempt"; exit 0; }
+  done; done
   [ "$(date +%s)" -ge "$CUT" ] && { echo "CUT REACHED: 2026-12-05 00:00 ET passed with $short run(s) short of step 50 - PREREG_v3 §6a decides"; exit 0; }
   sleep 600
 done
