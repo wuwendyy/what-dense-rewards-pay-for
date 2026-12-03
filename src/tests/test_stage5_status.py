@@ -142,3 +142,32 @@ def test_cut_projection_flags_a_run_that_cannot_finish(tmp_path, monkeypatch, ca
     st.deadline_lines(["s5_X"], {"fx_s5_X_s1": ("RUNNING", "n1", "1:00", "1")})
     out = capsys.readouterr().out
     assert "WILL MISS THE CUT" in out and "180 min/step" in out
+
+
+@pytest.mark.parametrize("node,exc,want", [
+    ("babel-m5-32", "babel-m5-32,babel-p5-24", True),
+    ("babel-m5-32", "babel-m5-[16,32],babel-p5-24", True),
+    ("babel-m5-32", "babel-m5-[16-40]", True),
+    ("babel-m5-32", "babel-m5-[16,24],babel-p5-24", False),
+    ("babel-u9-20", "babel-m5-32,babel-p5-[16,24,28]", False),
+    ("babel-u9-20", "babel-u9-[16,20]", True),
+])
+def test_covered_expands_scontrol_ranges(node, exc, want):
+    """scontrol collapses node lists, so a plain substring test would call babel-m5-32 protected by
+    babel-m5-[16,24]. Getting this backwards would hide exactly the failure it exists to catch."""
+    from analysis.stage5_status import _covered
+    assert _covered(node, exc) is want
+
+
+def test_stale_exclude_is_reported(monkeypatch, capsys):
+    """A job keeps the --exclude it was submitted with across every requeue (D85), so the tool must say
+    which bad nodes an in-flight job is still exposed to. Silence here is what cost two days."""
+    import analysis.stage5_status as st
+
+    class _R:
+        stdout = "ExcNodeList=babel-p5-24"
+
+    monkeypatch.setattr(st.subprocess, "run", lambda *a, **k: _R())
+    st.stale_exclude_lines({st.ALL: [("fx_s5_FAKE_s1", "PENDING", "", "", "999")]})
+    out = capsys.readouterr().out
+    assert "stale node excludes" in out and "babel-m5-32" in out and "scontrol update" in out

@@ -83,6 +83,69 @@ def rate_min_per_step(run):
     return (span / (len(seg) - 1)) / 60 if span > 0 else None
 
 
+def stale_exclude_lines(q):
+    """Jobs whose frozen --exclude predates the current one.
+
+    `scontrol requeue` re-runs the SAME job, and a job's --exclude is fixed when it is submitted, so adding
+    a bad node to submit_arm.sh does nothing for a job already in flight: every requeue can land on that
+    node again, forever. s5_B3_MVPO_s3 burned two days that way, landing back on babel-m5-32 on its fourth
+    launch although the node had been excluded since D56. The `!!` requeue flag did name the node, and I
+    read it as history rather than as a live hazard - so the tool now says which nodes a job is NOT
+    protected against, and the only fixes are `scontrol update JobId=<id> ExcNodeList=...` or a resubmit.
+    """
+    cur = set()
+    try:
+        for line in open("src/train/submit_arm.sh"):
+            m = re.search(r"--exclude=\$\{EXCLUDE:-([^}]*)\}", line)
+            if m:
+                cur = {x for x in m.group(1).split(",") if x}
+                break
+    except OSError:
+        return
+    if not cur:
+        return
+    out = []
+    for name, st, node, el, jid in q.get(ALL, []):
+        if not name.startswith("fx_s5_") or not jid:
+            continue
+        try:
+            txt = subprocess.run(["scontrol", "show", "job", jid], capture_output=True, text=True,
+                                 timeout=20).stdout
+        except Exception:
+            continue
+        m = re.search(r"ExcNodeList=(\S+)", txt)
+        if not m:
+            continue
+        # scontrol collapses ranges: babel-p5-[16,24] -> expand enough to compare membership
+        got = m.group(1)
+        missing = sorted(n for n in cur if not _covered(n, got))
+        if missing:
+            out.append(f"  {name[3:]:24} job {jid} is NOT excluded from {', '.join(missing)}")
+    if out:
+        print("\nstale node excludes (a job keeps the --exclude it was submitted with, across every requeue):")
+        print("\n".join(out))
+        print("  fix in place: scontrol update JobId=<id> ExcNodeList=<current list>   (or cancel and resubmit)")
+
+
+def _covered(node, exc):
+    """Is `node` (babel-m5-32) inside an scontrol-collapsed list (babel-m5-[16,32],babel-p5-24)?"""
+    if node in exc:
+        return True
+    m = re.match(r"(.*?)-(\d+)$", node)
+    if not m:
+        return False
+    stem, num = m.group(1), m.group(2)
+    for grp in re.finditer(re.escape(stem) + r"-\[([^\]]*)\]", exc):
+        for part in grp.group(1).split(","):
+            if part == num:
+                return True
+            if "-" in part:
+                a, b = part.split("-")[:2]
+                if a.isdigit() and b.isdigit() and int(a) <= int(num) <= int(b):
+                    return True
+    return False
+
+
 def deadline_lines(arms, q):
     """Whether each unfinished run can still reach step 50 before the cut, and - for one that has not even
     started - how long it can keep sitting in the queue and still make it.
@@ -195,6 +258,7 @@ def main():
         print("\nautopilot  : ABSENT -> sbatch -p lilab --qos=lilab_qos src/train/autopilot.sbatch")
         print("             nothing will submit the sealed evals, and that looks exactly like 'still training'")
     deadline_lines(arms, q)
+    stale_exclude_lines(q)
     man = json.load(open(MAN)) if os.path.exists(MAN) else None
     n_hashed = len(man.get("runs", {})) if man else 0
     n_missing = len(man.get("missing", [])) if man else 0
