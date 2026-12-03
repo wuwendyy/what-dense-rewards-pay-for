@@ -907,6 +907,53 @@ def check_hacking_casebook(problems, notes):
 
 
 
+
+def check_stage5_endpoint(problems, notes):
+    """Cross-check the wave-2 endpoint numbers against the unseal's own json.
+
+    Written on 2026-12-02, BEFORE the unseal, so it is built without knowing the answers - the same
+    discipline the pre-registration is for. Until then it reports skip.
+
+    STAGE5_ENDPOINT.md cannot disagree with the json, since one function writes both. The risk is the
+    numbers I copy by hand afterwards into FINAL_REPORT.md: every transcription error this project has
+    had came from that step, and these are the numbers the whole of Stage 5 exists to produce. Rows are
+    anchored to the arm label and then read, never searched for file-wide (D96).
+    """
+    js = _load(f"{RES}/stage5/primary_endpoint.json")
+    if not js or "comparisons" not in js:
+        notes.append("skip stage5 endpoint: primary_endpoint.json absent (not unsealed yet)")
+        return
+    comps = js["comparisons"]
+    checked = off = 0
+    for md in (f"{ANA}/STAGE5_ENDPOINT.md", f"{ANA}/FINAL_REPORT.md"):
+        if not os.path.exists(md):
+            notes.append(f"skip {os.path.basename(md)}: absent")
+            continue
+        txt = open(md, encoding="utf-8").read()
+        for key, r in comps.items():
+            arm = key.split(" - ")[0].strip()
+            rows = [ln for ln in txt.splitlines() if arm in ln and "|" in ln]
+            if not rows:
+                continue
+            row = rows[0]
+            for field, val in (("diff", r.get("diff")), ("ci lo", (r.get("ci95") or [None, None])[0]),
+                               ("ci hi", (r.get("ci95") or [None, None])[1]),
+                               ("holm lower", r.get("holm_lower"))):
+                if val is None:
+                    continue
+                checked += 1
+                if not _has(row, float(val)):
+                    off += 1
+                    problems.append(f"{os.path.basename(md)}: {key} {field} is {val:+.3f} in "
+                                    f"primary_endpoint.json but that number is not in its row")
+            claim = r.get("claim", "")
+            if claim and claim.split()[0] not in row.lower():
+                notes.append(f"note: {os.path.basename(md)} row for {key} does not carry its "
+                             f"claim word {claim.split()[0]!r} - check the wording by hand")
+    notes.append(f"stage5 endpoint: {checked} number(s) checked against primary_endpoint.json, {off} off"
+                 if checked else "stage5 endpoint: unsealed, but no report row mentions any arm yet")
+
+
 def check_scopes_nonzero(problems, notes):
     """A check that examined nothing prints the same shape as one that examined everything.
 
@@ -957,6 +1004,7 @@ def main():
     check_stage0_q1(problems, notes)
     check_primary(problems, notes)
     check_signal_content(problems, notes)
+    check_stage5_endpoint(problems, notes)
     check_scopes_nonzero(problems, notes)   # must run last: it reads the others' notes
     for n in notes:
         print(f"  {n}")

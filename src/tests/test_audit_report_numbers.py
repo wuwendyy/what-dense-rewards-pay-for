@@ -6,6 +6,8 @@ be found, then confirms the clean copy passes.
 """
 import importlib
 import json
+import os
+import pathlib
 
 import pytest
 
@@ -171,3 +173,40 @@ def test_stage1_table_is_checked_and_a_wrong_dev_cell_is_caught(audit, capsys):
     with pytest.raises(SystemExit):
         a.main()
     assert "dev20" in capsys.readouterr().out
+
+
+def _stage5_endpoint(ana, res, diff_in_report="+1.42"):
+    """A synthetic unseal output plus the report row that quotes it."""
+    json.dump({"comparisons": {"s5_N4_C1L - C0": {
+        "diff": 1.42, "ci95": [-0.31, 3.15], "holm_lower": -0.55,
+        "seed_level": [{"seed": 1, "diff": 2.0}, {"seed": 2, "diff": 0.8}],
+        "beneficial": False, "seed_dependent": False, "claim": "null"}}},
+        open(res / "stage5" / "primary_endpoint.json", "w"))
+    (ana / "STAGE5_ENDPOINT.md").write_text(
+        "## 1. Primary endpoint\n\n| comparison | diff | 95% CI | Holm lb | claim |\n|---|---|---|---|---|\n"
+        f"| **s5_N4_C1L** - C0 | {diff_in_report} | [-0.31, +3.15] | -0.55 | null |\n\n")
+
+
+def test_stage5_endpoint_numbers_are_checked_against_the_unseal_json(audit, capsys):
+    """Written before the unseal exists, so it is built without knowing the answers."""
+    a, ana = audit
+    _stage5_endpoint(ana, pathlib.Path(os.environ["FX_RESULTS_DIR"]))
+    a.main()
+    out = capsys.readouterr().out
+    assert "no mismatch" in out
+    assert "stage5 endpoint: 4 number(s) checked" in out
+
+
+def test_a_mistyped_endpoint_number_is_caught(audit, capsys):
+    a, ana = audit
+    _stage5_endpoint(ana, pathlib.Path(os.environ["FX_RESULTS_DIR"]), diff_in_report="+1.24")
+    with pytest.raises(SystemExit):
+        a.main()
+    out = capsys.readouterr().out
+    assert "diff is +1.420 in primary_endpoint.json" in out
+
+
+def test_the_endpoint_check_says_skip_before_the_unseal(audit, capsys):
+    a, _ = audit
+    a.main()
+    assert "skip stage5 endpoint" in capsys.readouterr().out
