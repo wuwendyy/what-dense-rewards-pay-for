@@ -867,7 +867,10 @@ def check_credit_fidelity(problems, notes):
             if shown not in txt:
                 problems.append(f"credit fidelity: {label} {what} is {shown} over seeds 1-3 (last 10 "
                                 f"steps) and that value is not in STAGE2_REPORT")
-    notes.append(f"credit fidelity: {checked} value(s) recomputed from the dynamics records")
+    # Say "skip" when the records are absent, as the other checks do, so that a zero here always
+    # means the scan found nothing it should have found rather than that there was nothing to find.
+    notes.append(f"credit fidelity: {checked} value(s) recomputed from the dynamics records"
+                 if checked else "skip credit fidelity: no dynamics records to recompute from")
 
 
 def check_hacking_casebook(problems, notes):
@@ -903,6 +906,38 @@ def check_hacking_casebook(problems, notes):
                  + (f" — {hit_n} problem(s) above" if hit_n else ", all with >= 10 cases, none selected"))
 
 
+
+def check_scopes_nonzero(problems, notes):
+    """A check that examined nothing prints the same shape as one that examined everything.
+
+    Three times on 2026-12-02 a check passed because it found nothing rather than because nothing was
+    wrong: a file-wide presence test (D89), a font-size pattern that required the space after the colon
+    while half the file omits it (D125), and an install whose exit code was 0 while nothing installed
+    (D129). The common shape is a zero that reads as a pass. So: any note that reports a scope of zero
+    becomes a problem, and the scan that reads the notes asserts against known-good strings so it cannot
+    itself go quietly blind.
+    """
+    SELFTEST = [("stage1 screen: 0 of 14 rows checked", True),
+                ("poster: 0/15 declared quantity/ies verified", True),
+                ("sign-agreement table: 0 row(s) checked", True),
+                ("inert-pay rule: 0 cell(s) + 7 table row(s) checked", True),
+                ("stage1 screen: 14 of 14 rows checked", False),
+                ("credit fidelity: 10 value(s) recomputed", False)]
+    # Up to two words may sit between the count and the scope noun ("0/15 declared quantity/ies").
+    pat = re.compile(r"(?:^|[:\s])0(?:\s*(?:/|of)\s*\d+)?\s*(?:\w+\s+){0,2}"
+                     r"(?:row|cell|value|quantit|claim|share|arm|record|offline|hypothesis)", re.I)
+    wrong = [t for t, want in SELFTEST if bool(pat.search(t)) is not want]
+    if wrong:
+        problems.append(f"the zero-scope guard's own pattern is broken on {wrong} — "
+                        f"fix it before trusting any coverage line below")
+        return
+    hits = [n for n in notes if pat.search(n) and "0 stale" not in n and "0 off" not in n]
+    for h in hits:
+        problems.append(f"a check examined nothing and still passed: {h!r}")
+    notes.append(f"zero-scope guard: {len(notes)} coverage line(s) scanned, "
+                 f"{len(hits)} reporting an empty scope")
+
+
 def main():
     problems, notes = [], []
     check_hacking_casebook(problems, notes)
@@ -922,6 +957,7 @@ def main():
     check_stage0_q1(problems, notes)
     check_primary(problems, notes)
     check_signal_content(problems, notes)
+    check_scopes_nonzero(problems, notes)   # must run last: it reads the others' notes
     for n in notes:
         print(f"  {n}")
     if problems:
