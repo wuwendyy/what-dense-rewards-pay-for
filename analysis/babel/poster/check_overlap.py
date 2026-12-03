@@ -46,8 +46,9 @@ def scale_of(open_tag, vh):
     at-28.7px miss happened because the assumed factor and the applied factor were the same wrong number.
     width is 100% here, so with preserveAspectRatio=meet the fixed height binds whenever the panel is
     wider than vh*aspect, which is the case for every panel on this poster."""
-    h = re.search(r"height:\s*(\d+)px", open_tag)
-    return (int(h.group(1)) / vh, int(h.group(1))) if h else (None, None)
+    h = (re.search(r"height:\s*(\d+(?:\.\d+)?)px", open_tag)
+         or re.search(r'\bheight="(\d+(?:\.\d+)?)(?:px)?"', open_tag))
+    return (float(h.group(1)) / vh, float(h.group(1))) if h else (None, None)
 
 
 def ink_bounds(body):
@@ -104,7 +105,7 @@ def shapes(body):
 
 
 
-def frame_x(body):
+def frame_x(body, vw=None):
     """The widest horizontal rule or track in a chart: its drawn frame.
 
     Inside the viewBox and inside the axis are different things, and this script only understood the
@@ -119,8 +120,15 @@ def frame_x(body):
         x1, y1, x2, y2 = (float(v) for v in m.groups())
         if abs(y1 - y2) < 1.5 and (best is None or abs(x2 - x1) > best[1] - best[0]):
             best = (min(x1, x2), max(x1, x2))
-    for m in re.finditer(r'<rect x="(-?[\d.]+)"[^>]*?width="([\d.]+)"', body):
+    for m in re.finditer(r'<rect x="(-?[\d.]+)"[^>]*?width="([\d.]+)"[^>]*>', body):
         x, w = float(m.group(1)), float(m.group(2))
+        # A backdrop spanning the whole viewBox is not a frame. The standalone exports add exactly that,
+        # and it silently made this check unable to fire on them - the sixth time on this poster that a
+        # check reported clean because it could not run (D89, D125, D129, D130, D131).
+        if vw is not None and w >= vw - 2:
+            continue
+        if re.search(r'fill="#(?:fff|ffffff|FFF|FFFFFF)"', m.group(0)):
+            continue
         if best is None or w > best[1] - best[0]:
             best = (x, x + w)
     return best
@@ -151,6 +159,7 @@ def main():
             ((m.group(2), m.group(3)) for m in
              re.finditer(r'(<svg\b[^>]*?viewBox="([^"]+)"[^>]*>)(.*?)</svg>', src, re.S))]
     problems = 0
+    poster_ctx = not path.lower().endswith(".svg")
     opens = re.findall(r'<svg\b[^>]*?viewBox="[^"]+"[^>]*>', src, re.S)
     for n, (vb, body) in enumerate(svgs, 1):
         mx, my, vw, vh = (float(v) for v in vb.split())
@@ -159,16 +168,26 @@ def main():
         # were all invisible to a checker that worked only in viewBox units, and all three were
         # derivable from this markup (D122, D124, D125).
         sc, hpx = scale_of(opens[n - 1] if n <= len(opens) else "", vh)
+        if not sc and poster_ctx:
+            problems += 1
+            print(f"  svg{n}: no rendered height in the <svg> tag, so the type-size and ink checks "
+                  f"COULD NOT RUN — do not read the summary below as covering them")
         if sc:
             sizes = sorted({round(float(v) * sc, 1) for v in FONT_RE.findall(body)})
             i0, i1 = ink_bounds(body)
             print(f"  svg{n}: viewBox {vw:.0f}x{vh:.0f} at height {hpx}px -> scale {sc:.3f}, "
                   f"renders {vw * sc:.0f}px wide, type {sizes}, "
                   f"ink {i1 / vw:.0%} of the width" if i1 else "")
-            under = [z for z in sizes if z < FLOOR]
+            # The floor is a 48x36in-poster-at-two-metres rule. A standalone .svg is a reusable figure
+            # placed at whatever size its document chooses, so applying it there would cry wolf on every
+            # run - and a check that always fails is as useless as one that never can.
+            under = [z for z in sizes if z < FLOOR] if poster_ctx else []
             if under:
                 problems += 1
                 print(f"  svg{n}: type renders below the {FLOOR:.0f}px floor: {under}")
+            elif not poster_ctx:
+                print(f"  svg{n}: standalone figure — the {FLOOR:.0f}px floor is not applied; "
+                      f"its type is {sizes} at 1:1, scaled by whatever places it")
         bs = boxes(body)
         tightest = (1e9, "", "")
         for i in range(len(bs)):
@@ -193,7 +212,7 @@ def main():
             if b[0] < mx - 2 or b[2] > mx + vw + 2 or b[1] < my - 2 or b[3] > my + vh + 2:
                 problems += 1
                 print(f"  svg{n}: label outside the viewBox — {b[4]!r}")
-        fr = frame_x(body)
+        fr = frame_x(body, vw)
         if fr:
             out = [(a, b, k) for a, b, k in marks_x(body)
                    if a < fr[0] - 2 or b > fr[1] + 2]
