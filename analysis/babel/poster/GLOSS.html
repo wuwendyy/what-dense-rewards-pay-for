@@ -476,6 +476,54 @@ pick_two 的第二对必须是<b>另一个</b>实例。</span></li>
 <b>但 LLM 的 P(Yes) 会因为措辞的细微差别而抖动</b> ——
 于是"什么都没发生"的步也拿到了非零的进度分。</p></div>
 
+<h2>哪些 reward 需要历史 —— 两种不同的"需要"</h2>
+<div class="box warn"><p><b>这个问题要分成两问，混在一起会答错。</b></p></div>
+
+<h3>第一问：Φ(s) 取决于你「怎么走到」s 的吗</h3>
+<p class="t">代码里的 <code>state_based</code> 标记。<b>它决定能不能绕圈刷。</b></p>
+<table>
+<tr><th>估计器</th><th class="n">依赖本轨迹历史</th><th>为什么</th></tr>
+<tr><td><b>E1</b> 精确规划器</td><td class="n">❌</td><td>只看当前 PDDL 状态</td></tr>
+<tr><td><b>E2</b> 子目标凭证</td><td class="n bad"><b>✅ 依赖</b></td>
+    <td><b>只增不减的计数器</b> —— 走过就永远算你的，放回去也不退</td></tr>
+<tr><td><b>E3</b> 阶段规则</td><td class="n">❌</td>
+    <td><b>每步重新解析当前状态</b> —— 把物体放回去，阶段就掉回去</td></tr>
+<tr><td><b>E6</b> 学出来的</td><td class="n">❌</td><td>只看当前状态的特征</td></tr>
+<tr><td><b>E7</b> LLM 打分</td><td class="n">❌</td><td>提示里<b>刻意不给历史</b></td></tr>
+<tr><td><b>所有注入误差版</b></td><td class="n bad"><b>✅ 依赖</b></td>
+    <td>改完每步的 d 之后<b>从开局重新累加</b>，于是变成路径相关</td></tr>
+<tr><td><b>所有打乱的安慰剂</b></td><td class="n bad"><b>✅ 依赖</b></td><td>同上</td></tr>
+<tr><td><b>状态噪声</b></td><td class="n">❌</td>
+    <td>扰动按状态确定性抽取 —— <b>这正是它白付率 .83 却没被刷的原因</b></td></tr>
+</table>
+
+<h3>第二问：算 Φ 需要「本条轨迹之外」的数据吗</h3>
+<p class="t">这和绕圈无关，但决定<b>它什么时候根本算不出来</b>。</p>
+<table>
+<tr><th>估计器</th><th>需要什么外部数据</th><th>后果</th></tr>
+<tr><td><b>E1 / E2 / E3</b></td><td class="good"><b>不需要</b></td><td>单条轨迹独立可算</td></tr>
+<tr><td><b>E4</b> 事后距离</td><td><b>同组的成功轨迹</b></td>
+    <td class="bad"><b>组里没有成功的 → 整组 NaN</b></td></tr>
+<tr><td><b>E5</b> 组内 MC</td><td><b>同组全部 8 条的结局</b></td>
+    <td class="bad"><b>8 次全失败 → 恒为 0</b></td></tr>
+<tr><td><b>E6</b> 学出来的</td><td>之前训练步 / 其它 game 的数据</td><td>冷启动时没有，要先攒</td></tr>
+<tr><td><b>E7</b></td><td>另一个模型（预计算）</td><td>需要额外推理</td></tr>
+</table>
+<div class="box"><p><b>注意 E4/E5 的"需要"和 E2 的"需要"完全不是一回事：</b>
+<b>E2 需要的是自己的过去，E4/E5 需要的是别人的结局。</b>
+前者影响绕圈安全性，后者影响覆盖率。</p></div>
+
+<div class="box warn"><p><b>⚠️ 一个必须实测的坑：「声明不依赖历史」≠「实测绕圈漂移为 0」</b></p>
+<table style="margin:8px 0">
+<tr><th></th><th class="n">声明</th><th class="n">实测绕圈漂移</th></tr>
+<tr><td>E1</td><td class="n">不依赖</td><td class="n good"><b>.000</b></td></tr>
+<tr><td>E3</td><td class="n">不依赖</td><td class="n">.070</td></tr>
+<tr><td>E4</td><td class="n">不依赖</td><td class="n bad"><b>.703</b></td></tr>
+</table>
+<p><b>原因：估计器眼里的"状态"比真实状态粗。</b>
+真实状态相同时，它看到的文本可能不同（物品列举顺序、措辞）。
+<b>所以这件事必须量，不能靠读代码推断。</b></p></div>
+
 <h2>第二部分：人为注入的错误 —— 第 3 块那几个臂</h2>
 <p>全部<b>从精确规划器出发，一次只改一种</b>。做法是在真实的每步进展 <b>d</b> 上逐步操作，
 每步抽一个随机数决定改不改：</p>
