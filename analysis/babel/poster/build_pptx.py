@@ -13,8 +13,8 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 
 HERE = pathlib.Path(__file__).parent
 PX = 96.0
-CHARTS = {"1 \u00b7 ": "chart1_experiment.png",
-          "3 \u00b7 ": "chart2_gate.png",
+CHARTS = {"2 \u00b7 Approach \u00b7 the test": "chart1_experiment.png",
+          "3 \u00b7 Result \u00b7 a measurement": "chart2_gate.png",
           "Our own coupling does not beat": "chart3_endpoint.png"}
 
 JS = """() => {

@@ -25,8 +25,8 @@ FONTS = "'Source Sans 3','Noto Sans SC',system-ui,sans-serif"
 # moved. Anchor on the part that is an identifier, not on the part that is prose: headings get rewritten (2026-12-03, the whole
 # poster was reworded away from an AI-sounding register) and every rewrite broke this lookup. The
 # numbered kicker is the stable name of a panel.
-WANT = [("fig_gate_scatter.svg", '3 \u00b7 '),
-        ("fig_endpoint_forest.svg", '6 \u00b7 ')]
+WANT = [("fig_gate_scatter.svg", '3 \u00b7 Result \u00b7 a measurement'),
+        ("fig_endpoint_forest.svg", '3 \u00b7 Result \u00b7 confirmation')]
 
 
 def main():

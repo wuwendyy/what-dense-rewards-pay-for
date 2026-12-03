@@ -49,7 +49,7 @@
     <span style="color:#6D6E71">Two numbers measured on logs we already had predicted which. Accuracy was not one of them.</span>
   </div>
     <div style="border-left: 6px solid #C41230; padding-left: 26px">
-      <div class="kick">The problem</div>
+      <div class="kick">1 · The problem</div>
       <p class="say" style="font-size:40px; margin-top:6px">A progress reward is meant to fix sparse credit in agent RL. Some speed training up, some get <b>hacked</b> — and today you find out only after spending the GPU time.</p>
     </div>
   </div>
@@ -57,7 +57,7 @@
   <!-- tier 1 : wide + narrow -->
   <div style="display: grid; grid-template-columns: 1.78fr 1fr; gap: 30px; align-items: stretch">
     <div class="card" style="border: 3px solid #C41230; padding: 32px 38px 24px">
-      <div class="kick">1 · Experiment</div>
+      <div class="kick">2 · Approach · the test we built</div>
       <h2 class="h" style="font-size: 64px">The same error rate trains in opposite directions</h2>
       <p class="sub">Exact planner. Same 30% false-positive rate, injected on <b style="color:#1F1F1F">backward</b> steps or on <b style="color:#1F1F1F">inert</b> steps.</p>
       <div style="flex:1 1 auto; display:flex; align-items:center"><svg viewBox="0 0 2984 590" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 470px" role="img" aria-label="Over-paying backward steps gains 6.6 points with cycle mass 16 and proxy-true gap 0.37. Paying for inert steps loses 1.4 points with cycle mass 72 and gap 2.22.">
@@ -90,7 +90,7 @@
       <p class="say" style="font-size: 40px; border-top: 2px solid #D9D9D9; padding-top: 16px">Wrong credit on real moves is survivable. <span style="color:#C41230">Paying for standing still is not.</span></p>
     </div>
     <div class="card" style="background:#ffffff; border: 6px solid #C41230;">
-      <div class="kick">2 · The rule</div>
+      <div class="kick">3 · Result · the rule</div>
       <h2 class="h" style="font-size: 76px">Two offline numbers predict the outcome</h2>
       <div style="display:grid; grid-template-columns:230px 1fr 1fr; gap:9px; font-size:40px; margin-top:4px">
         <div></div><div style="font-weight:700;text-align:center;color:#007BC0">recall high</div><div style="font-weight:700;text-align:center;color:#6D6E71">recall low</div>
@@ -118,7 +118,7 @@
   <!-- tier 2 : three unequal -->
   <div style="display: grid; grid-template-columns: 1.25fr 1.1fr 0.7fr; gap: 26px; margin-top: 14px; align-items: stretch">
     <div class="card">
-      <div class="kick">3 · A measurement trap</div>
+      <div class="kick">3 · Result · a measurement trap</div>
       <h2 class="h" style="font-size: 64px">Agreement stops predicting gain above 0.55</h2>
       <div style="flex:1 1 auto"><svg viewBox="0 0 1372 560" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 600px" role="img" aria-label="Scatter of offline agreement against training gain for ten progress signals: below .3 agreement nothing helps and placebos lose, above .6 the points scatter from minus 2.5 to plus 6.6 with no trend.">
         <rect x="201" y="20" width="619" height="450" fill="#FBE9EC" opacity="0.55"/>
@@ -162,7 +162,7 @@
       <p class="say" style="font-size:40px">ρ = <b>+1.00</b> below .55 (n=4); <b>−0.09</b> above (n=6).</p>
     </div>
     <div class="card" style="background:#F3F3F3; display:flex; flex-direction:column; justify-content:space-between">
-      <div class="kick">4 · Mechanism</div>
+      <div class="kick">3 · Result · mechanism</div>
       <h2 class="h" style="font-size: 64px">The best-training couplings push the wrong way on 46% of real steps</h2>
       <p class="say" style="font-size:40px; margin-top:4px">They put <b style="color:#C41230">negative</b> advantage on <b style="color:#C41230">46%</b> of true-progress steps — worse than outcome-only RL.</p>
       <p class="say" style="font-size:40px; color:#6D6E71; border-top:1px solid #D9D9D9; padding-top:14px"></p>
@@ -177,7 +177,7 @@
       </div>
     </div>
       <div class="card" style="background:#F3F3F3">
-      <div class="kick">5 · The task</div>
+      <div class="kick">2 · Approach · what a reward must score</div>
       <h2 class="h" style="font-size: 64px">How each reward reads one episode</h2>
       <p class="say" style="font-size:36px; margin-top:4px"><i>find two cd and put them in desk</i> · h* = steps still to go</p>
       <div style="margin-top:10px">
@@ -196,11 +196,11 @@
 
   <div class="card" style="margin-top: 30px; border-left: 10px solid #C41230; display: grid; grid-template-columns: 1fr 0.92fr 0.78fr; gap: 34px; align-items: center">
     <div>
-      <div class="kick">6 · Confirmation test</div>
+      <div class="kick">3 · Result · confirmation test</div>
       <h2 class="h" style="font-size: 64px">Our own coupling does not beat the best baseline</h2>
       <p class="say" style="font-size:40px"><b style="color:#C41230">Null result, reported as null</b> — 3 seeds, held-out games opened once. It beats outcome-only (+7.1) and its shuffled copy (+9.4), <span style="color:#6D6E71">but beating a randomised signal is only a sanity check.</span></p>
       <div style="border-top:3px solid #C41230; margin-top:20px; padding-top:16px; max-width:1500px">
-        <div class="kick">What to take away</div>
+        <div class="kick">4 · The lesson</div>
         <p class="say" style="font-size:40px; margin-top:8px">Measure <b>inert-pay</b>, <b>recall</b> and <b>loop-closure error</b> on existing logs. They predict help, hacking and uselessness <b>before any GPU time</b>. Accuracy does not.</p>
         <p class="say" style="font-size:40px; color:#6D6E71; margin-top:10px"></p>
       </div>
@@ -233,7 +233,7 @@
       </svg>
       <p class="say" style="font-size:40px; color:#6D6E71; margin-top:6px">3 seeds pooled; held-out games opened once.</p></div>
     <div>
-      <div class="kick">7 · How much shaping</div>
+      <div class="kick">3 · Result · how much shaping</div>
       <h2 class="h" style="font-size: 64px">Gain peaks at β = .5</h2>
       <svg viewBox="0 0 1070 450" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 345px" role="img" aria-label="Held-out gain over outcome-only against shaping weight beta: +0.4 at .1, +2.3 at .25, +4.8 at .5, +2.7 at .75; only the interval at .5 excludes zero.">
         <line x1="120" y1="250" x2="980" y2="250" stroke="#6D6E71" stroke-width="2" stroke-dasharray="10 8"/>
