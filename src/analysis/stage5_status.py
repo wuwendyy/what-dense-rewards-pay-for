@@ -150,10 +150,26 @@ def main():
     # The sealed evals are submitted by the autopilot, so "no autopilot" means nothing is driving the
     # chain - and the symptom is indistinguishable from "the runs are still training". Both instances were
     # briefly gone on 2026-12-01 after a resubmit, which nothing here would have reported (D81).
-    pilots = [(st, node) for j, st, node, el, jid in q.get(ALL, []) if "autopilot" in j]
-    run_n = sum(1 for st, _ in pilots if st == "RUNNING")
+    pilots = [(st, node, jid) for j, st, node, el, jid in q.get(ALL, []) if "autopilot" in j]
+    run_n = sum(1 for st, _, _ in pilots if st == "RUNNING")
     if run_n:
         print(f"\nautopilot  : {run_n} running, {len(pilots) - run_n} queued  (submits the sealed evals)")
+        # A count is not coverage. On 2026-12-02 I read "2 running", checked ONE of them, found it ends
+        # before the last run finishes, and concluded there was a six-hour hole - the other one ran a day
+        # longer. So print every instance's EndTime: the question is always "does one of them outlive the
+        # last run", and a number alone cannot answer it.
+        for st, _, jid in pilots:
+            if st != "RUNNING" or not jid:
+                continue
+            try:
+                out = subprocess.run(["scontrol", "show", "job", jid], capture_output=True,
+                                     text=True, timeout=20).stdout
+                end = re.search(r"EndTime=(\S+)", out)
+                qos = re.search(r"QOS=(\S+)", out)
+                print(f"             job {jid} runs until {end.group(1) if end else '?'}"
+                      f"  ({qos.group(1) if qos else '?'})")
+            except Exception:
+                print(f"             job {jid}: could not read its EndTime - check it by hand")
     elif pilots:
         print(f"\nautopilot  : NONE RUNNING, {len(pilots)} queued  (nothing is submitting sealed evals until one starts)")
     else:
