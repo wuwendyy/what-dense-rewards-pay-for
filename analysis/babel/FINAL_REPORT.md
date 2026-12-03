@@ -1,12 +1,12 @@
 # FluxPO on Babel — final report
 
-**Status (2026-12-01 ET): PREREG_v1's endpoints are all unsealed and reported; PREREG_v2's (Stage 5 wave 2) is
+**Status (2026-12-03 ET): PREREG_v1's endpoints are all unsealed and reported; PREREG_v2's (Stage 5 wave 2) is
 not — its runs are still training and its sealed split has not been opened.** Live state:
 `python -m analysis.stage5_status`; the steps to finish are in `STAGE5_FINISH_RUNBOOK.md`.
 - **Final:** Stages 0–4. The Stage 2 primary endpoint (sealed valid_unseen, 6 arms × 3 seeds, 50 steps) was unsealed per PREREG_v1 §5: manifest `2168c67`, unsealing `f8fde10`.
 - **Secondary Stage 2 arms unsealed** on 2026-11-28 with a second manifest (`45bebf5`), including the E1~shuffle placebo the "signal content effective" rule needs. That rule is **met** (`STAGE2_REPORT.md` §4).
 - **Cancelled (D20)** to free GPUs for the Stage 5 method screen: the 3B confirmation and WebShop seed 1.
-- **Stage 5** (2025-26 method screen plus our fusions) finished wave 1 on 2026-11-29; wave 2 (3 selected arms × 3 seeds × 50 steps) is training, two runs are at step 50 and valid under §6, and **no Stage 5 sealed number has been read**. Pre-registered in `PREREG_v2.md`, with the deadline cut amended once by `PREREG_v3.md` (declared deviation). **Its wave-1 result changes the answer to Q2** (`STAGE5_REPORT.md`).
+- **Stage 5** (2025-26 method screen plus our fusions) finished wave 1 on 2026-11-29; wave 2 (3 selected arms × 3 seeds × 50 steps) is training; **five of the nine runs are at step 50** with their sealed evaluations in place, the other four are running and projected to finish by 12-04 00:19, inside the 12-05 cut, and **no Stage 5 sealed number has been read**. Pre-registered in `PREREG_v2.md`, with the deadline cut amended once by `PREREG_v3.md` (declared deviation). **Its wave-1 result changes the answer to Q2** (`STAGE5_REPORT.md`).
 - **Scope:** all numbers are Babel runs (Qwen2.5-1.5B-Instruct; 3B only in the Stage 0 replication).
 
 Notation and conventions:
