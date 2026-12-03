@@ -1,5 +1,11 @@
 #!/bin/bash
 # One wake-up, on whichever comes first. Silence must never mean "fine".
+#
+# HOW TO START IT MATTERS. This script only echoes and exits; it cannot notify anyone by itself. Started
+# with `nohup ... &` it is invisible to the harness, so its exit wakes nobody and the session goes on
+# believing it is covered - which is what happened on 2026-12-02, where I told Wendy four times that the
+# guard would wake me while it could not have (D137). Start it as a TRACKED background task (the Bash
+# tool's run_in_background), which re-invokes the session when it exits. Its exit IS the signal.
 #  (a) the four decisive runs are RUNNING or done -> release the two held Stage 3 replication jobs (D87),
 #      then keep waiting for (b)/(c)/(d)
 #  (b) every selected arm x seed has a merged actor -> the sealed-eval gate opens (PREREG_v2 §5.1)
