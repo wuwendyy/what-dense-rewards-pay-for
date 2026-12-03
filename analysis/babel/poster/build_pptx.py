@@ -101,19 +101,23 @@ async def main():
         subprocess.run([sys.executable, str(HERE / "shoot.py")], check=True, capture_output=True)
     items = await grab()
     svgs = [i for i in items if i["k"] == "svg"]
-    if len(svgs) != 3:
-        raise SystemExit(f"expected 3 charts in the rendered poster, found {len(svgs)} — "
-                         f"do not ship a deck that silently lost one")
+    # The count is read from the PNGs the exporter produced, not hardcoded: a fourth chart was added on
+    # 2026-12-03 and a literal 3 here stopped the build rather than adapting (which was the right failure,
+    # but the number should not have been written twice).
+    pngs = sorted(HERE.glob("chart*.png"))
+    if len(svgs) != len(pngs):
+        raise SystemExit(f"the poster renders {len(svgs)} charts but {len(pngs)} chart PNGs exist — "
+                         f"run export_png.py; do not ship a deck that silently lost one")
     prs, nb, nt = build(items)
     sl = prs.slides[0]
-    for it, png in zip(sorted(svgs, key=lambda d: d["y"]), ["chart1_experiment.png", "chart2_gate.png", "chart3_endpoint.png"]):
-        p = HERE / png
+    for it, p in zip(sorted(svgs, key=lambda d: d["y"]), pngs):
+        png = p.name
         if not p.exists():
             raise SystemExit(f"{png} missing — run export_png.py first")
         sl.shapes.add_picture(str(p), Emu(int(it["x"] / PX * 914400)), Emu(int(it["y"] / PX * 914400)),
                               Emu(int(it["w"] / PX * 914400)), Emu(int(it["h"] / PX * 914400)))
     out = HERE / "FluxPO_poster_48x36.pptx"
     prs.save(str(out))
-    print(f"  {out}  —  48x36in, {nb} panels, {nt} text boxes, 3 charts")
+    print(f"  {out}  —  48x36in, {nb} panels, {nt} text boxes, {len(pngs)} charts")
 
 asyncio.run(main())

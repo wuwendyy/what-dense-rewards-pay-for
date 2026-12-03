@@ -181,12 +181,12 @@
     </div>
   </div>
 
-  <div class="card" style="margin-top: 30px; border-left: 10px solid #C41230; display: grid; grid-template-columns: 1.15fr 1fr; gap: 34px; align-items: center">
+  <div class="card" style="margin-top: 30px; border-left: 10px solid #C41230; display: grid; grid-template-columns: 1fr 0.92fr 0.78fr; gap: 34px; align-items: center">
     <div>
       <div class="kick">6 · Confirmation test</div>
       <h2 class="h" style="font-size: 52px">Our own coupling does not beat the best baseline</h2>
       <p class="say" style="font-size:36px"><b style="color:#C41230">Null result, reported as null</b> — 3 seeds, corrected for multiple comparisons, held-out games opened once. It does beat outcome-only (+7.1) and a shuffled copy of itself (+9.4). <span style="color:#6D6E71">A randomised signal losing is a sanity check.</span></p>
-      <div style="border-top:3px solid #C41230; margin-top:20px; padding-top:16px">
+      <div style="border-top:3px solid #C41230; margin-top:20px; padding-top:16px; max-width:1500px">
         <div class="kick">What to take away</div>
         <p class="say" style="font-size:36px; margin-top:8px">Measure <b>inert-pay</b>, <b>recall</b> and <b>loop-closure error</b> on logs you already have. They predict help, hacking and uselessness <b>before any GPU time</b>. Accuracy does not.</p>
         <p class="say" style="font-size:36px; color:#6D6E71; margin-top:10px">Our own coupling is null against the strongest baseline. We report the rule as the result and the arm as null.</p>
@@ -194,21 +194,49 @@
     </div>
     <div><svg viewBox="0 0 1236 390" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 515px" role="img" aria-label="On the held-out split, progress beats outcome-only by 7.1 points and beats its shuffled placebo by 9.4, both intervals excluding zero, while against the strongest baseline the difference is minus 1.1 and null.">
         <line x1="326" y1="14" x2="326" y2="300" stroke="#1F1F1F" stroke-width="2"/>
-        <text x="326" y="340" text-anchor="middle" font-size="27" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">0</text>
-        <text x="1041" y="340" text-anchor="middle" font-size="27" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+10</text>
-        <text x="683" y="340" text-anchor="middle" font-size="27" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+5</text>
+        <text x="326" y="340" text-anchor="middle" font-size="28" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">0</text>
+        <text x="1041" y="340" text-anchor="middle" font-size="28" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+10</text>
+        <text x="683" y="340" text-anchor="middle" font-size="28" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+5</text>
         <line x1="62" y1="306" x2="1215" y2="306" stroke="#1F1F1F" stroke-width="2"/>
-        <text x="0" y="46" font-size="27" font-weight="600" fill="#1F1F1F" font-family="'Noto Sans SC', sans-serif">vs outcome-only</text>
+        <text x="0" y="46" font-size="28" font-weight="600" fill="#1F1F1F" font-family="'Noto Sans SC', sans-serif">vs outcome-only</text>
         <line x1="654" y1="56" x2="1012" y2="56" stroke="#007BC0" stroke-width="4"/><circle cx="833" cy="56" r="8" fill="#007BC0" stroke="#ffffff" stroke-width="2"/>
-        <text x="0" y="84" font-size="27" font-weight="700" fill="#007BC0" font-family="'Noto Sans SC', sans-serif">+7.1</text>
-        <text x="0" y="136" font-size="27" font-weight="400" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">vs shuffled copy</text>
+        <text x="0" y="84" font-size="28" font-weight="700" fill="#007BC0" font-family="'Noto Sans SC', sans-serif">+7.1</text>
+        <text x="0" y="136" font-size="28" font-weight="400" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">vs shuffled copy</text>
         <line x1="801" y1="146" x2="1193" y2="146" stroke="#6D6E71" stroke-width="3" stroke-dasharray="14 9"/><circle cx="998" cy="146" r="6" fill="#6D6E71" stroke="#ffffff" stroke-width="2"/>
-        <text x="0" y="174" font-size="27" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+9.4</text>
-        <text x="0" y="212" font-size="27" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">vs strongest baseline</text>
+        <text x="0" y="174" font-size="28" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+9.4</text>
+        <text x="0" y="212" font-size="28" font-weight="600" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">vs best baseline</text>
         <line x1="81" y1="236" x2="419" y2="236" stroke="#6D6E71" stroke-width="4"/><circle cx="246" cy="236" r="8" fill="#6D6E71" stroke="#ffffff" stroke-width="2"/>
-        <text x="0" y="272" font-size="27" font-weight="700" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">−1.1 &nbsp;null</text>
+        <text x="0" y="272" font-size="28" font-weight="700" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">−1.1 &nbsp;null</text>
         
       </svg></div>
+    <div>
+      <div class="kick">7 · How much shaping</div>
+      <h2 class="h" style="font-size: 52px">Gain peaks at β = .5</h2>
+      <svg viewBox="0 0 1070 440" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 380px" role="img" aria-label="Held-out gain over outcome-only against shaping weight beta: +0.4 at .1, +2.3 at .25, +4.8 at .5, +2.7 at .75; only the interval at .5 excludes zero.">
+        <line x1="120" y1="230" x2="980" y2="230" stroke="#6D6E71" stroke-width="2" stroke-dasharray="10 8"/>
+        <text x="104" y="242" text-anchor="end" font-size="42" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">0</text>
+        <line x1="185" y1="284" x2="185" y2="162" stroke="#6D6E71" stroke-width="4"/>
+        <circle cx="185" cy="222" r="11" fill="#6D6E71" stroke="#ffffff" stroke-width="3"/>
+        <text x="185" y="140" text-anchor="middle" font-size="42" font-weight="700" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+0.4</text>
+        <text x="185" y="356" text-anchor="middle" font-size="42" font-weight="400" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">.1</text>
+        <line x1="405" y1="248" x2="405" y2="120" stroke="#6D6E71" stroke-width="4"/>
+        <circle cx="405" cy="184" r="11" fill="#6D6E71" stroke="#ffffff" stroke-width="3"/>
+        <text x="405" y="98" text-anchor="middle" font-size="42" font-weight="700" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+2.3</text>
+        <text x="405" y="356" text-anchor="middle" font-size="42" font-weight="400" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">.25</text>
+        <line x1="625" y1="208" x2="625" y2="52" stroke="#C41230" stroke-width="6"/>
+        <circle cx="625" cy="134" r="15" fill="#C41230" stroke="#ffffff" stroke-width="3"/>
+        <text x="625" y="30" text-anchor="middle" font-size="42" font-weight="700" fill="#C41230" font-family="'Noto Sans SC', sans-serif">+4.8</text>
+        <text x="625" y="356" text-anchor="middle" font-size="42" font-weight="700" fill="#C41230" font-family="'Noto Sans SC', sans-serif">.5</text>
+        <line x1="845" y1="256" x2="845" y2="98" stroke="#6D6E71" stroke-width="4"/>
+        <circle cx="845" cy="176" r="11" fill="#6D6E71" stroke="#ffffff" stroke-width="3"/>
+        <text x="845" y="76" text-anchor="middle" font-size="42" font-weight="700" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+2.7</text>
+        <text x="845" y="356" text-anchor="middle" font-size="42" font-weight="400" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">.75</text>
+        <line x1="120" y1="310" x2="980" y2="310" stroke="#1F1F1F" stroke-width="2"/>
+        <text x="550" y="424" text-anchor="middle" font-size="42" font-weight="600" fill="#1F1F1F" font-family="'IBM Plex Sans Condensed', sans-serif">shaping weight β →</text>
+      </svg>
+      <p class="say" style="font-size:36px; color:#6D6E71; margin-top:8px">Single seed, 30 steps. Only β = .5 has an interval clear of zero.</p>
+    </div>
+  
   </div>
   
 

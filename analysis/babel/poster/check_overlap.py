@@ -21,7 +21,8 @@ CW = 0.545      # mean advance width / font-size, Noto Sans SC + IBM Plex at the
 MIN_X, MIN_Y = 6.0, 5.0
 
 
-FLOOR = 29.0    # px rendered; about 22pt, the floor for a 1-2 m reading distance
+FLOOR = 36.0    # px rendered, about 27pt. Raised from 29 on 2026-12-03 when the poster's own
+                # floor moved: a checker left at the old number quietly certifies the old standard.
 MIN_CLEAR = 8.0 # viewBox units; a fix that lands at 1 unit of clearance must not pass as "no overlap"
 
 # Every spelling the scans below must match. Asserted on every run, because the font-size scan that

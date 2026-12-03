@@ -9,7 +9,8 @@ from playwright.async_api import async_playwright
 HERE = pathlib.Path(__file__).parent
 WANT = [("chart1_experiment.png", '1 \u00b7 Experiment'),
         ("chart2_gate.png",       '3 \u00b7 Trap 1'),
-        ("chart3_endpoint.png",   '6 \u00b7 Confirmation test')]
+        ("chart3_endpoint.png",   '6 \u00b7 Confirmation test'),
+        ("chart4_beta.png",       '7 \u00b7 How much shaping')]
 
 async def main():
     src = (HERE / "Main.dc.html").read_text(encoding="utf-8")
