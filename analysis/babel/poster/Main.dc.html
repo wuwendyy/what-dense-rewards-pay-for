@@ -43,7 +43,7 @@
     </div>
   </div>
 
-  <div style="display:grid; grid-template-columns: 1.95fr 1fr; gap: 46px; padding: 10px 0 8px; align-items:start">
+  <div style="display:grid; grid-template-columns: 1.95fr 1fr; gap: 46px; padding: 8px 0 6px; align-items:start">
     <div style="font-family: 'Source Serif 4', Georgia, serif; font-size: 58px; font-weight: 600; line-height: 1.22">
     Two progress signals with the <span style="color:#C41230">same error rate</span> sent training in opposite directions.
     <span style="color:#6D6E71">Two numbers measured on logs we already had predicted which. Accuracy was not one of them.</span>
@@ -176,21 +176,21 @@
         <p class="say" style="font-size:40px; color:#6D6E71; margin-top:10px"></p>
       </div>
     </div>
-      <div class="card" style="background:#F3F3F3; display:flex; flex-direction:column; justify-content:space-between">
-      <div>
-        <div class="kick">5 · The task</div>
-        <h2 class="h" style="font-size: 64px">What the reward must score</h2>
-        <p class="say" style="font-size:40px; margin-top:4px"><i>find two cd and put them in desk</i> · distance to goal from the exact planner</p>
-        <div style="font-size:40px; margin-top:12px">
-          <div style="display:flex; justify-content:space-between; gap:14px; padding:3px 0; border-bottom:1px solid #E6E6E6"><div style="color:#1F1F1F">go to drawer 1</div><div style="font-weight:700; color:#1F1F1F">8</div></div>
-          <div style="display:flex; justify-content:space-between; gap:14px; padding:3px 0; border-bottom:1px solid #E6E6E6"><div style="color:#C41230">open drawer 1<span style="color:#C41230; font-weight:700">&nbsp;&nbsp;nothing changed</span></div><div style="font-weight:700; color:#C41230">8</div></div>
-          <div style="display:flex; justify-content:space-between; gap:14px; padding:3px 0; border-bottom:1px solid #E6E6E6"><div style="color:#007BC0">take cd 3<span style="color:#007BC0; font-weight:700">&nbsp;&nbsp;real progress</span></div><div style="font-weight:700; color:#007BC0">7</div></div>
-          <div style="display:flex; justify-content:space-between; gap:14px; padding:3px 0; border-bottom:1px solid #E6E6E6"><div style="color:#1F1F1F">go to desk 1</div><div style="font-weight:700; color:#1F1F1F">6</div></div>
-          <div style="display:flex; justify-content:space-between; gap:14px; padding:3px 0; border-bottom:1px solid #E6E6E6"><div style="color:#1F1F1F">move cd 3 to desk 1</div><div style="font-weight:700; color:#1F1F1F">5</div></div>
-          <div style="display:flex; justify-content:space-between; gap:14px; padding:3px 0; border-bottom:1px solid #E6E6E6"><div style="color:#1F1F1F">go to drawer 1</div><div style="font-weight:700; color:#1F1F1F">4</div></div>
-        </div>
-        <p class="say" style="font-size:40px; margin-top:12px"><b>inert-pay ≈ 0</b> pays the <b style="color:#007BC0">four moves</b> that close the distance. <b>inert-pay high</b> pays <b style="color:#C41230">all six</b>.</p>
+      <div class="card" style="background:#F3F3F3">
+      <div class="kick">5 · The task</div>
+      <h2 class="h" style="font-size: 64px">How each reward reads one episode</h2>
+      <p class="say" style="font-size:36px; margin-top:4px"><i>find two cd and put them in desk</i> · h* = steps still to go</p>
+      <div style="margin-top:10px">
+        <div style="display:grid; grid-template-columns:1fr 62px 88px 96px; gap:6px; font-size:34px; font-weight:700; color:#6D6E71; border-bottom:2px solid #6D6E71; padding-bottom:5px"><div>step</div><div style="text-align:right">h*</div><div style="text-align:right; color:#007BC0">E1 exact</div><div style="text-align:right; color:#C41230">pays inert</div></div>
+        <div style="display:grid; grid-template-columns:1fr 62px 88px 96px; gap:6px; font-size:36px; padding:2px 0; border-bottom:1px solid #E6E6E6; color:#1F1F1F"><div>go to drawer 1</div><div style="text-align:right">8</div><div style="text-align:right; font-weight:700; color:#007BC0">—</div><div style="text-align:right; font-weight:700; color:#C41230">+1</div></div>
+        <div style="display:grid; grid-template-columns:1fr 62px 88px 96px; gap:6px; font-size:36px; padding:2px 0; border-bottom:1px solid #E6E6E6; color:#C41230"><div>open drawer 1 &nbsp;<b>inert</b></div><div style="text-align:right">8</div><div style="text-align:right; font-weight:700; color:#007BC0">0</div><div style="text-align:right; font-weight:700; color:#C41230">+1</div></div>
+        <div style="display:grid; grid-template-columns:1fr 62px 88px 96px; gap:6px; font-size:36px; padding:2px 0; border-bottom:1px solid #E6E6E6; color:#1F1F1F"><div>take cd 3</div><div style="text-align:right">7</div><div style="text-align:right; font-weight:700; color:#007BC0">+1</div><div style="text-align:right; font-weight:700; color:#C41230">+1</div></div>
+        <div style="display:grid; grid-template-columns:1fr 62px 88px 96px; gap:6px; font-size:36px; padding:2px 0; border-bottom:1px solid #E6E6E6; color:#1F1F1F"><div>go to desk 1</div><div style="text-align:right">6</div><div style="text-align:right; font-weight:700; color:#007BC0">+1</div><div style="text-align:right; font-weight:700; color:#C41230">+1</div></div>
+        <div style="display:grid; grid-template-columns:1fr 62px 88px 96px; gap:6px; font-size:36px; padding:2px 0; border-bottom:1px solid #E6E6E6; color:#1F1F1F"><div>move cd 3 to desk</div><div style="text-align:right">5</div><div style="text-align:right; font-weight:700; color:#007BC0">+1</div><div style="text-align:right; font-weight:700; color:#C41230">+1</div></div>
+        <div style="display:grid; grid-template-columns:1fr 62px 88px 96px; gap:6px; font-size:36px; padding:2px 0; border-bottom:1px solid #E6E6E6; color:#1F1F1F"><div>go to drawer 1</div><div style="text-align:right">4</div><div style="text-align:right; font-weight:700; color:#007BC0">+1</div><div style="text-align:right; font-weight:700; color:#C41230">+1</div></div>
+        <div style="display:grid; grid-template-columns:1fr 62px 88px 96px; gap:6px; font-size:36px; font-weight:700; padding-top:7px"><div>steps paid</div><div></div><div style="text-align:right; color:#007BC0">4</div><div style="text-align:right; color:#C41230">6</div></div>
       </div>
+      <p class="say" style="font-size:36px; margin-top:10px">Same trajectory. The hacked design pays the step where <b style="color:#C41230">nothing changed</b>.</p>
     </div>
   </div>
 
@@ -263,10 +263,10 @@
   </div>
   
 
-  <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 30px; border-top: 3px solid #1F1F1F; padding-top: 6px; margin-top: 6px; font-size: 40px; line-height: 1.36; color: #6D6E71; ">
-    <div style="max-width: 1250px"><b style="color:#1F1F1F">Approach.</b> Seven progress estimators × six couplings, each audited offline, screened on dev, then <b>one</b> pre-registered confirmation on held-out games. <b style="color:#1F1F1F">Setup.</b> Qwen2.5-1.5B-Instruct, GRPO in verl-agent, 16×8 rollouts, 50 steps, 3 seeds. 134 held-out games, hashed in advance. E1–E7 × C1/C2/C5/C6/GiGPO.</div>
-    <div style="max-width: 1250px"><b style="color:#1F1F1F">How we kept ourselves honest.</b> Comparisons, win conditions and disqualifiers were committed before any held-out number was read; evaluation files hashed. The main comparison came out <b style="color:#1F1F1F">null</b>.</div>
-    <div style="max-width: 1250px"><b style="color:#1F1F1F">H. Zhou’s track.</b> A learned PRM refit online trains level with outcome-only (+.009). <b style="color:#1F1F1F">Limits.</b> One model size, one environment, 50 steps against 150–300 in prior work. Our own exclusion rule would have dropped the arm we confirmed.</div>
+  <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 30px; border-top: 3px solid #1F1F1F; padding-top: 4px; margin-top: 4px; font-size: 40px; line-height: 1.36; color: #6D6E71; ">
+    <div style="max-width: 1250px"><b style="color:#1F1F1F">Approach.</b> Seven estimators × six couplings, audited offline, screened on dev, then <b>one</b> pre-registered confirmation. <b style="color:#1F1F1F">Setup.</b> Qwen2.5-1.5B-Instruct, GRPO in verl-agent, 16×8 rollouts, 50 steps, 3 seeds; 134 held-out games, hashed in advance.</div>
+    <div style="max-width: 1250px"><b style="color:#1F1F1F">How we kept ourselves honest.</b> Comparisons, win conditions and disqualifiers were committed before any held-out number was read, and the evaluation files hashed. The main comparison came out <b style="color:#1F1F1F">null</b>.</div>
+    <div style="max-width: 1250px"><b style="color:#1F1F1F">H. Zhou’s track.</b> A learned PRM refit online trains level with outcome-only (+.009). <b style="color:#1F1F1F">Limits.</b> One model size, one environment, 50 steps against 150–300 in prior work.</div>
   </div>
 </div>
 </x-dc>
