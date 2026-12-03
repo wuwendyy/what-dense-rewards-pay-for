@@ -21,6 +21,43 @@ CW = 0.545      # mean advance width / font-size, Noto Sans SC + IBM Plex at the
 MIN_X, MIN_Y = 6.0, 5.0
 
 
+FLOOR = 29.0    # px rendered; about 22pt, the floor for a 1-2 m reading distance
+MIN_CLEAR = 8.0 # viewBox units; a fix that lands at 1 unit of clearance must not pass as "no overlap"
+
+# Every spelling the scans below must match. Asserted on every run, because the font-size scan that
+# reported a false zero (D125) did so by requiring the space after the colon, and the check that was
+# meant to catch it used the same pattern. A pattern narrowing is now a startup failure, not a silent
+# zero. This file mixes both spellings of five of six properties, so this is not hypothetical.
+FONT_SPELLINGS = ['font-size: 24px', 'font-size:24px', 'font-size="24"', "font-size='24'",
+                  'font-size : 24px', 'font-size:24.5px']
+FONT_RE = re.compile(r"""font-size\s*[:=]\s*["']?\s*([\d.]+)\s*(?:px)?""")
+
+
+def selftest():
+    """Fail loudly if a pattern has narrowed past the spellings it is supposed to cover."""
+    bad = [t for t in FONT_SPELLINGS if not FONT_RE.search(t)]
+    if bad:
+        sys.exit(f"SELFTEST FAILED: FONT_RE no longer matches {bad} — fix the pattern, "
+                 f"do not trust any count it produces")
+
+
+def scale_of(open_tag, vh):
+    """Derive the rendered scale from the markup. Never accept it as an argument: the 28px-label-rendering-
+    at-28.7px miss happened because the assumed factor and the applied factor were the same wrong number.
+    width is 100% here, so with preserveAspectRatio=meet the fixed height binds whenever the panel is
+    wider than vh*aspect, which is the case for every panel on this poster."""
+    h = re.search(r"height:\s*(\d+)px", open_tag)
+    return (int(h.group(1)) / vh, int(h.group(1))) if h else (None, None)
+
+
+def ink_bounds(body):
+    xs = [float(v) for v in re.findall(r'(?:\bx|x1|x2|cx)="(-?[\d.]+)"', body)]
+    ws = [(float(m.group(1)), float(m.group(2)))
+          for m in re.finditer(r'x="(-?[\d.]+)"[^>]*?width="([\d.]+)"', body)]
+    xs += [x + w for x, w in ws]
+    return (min(xs), max(xs)) if xs else (None, None)
+
+
 def boxes(body):
     out = []
     for m in re.finditer(r"<text ([^>]*)>(.*?)</text>", body, re.S):
@@ -68,6 +105,7 @@ def shapes(body):
 
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "Main.dc.html")
+    selftest()
     src = open(path, encoding="utf-8").read()
     # Match viewBox ANYWHERE in the opening tag. Requiring it first silently found zero charts the moment a
     # standalone export put xmlns and width before it - and the script then printed "no overlap", which is
@@ -78,9 +116,26 @@ def main():
             ((m.group(2), m.group(3)) for m in
              re.finditer(r'(<svg\b[^>]*?viewBox="([^"]+)"[^>]*>)(.*?)</svg>', src, re.S))]
     problems = 0
+    opens = re.findall(r'<svg\b[^>]*?viewBox="[^"]+"[^>]*>', src, re.S)
     for n, (vb, body) in enumerate(svgs, 1):
         mx, my, vw, vh = (float(v) for v in vb.split())
+        # Viewport facts, derived here rather than assumed. The three worst defects this poster had -
+        # a 1.81x page overflow, charts filling 31% of their panel, and 28px labels rendering at 28.7px -
+        # were all invisible to a checker that worked only in viewBox units, and all three were
+        # derivable from this markup (D122, D124, D125).
+        sc, hpx = scale_of(opens[n - 1] if n <= len(opens) else "", vh)
+        if sc:
+            sizes = sorted({round(float(v) * sc, 1) for v in FONT_RE.findall(body)})
+            i0, i1 = ink_bounds(body)
+            print(f"  svg{n}: viewBox {vw:.0f}x{vh:.0f} at height {hpx}px -> scale {sc:.3f}, "
+                  f"renders {vw * sc:.0f}px wide, type {sizes}, "
+                  f"ink {i1 / vw:.0%} of the width" if i1 else "")
+            under = [z for z in sizes if z < FLOOR]
+            if under:
+                problems += 1
+                print(f"  svg{n}: type renders below the {FLOOR:.0f}px floor: {under}")
         bs = boxes(body)
+        tightest = (1e9, "", "")
         for i in range(len(bs)):
             for j in range(i + 1, len(bs)):
                 a, b = bs[i], bs[j]
@@ -89,6 +144,9 @@ def main():
                 if ox > MIN_X and oy > MIN_Y:
                     problems += 1
                     print(f"  svg{n}: labels overlap {ox:.0f}x{oy:.0f}px — {a[4]!r} / {b[4]!r}")
+                clear = max(-ox, -oy)          # positive when they do not touch
+                if 0 <= clear < tightest[0]:
+                    tightest = (clear, a[4], b[4])
         for t in bs:
             for sx0, sy0, sx1, sy1, kind in shapes(body):
                 ox = min(t[2], sx1) - max(t[0], sx0)
@@ -100,6 +158,14 @@ def main():
             if b[0] < mx - 2 or b[2] > mx + vw + 2 or b[1] < my - 2 or b[3] > my + vh + 2:
                 problems += 1
                 print(f"  svg{n}: label outside the viewBox — {b[4]!r}")
+        if tightest[1]:
+            # Printed on every run, pass or fail: "no overlap" told us nothing about whether a fix landed
+            # at 1 unit of clearance or 40, so a measurement replaces the boolean.
+            print(f"  svg{n}: tightest pair clears by {tightest[0]:.1f} units — "
+                  f"{tightest[1]!r} / {tightest[2]!r}")
+            if tightest[0] < MIN_CLEAR:
+                problems += 1
+                print(f"  svg{n}: that is under the {MIN_CLEAR:.0f}-unit clearance floor")
         for m in re.finditer(r'<rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)"', body):
             x, y, w, h = (float(v) for v in m.groups())
             if x < mx - 2 or x + w > mx + vw + 2 or y < my - 2 or y + h > my + vh + 2:
