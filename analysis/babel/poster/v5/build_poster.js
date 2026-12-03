@@ -244,10 +244,34 @@ text("recall low", c.x + lw + 0.2 + cw2, yy, cw2, hh, { fontSize: 22, bold: true
         { x: cx + 0.15, y: ry + 0.04, w: cw2 - 0.3, h: rh - 0.08, color: ink, valign: "middle", margin: 0, isTextBox: true, objectName: nm("ruleText") });
     });
   });
-const ry2 = yy + hh + 0.08 + 2 * (rh + 0.1) + 0.1;
-fg = figure("fig_rule.png", c.x - 0.15, ry2);
-text("* The teal ones pay inert steps and still do not hack: their errors cancel around loops.", c.x, ry2 + fg.h, c.w, 0.5, { fontSize: 22, color: C.text2 });
-takeaway(c, ry2 + fg.h + 0.6, c.bottom - (ry2 + fg.h + 0.6),
+// The seven estimators with their three offline numbers. The 2x2 above gives the categories and the
+// charts elsewhere name individual arms, but nothing said which rewards we actually built or how they
+// compare - Wendy asked exactly that, and two of the seven (hindsight, Monte-Carlo) appeared nowhere.
+const TBL = [["exact planner", ".00", "1.00", ".00", HEX.sky],
+             ["subgoal certificate", ".01", ".15", ".04", HEX.gray],
+             ["task-stage rules", ".21", ".59", ".07", HEX.sky],
+             ["hindsight (14% of states)", ".38", ".90", ".70", HEX.dark],
+             ["hindsight, all states", ".43", ".27", ".31", HEX.gray],
+             ["group Monte-Carlo", ".75", ".16", ".08", HEX.dark],
+             ["learned value", ".81", ".58", ".08", HEX.teal],
+             ["frozen LLM judge", ".82", ".70", ".40", HEX.dark]];
+const tby = yy + hh + 0.08 + 2 * (rh + 0.1) + 0.18, trh = 0.56, nw = 2.3, lwid = c.w - 3 * nw;
+["", "inert-pay", "recall", "loop closure"].forEach((t, i) => text(t, i ? c.x + lwid + (i - 1) * nw : c.x, tby,
+  i ? nw : lwid, trh, { fontSize: 21, bold: true, color: C.text2, align: i ? "center" : "left", valign: "middle" }));
+TBL.forEach(([nm2, a, b2, cc, col], i) => {
+  const ry = tby + trh + i * trh;
+  if (i % 2 === 0) rect(c.x, ry, c.w, trh, C.background1, { r: 0.04, name: "tblRow", line: { color: C.background1, width: 0 } });
+  text([B(nm2, { color: col })], c.x + 0.12, ry, lwid - 0.12, trh, { fontSize: 21, valign: "middle" });
+  [a, b2, cc].forEach((v, k) => text([B(v, { color: col })], c.x + lwid + k * nw, ry, nw, trh,
+    { fontSize: 22, align: "center", valign: "middle" }));
+});
+const ry2 = tby + trh + TBL.length * trh + 0.12;
+// fig_rule.png is dropped: it listed the same estimators against the same loop-closure numbers the table
+// above now carries, and the table also gives inert-pay and recall. One picture of the three numbers beats
+// two that overlap.
+text("Teal: pays inert steps and still does not hack \u2014 its errors cancel around loops. "
+     + "Blue: low inert-pay. Grey: no content to begin with.", c.x, ry2, c.w, 0.75, { fontSize: 22, color: C.text2 });
+takeaway(c, ry2 + 0.9, 1.5,
   "The three numbers sort all 10 trained rewards. They put the untrained LLM judge in the weak-but-harmless cell.");
 
 // 4 Accuracy is a gate
