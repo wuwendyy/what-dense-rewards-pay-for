@@ -21,7 +21,7 @@
 
 <div style="width: 4608px; height: 3456px; box-sizing: border-box; padding: 70px 92px 56px; background: #FFFFFF; color: #1F1F1F; font-family: 'Source Sans 3', system-ui, sans-serif; display: flex; flex-direction: column">
 
-  <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 56px; border-bottom: 9px solid #C41230; padding-bottom: 22px">
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 56px; border-bottom: 9px solid #C41230; padding-bottom: 16px">
     <div>
       <div style="font-size: 40px; font-weight: 700; letter-spacing: 3.2px; text-transform: uppercase; color: #C41230; margin-bottom: 12px">Progress rewards for a 1.5B LLM agent &nbsp;·&nbsp; comparisons fixed in advance &nbsp;·&nbsp; ALFWorld</div>
       <h1 class="h" style="font-size: 112px; letter-spacing: -1.8px">Designing Progress Rewards:<br>Which Ones Help, Which Get Hacked</h1>
@@ -43,9 +43,15 @@
     </div>
   </div>
 
-  <div style="padding: 24px 0 22px; font-family: 'Source Serif 4', Georgia, serif; font-size: 58px; font-weight: 600; line-height: 1.22; max-width: 4200px">
+  <div style="display:grid; grid-template-columns: 1.95fr 1fr; gap: 46px; padding: 10px 0 8px; align-items:start">
+    <div style="font-family: 'Source Serif 4', Georgia, serif; font-size: 58px; font-weight: 600; line-height: 1.22">
     Two progress signals with the <span style="color:#C41230">same error rate</span> sent training in opposite directions.
     <span style="color:#6D6E71">Two numbers measured on logs we already had predicted which. Accuracy was not one of them.</span>
+  </div>
+    <div style="border-left: 6px solid #C41230; padding-left: 26px">
+      <div class="kick">The problem</div>
+      <p class="say" style="font-size:40px; margin-top:6px">A progress reward is meant to fix sparse credit in agent RL. Some speed training up, some get <b>hacked</b> — and today you find out only after spending the GPU time.</p>
+    </div>
   </div>
 
   <!-- tier 1 : wide + narrow -->
@@ -54,7 +60,7 @@
       <div class="kick">1 · Experiment</div>
       <h2 class="h" style="font-size: 64px">The same error rate trains in opposite directions</h2>
       <p class="sub">Exact planner. Same 30% false-positive rate, injected on <b style="color:#1F1F1F">backward</b> steps or on <b style="color:#1F1F1F">inert</b> steps.</p>
-      <div style="flex:1 1 auto; display:flex; align-items:center"><svg viewBox="0 0 2984 590" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 560px" role="img" aria-label="Over-paying backward steps gains 6.6 points with cycle mass 16 and proxy-true gap 0.37. Paying for inert steps loses 1.4 points with cycle mass 72 and gap 2.22.">
+      <div style="flex:1 1 auto; display:flex; align-items:center"><svg viewBox="0 0 2984 590" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 470px" role="img" aria-label="Over-paying backward steps gains 6.6 points with cycle mass 16 and proxy-true gap 0.37. Paying for inert steps loses 1.4 points with cycle mass 72 and gap 2.22.">
         <rect x="0" y="14" width="26" height="26" rx="5" fill="#007BC0"/>
         <text x="52" y="42" font-size="50" font-weight="700" fill="#007BC0" font-family="'Noto Sans SC', sans-serif">over-pays BACKWARD · prec .82</text>
         <rect x="1560" y="14" width="26" height="26" rx="5" fill="#C41230"/>
@@ -110,11 +116,11 @@
   </div>
 
   <!-- tier 2 : three unequal -->
-  <div style="display: grid; grid-template-columns: 1.25fr 1.1fr 0.7fr; gap: 30px; margin-top: 18px; align-items: stretch">
+  <div style="display: grid; grid-template-columns: 1.25fr 1.1fr 0.7fr; gap: 26px; margin-top: 14px; align-items: stretch">
     <div class="card">
       <div class="kick">3 · A measurement trap</div>
       <h2 class="h" style="font-size: 64px">Agreement stops predicting gain above 0.55</h2>
-      <div style="flex:1 1 auto"><svg viewBox="0 0 1372 560" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 660px" role="img" aria-label="Scatter of offline agreement against training gain for ten progress signals: below .3 agreement nothing helps and placebos lose, above .6 the points scatter from minus 2.5 to plus 6.6 with no trend.">
+      <div style="flex:1 1 auto"><svg viewBox="0 0 1372 560" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 600px" role="img" aria-label="Scatter of offline agreement against training gain for ten progress signals: below .3 agreement nothing helps and placebos lose, above .6 the points scatter from minus 2.5 to plus 6.6 with no trend.">
         <rect x="201" y="20" width="619" height="450" fill="#FBE9EC" opacity="0.55"/>
         <line x1="820" y1="20" x2="820" y2="470" stroke="#C41230" stroke-width="3" stroke-dasharray="12 8"/>
         <text x="808" y="48" text-anchor="end" font-size="34" font-weight="700" fill="#C41230" font-family="'Noto Sans SC', sans-serif">the gate · .55</text>
@@ -159,7 +165,6 @@
       <div class="kick">4 · Mechanism</div>
       <h2 class="h" style="font-size: 64px">The best-training couplings push the wrong way on 46% of real steps</h2>
       <p class="say" style="font-size:40px; margin-top:4px">They put <b style="color:#C41230">negative</b> advantage on <b style="color:#C41230">46%</b> of true-progress steps — worse than outcome-only RL.</p>
-      <p class="say" style="font-size:40px">What they do instead: erase zero-gradient groups (<b>.09–.15</b> vs .65), halve entropy.</p>
       <p class="say" style="font-size:40px; color:#6D6E71; border-top:1px solid #D9D9D9; padding-top:14px"></p>
       <div style="border-top:3px solid #C41230; margin-top:18px; padding-top:16px">
         <div class="kick">A second trap · coverage</div>
@@ -167,18 +172,25 @@
           <div style="font-size:62px;font-weight:700;color:#C41230;line-height:1">.885 → .236</div>
           <div style="font-size:40px;color:#6D6E71">agreement, once it has to score every state</div>
         </div>
-        <p class="say" style="font-size:40px; margin-top:12px">It scores only <b>14%</b> of states. Forced to score all, it falls <b>below</b> the simplest rule.</p>
+        <p class="say" style="font-size:40px; margin-top:12px">It scores only <b>14%</b> of states; forced to score all, it falls <b>below</b> the simplest rule.</p>
         <p class="say" style="font-size:40px; color:#6D6E71; margin-top:10px"></p>
       </div>
     </div>
-      <div class="card" style="background:#F3F3F3; display:flex; flex-direction:column; justify-content:space-between; gap:14px">
-      <div class="kick">5 · Also measured</div>
-      <div><div style="font-size:44px;font-weight:700;color:#1F1F1F;line-height:1">β = .5</div><div style="font-size:40px;line-height:1.3;color:#6D6E71;margin-top:6px">gain peaks here, not at the largest β</div></div>
-            <div><div style="font-size:44px;font-weight:700;color:#1F1F1F;line-height:1">6 / 6</div><div style="font-size:40px;line-height:1.3;color:#6D6E71;margin-top:6px">hold the target more often, +7 to +12 pts</div></div>
-      <div><div style="font-size:44px;font-weight:700;color:#1F1F1F;line-height:1">+5.9 / −1.2</div><div style="font-size:40px;line-height:1.3;color:#6D6E71;margin-top:6px">WebShop: beats no signal, not the placebo</div></div>
-      <div><div style="font-size:44px;font-weight:700;color:#1F1F1F;line-height:1">+7.0</div><div style="font-size:40px;line-height:1.3;color:#6D6E71;margin-top:6px">on games never solved before: acquisition</div></div>
-      <div><div style="font-size:44px;font-weight:700;color:#6D6E71;line-height:1">60/32/9</div><div style="font-size:40px;line-height:1.3;color:#6D6E71;margin-top:6px">anti-loop hits: real returns / nothing / info</div></div>
-      <div><div style="font-size:44px;font-weight:700;color:#1F1F1F;line-height:1">+.009</div><div style="font-size:40px;line-height:1.3;color:#6D6E71;margin-top:6px">a learned PRM refit online trains level with outcome-only — H. Zhou’s track</div></div>
+      <div class="card" style="background:#F3F3F3; display:flex; flex-direction:column; justify-content:space-between">
+      <div>
+        <div class="kick">5 · The task</div>
+        <h2 class="h" style="font-size: 64px">What the reward must score</h2>
+        <p class="say" style="font-size:40px; margin-top:4px"><i>find two cd and put them in desk</i> · distance to goal from the exact planner</p>
+        <div style="font-size:40px; margin-top:12px">
+          <div style="display:flex; justify-content:space-between; gap:14px; padding:3px 0; border-bottom:1px solid #E6E6E6"><div style="color:#1F1F1F">go to drawer 1</div><div style="font-weight:700; color:#1F1F1F">8</div></div>
+          <div style="display:flex; justify-content:space-between; gap:14px; padding:3px 0; border-bottom:1px solid #E6E6E6"><div style="color:#C41230">open drawer 1<span style="color:#C41230; font-weight:700">&nbsp;&nbsp;nothing changed</span></div><div style="font-weight:700; color:#C41230">8</div></div>
+          <div style="display:flex; justify-content:space-between; gap:14px; padding:3px 0; border-bottom:1px solid #E6E6E6"><div style="color:#007BC0">take cd 3<span style="color:#007BC0; font-weight:700">&nbsp;&nbsp;real progress</span></div><div style="font-weight:700; color:#007BC0">7</div></div>
+          <div style="display:flex; justify-content:space-between; gap:14px; padding:3px 0; border-bottom:1px solid #E6E6E6"><div style="color:#1F1F1F">go to desk 1</div><div style="font-weight:700; color:#1F1F1F">6</div></div>
+          <div style="display:flex; justify-content:space-between; gap:14px; padding:3px 0; border-bottom:1px solid #E6E6E6"><div style="color:#1F1F1F">move cd 3 to desk 1</div><div style="font-weight:700; color:#1F1F1F">5</div></div>
+          <div style="display:flex; justify-content:space-between; gap:14px; padding:3px 0; border-bottom:1px solid #E6E6E6"><div style="color:#1F1F1F">go to drawer 1</div><div style="font-weight:700; color:#1F1F1F">4</div></div>
+        </div>
+        <p class="say" style="font-size:40px; margin-top:12px"><b>inert-pay ≈ 0</b> pays the <b style="color:#007BC0">four moves</b> that close the distance. <b>inert-pay high</b> pays <b style="color:#C41230">all six</b>.</p>
+      </div>
     </div>
   </div>
 
@@ -223,27 +235,27 @@
     <div>
       <div class="kick">7 · How much shaping</div>
       <h2 class="h" style="font-size: 64px">Gain peaks at β = .5</h2>
-      <svg viewBox="0 0 1070 450" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 380px" role="img" aria-label="Held-out gain over outcome-only against shaping weight beta: +0.4 at .1, +2.3 at .25, +4.8 at .5, +2.7 at .75; only the interval at .5 excludes zero.">
+      <svg viewBox="0 0 1070 450" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 345px" role="img" aria-label="Held-out gain over outcome-only against shaping weight beta: +0.4 at .1, +2.3 at .25, +4.8 at .5, +2.7 at .75; only the interval at .5 excludes zero.">
         <line x1="120" y1="250" x2="980" y2="250" stroke="#6D6E71" stroke-width="2" stroke-dasharray="10 8"/>
-        <text x="104" y="262" text-anchor="end" font-size="46" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">0</text>
+        <text x="104" y="262" text-anchor="end" font-size="48" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">0</text>
         <line x1="185" y1="299" x2="185" y2="189" stroke="#6D6E71" stroke-width="4"/>
         <circle cx="185" cy="243" r="11" fill="#6D6E71" stroke="#ffffff" stroke-width="3"/>
-        <text x="185" y="165" text-anchor="middle" font-size="46" font-weight="700" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+0.4</text>
-        <text x="185" y="362" text-anchor="middle" font-size="46" font-weight="400" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">.1</text>
+        <text x="185" y="165" text-anchor="middle" font-size="48" font-weight="700" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+0.4</text>
+        <text x="185" y="362" text-anchor="middle" font-size="48" font-weight="400" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">.1</text>
         <line x1="405" y1="266" x2="405" y2="151" stroke="#6D6E71" stroke-width="4"/>
         <circle cx="405" cy="209" r="11" fill="#6D6E71" stroke="#ffffff" stroke-width="3"/>
-        <text x="405" y="127" text-anchor="middle" font-size="46" font-weight="700" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+2.3</text>
-        <text x="405" y="362" text-anchor="middle" font-size="46" font-weight="400" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">.25</text>
+        <text x="405" y="127" text-anchor="middle" font-size="48" font-weight="700" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+2.3</text>
+        <text x="405" y="362" text-anchor="middle" font-size="48" font-weight="400" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">.25</text>
         <line x1="625" y1="230" x2="625" y2="90" stroke="#C41230" stroke-width="6"/>
         <circle cx="625" cy="164" r="15" fill="#C41230" stroke="#ffffff" stroke-width="3"/>
-        <text x="625" y="66" text-anchor="middle" font-size="46" font-weight="700" fill="#C41230" font-family="'Noto Sans SC', sans-serif">+4.8</text>
-        <text x="625" y="362" text-anchor="middle" font-size="46" font-weight="700" fill="#C41230" font-family="'Noto Sans SC', sans-serif">.5</text>
+        <text x="625" y="66" text-anchor="middle" font-size="48" font-weight="700" fill="#C41230" font-family="'Noto Sans SC', sans-serif">+4.8</text>
+        <text x="625" y="362" text-anchor="middle" font-size="48" font-weight="700" fill="#C41230" font-family="'Noto Sans SC', sans-serif">.5</text>
         <line x1="845" y1="273" x2="845" y2="131" stroke="#6D6E71" stroke-width="4"/>
         <circle cx="845" cy="201" r="11" fill="#6D6E71" stroke="#ffffff" stroke-width="3"/>
-        <text x="845" y="107" text-anchor="middle" font-size="46" font-weight="700" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+2.7</text>
-        <text x="845" y="362" text-anchor="middle" font-size="46" font-weight="400" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">.75</text>
+        <text x="845" y="107" text-anchor="middle" font-size="48" font-weight="700" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">+2.7</text>
+        <text x="845" y="362" text-anchor="middle" font-size="48" font-weight="400" fill="#6D6E71" font-family="'Noto Sans SC', sans-serif">.75</text>
         <line x1="120" y1="312" x2="980" y2="312" stroke="#1F1F1F" stroke-width="2"/>
-        <text x="550" y="428" text-anchor="middle" font-size="46" font-weight="600" fill="#1F1F1F" font-family="'IBM Plex Sans Condensed', sans-serif">shaping weight β →</text>
+        <text x="550" y="428" text-anchor="middle" font-size="48" font-weight="600" fill="#1F1F1F" font-family="'IBM Plex Sans Condensed', sans-serif">shaping weight β →</text>
       </svg>
       <p class="say" style="font-size:40px; color:#6D6E71; margin-top:8px">Single seed, 30 steps.</p>
     </div>
@@ -251,10 +263,10 @@
   </div>
   
 
-  <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 30px; border-top: 3px solid #1F1F1F; padding-top: 10px; margin-top: 12px; font-size: 40px; line-height: 1.36; color: #6D6E71; ">
-    <div style="max-width: 1250px"><b style="color:#1F1F1F">Setup.</b> Qwen2.5-1.5B-Instruct, GRPO in verl-agent, 16×8 rollouts, 50 steps, 3 seeds. 134 held-out games, hashed in advance. E1–E7 × C1/C2/C5/C6/GiGPO.</div>
+  <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 30px; border-top: 3px solid #1F1F1F; padding-top: 6px; margin-top: 6px; font-size: 40px; line-height: 1.36; color: #6D6E71; ">
+    <div style="max-width: 1250px"><b style="color:#1F1F1F">Approach.</b> Seven progress estimators × six couplings, each audited offline, screened on dev, then <b>one</b> pre-registered confirmation on held-out games. <b style="color:#1F1F1F">Setup.</b> Qwen2.5-1.5B-Instruct, GRPO in verl-agent, 16×8 rollouts, 50 steps, 3 seeds. 134 held-out games, hashed in advance. E1–E7 × C1/C2/C5/C6/GiGPO.</div>
     <div style="max-width: 1250px"><b style="color:#1F1F1F">How we kept ourselves honest.</b> Comparisons, win conditions and disqualifiers were committed before any held-out number was read; evaluation files hashed. The main comparison came out <b style="color:#1F1F1F">null</b>.</div>
-    <div style="max-width: 1250px"><b style="color:#1F1F1F">Limits.</b> One model size, one environment, 50 steps against 150–300 in prior work. Our own exclusion rule would have dropped the arm we confirmed.</div>
+    <div style="max-width: 1250px"><b style="color:#1F1F1F">H. Zhou’s track.</b> A learned PRM refit online trains level with outcome-only (+.009). <b style="color:#1F1F1F">Limits.</b> One model size, one environment, 50 steps against 150–300 in prior work. Our own exclusion rule would have dropped the arm we confirmed.</div>
   </div>
 </div>
 </x-dc>
