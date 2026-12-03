@@ -103,6 +103,41 @@ def shapes(body):
     return out
 
 
+
+def frame_x(body):
+    """The widest horizontal rule or track in a chart: its drawn frame.
+
+    Inside the viewBox and inside the axis are different things, and this script only understood the
+    first. On 2026-12-02 the control interval in the endpoint chart reached +12.13 while the x axis was
+    drawn to +11.82, so the line ran 22 units past the end of its own scale - nothing clipped, nothing
+    overlapping, and a reader sees a mark continuing past where the scale stops. It only became visible
+    when that line was darkened from a 2.38:1 gray into a dash (D132). Marks are checked against this
+    frame; labels are not, because a value label sitting just past a bar end is the normal thing.
+    """
+    best = None
+    for m in re.finditer(r'<line x1="(-?[\d.]+)" y1="(-?[\d.]+)" x2="(-?[\d.]+)" y2="(-?[\d.]+)"', body):
+        x1, y1, x2, y2 = (float(v) for v in m.groups())
+        if abs(y1 - y2) < 1.5 and (best is None or abs(x2 - x1) > best[1] - best[0]):
+            best = (min(x1, x2), max(x1, x2))
+    for m in re.finditer(r'<rect x="(-?[\d.]+)"[^>]*?width="([\d.]+)"', body):
+        x, w = float(m.group(1)), float(m.group(2))
+        if best is None or w > best[1] - best[0]:
+            best = (x, x + w)
+    return best
+
+
+def marks_x(body):
+    for m in re.finditer(r'<line x1="(-?[\d.]+)" y1="(-?[\d.]+)" x2="(-?[\d.]+)" y2="(-?[\d.]+)"', body):
+        x1, y1, x2, y2 = (float(v) for v in m.groups())
+        if abs(y1 - y2) < 1.5:
+            yield min(x1, x2), max(x1, x2), "interval"
+    for m in re.finditer(r'<circle cx="(-?[\d.]+)"[^>]*?r="([\d.]+)"', body):
+        # Centre, not centre +- r: the end points of a scatter legitimately straddle the axis end,
+        # and flagging those buries the real case - a mark whose VALUE is off the scale.
+        c = float(m.group(1))
+        yield c, c, "point"
+
+
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "Main.dc.html")
     selftest()
@@ -158,6 +193,14 @@ def main():
             if b[0] < mx - 2 or b[2] > mx + vw + 2 or b[1] < my - 2 or b[3] > my + vh + 2:
                 problems += 1
                 print(f"  svg{n}: label outside the viewBox — {b[4]!r}")
+        fr = frame_x(body)
+        if fr:
+            out = [(a, b, k) for a, b, k in marks_x(body)
+                   if a < fr[0] - 2 or b > fr[1] + 2]
+            for a, b, k in out:
+                problems += 1
+                print(f"  svg{n}: a {k} runs from {a:.0f} to {b:.0f}, past the drawn frame "
+                      f"{fr[0]:.0f}..{fr[1]:.0f} — inside the viewBox but outside its own scale")
         if tightest[1]:
             # Printed on every run, pass or fail: "no overlap" told us nothing about whether a fix landed
             # at 1 unit of clearance or 40, so a measurement replaces the boolean.
