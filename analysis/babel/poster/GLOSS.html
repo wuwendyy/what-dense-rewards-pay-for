@@ -1,0 +1,339 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海报第 3、4 块里每个 reward 是什么</title>
+<style>
+ :root{--red:#C41230;--blue:#007BC0;--ink:#1F1F1F;--iron:#6D6E71;--line:#e4e4e4;--grn:#0a7d38}
+ *{box-sizing:border-box}
+ body{margin:0;font:17px/1.9 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+      color:var(--ink);background:#fafafa}
+ .wrap{max-width:900px;margin:0 auto;padding:30px 24px 90px}
+ h1{font-size:27px;margin:0 0 4px}
+ .sub{color:var(--iron);margin:0 0 24px;font-size:15px}
+ h2{font-size:22px;margin:40px 0 12px;padding-top:18px;border-top:3px solid var(--red)}
+ h3{font-size:17.5px;margin:26px 0 6px;color:var(--red)}
+ p{margin:11px 0}
+ .box{background:#fff;border-left:4px solid var(--blue);padding:14px 18px;margin:15px 0;border-radius:0 6px 6px 0;
+      box-shadow:0 1px 3px rgba(0,0,0,.06)}
+ .warn{border-left-color:var(--red)} .key{border-left-color:var(--grn)}
+ table{border-collapse:collapse;width:100%;margin:15px 0;background:#fff;font-size:15.5px}
+ th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+ th{background:#f3f3f3;font-weight:700}
+ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ code{background:#f0f0f0;padding:1px 6px;border-radius:3px;font-size:14.5px}
+ ul{margin:8px 0;padding-left:23px} li{margin:6px 0}
+ .t{color:var(--iron);font-size:14.5px}
+ b{color:#000}
+ .good{color:var(--grn);font-weight:700} .bad{color:var(--red);font-weight:700}
+ a.btn{display:inline-block;background:#C41230;color:#fff;text-decoration:none;padding:8px 16px;
+       border-radius:7px;font-size:14.5px;font-weight:600;margin-right:8px}
+ .tag{display:inline-block;border-radius:4px;padding:1px 7px;font-size:13px;font-weight:700;color:#fff}
+</style></head><body><div class="wrap">
+
+<h1>海报第 3、4 块里每个 reward 是什么</h1>
+<p><a class="btn" href="index.html">从零讲明白</a><a class="btn" href="faq.html">问答整理</a><a class="btn" href="walk.html">逐块讲</a><a class="btn" style="background:#6D6E71" href="#">每个 reward 是什么</a><a class="btn" href="use.html">三个指标有什么用</a></p>
+<p class="sub">定义全部取自 <code>src/estimators/</code>，不是我的转述。</p>
+
+<h2>先说第 3 块和第 4 块的区别</h2>
+<table>
+<tr><th></th><th>第 3 块</th><th>第 4 块</th></tr>
+<tr><td><b>在做什么</b></td><td><b>制造</b>结果（因果实验）</td><td><b>预测</b>结果（规则）</td></tr>
+<tr><td><b>包含哪些</b></td><td><b>只有 6 个</b>，全是「精确规划器 + 人为注入一种错误」</td>
+    <td><b>11 个</b>，多出 5 个<b>来源完全不同</b>的奖励</td></tr>
+<tr><td><b>图怎么读</b></td><td>全是<b>训练之后</b>的结果</td><td><b>左边训练前</b>对<b>右边训练后</b></td></tr>
+<tr><td><b>证明了什么</b></td><td>是"错在哪儿"导致的，不是别的</td><td>这件事<b>提前看得出来</b>，而且对没见过的奖励也管用</td></tr>
+</table>
+<div class="box key"><p><b>讲的时候这样接：</b>「刚才那个是<b>我们自己弄坏的</b>信号 —— 当然能看出规律。
+<b>真正的问题是，对一个不是我们弄坏的、来路完全不同的奖励，还管不管用？</b>这就是第 4 块。」</p>
+<p>第 4 块里<b>多出来的那 5 个</b>就是答案：学出来的 value、子目标凭证、冻结 LLM 打分、打乱的阶段规则、带噪声的状态。
+<b>其中「冻结 LLM 打分」那一行写着 not trained —— 那是纯预测，根本没有答案可以对照。</b></p></div>
+
+<h2>零、每个估计器的技术说明</h2>
+<div class="box warn"><p><b>先说一个容易误会的前提：整个系统是 critic-free 的。</b></p>
+<p>我们用的是 <b>GRPO</b>（在 verl-agent 里），<b>没有 PPO 的 value head，没有 GAE，没有 TD bootstrap</b>。
+baseline 是<b>组内 8 次尝试的均值</b>。</p>
+<p>所以下面这些 <b>Φ 估计器都不是 critic</b> —— 它们<b>不参与优势的基线估计</b>，
+只负责产出一个标量 Φ(s)，再由"耦合"决定它怎么进入每一步的 advantage。
+<b>E6 尤其容易被误认成 value model，它不是。</b></p></div>
+
+<table>
+<tr><th>估计器</th><th>技术实现</th><th>信息来源 / 失败模式</th></tr>
+
+<tr><td><b>E1</b><br>exact planner</td>
+<td><b>Φ(s) = −h*(s)</b>。h* = 在 ALFWorld 的 PDDL 真实状态上，对
+<b>goal-relevant projection</b> 做 <b>BFS</b> 得到的最优计划长度（unit cost）。
+投影掉的部分（无关物体、look/examine/close、用不上的加工动作）<b>可证明不会缩短计划</b>。
+正确性对照 <b>Fast Downward（A* + h_max）</b>在抽样状态上验证。</td>
+<td>需要模拟器内部状态 + 规划器。<b>state-based，cycle-safe（绕圈漂移恒为 0）</b>。
+覆盖 99.6%，其余是规划器超时。<b>从不进入模型输入。</b></td></tr>
+
+<tr><td><b>E2</b><br>subgoal certificate</td>
+<td><b>Φ(s_t) = （到 t 为止被环境反馈"认证"过的有序子目标数）/ K</b>。
+只在观察文本出现明确确认（如 "You pick up the alarmclock"）时才推进计数器。</td>
+<td><b>history-dependent，非 state-based</b>（计数器单调，取决于走过的路径）。
+<b>recall .15</b> —— 高精确低召回的检测器，信号过稀。</td></tr>
+
+<tr><td><b>E3</b><br>task-stage rules</td>
+<td><b>Φ = （当前解析状态所处的已完成阶段）/ K</b>。
+从观察文本解析出持有物、所在容器、加工状态，套手写的阶段机（按 ALFWorld 的 6 类任务各写一套）。</td>
+<td>只需观察文本，<b>无需规划器</b>。state-based。
+阶段内分辨率为 0 —— 同阶段内走多远不反映在 Φ 上。
+<b>这是唯一进入预注册确认的进度信号。</b></td></tr>
+
+<tr><td><b>E4</b><br>hindsight distance</td>
+<td>对每条<b>成功的兄弟轨迹</b>（含同一 game 更早成功的 replay buffer），
+给它访问过的每个<b>抽象状态 key</b> 标注 "steps remaining to success"；
+<b>Φ(s) = −min(remaining)/H</b>。成功轨迹未访问的状态 <b>记为 NaN</b>
+（<code>fill='floor'</code> 时强制赋 −1、不确定度 1）。</td>
+<td>需要同组有成功样本。<b>覆盖率 14%</b> —— 这正是"一致度 .88 但只在 14% 状态上"的来源。
+强制全覆盖后一致度掉到 .24。</td></tr>
+
+<tr><td><b>E5</b><br>group Monte-Carlo</td>
+<td><b>Φ(s) = 同组中经过 anchor(s) 的 rollout 的成功率</b>。
+anchor 是状态的抽象 key（GiGPO / PGPO 的做法方向）。</td>
+<td>对访问过的状态总有定义，但 <b>在 all-fail 组里恒等于 0</b> ——
+<b>而 72% 的组是 all-fail</b>。这就是它 <code>allfail_signal_rate = .000</code> 的原因。</td></tr>
+
+<tr><td><b>E6</b><br>learned value<br><span class="t">（最常被问）</span></td>
+<td><b>不是神经网络，不是 PPO critic，没有 TD bootstrap。</b><br>
+<b>bootstrap ensemble of ridge regressors</b>：<code>n_models=5</code>，<code>alpha=1.0</code>，
+特征是 <b>hashed n-gram（dim=4096）× 解析状态指示量 + 观察 unigram</b>。<br>
+回归目标是 <b>Monte-Carlo success-discounted value</b>：
+<b>y = γ^(到成功的剩余步数)，γ=0.9</b>（成功 rollout 的状态）；<b>y = 0</b>（失败 rollout 的状态）。<br>
+<b>Φ = 集成均值，不确定度 = 集成标准差</b>（供 C4 使用）。<br>
+<b>只用更早的数据拟合</b>：在线用之前的训练步，离线按 game 做 <b>cross-fitting</b> ——
+<b>当前 rollout 自己的结局不会泄漏进它的 Φ</b>。</td>
+<td><b>设计文档原本写的是"冻结 backbone 的 embedding"，我们改成了 hashed 特征</b>
+（记在 DECISIONS）—— 因为它要在 CPU env worker 里跑，不能再占一张 GPU，而且要可复现。
+backbone-embedding 版本列为 future work。<br>
+<b>失败模式：方向错而非幅度错</b> —— 它给 <b>45%</b> 的真进展步负 advantage、
+给 <b>37%</b> 的后退步正 advantage（E3·C1 是 25% / 6%），
+但<b>这些错误绕闭合回路后相互抵消</b>（cycle violation .080，和 E3 的 .070 相当），
+所以<b>没有可被收割的稳定结构 —— 结果是无用而非被刷</b>。</td></tr>
+
+<tr><td><b>E7</b><br>frozen LLM judge</td>
+<td><b>Φ(s) = P("Yes" | task, history-free state description, "Is the task almost complete?")</b>，
+取本地 ≤4B 模型经 vLLM 的 <b>logprob</b>。批量预计算
+（<code>score_trajectories_vllm</code>）存入 <code>trace.extras['llm_phi']</code>，
+估计器只做读取。</td>
+<td><b>不给历史</b>，只看当前状态描述。
+<b>从未训练</b> —— 规则判它"弱而无害"，我们据此没有为它花 GPU。</td></tr>
+</table>
+
+<h3>第 3 块那几个注入臂的技术写法</h3>
+<p>全部是 <code>ErrorTypeNoise(base=E1, fn, fpi, fpb)</code>，作用在 base 的逐步 Δ 上，
+<code>unit = delta_scale</code>，每步抽一个 <code>u ~ U[0,1)</code>：</p>
+<table>
+<tr><th>海报名字</th><th>参数</th><th>作用</th><th>后果</th></tr>
+<tr><td>pays 30% of backward steps</td><td><code>fpb=0.3</code></td>
+    <td><code>d &lt; 0 ∧ u &lt; .3 → d ← +unit</code></td>
+    <td>错误落在 <b>5.5%</b> 的转移上。<b>agent 仍须状态转移才能领取。</b></td></tr>
+<tr><td>pays 30% of inert steps</td><td><code>fpi=0.3</code></td>
+    <td><code>d = 0 ∧ u &lt; .3 → d ← +unit</code></td>
+    <td>错误落在 <b>87.3%</b> 的转移上 → 实际污染 <b>26.2%</b> 的全部转移。
+    <b>可在零状态变化下领取 → 被收割。</b></td></tr>
+<tr><td>misses 75% of progress</td><td><code>fn=0.75</code></td>
+    <td><code>d &gt; 0 ∧ u &lt; .75 → d ← 0</code></td>
+    <td>只降低 recall，<b>不产生假阳性</b>。安全但无用。</td></tr>
+<tr><td>detects only 25%</td><td><code>EventFlip(p=.95, r=.25)</code></td>
+    <td>保留每个真事件概率 = recall；在非事件上补假事件，
+    使 batch 级 <b>precision 校准到 .95</b></td>
+    <td>与 <code>fn</code> 的区别：<b>它会补少量假阳性以达到指定精确率</b>，
+    且 <b>path-dependent，非 cycle-safe</b>。</td></tr>
+<tr><td>noisy states</td><td><code>StateNoise(σ=1)</code></td>
+    <td><b>Φ̃(s) = Φ(s) + σ·delta_scale·z(key(s))</b>，
+    z 是按 (game, state key) 确定性抽取的 N(0,1)</td>
+    <td><b>仍是状态的函数 → 仍是一个势 → cycle-safe。</b>
+    这就是它白付率 .83 却没被收割的机制。</td></tr>
+</table>
+<p class="t">未被命中的后退步<b>保留原负值</b>；改完后从 Φ(s₀) <b>重新积分</b>：Φ̃<sub>t+1</sub> = Φ̃<sub>t</sub> + d̃<sub>t</sub>。
+随机数按 <code>blake2b(seed | "err" | group_id | traj_id)</code> 播种，<b>逐轨迹确定性、完全可复现</b>。</p>
+
+<h2>一、真正的进度信号（不是人为弄坏的）</h2>
+<table>
+<tr><th>海报上的名字</th><th>代号</th><th>它是什么</th></tr>
+<tr><td><b>Exact planner</b><br>精确规划器</td><td>E1</td>
+    <td>用 ALFWorld 内部的真实世界状态，在裁剪过的 PDDL 问题上做 <b>BFS</b>，算出「最少还要几个动作完成任务」= h*。
+    <b>Φ = −h*。这是标准答案，是尺子不是方法。</b></td></tr>
+<tr><td><b>Task-stage rules</b><br>手写阶段规则</td><td>E3</td>
+    <td>人手写的阶段划分：找到物品 = 第 1 阶段、拿起 = 第 2 阶段、放对位置 = 第 3 阶段。
+    <b>Φ = 已达阶段 / 总阶段数。</b>不需要规划器，任何人都能写。</td></tr>
+<tr><td><b>Subgoal certificate</b><br>子目标凭证</td><td>E2</td>
+    <td><b>Φ = 到目前为止「被环境反馈确认过」的有序子目标数 / 总数。</b>
+    只认环境明确说过的事，所以很保守 —— 召回只有 .15。</td></tr>
+<tr><td><b>Learned value</b><br>学出来的 value</td><td>E6</td>
+    <td>在成功轨迹上回归「到成功的剩余步数」，用 hashed n-gram + 状态特征上的
+    <b>bootstrap ridge 集成</b>，拿集成方差当不确定度。
+    <span class="t">想法是文献里常见的那一类，具体实现是我们的。</span></td></tr>
+<tr><td><b>Frozen LLM judge</b><br>冻结 LLM 打分</td><td>E7</td>
+    <td>拿一个<b>不参与训练</b>的小模型，直接问它「这一步离目标更近了吗」，用 Yes/No 的概率当分数。</td></tr>
+</table>
+
+<h2>二、人为注入的错误（第 3 块那 5 个）</h2>
+<p>全部从精确规划器出发，<b>一次只改一种</b>。在真实的每步进展 <code>d</code> 上操作：</p>
+<table>
+<tr><th>海报上的名字</th><th>公式</th><th>人话</th></tr>
+<tr><td><b>pays 30% of backward steps</b><br>付后退步</td>
+    <td><code>d &lt; 0 且 u &lt; 0.3　→　d ← +1</code></td>
+    <td>真的走错方向的步，30% 概率反而给钱。<b>agent 仍然必须移动才能拿到。</b></td></tr>
+<tr><td><b>pays 30% of inert steps</b><br>付白走步</td>
+    <td><code>d == 0 且 u &lt; 0.3　→　d ← +1</code></td>
+    <td>什么都没变的步，30% 概率给钱。<b class="bad">站着不动就能刷 —— 致命的那个。</b></td></tr>
+<tr><td><b>misses 75% of progress</b><br>漏报</td>
+    <td><code>d &gt; 0 且 u &lt; 0.75　→　d ← 0</code></td>
+    <td>真有进展的步，75% 概率不给钱。信号变得很稀，但<b>没有给错的钱</b>。</td></tr>
+<tr><td><b>detects only 25% (flip)</b><br>检测器式</td>
+    <td>保留每个真事件的概率 = <b>召回 .25</b>；<br>在非事件上补假事件，使<b>精确率 = .95</b></td>
+    <td>像一个<b>很少报警、但一报就基本是真的</b>的检测器。
+    <span class="t">注意它和"漏报"不同：它还会补少量假阳性，以凑出指定的精确率。</span></td></tr>
+<tr><td><b>noisy states</b><br>状态噪声</td>
+    <td><code>Φ̃(s) = Φ(s) + σ · 尺度 · z(状态)</code></td>
+    <td>给每个状态加一个<b>固定的</b>高斯扰动（同一状态永远同一个扰动）。
+    <b>所以它仍然是状态的函数</b> —— 这正是它成为那两个例外之一的原因。</td></tr>
+</table>
+<p class="t">没被改到的后退步<b>保留原来的负值</b>，改完之后从 Φ(s₀) <b>重新积分</b>回去。
+随机数按 <code>hash(种子,"err",任务id,轨迹id)</code> 播种，<b>同一条轨迹永远得到同一种手脚，完全可复现</b>。</p>
+
+<h2>三、shuffle 置换的确切范围</h2>
+<div class="box warn"><p><b>先把范围钉死，这里最容易误读：</b></p>
+<p><b>❌ 不是在一条轨迹内部打乱它自己的每步奖励。</b></p>
+<p><b>✅ 是在「同一个 group、同一个 outcome 层」的<u>多条轨迹之间</u>打乱。</b></p></div>
+
+<p>代码（<code>Placebo(kind="shuffle")</code>）做的事，逐条写出来：</p>
+<ol>
+<li>取一个 group（同一任务的 8 条 rollout）；</li>
+<li>按 <code>success</code> 把它拆成两层：<b>成功的那几条</b>、<b>失败的那几条</b>；</li>
+<li>在<b>每一层内部</b>，把该层<b>所有轨迹的所有 (轨迹 i, 步 k) 的 Δ 值</b>汇成一个池子
+<code>cells = [(i,k) for i in 该层 for k in 该轨迹的步]</code>；</li>
+<li><b>对整个池子做一次全局置换</b>，再写回去；</li>
+<li><b>并且强制跨轨迹</b>：重试最多 8 次，直到<b>至少 50% 的值落到和原来不同的轨迹上</b>
+（代码注释：<code>prefer donors from other trajectories</code>）。</li>
+</ol>
+<p>最后从 Φ(s₀) 重新积分成一个新的势：Φ̃<sub>t+1</sub> = Φ̃<sub>t</sub> + d̃<sub>t</sub>。</p>
+
+<h3>为什么要跨轨迹，而不是轨迹内</h3>
+<table>
+<tr><th>打乱范围</th><th>保住了什么</th><th>破坏了什么</th></tr>
+<tr><td>轨迹内打乱<br><span class="t">（我们<b>没有</b>用这个）</span></td>
+    <td>每条轨迹的<b>总进度分不变</b></td>
+    <td>只破坏步与步之间的对齐</td></tr>
+<tr><td><b>跨轨迹打乱</b><br><span class="t">（实际用的）</span></td>
+    <td><b>该层的 Δ 多重集不变、该层总和不变</b></td>
+    <td><b>连"哪条轨迹该多拿钱"都破坏了</b></td></tr>
+</table>
+<div class="box key"><p><b>为什么必须是后者：</b>如果只在轨迹内打乱，
+<b>每条轨迹的总分仍然正确</b> —— 而 C1 的进度项在轨迹层面仍然会把"真的走得远的"排在前面。
+那样的对照组<b>仍然带着信号</b>，赢过它说明不了什么。</p>
+<p><b>跨轨迹置换把这最后一点信号也拿掉了</b>，同时<b>严格保住</b>：
+该层发出去的总量、Δ 值的分布形状、以及成功层/失败层各自的总额。</p>
+<p><b>所以它回答的是：你的增益是不是只来自"多给了分"、与"给谁"无关？</b>
+我们的结果 <b class="good">+9.4 [6.7, 12.1]</b> —— 增益确实来自对齐。
+<b>但这是 sanity check，不是发现。</b></p></div>
+
+<h3>另外四个安慰剂（都在"harmful"格里）</h3>
+<table>
+<tr><th>kind</th><th>实现</th><th>它拿掉了什么</th></tr>
+<tr><td><b>marginal</b></td><td><code>perm = rng.permutation(pooled)</code> —— 在<b>整个 batch</b> 上置换，
+    不分 group 也不分 outcome</td><td>连"同组同结局层总和"都不保</td></tr>
+<tr><td><b>chrono</b></td><td><b>d̃<sub>it</sub> = mean<sub>j</sub> d<sub>jt</sub></b> ——
+    每条轨迹第 t 步都取"所有轨迹第 t 步的均值"</td><td><b>只剩步序位置信息，全部状态信息被抹掉</b></td></tr>
+<tr><td><b>noise</b></td><td>iid 高斯，均值方差取自该 batch 的 d</td><td>连分布形状都对，<b>但完全无关</b></td></tr>
+<tr><td><b>length</b></td><td><b>d̃ = mean(d)</b>，每步常数</td><td>退化成<b>纯长度奖励/惩罚</b></td></tr>
+</table>
+<p class="t">这四个的离线数字：白付率 .78–.88、recall .08–1.00、绕圈漂移 .19–.88。
+<b>规则全部判进"harmful"，训练结果确实都是负的（−4.3 到 −2.3）。</b>
+注意 <b>length 的 recall 是 1.00</b> —— 它给每一步都发钱，所以"真进展的步"一个不漏，
+<b>这正说明 recall 单独看毫无意义，必须和白付率一起看。</b></p>
+
+<h2>四、一张表看完第 4 块那 11 行</h2>
+<table>
+<tr><th>海报上的名字</th><th class="n">白付率</th><th class="n">召回</th><th class="n">绕圈漂移</th><th>规则判进哪一格</th></tr>
+<tr><td>Exact planner</td><td class="n">.00</td><td class="n">1.00</td><td class="n">0.00</td><td class="good">能用</td></tr>
+<tr><td>Planner, pays backward steps</td><td class="n">.00</td><td class="n">1.00</td><td class="n">0.32</td><td class="good">能用</td></tr>
+<tr><td>Planner, misses 75%</td><td class="n">.00</td><td class="n">.24</td><td class="n">0.43</td><td>安全但没用</td></tr>
+<tr><td>Planner, detects 25%</td><td class="n">.06</td><td class="n">.25</td><td class="n">0.41</td><td>安全但没用</td></tr>
+<tr><td>Subgoal certificate</td><td class="n">.01</td><td class="n">.15</td><td class="n">0.04</td><td>安全但没用</td></tr>
+<tr><td><b>Planner, pays inert steps</b></td><td class="n bad"><b>.79</b></td><td class="n">1.00</td><td class="n bad"><b>3.16</b></td><td class="bad">会被刷 ← 唯一真被刷的</td></tr>
+<tr><td>Shuffled planner</td><td class="n bad">.79</td><td class="n">.13</td><td class="n bad">0.68</td><td class="bad">有害</td></tr>
+<tr><td>Shuffled stage rules</td><td class="n bad">.82</td><td class="n">.09</td><td class="n bad">0.63</td><td class="bad">有害</td></tr>
+<tr><td><b>Planner, noisy states</b></td><td class="n bad">.83</td><td class="n">.73</td><td class="n">0.97</td><td><b>例外 ①</b> 白付高却没被刷</td></tr>
+<tr><td><b>Learned value</b></td><td class="n bad">.81</td><td class="n">.58</td><td class="n good"><b>0.08</b></td><td><b>例外 ②</b> 绕圈漂移极低 → 判"没用"，<b class="good">组员训了，确实没用</b></td></tr>
+<tr><td><b>Frozen LLM judge</b></td><td class="n bad">.82</td><td class="n">.70</td><td class="n">0.40</td><td><b>纯预测，从没训过</b></td></tr>
+</table>
+<div class="box"><p><b>这张表就是第 4 块的全部内容。</b>前两个数字把前 8 行分对；
+<b>第 9、10 行白付率都很高却没被刷，靠第三个数字（绕圈漂移）才分开</b> ——
+它们的错误绕一圈之后自己抵消了，所以没有稳定的东西可以被收割。</p></div>
+
+<h2>五、全部公式（被追问时直接给）</h2>
+<p class="t">全部取自 <code>src/estimators/</code> 和 <code>src/couplings/core.py</code>。
+<b>Φ 是给状态打的分，越接近目标越高；p 是这一步 Φ 涨了多少；A_out 是只看成/不成时的 advantage。</b></p>
+
+<h3>七种打分方式 Φ(s)</h3>
+<table>
+<tr><th>代号</th><th>公式</th><th>它靠什么信息</th></tr>
+<tr><td><b>E1</b><br>精确规划器</td>
+    <td><b>Φ(s) = −h*(s)</b><br><span class="t">h* = PDDL 规划器给出的最优计划长度（裁剪问题上 BFS）</span></td>
+    <td>环境内部的<b>真实世界状态</b>。规划器超时就记为缺失。</td></tr>
+<tr><td><b>E2</b><br>子目标凭证</td>
+    <td><b>Φ(s<sub>t</sub>) = （到 t 为止被反馈确认过的有序子目标数）/ K</b></td>
+    <td><b>只认环境明确说过的事</b>。依赖历史，不是状态的函数。</td></tr>
+<tr><td><b>E3</b><br>阶段规则</td>
+    <td><b>Φ = （当前解析出的已完成阶段）/ K</b></td>
+    <td>从观察文本里解析状态，套人手写的阶段表。<b>不需要规划器。</b></td></tr>
+<tr><td><b>E4</b><br>事后距离</td>
+    <td><b>Φ(s) = −（到成功的最少剩余步数）/ H</b><br>
+    <span class="t">对每个<b>成功的兄弟轨迹</b>，给它走过的每个抽象状态标上"还差几步到成功"，取最小</span></td>
+    <td><b>靠同组里成功的那几次</b>。成功轨迹没走过的状态<b>打不了分</b>（这就是 14% 覆盖率的来源）。</td></tr>
+<tr><td><b>E5</b><br>组内蒙特卡洛</td>
+    <td><b>Φ(s) = 同组中经过 anchor(s) 的轨迹的成功率</b></td>
+    <td>靠同组统计。<b>在 8 次全失败的组里恒等于 0</b> —— 这就是它 allfail 分不开的原因。</td></tr>
+<tr><td><b>E6</b><br>学出来的 value</td>
+    <td>回归目标 <b>y = γ<sup>(到成功的剩余步数)</sup></b>（成功轨迹）<b>，y = 0</b>（失败轨迹）<br>
+    <b>Φ = 集成均值，不确定度 = 集成标准差</b><br>
+    <span class="t">hashed n-gram + 解析状态特征上的 bootstrap ridge 集成</span></td>
+    <td><b>只用更早的数据拟合</b>（在线用之前的训练步，离线做交叉拟合），
+    所以<b>当前轨迹自己的结局不会泄漏进它的 Φ</b>。</td></tr>
+<tr><td><b>E7</b><br>冻结 LLM 打分</td>
+    <td><b>Φ(s) = P("Yes" | 任务, 无历史的状态描述, "任务是不是快完成了？")</b><br>
+    <span class="t">本地 ≤4B 模型的 logprob，批量算好存下来</span></td>
+    <td>只看<b>当前状态的文字描述</b>，不给历史。</td></tr>
+</table>
+
+<h3>六种接进 advantage 的方式（耦合）</h3>
+<table>
+<tr><th>代号</th><th>公式</th><th>一句话</th></tr>
+<tr><td><b>C0</b></td><td><b>A = A<sub>out</sub></b></td><td>只看成/不成，就是原版 GRPO。<b>所有比较的基准。</b></td></tr>
+<tr><td><b>C1</b><br><b>我们的</b></td><td><b>A = A<sub>out</sub> + β·p</b>　（β &lt; 1/2）</td>
+    <td>有界相加。<b>β &lt; 1/2 保证成功的轨迹仍排在失败的前面。</b></td></tr>
+<tr><td><b>C2</b></td><td><b>A = A<sub>out</sub> + η·r<sub>i</sub></b><br>
+    <span class="t">r<sub>i</sub> = 同组同结局内，净进展的中心化排名</span></td>
+    <td><b>只用来破平局</b>：全失败的组内部分个高下，不改变组间关系。</td></tr>
+<tr><td><b>C3</b></td><td><b>A = A<sub>out</sub> · (1 + γ·p̃)</b></td><td>乘法式重分配，p̃ 是轨迹内中心化的进展。</td></tr>
+<tr><td><b>C4</b></td><td>在<b>收缩过的势</b>上做 C1：<br>
+    <b>Φ̃ = c·Φ + (1−c)·组内均值(Φ)</b>，<b>c = 1/(1+(u/u₀)²)</b></td>
+    <td>按估计器自报的不确定度 u 打折。<b>收缩的是势而不是每步权重，这样才保持绕圈安全。</b></td></tr>
+<tr><td><b>C5</b><br><span class="t">ProCredit 式</span></td>
+    <td><b>S = o + c·Φ̃<sub>T</sub>，A<sub>traj</sub> = z(S)</b><br>
+    <b>G<sub>t</sub> = o + c(Φ̃<sub>T</sub> − Φ̃<sub>t</sub>)，A<sub>turn</sub> = G − 均值</b><br>
+    <b>A = A<sub>traj</sub> + A<sub>turn</sub></b></td>
+    <td>在<b>奖励空间</b>做逐步折算，再归一。文献里的做法。</td></tr>
+<tr><td><b>C6</b><br><span class="t">Tev 式</span></td>
+    <td><b>R = o + λ·clip(Φ̃<sub>T</sub>, 0, 1)，A = norm(R)</b></td>
+    <td><b>只在结尾加一个势项</b>，中途不发钱。文献里的做法。</td></tr>
+<tr><td><b>C7</b><br><span class="t">GiGPO</span></td>
+    <td><b>A = z(o) + ω·z<sub>anchor</sub>(γ<sup>T−1−t</sup>·o)</b></td>
+    <td>把<b>同样处境（anchor）的步聚在一起</b>再比。文献里的做法，我们重新实现。</td></tr>
+<tr><td><b>C8 / C9</b><br><b>C9 是我们的</b></td>
+    <td><b>C8</b>：结局一致的组 → C2，混合组 → C1<br><b>C9</b>：结局一致的组 → C1，混合组 → C0</td>
+    <td>按组的类型切换。<b>C9 的想法是：只在"没有信号"的组里补信号。</b></td></tr>
+<tr><td><b>C1L</b><br><b>我们的</b></td>
+    <td><b>C1 再加一个中心化的绕圈惩罚项</b>（强度 κ）</td>
+    <td><b>海报上那个主力臂。</b>β = 0 时它就退化成"纯防绕圈"，<b>那正是第 4 块里那个对照</b>。</td></tr>
+</table>
+<p class="t"><b>Φ̃（C5/C6 用的"锚定势"）= (Φ − Φ₀) / (目标值 − Φ₀)</b> ——
+这样开局是 0、到达目标是 1，不同估计器的尺度才可比。</p>
+
+<div class="box key"><p><b>被问"你们到底测了多少种组合"时：</b>
+<b>7 种打分 × 6 种耦合</b>，但不是全跑 —— 离线审计把 25 个候选评了一遍，
+<b>只有通过筛选的才去训练</b>。这正是这三个指标的用处。</p></div>
+
+</div></body></html>

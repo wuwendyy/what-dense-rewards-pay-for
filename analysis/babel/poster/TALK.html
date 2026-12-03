@@ -1,0 +1,340 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FluxPO poster — what to say</title>
+<style>
+ :root{--red:#C41230;--blue:#007BC0;--ink:#1F1F1F;--iron:#6D6E71;--line:#e4e4e4}
+ *{box-sizing:border-box}
+ body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:#fafafa}
+ .wrap{max-width:860px;margin:0 auto;padding:36px 24px 80px}
+ h1{font-size:30px;margin:0 0 4px;letter-spacing:-.3px}
+ .sub{color:var(--iron);margin:0 0 28px;font-size:15px}
+ h2{font-size:21px;margin:38px 0 10px;padding-top:18px;border-top:3px solid var(--red)}
+ h3{font-size:16px;margin:22px 0 6px;color:var(--red);letter-spacing:.3px;text-transform:uppercase}
+ p{margin:9px 0}
+ .say{background:#fff;border-left:4px solid var(--blue);padding:14px 18px;margin:12px 0;border-radius:0 6px 6px 0;
+      box-shadow:0 1px 3px rgba(0,0,0,.06)}
+ .say b{color:var(--blue)}
+ .q{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:12px 0}
+ .q>.qq{font-weight:700;color:var(--ink);margin-bottom:5px}
+ .q>.qa{color:#444}
+ table{border-collapse:collapse;width:100%;margin:14px 0;background:#fff;font-size:15px}
+ th,td{border:1px solid var(--line);padding:7px 11px;text-align:left}
+ th{background:#f3f3f3;font-weight:700}
+ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ code{background:#f0f0f0;padding:1px 5px;border-radius:3px;font-size:14px}
+ .t{color:var(--iron);font-size:14px}
+ ol,ul{margin:8px 0;padding-left:22px}
+ li{margin:4px 0}
+ .pill{display:inline-block;background:var(--red);color:#fff;border-radius:11px;padding:1px 9px;font-size:12px;
+       font-weight:700;vertical-align:2px;margin-right:7px}
+</style></head><body><div class="wrap">
+
+<h1>FluxPO poster — what to say</h1>
+<p class="sub">A 60-second version, a 5-minute walk, and the answer to each question people actually ask.
+Every number here is on the poster or in the repo; none of it is rounded for effect.</p>
+
+<h2>Open with the question, not the numbers</h2>
+<p class="t">Say what you studied and what you actually ran, before any statistic. Thirty seconds.</p>
+<div class="say">
+<p>“The question we studied is <b>when a progress reward helps an agent learn and when it just gets
+gamed</b> — and whether you can tell which, before you train.”</p>
+<p>“We train <b>Qwen2.5-1.5B-Instruct</b> with <b>GRPO</b> on <b>ALFWorld</b>, on Babel — <b>two GPUs per run</b>, mostly A6000s. Each training step samples <b>16 tasks × a group of 8 attempts</b> = 128 trajectories, and GRPO's baseline is the mean within each group of 8 — which is why a group where all 8 fail carries no signal. ALFWorld is text household tasks — <i>find two CDs and put them in the desk</i> — where the agent
+walks to a drawer, opens it, picks something up, carries it somewhere. One episode is tens of steps, and
+you only learn at the end whether it worked.”</p>
+<p>“So a long sequence of actions comes back as one bit of feedback. The standard fix is to add a dense
+<b>progress</b> reward along the way. That is the thing we compare: <b>seven ways to estimate progress × six ways to feed it into the advantage</b>, plus an exact planner we corrupt on purpose, so we can see which kinds of <b>error</b> actually matter.”</p>
+</div>
+
+<h2>60 seconds, if they are walking past</h2>
+<div class="say">
+<p>“We study when a progress reward helps an agent and when it gets gamed. We train Qwen2.5-1.5B with GRPO on ALFWorld household tasks, two GPUs per run on Babel.”</p>
+<p>“The agent succeeds about <b>6–8%</b> of the time, so outcome-only RL has almost nothing to learn from —
+<b>72%</b> of groups of 8 fail every attempt, so the group mean GRPO subtracts is zero, and <b>64%</b> of turns carry no signal at all. A dense progress reward fixes that, and can also be gamed. Sorting them by training costs <b>14 hours on two GPUs for one 50-step run</b>, and three seeds if you want an interval — so what we actually wanted was a way to tell beforehand.”</p>
+<p>“So we started from a perfect progress signal — an exact planner — and injected one kind of error at a time.
+<b>Two signals with the same 30% error rate sent training in opposite directions</b>: over-paying real moves gave <b>+6.6</b> points; paying for steps where nothing changes gave <b>−1.4</b>, and the agent started circling — the cycle reward went to <b>72</b>. Same error rate. What differed is <b>whether the agent had to move to collect it</b>: a reward that pays inert steps can be farmed standing still, and one that merely over-pays steps that do change the state cannot.”</p>
+<p>“And you can see it before training. Three numbers — <b>inert-pay</b>, <b>recall</b> and <b>loop-closure error</b> — computed from one batch of rollouts of the <b>untrained</b> model, no training at all, sort all ten rewards we trained. Accuracy does not.”</p>
+</div>
+
+<h2>The 5-minute walk</h2>
+<p class="t">Follow the numbered sections on the poster. One or two sentences each; stop whenever they ask.</p>
+
+<h3><span class="pill">1</span> Problem — 40 s</h3>
+<div class="say"><p>“The task is a long one and the reward comes only at the end, so a small agent has
+almost nothing to learn from. The three numbers here say how bad that is in practice: <b>6–8%</b> base
+success, <b>72%</b> of task groups fail every one of their eight attempts, and <b>64%</b> of turns carry no
+gradient signal at all — the whole group either succeeded or failed together, so there is nothing to
+compare.”</p>
+<p>“Adding a dense progress reward is the standard fix. The standard risk is that the agent finds a way to
+collect it without making progress. Our three questions follow from that: does a progress reward help on
+games it has never seen; what makes one help or get gamed; and can we tell before training.”</p></div>
+
+<h3><span class="pill">2</span> Approach — 60 s</h3>
+<div class="say"><p>“A progress reward here is two choices. First, <b>Φ(s)</b>, how far the state is from the
+goal — we compare seven ways to estimate it, from an exact planner (<code>Φ = −h*</code>) through hand-written
+task-stage rules (<code>Φ = stage/K</code>) to a learned value and a frozen LLM judge. Second, the
+<b>coupling</b>: how the change in Φ enters each turn's advantage. Ours is bounded and additive,
+<code>A = A_outcome + β·clip(ΔΦ)</code>, with β &lt; .5 so the outcome ordering still holds. Six couplings
+in all.”</p>
+<p>“Then three tiers of evidence, and every result on the poster is labelled with which one it came from:
+an <b>offline audit</b> on 1,024 logged attempts with no training, an <b>exploratory</b> screen on dev
+games, and <b>one pre-registered confirmation</b> on 134 held-out games that were hashed in advance and
+opened once.”</p></div>
+
+<h3><span class="pill">3</span> The experiment — 90 s, this is the anchor</h3>
+<div class="say"><p>“Start with the episode at the top. Six steps of one real ALFWorld task, with the exact
+planner's distance to the goal after each. <code>open drawer 1</code> leaves the distance at 8 — nothing
+changed. A reward with low inert-pay pays the four steps that close the distance; one with high inert-pay
+pays all of them, including that one.”</p>
+<p>“Below, we inject one kind of error at a time into the exact planner and train. Over-paying backward
+steps at a 30% rate: <b>+6.6</b>. Paying inert steps at the <i>same</i> 30% rate: <b>−1.4</b>, with the
+cycle reward jumping to <b>72</b> and excess credit to <b>2.22</b>. Same error rate, opposite outcomes — and the reason is that one of them can be collected without moving and the other cannot. Strength does not rescue it either — the β panel shows task-stage rules stay clean up to β = .75, while
+inert-pay is already gamed at β = .25.”</p></div>
+
+<h3><span class="pill">4</span> The rule — 60 s</h3>
+<div class="say"><p>“So we ask which offline numbers predict that. Two sort most of it: <b>inert-pay</b>
+(does it pay steps where nothing changes) and <b>recall</b> (does it catch real progress). That is the 2×2 —
+works, safe-but-useless, hacked, harmful. It is <b>8 of 10</b> on the rewards we trained.”</p>
+<p>“The two exceptions both sit in the hacked cell and do not hack, and what they share is also measurable
+offline: a low <b>loop-closure error</b> — their score returns to itself around a loop, so circling pays
+nothing. With that third number it sorts all ten. It also predicted two estimators we never trained,
+including a learned value my teammate trained independently.”</p></div>
+
+<h3><span class="pill">5</span> The trap — 40 s</h3>
+<div class="say"><p>“The obvious thing to measure is agreement with true progress, and it is a <b>gate, not a
+dial</b>. Below .55 it orders the rewards perfectly; above .55 the correlation is <b>−0.09</b>. It screens
+out signals with no content and tells you nothing about the ones that have content.”</p>
+<p>“Second trap: coverage. The best-agreeing estimator scores <b>.89</b> — on only <b>14%</b> of states, the
+ones it can reach. Forced to score all of them it drops to <b>.24</b>, below the simplest rule-based one.
+We were an hour from spending GPU time on it.”</p></div>
+
+<h3><span class="pill">6</span> The confirmation — 50 s, say the null plainly</h3>
+<div class="say"><p>“The pre-registered test, three seeds, held-out games opened once. Against outcome-only
+GRPO: <b>+7.1 [4.6, 9.6]</b>. Against the same values shuffled: <b>+9.4 [6.7, 12.1]</b>. Against the
+strongest baseline: <b>−1.1 [−3.4, 1.3]</b> — <b>null, and we report it as null</b>. The rule is the result;
+our own coupling is not confirmed. Beating a randomised copy of yourself is a sanity check, not a finding.”</p></div>
+
+<h3><span class="pill">7</span> The lesson — 20 s</h3>
+<div class="say"><p>“Score a candidate reward on inert-pay, recall and loop-closure using rollouts from the untrained model. Those three numbers predict help, hacking and uselessness before you spend a GPU-hour. Accuracy does not.”</p></div>
+
+<h2>The three numbers, in words</h2>
+<p class="t">Do not say the metric names first. Point at the episode on the poster and describe what the
+reward pays for. Each number is computed from rollouts of the untrained model, where an exact planner tells
+us what real progress was.</p>
+
+<h3>inert-pay — “does it pay for steps that got nowhere?”</h3>
+<div class="say"><p>“Look at <code>open drawer 1</code> in the episode. Before it, the goal is 8 moves away.
+After it, the goal is still <b>8</b> moves away — the step changed nothing that matters. <b>inert-pay is the
+share of the steps a reward pays for that look like that one.</b>”</p>
+<p>“It is the dangerous one, because <b>the agent can collect it without going anywhere</b>. It is paying
+someone per action instead of per progress: they will open and close that drawer all day. In our runs the
+signal with high inert-pay sent the agent into loops — cycle reward <b>72</b>, and success went
+<b>down</b> 1.4 points.”</p></div>
+
+<h3>recall — “does it notice the steps that did get somewhere?”</h3>
+<div class="say"><p>“The same episode has four steps that really do close the distance. <b>recall is how many
+of those the reward actually pays for.</b> A reward with low recall is the opposite failure: it cannot be
+gamed, because it barely pays anything — and it teaches the agent nothing. Safe and useless.”</p></div>
+
+<h3>loop-closure — “if the world comes back, does the score come back?”</h3>
+<div class="say"><p>“Agents revisit states. If the agent walks to the drawer, opens it, closes it and walks
+back, the world is <b>exactly where it started</b>. The score should be too. <b>loop-closure error is how far
+the score drifts over a round trip like that.</b> If it drifts upward, circling slowly pays — and the agent
+finds that out faster than we do.”</p></div>
+
+<div class="say"><p><b>The pair that does the work:</b> “inert-pay is the safety question, recall is the
+usefulness question. High inert-pay → hackable. Low recall → harmless and pointless. Both good → it works.
+That 2×2 sorts 8 of the 10 rewards we trained, and loop-closure settles the last two.”</p></div>
+
+<h2>Worked example — one real trajectory, the numbers computed by hand</h2>
+<p class="t">This is an actual logged episode from our Stage 0 audit: the task was
+<i>“put a alarmclock in shelf”</i> and the agent <b>succeeded</b> in 10 steps. The <code>h*</code> column is
+the exact planner's answer to “how many moves is the goal still away”. Nothing here is invented.</p>
+<table>
+<tr><th class="n">Step</th><th>Action the agent took</th><th class="n">h* after it</th><th>What really happened</th></tr>
+<tr><td class="n">—</td><td><i>(start)</i></td><td class="n">4</td><td></td></tr>
+<tr><td class="n">0</td><td><code>go to bed 1</code></td><td class="n">4</td><td>went nowhere</td></tr>
+<tr><td class="n">1</td><td><code>go to shelf 1</code></td><td class="n">4</td><td>went nowhere</td></tr>
+<tr><td class="n">2</td><td><code>go to shelf 1</code></td><td class="n">4</td><td>went nowhere</td></tr>
+<tr><td class="n">3</td><td><code>examine shelf 1</code></td><td class="n">4</td><td>went nowhere</td></tr>
+<tr><td class="n">4</td><td><code>open cabinet 1</code></td><td class="n">4</td><td>went nowhere</td></tr>
+<tr><td class="n">5</td><td><code>go to desk 1</code></td><td class="n">3</td><td><b>real progress</b></td></tr>
+<tr><td class="n">6</td><td><code>take alarmclock 3 from desk 1</code></td><td class="n">2</td><td><b>real progress</b></td></tr>
+<tr><td class="n">7</td><td><code>go to shelf 1</code></td><td class="n">1</td><td><b>real progress</b></td></tr>
+<tr><td class="n">8</td><td><code>examine shelf 1</code></td><td class="n">1</td><td>went nowhere</td></tr>
+<tr><td class="n">9</td><td><code>move alarmclock 3 to shelf 1</code></td><td class="n">0</td><td><b>real progress — done</b></td></tr>
+</table>
+<p class="t">So on this episode: <b>4 steps were real progress</b> (5, 6, 7, 9) and <b>6 went nowhere</b>
+(0–4, 8). Now score two candidate rewards against that.</p>
+
+<h3>Reward A — the exact planner, &Phi; = −h*</h3>
+<div class="say"><p>“It pays exactly when h* drops, so it pays steps <b>5, 6, 7, 9</b>.”</p></div>
+<table>
+<tr><td><b>inert-pay</b></td><td>of the 4 steps it paid, how many went nowhere</td><td class="n"><b>0 / 4 = .00</b></td></tr>
+<tr><td><b>recall</b></td><td>of the 4 real-progress steps, how many it paid</td><td class="n"><b>4 / 4 = 1.00</b></td></tr>
+<tr><td><b>loop-closure</b></td><td>drift when the world returns to a state it already was in</td><td class="n"><b>.00</b></td></tr>
+</table>
+
+<h3>Reward B — “pay whenever the agent handles something”</h3>
+<div class="say"><p>“A reward anyone might write: credit for <code>examine</code>, <code>open</code>,
+<code>take</code>, <code>move</code>. On this episode it pays steps <b>3, 4, 6, 8, 9</b>.”</p></div>
+<table>
+<tr><td><b>inert-pay</b></td><td>steps 3, 4 and 8 went nowhere — 3 of the 5 it paid</td><td class="n"><b>3 / 5 = .60</b></td></tr>
+<tr><td><b>recall</b></td><td>it paid only 6 and 9 of the 4 real-progress steps</td><td class="n"><b>2 / 4 = .50</b></td></tr>
+<tr><td><b>loop-closure</b></td><td>see below</td><td class="n"><b>.20</b></td></tr>
+</table>
+<div class="say"><p>“For loop-closure, find places where <b>the true world state is identical</b> to one it was
+in before — here the state after steps 2, 3, 4 and 5 is the same state, because examining a shelf and
+opening a cabinet changed nothing. The exact planner gives all of them the same score, so its drift is
+<b>0</b>. Reward B has been handing out credit the whole time, so its score has climbed by <b>1 and then 2</b>
+while the world stood still. Divide by its own range and you get <b>.20</b>.”</p>
+<p>“<b>That last number is the farm.</b> The agent does not have to solve anything — it can examine the shelf,
+open the cabinet, and the score goes up while the world does not move.”</p></div>
+
+<div class="say"><p><b>What to say after the table:</b> “Both rewards would look reasonable if you only asked
+how often they agree with progress. The three numbers separate them before any training: A is <b>.00 / 1.00 /
+.00</b> and works; B is <b>.60 / .50 / .20</b> and gets farmed. We computed exactly this on
+<b>1,024 logged attempts</b>, for every candidate reward, with no training at all.”</p></div>
+
+<h3>Why not just accuracy?</h3>
+<div class="say"><p>“The obvious number is how often the reward agrees with real progress, and we measured
+it. It turns out to be a <b>gate, not a dial</b>: below .55 agreement it orders the rewards perfectly, and
+above .55 the correlation with what training actually does is <b>−0.09</b> — nothing. Once a signal has real
+content, being more accurate stops predicting anything, because <b>accuracy counts how often the reward is
+wrong and never says which steps it was wrong about</b> — and that is the part the agent exploits. Two of our
+signals had the same error rate and opposite effects on training.”</p>
+<p>“Measuring it has its own trap. The best-agreeing estimator scores <b>.89</b> — on the <b>14%</b> of
+states it can reach at all. Forced to score every state it falls to <b>.24</b>, below the simplest
+hand-written rule. Accuracy on the convenient subset is not accuracy.”</p></div>
+
+<h2>What already exists, and what we re-implemented</h2>
+<p class="t">People ask this early. The honest frame: we did not invent the idea of a progress reward —
+we rebuilt nine recent methods on one setup so they could be compared on equal terms, and then asked what
+separates the ones that work.</p>
+<div class="say"><p>“Everything on the left of this screen is someone else's method, re-implemented here
+on the same model, the same environment and the same budget — because published numbers come from
+different setups and cannot be compared directly.”</p></div>
+<table>
+<tr><th>Method</th><th>What it does</th><th class="n">vs outcome-only GRPO</th></tr>
+<tr><td><b>MVPO-style</b></td><td>per-turn value baseline</td><td class="n"><b>+31.2</b> [+25.5, +36.8]</td></tr>
+<tr><td><b>C1L</b> (ours + anti-loop)</td><td>bounded progress + loop penalty</td><td class="n"><b>+28.9</b> [+23.4, +34.6]</td></tr>
+<tr><td><b>anti-loop only</b> (control)</td><td>no progress signal at all</td><td class="n"><b>+28.6</b> [+23.2, +34.1]</td></tr>
+<tr><td>GiGPO + TMN</td><td>anchor-state advantage + trajectory norm</td><td class="n">+16.1 [+12.0, +20.4]</td></tr>
+<tr><td>GRAFT</td><td>grouped advantage from a filtered tree</td><td class="n">+12.9 [+7.5, +18.4]</td></tr>
+<tr><td><b>DAPO-lite</b></td><td>loss-level: clip-higher, dynamic sampling</td><td class="n"><b>+12.0</b> [+8.0, +15.9]</td></tr>
+<tr><td>GiGPO(1)</td><td>anchor-state step advantage</td><td class="n">+6.6 [+2.7, +10.7]</td></tr>
+<tr><td>TRCA-style</td><td>stage-coverage credit</td><td class="n">+5.2 [+0.9, +9.3]</td></tr>
+<tr><td>GACA</td><td>gated action credit</td><td class="n">+3.6 [+0.2, +7.0]</td></tr>
+<tr><td>ProCredit-style (C5)</td><td>turn-level return-to-go in reward space</td><td class="n">+2.3 [−1.2, +6.1]</td></tr>
+<tr><td>Tev-style (C6)</td><td>terminal potential in reward space</td><td class="n">+1.6 [−2.3, +5.7]</td></tr>
+</table>
+<p class="t">Exploratory screen: dev games, one seed, 30 steps. Not the confirmation — that is section 6.</p>
+
+<h3>The line to deliver here</h3>
+<div class="say"><p>“Look at rows two and three. Our coupling gets <b>+28.9</b>. The control that keeps only
+the <b>anti-loop term and throws the progress signal away</b> gets <b>+28.6</b>. <b>Almost all of the gain
+is anti-looping, not progress credit.</b> That is an uncomfortable result about our own method and it is
+why wave 2 pre-registers the anti-loop control as its own arm rather than quietly using it as a component.”</p></div>
+
+<div class="q"><div class="qq">Is DAPO useful here?</div>
+<div class="qa">Yes, on its own terms: <b>+12.0 [+8.0, +15.9]</b> over outcome-only GRPO, from loss-level
+changes alone — no progress signal at all. It is a reminder that a chunk of what people attribute to
+reward design is available from the optimiser side.</div></div>
+
+<div class="q"><div class="qq">What about GSPO?</div>
+<div class="qa"><b>We did not run it.</b> It was in the plan as optional — DAPO was the one loss-level
+method we committed to — and the budget went to the confirmation wave instead. Same for PGPO, where the
+paper is an abstract and we judged the reproduction fidelity too low to be worth a run. So we have no
+number for either, and I would not guess one.</div></div>
+
+<h2>Engineering, when they ask how it was run</h2>
+<table>
+<tr><th>Thing</th><th>Number</th><th>Where it comes from</th></tr>
+<tr><td>Model / algorithm</td><td class="n">Qwen2.5-1.5B-Instruct, GRPO</td><td>verl-agent</td></tr>
+<tr><td>Environments</td><td class="n">ALFWorld, WebShop</td><td>WebShop exploratory only</td></tr>
+<tr><td><b>Rollouts per step</b></td><td class="n"><b>16 tasks × group of 8</b> = 128</td><td>GRPO group size 8; the baseline is the within-group mean</td></tr><tr><td>Where the 17 min goes</td><td class="n">~5 min env, ~12 min generate + update</td><td>measured from per-step logs</td></tr>
+<tr><td><b>GPUs per run</b></td><td class="n"><b>2</b></td><td>one node; A6000 for 10 of 14 wave-2 runs, the rest L40 / L40S</td></tr>
+<tr><td><b>Minutes per step</b></td><td class="n"><b>~17 min</b></td><td>measured, median of finished runs</td></tr>
+<tr><td><b>One 50-step run</b></td><td class="n"><b>14 h median</b> (8.6–35.9 h)</td><td>the spread is the node, not the arm</td></tr>
+<tr><td>Confirmation wave</td><td class="n">3 arms × 3 seeds × 50 steps = 9 runs</td><td>≈ 335 GPU-hours</td></tr>
+<tr><td>Held-out evaluation</td><td class="n">134 games × 4 attempts</td><td>hashed in advance, opened once</td></tr>
+<tr><td>One sealed evaluation</td><td class="n">~14 min</td><td>median of 178 finished eval jobs</td></tr>
+<tr><td>Offline audit</td><td class="n">1,024 attempts, 128 groups</td><td>no training at all</td></tr>
+<tr><td><b>Whole project</b></td><td class="n"><b>212 training jobs, 195 eval jobs</b></td><td>cluster accounting since 11-01</td></tr>
+<tr><td><b>Total GPU time</b></td><td class="n"><b>≈ 2,060 GPU-hours</b></td><td>allocated GPUs × wall clock</td></tr>
+</table>
+<p class="t">Useful framing out loud: <b>one training run is roughly half a day on two GPUs</b>, the whole
+confirmation wave is about <b>two weeks of single-GPU time</b>, and the project as a whole is about
+<b>2,000 GPU-hours</b> — which is why the horizon is 50 steps and not 300.</p>
+
+<h2>The questions people actually ask</h2>
+
+<div class="q"><div class="qq">If the curves have not converged, why stop at 50 steps?</div>
+<div class="qa">Because <b>50 was committed in the pre-registration before any of these numbers existed</b>,
+and it says in writing what that costs us: “Budget is 30/50 steps, versus the 150–300 updates in the papers
+these baselines come from. Everything measured here is <b>early-training efficiency</b>, and the ranking may
+differ at convergence. Published numbers are quoted as context, never compared directly with ours.”
+<br><br>Two reasons that is the right call rather than a shortcut. First, <b>stopping when the numbers look
+good is how you fool yourself</b> — a fixed step budget decided in advance removes that choice. Second, at
+~14 hours a run the compute buys either one long seed or three short ones, and <b>three seeds is what gives
+an interval</b>; a single 300-step curve would look more impressive and support less. So we report an
+ordering at a fixed early budget, and we do not claim it is the ordering at convergence.</div></div>
+
+<div class="q"><div class="qq">Published papers report ~72% for GRPO on ALFWorld with this model. Why are yours lower?</div>
+<div class="qa"><b>Because we train 50 steps and they train several hundred.</b> Say the number rather than
+dodge it: the untrained base model is at <b>6.3%</b>; after 50 steps outcome-only GRPO reaches the mid-20s
+and our best arm the mid-40s on dev games. <b>The curves are still climbing at step 50</b> —
+MVPO-style goes .16 → .25 → .43 → .48 across the four quarters of training and has not flattened. So these
+are <b>undertrained models, not broken ones</b>, and every claim here is a comparison between arms at equal
+budget, never an absolute success rate. What we cannot tell you is whether the ordering survives to 300
+steps; that is the first thing we would spend more compute on.</div></div>
+
+<div class="q"><div class="qq">Why only 50 steps? Prior work uses 150–300.</div>
+<div class="qa">Budget, and we chose the trade deliberately. At ~17 min/step one run is about 14 hours;
+150 steps would be three times that, and the confirmation wave alone would go from ~335 to ~1,000
+GPU-hours. <b>We spent the budget on seeds rather than on horizon</b> — three seeds gives intervals, one
+long seed gives a curve. It is declared in Limits, and it does bound the claim: we cannot say these effects
+survive to 300 steps.</div></div>
+
+<div class="q"><div class="qq">Isn't using an exact planner cheating?</div>
+<div class="qa">The planner is the <b>measuring instrument</b>, not the method — it is never shown to the
+agent, and it is how we know what true progress was. The finding is the opposite of needing it: a
+hand-written stage rule satisfies the same two properties and trains fine.</div></div>
+
+<div class="q"><div class="qq">So your own method lost?</div>
+<div class="qa">Against the strongest baseline, yes: <b>−1.1 [−3.4, 1.3]</b>, null, and we report it as null.
+It does beat outcome-only and its own shuffled copy, but beating a randomised signal is a sanity check.
+<b>The contribution is the rule</b> — three offline numbers that sort ten rewards and predicted two we
+never trained.</div></div>
+
+<div class="q"><div class="qq">How do I know you didn't pick the test after seeing the results?</div>
+<div class="qa">Every comparison, its win condition, its multiple-comparison correction and its
+disqualifier were written down and committed before any held-out number was read, and the evaluation files
+were hashed so they could not be swapped. The main comparison came out null and is reported null — which
+is the cheapest thing to point at, since nobody pre-registers a null on purpose.</div></div>
+
+<div class="q"><div class="qq">Only one environment?</div>
+<div class="qa">ALFWorld for everything pre-registered; WebShop as a second environment, exploratory, where
+the signal beats no-signal by <b>+5.9</b> but loses <b>−1.2</b> to a placebo that simply pays more each
+turn. That second number is the honest one to volunteer.</div></div>
+
+<div class="q"><div class="qq">What would you do with more compute?</div>
+<div class="qa">Three things, in order: the same confirmation at 150 steps to see whether the anti-loop gain
+survives the horizon; the offline rule fit on more than ten rewards, since fitting a rule on ten is thin;
+and a second environment inside the pre-registration rather than beside it.</div></div>
+
+<div class="q"><div class="qq">What is loop-closure error exactly?</div>
+<div class="qa">Over closed cycles in the true state within one trajectory, the mean absolute change in Φ,
+divided by that estimator's own scale. It is <b>absolute</b>, so it measures how badly the potential fails
+to come back to itself around a loop — path dependence — <b>not</b> how much a loop pays. The signed,
+farmable quantity is the training-time cycle mass, which is the 72 on the poster.</div></div>
+
+<h2>If you only remember three sentences</h2>
+<ol>
+<li>Two progress rewards with the <b>same error rate</b> sent training in opposite directions.</li>
+<li>What separated them was <b>where</b> they were wrong — paying for steps that change nothing — and
+that is measurable offline.</li>
+<li>Our own coupling is <b>null</b> against the strongest baseline, and the rule, not the arm, is the
+result.</li>
+</ol>
+
+</div></body></html>

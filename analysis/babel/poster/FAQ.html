@@ -1,0 +1,361 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>问题整理 · 会被问到的都在这</title>
+<style>
+ :root{--red:#C41230;--blue:#007BC0;--ink:#1F1F1F;--iron:#6D6E71;--line:#e4e4e4;--grn:#0a7d38;--amb:#9a6b00}
+ *{box-sizing:border-box}
+ body{margin:0;font:17px/1.9 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+      color:var(--ink);background:#fafafa}
+ .wrap{max-width:900px;margin:0 auto;padding:30px 24px 90px}
+ h1{font-size:27px;margin:0 0 4px}
+ .sub{color:var(--iron);margin:0 0 22px;font-size:15px}
+ h2{font-size:22px;margin:40px 0 12px;padding-top:18px;border-top:3px solid var(--red)}
+ h3{font-size:17.5px;margin:28px 0 6px;color:var(--red)}
+ p{margin:11px 0}
+ .box{background:#fff;border-left:4px solid var(--blue);padding:14px 18px;margin:14px 0;border-radius:0 6px 6px 0;
+      box-shadow:0 1px 3px rgba(0,0,0,.06)}
+ .warn{border-left-color:var(--red)} .key{border-left-color:var(--grn)} .amb{border-left-color:var(--amb)}
+ .ans{background:#f6fbff;border-left:4px solid var(--blue);padding:13px 18px;margin:11px 0;border-radius:0 6px 6px 0}
+ table{border-collapse:collapse;width:100%;margin:14px 0;background:#fff;font-size:15.5px}
+ th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+ th{background:#f3f3f3;font-weight:700}
+ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ code{background:#f0f0f0;padding:1px 6px;border-radius:3px;font-size:14.5px}
+ ul,ol{margin:9px 0;padding-left:24px} li{margin:6px 0}
+ .t{color:var(--iron);font-size:14.5px}
+ b{color:#000}
+ .good{color:var(--grn);font-weight:700} .bad{color:var(--red);font-weight:700}
+ a.btn{display:inline-block;background:#C41230;color:#fff;text-decoration:none;padding:8px 16px;
+       border-radius:7px;font-size:14.5px;font-weight:600;margin-right:8px}
+ details{background:#fff;border:1px solid var(--line);border-radius:9px;margin:13px 0;
+          box-shadow:0 1px 3px rgba(0,0,0,.05)}
+ details[open]{border-color:#d8c3c8}
+ summary{cursor:pointer;padding:14px 18px;font-weight:700;font-size:17.5px;list-style:none;
+         display:flex;gap:10px;align-items:flex-start}
+ summary::-webkit-details-marker{display:none}
+ summary:before{content:"Q";color:#fff;background:var(--red);border-radius:5px;
+                padding:0 7px;font-size:14px;line-height:1.55;flex:none;margin-top:3px}
+ summary:after{content:"\25be";margin-left:auto;color:var(--iron);font-weight:400;flex:none}
+ details[open] summary:after{content:"\25b4"}
+ details[open] summary{border-bottom:1px solid var(--line)}
+ .dbody{padding:4px 18px 16px}
+ .dbody>*:first-child{margin-top:10px}
+</style></head><body><div class="wrap">
+
+<h1>问题整理</h1>
+<p><a class="btn" href="index.html">从零讲明白</a><a class="btn" style="background:#6D6E71" href="#">问答整理</a><a class="btn" href="walk.html">逐块讲</a><a class="btn" href="gloss.html">每个 reward 是什么</a><a class="btn" href="use.html">三个指标有什么用</a></p>
+<p class="sub">所有数字都是从仓库现算的。<b>先看最上面那条 —— 它会改变你怎么讲第 6 块。</b></p>
+
+<div class="box warn"><p><b style="font-size:19px">⚠️ 汇报前必须知道：有方法赢了我们，而海报上没写</b></p>
+<p>海报第 6 块写的是「vs strongest baseline <b>−1.1，null</b>」，那个基线是 <b>Tev 式（E3·C6）</b>。
+<b>但在同一个封存评测集上，GiGPO 的两档都赢过我们：</b></p>
+<table style="margin:8px 0">
+<tr><th>臂</th><th class="n">vs 纯 GRPO</th><th class="n">vs 我们的 E3·C1</th><th class="n">seed</th></tr>
+<tr><td><b>GiGPO(ω=.5)</b></td><td class="n good">+10.9</td><td class="n bad"><b>+3.9 [+2.5, +7.3]</b></td><td class="n">3</td></tr>
+<tr><td><b>GiGPO(ω=1)</b></td><td class="n good">+9.8</td><td class="n bad"><b>+2.7 [+0.5, +6.0]</b></td><td class="n">3</td></tr>
+<tr><td>E3·C6（海报叫"最强基线"）</td><td class="n">+8.1</td><td class="n">+1.1</td><td class="n">3</td></tr>
+<tr><td><b>E3·C1（我们的）</b></td><td class="n">+7.1</td><td class="n">—</td><td class="n">3</td></tr>
+</table>
+<p><b>为什么海报没算它：</b>GiGPO 在 Stage 1 就被预注册的 §6 规则淘汰了，所以它是<b>次要臂</b>，
+不进预注册的主比较族。<b>这个排除是规则定的，不是因为它赢了</b> —— 但听众不知道这件事。</p>
+<p><b>被问"有没有方法赢过你们"时，照直答：</b>
+「有。<b>GiGPO 在封存集上比我们高 2.7 到 3.9 个点。</b>
+它按预注册规则在前一阶段就被淘汰出主比较族了，所以不在海报那一行里，
+<b>但它确实是这批里最好的，而且是我们重新实现的别人的方法。</b>
+<span class="t">（唯一的缓和：这个比较在 seed 1 上翻了号。）</span>」</p>
+<p class="t">报告 <code>FINAL_REPORT.md</code> 第 468 行本来就写了这件事，是海报省掉了。</p></div>
+
+<h2>Babel 上跑 agentic RL 的真实情况（拿去问 TA 用）</h2>
+
+<details open><summary>排队要多久？几张卡？是不是拿不到卡才只跑 50 步？</summary><div class="dbody">
+<p><b>这是我们自己 364 个作业的真实账目（11-01 起）：</b></p>
+<table>
+<tr><th>申请卡数</th><th class="n">样本</th><th class="n">中位等待</th><th class="n">四分位区间</th><th class="n">最长等过</th></tr>
+<tr><td>1 张卡</td><td class="n">193</td><td class="n">33 分</td><td class="n">11 – 177 分</td><td class="n">41 小时</td></tr>
+<tr><td><b>2 张卡</b>（我们训练用的）</td><td class="n">150</td><td class="n bad"><b>4.8 小时</b></td>
+    <td class="n">1 – 17 小时</td><td class="n bad"><b>5.3 天</b></td></tr>
+</table>
+<div class="box warn"><p><b>所以答案是：拿卡确实很贵，但贵在"等"，不在"跑"。</b></p>
+<p><b>要 2 张卡，中位要排 4.8 小时，四次里有一次要排 17 小时以上。</b>
+而一个 run 本身只跑 14 小时 —— <b>排队时间和计算时间是同一个量级。</b></p>
+<p>这直接决定了两件事：<b>①</b> run 越长，一次抢占或失败的重排代价越高；
+<b>②</b> <b>3B 要 4 张卡，排队会更难，而且每人 24 卡的上限下并行度要砍半。</b></p></div>
+
+<p><b>硬性上限（不是我们的瓶颈，但该知道）：</b></p>
+<table>
+<tr><td><code>preempt</code> 分区单作业时限</td><td class="n"><b>31 天</b></td><td>我们设的是 36 小时</td></tr>
+<tr><td><code>preempt_qos</code> 每人 GPU 上限</td><td class="n"><b>24 张</b></td><td>2 卡/run → <b>最多 12 个 run 并行</b></td></tr>
+<tr><td><code>lilab_qos</code> 每人 GPU 上限</td><td class="n">8 张</td><td>优先级高但配额小</td></tr>
+<tr><td>我们实际跑最长的一个 run</td><td class="n">35.9 小时</td><td><b>没碰到任何墙</b></td></tr>
+</table>
+<p class="t"><b>建议这样问 TA：</b>「我们 2 卡跑 Qwen2.5-1.5B 的 GRPO，ALFWorld，每步 16×8 rollout，
+一步约 17 分钟（其中环境交互 5 分钟、生成+更新 12 分钟），50 步一个 run 14 小时，
+<b>但排 2 张卡中位要等 4.8 小时</b>。想问：①这个单步速度正常吗，瓶颈在生成还是更新？
+②想跑到 150 步，该加卡、调 vLLM 并行、还是减少每步 rollout？
+③以 Babel 的配额和排队情况，一学期课程项目合理的规模上限是多少？我们一共用了约 2,066 卡时。」</p>
+</div></details>
+
+<details><summary>为什么不干脆跑完 150 步？</summary><div class="dbody">
+<p><b>先排除一个解释：不是 Babel 跑不了。</b>
+<code>preempt</code> 分区单作业上限 31 天，作业可断点续跑，我们最长的 run 跑了 35.9 小时没碰到墙。
+<b>一个 150 步的 run（约 42 小时）技术上完全可行。</b></p>
+<p><b>真正的账是这样算的：</b></p>
+<table>
+<tr><th></th><th class="n">50 步</th><th class="n">150 步</th></tr>
+<tr><td>单个 run</td><td class="n">28 卡时（14 h × 2 卡）</td><td class="n">84 卡时（42 h × 2 卡）</td></tr>
+<tr><td><b>确认波（3 臂 × 3 seed）</b></td><td class="n">335 卡时</td><td class="n bad"><b>约 1,000 卡时</b></td></tr>
+<tr><td>加上排队（2 卡中位 4.8 h）</td><td class="n">9 次排队</td><td class="n">同样 9 次，但每次失败代价 3 倍</td></tr>
+<tr><td class="t">对照：整个项目至今总消耗</td><td class="n t" colspan="2">2,066 卡时 / 23 天</td></tr>
+</table>
+<div class="box key"><p><b>同样的预算只能买一样：要么一条长曲线，要么三个 seed。</b></p>
+<p><b>我们买了三个 seed，因为只有重复才给得出误差区间。</b>
+一条 300 步的漂亮曲线看起来更有说服力，但它<b>支撑不了"这个差异不是随机的"这句话</b> ——
+而我们整篇的结论恰恰是比较性的。</p></div>
+<p><b>而且 50 步写在预注册里</b>（11-30 提交，早于任何确认结果），原话：</p>
+<p class="t" style="padding-left:18px;border-left:3px solid #ddd">“Budget is 30/50 steps, versus the 150–300
+updates in the papers these baselines come from. Everything measured here is <b>early-training efficiency</b>,
+and the ranking may differ at convergence.”</p>
+<p><b>为什么事先定死很重要：看着数字好才停，是最常见的自我欺骗方式。</b>定死之后就没有这个选择。</p>
+<p><b>代价要承认：</b>别人同设置报 ~72%，我们 20 多，而且<b>第 50 步曲线还在涨</b>
+（.16 → .25 → .43 → .48）—— <b>这是训练不足，不是坏了</b>。
+但<b>排序在训练过程中是稳的</b>：13 个同步数的臂，前半段排名 vs 后半段排名 <b>Kendall tau = +0.71（p=0.0008）</b>。</p>
+</div></details>
+
+<details><summary>为什么用 1.5B 模型？是拿不到卡吗？</summary><div class="dbody">
+<p><b>一半是，一半是设计。</b></p>
+<p><b>拿卡的部分（有记录）：</b></p>
+<table>
+<tr><td><code>fx_t3_q3b_2gpu</code></td><td class="bad">FAILED</td><td>3B 在 2 张卡上跑挂</td></tr>
+<tr><td><code>fx_t3_q3_4b_2gpu</code></td><td class="bad">OUT_OF_MEMORY</td><td>4B 在 <code>update_actor</code> 处 OOM</td></tr>
+</table>
+<p><b>3B 要 4 张卡、8192 tokens/GPU。</b>而 2 张卡中位已经要排 4.8 小时，
+<b>4 张卡排队更难</b>，且每人 24 卡上限下<b>并行度从 12 个 run 砍到 6 个</b>。
+<b>11-28 的决定：3B 确认的 8 个 run 挂起，先把 1.5B 跑完。</b></p>
+<p><b>设计的部分：</b>任务书的约束就是 <b>≤4B</b> —— 这项研究问的是
+<b>"小模型在稀疏奖励下怎么拿到学习信号"</b>，而这个问题在小模型上才成立。
+<b>7B 以上基础成功率高得多，全失败组的比例会大幅下降，整个动机就弱了。</b>
+我们 72% 全失败组这个数字，本身就是"小模型"这个设定的产物。</p>
+</div></details>
+
+<h2>关于实验长度（最常被问）</h2>
+
+<details><summary>为什么只训 50 步？论文都是 150–300 步。是 Babel 跑不动吗？</summary><div class="dbody"><p><b>不是 Babel 的限制。</b>这点要说清楚，否则像在推卸责任：</p>
+<ul>
+<li><b>preempt 分区单个作业上限 31 天</b>，我们的作业设的是 36 小时，而且<b>可断点续跑</b> ——
+一个 150 步的 run（约 42 小时）技术上完全跑得了。</li>
+<li>我们实际跑出来最长的一个 run 是 <b>35.9 小时</b>，没有碰到任何墙。</li>
+</ul>
+<p><b>真正的三个约束是：</b></p>
+<table>
+<tr><th>约束</th><th>具体数字</th></tr>
+<tr><td><b>日历</b></td><td>第一个训练作业 <b>11-11</b>，截止 <b>12-05</b> —— <b>总共 23 天</b>。
+这 23 天里还要搭环境、实现 7 种估计器 × 6 种耦合、做离线审计、写预注册。</td></tr>
+<tr><td><b>每人 GPU 配额</b></td><td><code>preempt_qos</code> 上限 <b>24 张卡</b>。一个 run 用 2 张 →
+<b>最多 12 个 run 同时跑</b>。</td></tr>
+<tr><td><b>抢占</b></td><td>preempt 分区随时可能被打断（我们有 6% 的卡时白费在这上面），
+<b>而且连续被抢占 5 次之后作业会被永久挂起</b>。run 越长，中招概率越高。</td></tr>
+</table>
+<p><b>然后是那个真正的取舍 ——</b></p>
+<div class="box key"><p>一个 <b>50 步</b> run = <b>28 卡时</b>（2 卡 × 14 小时）。<b>150 步 = 84 卡时。</b></p>
+<p>整个确认实验（3 个臂 × 3 个 seed）：<b>50 步要 335 卡时，150 步要约 1,000 卡时。</b></p>
+<p><b>同样的预算只能买一样：要么一条长曲线，要么三个重复。</b></p>
+<p><b>我们买了三个重复，因为只有重复才给得出误差区间。</b>
+一条 300 步的漂亮曲线看起来更有说服力，但它<b>支撑的结论更少</b> ——
+你没法说"这个差异不是随机的"。</p></div>
+<p><b>而且 50 步是写进预注册的</b>（11-30 提交，早于任何 wave-2 结果）。原话：</p>
+<p class="t" style="padding-left:18px;border-left:3px solid #ddd">“Budget is 30/50 steps, versus the 150–300
+updates in the papers these baselines come from. Everything measured here is <b>early-training efficiency</b>,
+and the ranking may differ at convergence. Published numbers are quoted as context, never compared directly
+with ours.”</p>
+<p><b>为什么事先定死很重要：看着数字好才停，是骗自己最常见的方式。</b>定死之后就没有这个选择了。</p></div></details>
+<details><summary>那为什么筛选只跑 30 步，确认才 50 步？</summary><div class="dbody"><p><b>因为这两步的目的不同，精度要求也不同。</b></p>
+<ul>
+<li><b>筛选（30 步、1 个 seed、18 个臂）</b>：目的是<b>把明显不行的排除掉</b>，只需要粗排序。
+18 个臂 × 50 步 × 3 seed 是跑不起的。</li>
+<li><b>确认（50 步、3 个 seed、只留 3 个臂）</b>：目的是<b>给出带误差区间的结论</b>，
+所以必须多 seed、多步数。</li>
+</ul>
+<p><b>这是标准的漏斗设计：粗筛便宜，精测昂贵。</b>
+我们把省下来的算力全投给了最后那三个臂。</p></div></details>
+<details><summary>曲线都没收敛，结论还算数吗？</summary><div class="dbody"><p><b>算数，但范围要说清楚。</b></p>
+<p><b>先承认代价：</b>别人同设置报的纯 GRPO 是 ~72%，<b>我们 50 步只到 20 多</b>。
+我查过我们自己的曲线，<b>第 50 步还在涨</b>（MVPO 四个阶段 .16 → .25 → .43 → .48，完全没平）——
+<b>这是训练不足，不是坏了</b>。</p>
+<p><b>但有两件事支撑结论：</b></p>
+<ul>
+<li><b>排序在训练过程中是稳的。</b>13 个步数完全一致的臂，
+前半段（步 5–16）的排名 vs 后半段（步 17–29）的排名：<b>Kendall tau = +0.71（p = 0.0008）</b>。
+前面领先的后面还领先。</li>
+<li><b>"被刷"这件事是直接观测到的，不是推断的。</b>绕圈奖励冲到 72、超额 credit 2.22 ——
+<b>agent 确实在绕圈收钱。一个在第 30 步就在被刷的奖励，它就是在被刷</b>，不需要等收敛。</li>
+</ul>
+<p><b>所以我们说的是：同预算下臂与臂的比较。从不报绝对成功率，也不声称这个排序在 300 步时还成立。</b></p></div></details>
+<details><summary>为什么不用 3B 模型？</summary><div class="dbody"><p><b>试过，跑不动。</b>Slurm 账目里有记录：</p>
+<table>
+<tr><td><code>fx_t3_q3b_2gpu</code></td><td class="bad">FAILED</td><td>3B 在 2 张卡上挂了</td></tr>
+<tr><td><code>fx_t3_q3_4b_2gpu</code></td><td class="bad">OUT_OF_MEMORY</td><td>4B 直接显存不够</td></tr>
+</table>
+<p>决策记录写的是：<b>3B 要 4 张卡、8192 tokens/GPU</b>，因为 2 卡测试在 <code>update_actor</code> 处 OOM。
+而每人上限 24 张卡，<b>4 卡一个 run 会让能同时跑的数量从 12 个砍到 6 个</b>。</p>
+<p><b>11-28 的决定：3B 确认的 8 个 run 挂起，先把 1.5B 跑完。</b>这是有记录的取舍，不是遗漏。</p></div></details>
+<h2>关于第 6 块那三根线</h2>
+
+<details><summary>0 轴是什么数字？是同一个评测集吗？</summary><div class="dbody"><p><b>同一个评测集</b>（134 局 <code>valid_unseen</code>，每局 4 次尝试，3 个 seed），
+<b>但三根线的 0 轴是三个不同的对照组</b>：</p>
+<table>
+<tr><th>这根线</th><th>0 轴是谁</th><th class="n">0 轴的绝对成功率</th><th class="n">差值</th></tr>
+<tr><td>vs outcome-only GRPO</td><td><code>01_C0</code> 纯 GRPO</td><td class="n">14.4%</td><td class="n good">+7.1</td></tr>
+<tr><td>vs the same values shuffled</td><td><code>05_E3shufC1</code> 打乱版</td><td class="n">12.1%</td><td class="n good">+9.4</td></tr>
+<tr><td>vs strongest baseline</td><td><code>11_E3C6l025</code> Tev 式</td><td class="n">22.6%</td><td class="n bad">−1.1</td></tr>
+<tr><td colspan="2"><b>我们自己的臂 <code>04_E3C1</code></b></td><td class="n"><b>21.5%</b></td><td class="n">—</td></tr>
+</table></div></details>
+<details><summary>为什么只有加减，没有绝对成功率？</summary><div class="dbody"><p><b>因为差值的误差区间比绝对值窄得多。</b></p>
+<p>同一局任务下两个臂是<b>配对的</b>（game-paired bootstrap）——
+局与局之间的难度差异被抵消掉了。21.5% 和 22.6% <b>各自</b>的区间会很宽且大幅重叠，
+<b>看不出任何东西</b>；配对之后 <b>−1.1 [−3.4, +1.3]</b> 才说得清"没有差别"。</p>
+<p class="t"><b>但海报上应该同时给绝对值</b> —— 听众第一个想知道的就是"到底多少"。这是个该补的缺口。</p></div></details>
+<details><summary>strongest baseline 是什么？怎么跑的？</summary><div class="dbody"><p><code>11_E3C6l025</code> = <b>E3 手写阶段规则 + C6（Tev 式耦合，λ=0.25）</b>，
+海报引用 <b>[3] = Hu et al. 2026, arXiv:2610.18868</b>。</p>
+<p><b>它的做法：中途一分不给，只在最后按到达的进度补一笔</b>，再归一化。
+和我们的 C1（每步给小费）是两种不同思路。</p>
+<p><b>怎么跑的：和我们的臂完全一样</b> —— 同一个模型、同一个 E3 打分、50 步、3 个 seed、
+同一个 134 局评测集。<b>唯一的区别就是耦合方式。</b></p>
+<p><b>"最强"的定义是：在 seed 齐全的基线臂里封存成绩最高的那个</b> ——
+<b>也就是说我们是去挑了最难打的那个来比</b>，不是挑软柿子。
+<span class="t">（但见最上面那条：GiGPO 更强，只是按规则不在这个族里。）</span></p></div></details>
+<h2>关于那把"尺子"和三个指标</h2>
+
+<details><summary>最根本还是那个 PDDL 规划器吗？</summary><div class="dbody"><p><b>一半对，一半正好相反。</b></p>
+<table>
+<tr><th>哪里</th><th>用规划器吗</th></tr>
+<tr><td>算三个离线数字（判断哪步是白走/前进）</td><td class="good">✅ 用，作为<b>量尺</b></td></tr>
+<tr><td>第 3 块那 5 个注入臂</td><td class="good">✅ 用 —— 实验就是"把尺子弄坏"</td></tr>
+<tr><td>E1 这一个估计器</td><td class="good">✅ 它本身就是规划器</td></tr>
+<tr><td><b>E2 / E3 / E5 / E6 / E7 五个估计器</b></td><td class="bad">❌ 完全不用</td></tr>
+<tr><td><b>复现的那 9 个方法</b></td><td class="bad">❌ 完全不用</td></tr>
+<tr><td><b>预注册确认的三个臂</b></td><td class="bad">❌ <b>全是 E3 手写阶段规则</b></td></tr>
+</table>
+<p><b>整个 Stage 5 里 0 个臂用 E1。</b>海报第 6 块那三个数字全部是手写阶段规则跑出来的。</p>
+<p><b>这恰恰是结论：你需要一把尺子来做诊断，但你不需要它来训练。</b>
+手写阶段规则（任何人花半天能写出来）白付率 .21、绕圈漂移 .07，规则判它"能用"，
+而且它是<b>唯一进入最终确认的进度信号</b>。</p>
+<p class="t"><b>唯一诚实的让步：</b>换到一个连替代参照都没有的环境（比如开放网页任务），
+这三个数字怎么算 —— <b>这是我们还没解决的问题。</b></p></div></details>
+<details><summary>"吻合度"是怎么测的？为什么吻合高还会被刷？</summary><div class="dbody"><p><b>吻合度 = 逐步比符号</b>：这一步估计器说"涨/没变/跌"，真实说"涨/没变/跌"，
+符号一样记 1 分，在全部 <b>49,373 个转移</b>上取平均。</p>
+<p><b>为什么能并存 —— 手算一遍就清楚：</b></p>
+<table>
+<tr><th>三类转移</th><th class="n">占比</th></tr>
+<tr><td>真前进</td><td class="n">7.2%</td></tr>
+<tr><td><b>白走（什么都没变）</b></td><td class="n bad"><b>87.3%</b></td></tr>
+<tr><td>后退</td><td class="n">5.5%</td></tr>
+</table>
+<table>
+<tr><td>白走步里它有 70% 没动过，仍判对</td><td class="n">0.873 × 0.70 = <b>0.6112</b></td></tr>
+<tr><td>真前进的步全判对</td><td class="n">0.072 × 1.00 = 0.0716</td></tr>
+<tr><td>后退的步没碰，全判对</td><td class="n">0.055 × 1.00 = 0.0552</td></tr>
+<tr><td><b>合计</b></td><td class="n"><b>0.7380</b></td></tr>
+<tr><td class="t">实测</td><td class="n good"><b>0.7380</b> ← 完全对上</td></tr>
+</table>
+<div class="box warn"><p><b>那个 .738 几乎全是靠白走步赚来的。它判错的只有 26.2%，
+但那 26.2% 全部是同一种错。</b></p>
+<p style="font-size:18px"><b>准确率在平均，而 agent 不平均。</b><br>
+准确率说："你 73.8% 的时候是对的。"　agent 说："我找到那 26.2% 了，我就住在那儿。"</p></div></div></details>
+<details><summary>ρ 是什么统计量？</summary><div class="dbody"><p><b>Spearman 秩相关</b> —— 比名次不比数值，不受异常值影响，不假设线性。
+<b>用它是预注册规定的</b>（n≈10 时只报秩相关、<b>不准报 p 值</b>）。</p>
+<p><b>但要主动说出样本量：ρ=+1.00 是在 4 个点上，ρ=−0.09 是在 6 个点上。</b>
+4 个点的完美秩相关双尾 p ≈ 0.083，连 0.05 都不到 —— 所以报告里写的是
+"these correlations describe the sample and nothing more"。</p>
+<p><b>.55 这条线不是调出来的：</b>十个点的一致度是
+<code>.007 .008 .264 .275 | .556 .616 .746 .769 .773 1.000</code> ——
+<b>.55 落在数据里最宽的那个空档（.275→.556，宽 0.281）</b>，
+<b>任何取在 .28 到 .55 之间的阈值分组完全相同</b>。但它确实是看了数据之后定的。</p></div></details>
+<details><summary>第 5 块下面那两行小字什么意思？</summary><div class="dbody"><p><b>第一行"只在动了的步上算"</b> —— 因为 87% 的转移是"什么都没变"，
+一个打乱的安慰剂在这些步上也经常说"没变"，<b>白捡 87% 的分</b>：</p>
+<table>
+<tr><th>在哪些转移上算</th><th class="n">打乱的安慰剂</th><th class="n">手写阶段规则</th></tr>
+<tr><td>全部转移</td><td class="n">.79 / .81</td><td class="n">.91 ← 看起来差不多</td></tr>
+<tr><td><b>只看真的变了的</b></td><td class="n bad">.11 / .07</td><td class="n good">.50 ← 差 5 倍</td></tr>
+</table>
+<p><b>第二行"必须同时报覆盖率"</b> —— 事后距离一致度 <b>.88</b>，
+但那是在它<b>能打分的 14% 状态</b>上；强制全算掉到 <b>.24</b>，比最简单的手写规则还差。
+<b>我们差一小时就把 GPU 时间花在它身上了。</b></p></div></details>
+<details><summary>第 3 块和第 4 块有什么区别？感觉在做同一件事</summary><div class="dbody"><table>
+<tr><th></th><th>第 3 块</th><th>第 4 块</th></tr>
+<tr><td><b>在做什么</b></td><td><b>制造</b>结果（因果实验）</td><td><b>预测</b>结果（规则）</td></tr>
+<tr><td><b>包含哪些</b></td><td><b>6 个</b>，全是「规划器 + 人为注入」</td><td><b>11 个</b>，多出 5 个<b>来源完全不同</b>的</td></tr>
+<tr><td><b>图怎么读</b></td><td>全是训练<b>之后</b>的结果</td><td><b>左边训练前</b>对<b>右边训练后</b></td></tr>
+</table>
+<p><b>讲的时候这样接：</b>「刚才那个是<b>我们自己弄坏的</b>信号 —— 当然能看出规律。
+<b>真正的问题是，对一个不是我们弄坏的、来路完全不同的奖励，还管不管用？</b>这就是第 4 块。」</p>
+<p>第 4 块里<b>有一行写着 not trained</b>（冻结 LLM 打分）—— <b>那是纯预测，根本没有答案可以对照。</b></p></div></details>
+<details><summary>"同样的错误率"这个说法准确吗？</summary><div class="dbody"><p><b>不准确，这是海报第 3 块标题的一个问题。</b></p>
+<p>两个注入都写 0.3，但那是<b>对各自类别各取 30%</b>。而：</p>
+<table>
+<tr><td><code>fpi=0.3</code> 改白走步</td><td class="n">0.3 × 43,112 = <b>12,934 步 = 全部的 26.2%</b></td></tr>
+<tr><td><code>fpb=0.3</code> 改后退步</td><td class="n">0.3 × 2,726 = <b>818 步 = 全部的 1.7%</b></td></tr>
+<tr><td colspan="2" class="bad"><b>相差 15.8 倍</b></td></tr>
+</table>
+<p><b>所以付白走步那个臂，既"错在不同地方"也"错得更多"，单看这一对分不开两者。</b></p>
+<p><b>讲的时候要说准，别说"同样的错误率"。</b>真正撑住结论的是第 4、5 块：
+10 个奖励上准确率高于 .55 之后相关只有 −0.09，而且<b>只有这一个臂产生了绕圈收割</b>
+（72，其余是 16 / −12 / −13 / 5）。<b>这一对是例子，不是证明。</b></p></div></details>
+<h2>关于贡献和定位</h2>
+
+<details><summary>这些大部分是别人的方法，你们填了什么洞？</summary><div class="dbody"><p><b>先把不算贡献的剔掉：</b>中间奖励这个想法（教科书）、那 9 个方法（别人的）、
+<b>我们自己那个耦合（确认下来 null）</b>。剩下的才是真的：</p>
+<ol>
+<li><b>这些方法从来没在同一条件下比过。</b>每篇论文用自己的模型、步数、代码，数字互相不可比。
+我们按公式重新实现 9 个，<b>放在同一模型、同一环境、同一预算下跑</b>。</li>
+<li><b>「这个进度信号会不会被刷」之前只能靠训练回答。</b>我们把它变成<b>三个不用训练就能算的数字</b>，
+并用真实训练验证：10 个分对 10 个，<b>还预测对了一个组员独立训练的</b>。<b>这是主要贡献。</b></li>
+<li><b>没人把「错多少」和「错在哪」分开过。</b>别人比的是不同方法；
+<b>我们比的是同一个完美信号被弄坏的不同方式</b>，一次只坏一种。<b>这个实验设计本身是方法论贡献。</b></li>
+<li><b>一个没人报过的负面结果：</b>在这个设置下，
+<b>进度奖励的好处几乎全部来自"别绕圈"</b>（+28.9 vs 只留绕圈惩罚的 +28.6）。
+如果成立，<b>很多精心设计的进度信号可能只是在做一件更简单的事。</b></li>
+</ol>
+<div class="box key"><p><b>一句话版：</b>「我们没有提出一个更好的奖励 —— <b>我们自己那个是 null，我们照报</b>。
+我们做的是：<b>把 9 个方法在同一预算下量了一遍</b>；给出<b>一套训练之前就能判断会不会被刷的指标</b>；
+以及一个<b>把「错多少」和「错在哪」分开的受控实验设计</b>。」</p>
+<p><b>这是"测量和证伪"型的工作，不是"提出新方法"型的</b> —— 比硬说自己提了新方法诚实得多。</p></div></div></details>
+<details><summary>有没有真的用它筛掉过文献里的方法？</summary><div class="dbody"><p><b>有两个，强弱不同：</b></p>
+<p><b>冻结 LLM 打分（E7）—— 筛掉了，没训。</b>白付率 .817、绕圈漂移 .401 →
+判进"弱而无害"格 → 省掉 28–84 卡时。<b>但这一条没被验证过</b>，我们不知道判断对不对。</p>
+<p><b>学出来的 value（E6）—— 预测了，而且被独立验证了。</b>
+白付率 .810（看着该被刷）<b>但绕圈漂移只有 .080</b> →
+规则说"<b>不会被刷，但也没用</b>"。<b class="good">组员独立训了它，结果 −0.9，确实没增益。</b>
+<b>这是一个训练前做出的不平凡预测，被另一个人独立验证了 —— 我们最硬的一条。</b></p>
+<p class="t"><b>边界：</b>我们复现的那 9 个方法这条规则一个都筛不掉，因为它们改的是优势怎么算、损失怎么写。
+<b>DAPO 根本没有进度奖励。</b>适用范围是：你有一个给状态打分的进度信号。</p></div></details>
+<details><summary>Exact planner 这么好用，有论文用过吗？</summary><div class="dbody"><p><b>用"到目标的距离"当势函数是经典做法</b>（potential-based shaping），
+网格世界里有人用最短路 oracle。<b>但在 ALFWorld 上直接用专家计划长度当势函数，没找到先例</b>
+（最接近的是 DARS，但它的距离来自学出来的回归器，不是 oracle）。</p>
+<p><b>但这个"没人做过"不是卖点，要主动泼冷水：</b></p>
+<ul>
+<li><b>真实任务里根本用不了</b> —— 它需要模拟器内部状态 + 一个 PDDL 规划器。</li>
+<li><b>我们的结论恰恰是"你不需要它"</b> —— 手写阶段规则满足同样性质，任何人能写。</li>
+<li><b>它在我们数据里还不是最好的</b>：精确规划器 +4.5，而"付 30% 后退步"的 +6.6。</li>
+<li>文献里有已知警告：<b>朴素的距离式 shaping 在难探索任务上会失败</b>。</li>
+</ul></div></details>
+<h2>关于数据</h2>
+
+<details><summary>训练集 / 评测集各多少？怎么防止背答案？</summary><div class="dbody"><table>
+<tr><th>这一份</th><th class="n">任务数</th><th>用来干什么</th></tr>
+<tr><td><b>训练集</b> <code>rl_train</code></td><td class="n"><b>3,346</b></td><td>每步随机抽 16 个，每个试 8 次</td></tr>
+<tr><td><b>开发集</b> <code>dev</code></td><td class="n"><b>207</b>（固定用前 128）</td><td>挑方法。所有探索性比较都在这上面</td></tr>
+<tr><td><b>最终评测</b> <code>valid_unseen</code></td><td class="n"><b>134</b></td><td><b>只开一次</b>，每局试 4 次</td></tr>
+</table>
+<p><b>两处防作弊设计：</b></p>
+<p><b>1. 开发集不是训练集的另一次尝试。</b>划分按<b>任务文件夹</b>（场景/物品/容器组合）切，
+不是按单局切 —— 否则模型可能只是见过同一个房间的另一局。</p>
+<p><b>2. 最终评测是 ALFWorld 自己的 "unseen" 划分：全新的房间。</b>
+而且清单<b>事先哈希锁定</b>，训练期间代码层面<b>拒绝读取</b>（要读必须设一个特殊开关），
+<b>整个项目只开一次</b>。</p>
+<p class="t"><b>为什么要这么麻烦：</b>如果边训练边看最终成绩、挑一个好看的时刻报出来，那个数字就没有意义了。
+<b>锁死 + 只开一次，是让"我们没有挑数字"这句话可以被检验。</b></p></div></details>
+<details><summary>DAPO / GSPO 有用吗？</summary><div class="dbody"><p><b>DAPO 跑了：+12.0 [+8.0, +15.9]</b>，而且<b>纯靠 loss 层改动，一点进度信号都没有</b>。
+这句值得主动说：<b>人们归功于 reward 设计的那部分，有一块在优化器那侧就能拿到。</b></p>
+<p><b>GSPO 没跑。</b>它在计划里是可选项，预算给了确认波。PGPO 同理（那篇只有摘要，复现保真度太低）。
+<b>所以这两个我们没有数字，不要猜一个。</b></p></div></details>
+</div></body></html>

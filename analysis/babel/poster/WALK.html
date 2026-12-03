@@ -1,0 +1,257 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海报逐块讲法</title>
+<style>
+ :root{--red:#C41230;--blue:#007BC0;--ink:#1F1F1F;--iron:#6D6E71;--line:#e4e4e4;--grn:#0a7d38}
+ *{box-sizing:border-box}
+ body{margin:0;font:16.5px/1.85 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+      color:var(--ink);background:#f2f2f2}
+ .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 90px}
+ h1{font-size:27px;margin:0 0 4px}
+ .sub{color:var(--iron);margin:0 0 22px;font-size:15px}
+ .panel{background:#fff;border-radius:12px;margin:26px 0;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.09)}
+ .pt{background:var(--red);color:#fff;padding:11px 20px;font-size:19px;font-weight:700}
+ .pt span{float:right;font-weight:400;font-size:14px;opacity:.85}
+ .pim{padding:14px 14px 4px;background:#fbfbfb}
+ .pim img{width:100%;display:block;border:1px solid var(--line);border-radius:6px}
+ .pb{padding:4px 22px 20px}
+ h4{margin:18px 0 6px;font-size:16px;color:var(--red)}
+ .say{background:#f6fbff;border-left:4px solid var(--blue);padding:12px 17px;margin:11px 0;border-radius:0 6px 6px 0}
+ .en{background:#f3f6f4;color:#1F1F1F;border-left:4px solid #0a7d38;border-radius:0 6px 6px 0;padding:12px 17px;margin:11px 0;font-size:15px;line-height:1.75}
+ .en b{color:#0a5c2c}
+ .q{background:#fffaf0;border:1px solid #f0e0c0;border-radius:7px;padding:11px 16px;margin:10px 0;font-size:15.5px}
+ .q b{color:#9a6b00}
+ p{margin:9px 0} ul{margin:8px 0;padding-left:22px} li{margin:5px 0}
+ .t{color:var(--iron);font-size:14px}
+ b{color:#000}
+ code{background:#f0f0f0;padding:1px 5px;border-radius:3px;font-size:14px}
+ a.btn{display:inline-block;background:#C41230;color:#fff;text-decoration:none;padding:8px 16px;
+       border-radius:7px;font-size:14.5px;font-weight:600;margin-right:8px}
+</style></head><body><div class="wrap">
+
+<h1>海报逐块讲法</h1>
+<p><a class="btn" href="index.html">从零讲明白</a><a class="btn" href="faq.html">问答整理</a><a class="btn" style="background:#6D6E71" href="#">逐块讲</a><a class="btn" href="gloss.html">每个 reward 是什么</a><a class="btn" href="use.html">三个指标有什么用</a></p>
+<p class="sub">这是 <code>FluxPO_poster_v4_e4.pdf</code> 的每一块。
+每块下面：<b>中文该说什么</b>、<b>英文怎么出口</b>、<b>这块最容易被问什么</b>。</p>
+
+<!-- ============ 页眉 ============ -->
+<div class="panel">
+<div class="pt">开场 · 标题和右上角那个框<span>30 秒</span></div>
+<div class="pim"><img src="panels/00_header.png" alt="标题"></div>
+<div class="pb">
+<h4>中文该说什么</h4>
+<div class="say"><p>「我们训练一个 <b>1.5B 的小模型</b>去做文字版的家务任务 —— 比如"把闹钟放到架子上"，
+一局几十步，<b>只有走完最后一步才知道成没成</b>。</p>
+<p>这种情况下大家会在中间加一个<b>"进度奖励"</b>告诉它走对了没有。
+问题是<b>有的进度奖励管用，有的会被 agent 刷掉</b>，而你通常得训练完才知道。</p>
+<p>我们的结果是：<b>右上角这三个数字，不用训练就能算，而且能提前说出哪个会被刷。准确率不在其中。</b>」</p></div>
+<h4>英文怎么出口</h4>
+<div class="en">“We train a 1.5B agent on text household tasks — <b>tens of steps, and you only learn at the end
+whether it worked</b>. People add a dense progress reward to fill that in; some help and some get gamed, and
+you normally find out by training. <b>These three numbers, up here, are computed before training and tell
+you which.</b> Accuracy is not one of them.”</div>
+<div class="q"><b>一定会被问：</b>"这三个到底是什么？" → <b>不要背定义，指第 3 块的那一行真实轨迹</b>，
+在那上面讲。这里只说它们存在、不用训练、准确率不在其中。</div>
+</div></div>
+
+<!-- ============ 1 Problem ============ -->
+<div class="panel">
+<div class="pt">第 1 块 · Problem<span>40 秒</span></div>
+<div class="pim"><img src="panels/01_problem.png" alt="Problem"></div>
+<div class="pb">
+<h4>中文该说什么</h4>
+<div class="say"><p>「三个数字说明这件事有多糟。</p>
+<p><b>6%</b> —— 没训练过的模型，这些任务只能做成 6%。</p>
+<p><b>72%</b> —— GRPO 的做法是同一个任务试 8 次，互相比较谁好谁坏。但 <b>72% 的组是 8 次全失败</b>：
+全是 0，组内平均也是 0，<b>每一次都正好等于平均，advantage 全是 0，这一组白跑</b>。</p>
+<p><b>64%</b> —— 换算到动作层面，<b>64% 的动作拿不到任何学习信号</b>。</p>
+<p>所以三个问题：<b>进度奖励在没见过的任务上到底有没有用（RQ1）、什么样的会被刷（RQ2）、
+能不能训练之前就看出来（RQ3）。</b>」</p></div>
+<h4>英文怎么出口</h4>
+<div class="en">“The base model solves about <b>6%</b>. GRPO compares eight attempts at the same task against each
+other — but <b>72% of those groups fail all eight</b>, so the group mean is zero, every attempt is exactly
+average, and <b>the whole group contributes nothing</b>. That is <b>64% of turns with no signal at all</b>.”</div>
+<div class="q"><b>容易被问：</b>"6% 是不是太低了？" → <b>这是<u>未训练</u>的模型</b>。
+训练后纯 GRPO 到 20 多，我们最好的臂到 45 左右。<b>比论文低是因为只训 50 步（第 7 块讲）。</b></div>
+</div></div>
+
+<!-- ============ 2 Approach ============ -->
+<div class="panel">
+<div class="pt">第 2 块 · Approach &amp; setup<span>50 秒</span></div>
+<div class="pim"><img src="panels/02_approach.png" alt="Approach"></div>
+<div class="pb">
+<h4>中文该说什么</h4>
+<div class="say"><p>「上面那条链是一次训练迭代：<b>每个任务采样 8 次 → 给每个状态估一个进度分 Φ →
+把 Φ 的变化接进每一步的 advantage → 更新模型</b>。</p>
+<p>我们比较的是中间两格：<b>7 种估计 Φ 的方式 × 6 种接进 advantage 的方式</b>，
+外加一个<b>故意注入错误的精确规划器</b>。</p>
+<p>下面这三个小框是<b>证据分级，海报上每个结果都标了它属于哪一级</b>：
+<b>离线审计</b>（1,024 条轨迹，完全不训练）、<b>探索性</b>（开发集，1 个种子 30 步）、
+<b>预注册确认</b>（134 局没见过的任务，3 个种子 50 步，只开一次）。」</p></div>
+<h4>英文怎么出口</h4>
+<div class="en">“One iteration: <b>8 attempts per task, a progress score per state, that score folded into each
+turn's advantage, then the update.</b> We compare the two middle boxes — <b>7 ways to estimate × 6 ways to
+couple</b>, plus an exact planner we corrupt on purpose. And every result on this poster is labelled with
+which of these three tiers it came from.”</div>
+<div class="q"><b>容易被问：</b>"用精确规划器算不算作弊？" →
+<b>它是量尺，不是方法 —— 从不进模型的输入。</b>而且结论恰恰相反：
+<b>手写的阶段规则满足同样两个性质，训练一样好，不需要规划器。</b></div>
+<div class="q"><b>也会被问：</b>"数据怎么分的？" → <b>训练 3,346 局 / 挑方法用另外 128 局 /
+最终 134 局全新房间。</b>开发集按<b>任务文件夹</b>切，所以不是训练任务的另一次尝试。</div>
+</div></div>
+
+<!-- ============ 3 Experiment ============ -->
+<div class="panel">
+<div class="pt">第 3 块 · Same error rate, opposite outcomes（这个标题有问题，见下）<span>90 秒 · 这是全场的锚</span></div>
+<div class="pim"><img src="panels/03_experiment.png" alt="实验"></div>
+<div class="pb">
+<h4>中文该说什么 —— 先讲上面那条轨迹，不要先讲图</h4>
+<div class="say"><p>「先看最上面这一行，这是<b>一局真实的轨迹</b>，每格是一步，格子里写着
+<b>这一步之后『还差几步』</b>。</p>
+<p>看第一格：<code>open drawer 1</code>，<b>8 → 8</b>。开了个抽屉，<b>离目标还是 8 步，什么都没变</b> ——
+这种步我们叫 <b>inert（白走）</b>。</p>
+<p>下面两行就是<b>两个不同的奖励会怎么给这五步发钱</b>：</p>
+<ul>
+<li><b>蓝色的精确规划器</b>：第一格给 <b>0</b>，后面四格各 +1，<b>总共 4</b>。</li>
+<li><b>红色的高白付率奖励</b>：<b>五格全给 +1，总共 5</b> —— 它连什么都没变那一步也付钱。</li>
+</ul>
+<p><b>这一个格子的差别，就是这篇文章的全部。</b>因为 agent 会发现：
+<b>只要反复开抽屉就有钱拿，根本不用去完成任务。</b></p></div>
+<h4>再讲下面的图</h4>
+<div class="say"><p>「下面我们<b>一次只往精确规划器里注入一种错误</b>，然后真的训练。</p>
+<p><b>多付 30% 的"真走错方向"的步：+6.6。</b>
+<b>多付 30% 的"什么都没变"的步：−1.4</b>，而且<b>绕圈奖励从 1 冲到 72</b>，
+说明 agent 真的在原地转圈收钱。</p>
+<p><b>注意这里要说准确，别说"同样的错误率"：</b>两个都是 <b>对各自类别取 30%</b> ——
+但白走步占全部转移的 <b>87%</b>，后退步只占 <b>5.5%</b>，
+所以实际被改坏的是 <b>26% 对 1.7%，差 16 倍</b>。
+<b>付白走步那个臂既错在不同地方，也错得更多</b>，单看这一对分不开两者。</p>
+<p><b>真正撑住结论的是下面两块</b>：10 个 reward 上准确率高于 .55 之后相关只有 −0.09，
+而且<b>只有这一个臂产生了绕圈收割</b>（72，其余是 16 / −12 / −13 / 5）。
+这一对是<b>例子</b>，不是证明。</p>
+<p>右边回答"是不是强度的问题"：<b>手写阶段规则一路到 β = .75 都干净；而付白走步的那个，β = .25 就已经被刷了</b>。
+所以<b>不是调小一点就能解决的</b>。」</p></div>
+<h4>英文怎么出口</h4>
+<div class="en">“Top row is one real episode; each box is a step and the numbers are <b>how far the goal still
+is</b>. First box: <code>open drawer 1</code>, <b>8 → 8</b> — nothing changed. The two rows below are what two
+rewards pay for those same five steps: the exact planner pays <b>0</b> for that step and <b>4</b> in total;
+the high-inert-pay one pays <b>all five</b>.<br><br>
+Inject one kind of error at a time and train. Over-paying genuinely backward steps at 30%: <b>+6.6</b>.
+Paying inert steps at <b>the same 30%</b>: <b>−1.4</b>, and the loop reward goes from 1 to <b>72</b>.
+<b>Both inject at 30% <i>within their own category</i></b> — but inert steps are 87% of all
+transitions and backward steps 5.5%, so the inert arm corrupts <b>26% of all steps against 1.7%</b>. It
+is both a different kind of error and more of it; <b>the pair is an illustration, and the argument that it is
+<i>where</i> rather than <i>how much</i> rests on the ten-reward evidence in panels 4 and 5.</b> And it is not a strength problem:
+inert-pay is already gamed at β = .25, while task-stage rules stay clean to β = .75.”</div>
+<div class="q"><b>一定会被问：</b>"错误是怎么注入的？" → 公式就三行：
+<code>真前进的步以概率 fn 不给钱</code>、<code>没变化的步以概率 fpi 给 +1</code>、
+<code>后退的步以概率 fpb 给 +1</code>。<b>海报上那两行就是把 0.3 放在不同位置</b>。</div>
+<div class="q"><b>也会被问：</b>"loop reward 72 是什么单位？" →
+<b>agent 在闭合回路上收到的 credit 总量</b>（走回同一个真实状态算一个回路）。
+干净的信号是 1，这个是 72 —— <b>它基本上在靠转圈赚钱</b>。</div>
+</div></div>
+
+<!-- ============ 4 Rule ============ -->
+<div class="panel">
+<div class="pt">第 4 块 · 三个数字把奖励排序<span>60 秒</span></div>
+<div class="pim"><img src="panels/04_rule.png" alt="规则"></div>
+<div class="pb">
+<h4>中文该说什么</h4>
+<div class="say"><p>「上面这个 2×2 是用<b>前两个数字</b>分的四象限：</p>
+<ul>
+<li><b>白付率低 + 召回高 = 能用</b>（蓝，精确规划器、付后退步的那个）</li>
+<li><b>白付率低 + 召回低 = 安全但没用</b>（灰，它几乎不发钱，刷不了也教不会）</li>
+<li><b>白付率高 + 召回高 = 会被刷</b>（红）</li>
+<li><b>白付率高 + 召回低 = 有害</b>（黑，打乱的安慰剂）</li>
+</ul>
+<p><b>这个 2×2 排对了 10 个里的 8 个。</b></p>
+<p>剩下两个落在"该被刷"的格子里却<b>没有</b>被刷。下面这张条形图就是为了它们：
+左边是<b>训练之前</b>算的绕圈闭合误差，右边是<b>训练之后</b>实际的绕圈奖励。
+<b>那两个例外的绕圈误差很低</b>（青色）—— 它们的错误<b>在绕一圈之后自己抵消了</b>，所以转圈不赚钱。
+<b>加上这第三个数字，10 个全排对。</b>」</p></div>
+<h4>英文怎么出口</h4>
+<div class="en">“The 2×2 uses the first two numbers: low inert-pay and high recall <b>works</b>; low recall is
+<b>safe but useless</b>; high inert-pay with high recall is <b>hacked</b>; high with low is <b>harmful</b>.
+That sorts <b>8 of 10</b>. The two exceptions sit in the hacked cell and do not hack — and what they share
+is measurable too: a <b>low loop-closure error</b>, their errors cancel around a loop, so circling pays
+nothing. <b>With the third number it sorts all ten</b> — and it predicted two estimators we never trained.”</div>
+<div class="q"><b>容易被问：</b>"10 个样本拟合一条规则，是不是太少？" →
+<b>承认这是真的限制</b>（脚注里写了）。但补一句：<b>它还预测对了两个我们从没训练过的</b>，
+其中一个是组员独立做出来的学习型 value —— <b>那是真正的样本外验证。</b></div>
+</div></div>
+
+<!-- ============ 5 Gate ============ -->
+<div class="panel">
+<div class="pt">第 5 块 · 准确率是闸门不是刻度<span>40 秒</span></div>
+<div class="pim"><img src="panels/05_gate.png" alt="闸门"></div>
+<div class="pb">
+<h4>中文该说什么</h4>
+<div class="say"><p>「最自然的想法是量"这个奖励和真实进度吻合多少"。我们量了，<b>它只在一个区间内有用</b>。</p>
+<p>看这条竖的虚线，在 <b>.55</b> 的位置。<b>左边</b>：吻合度和训练效果的相关是 <b>+1.00</b>，排得完美 ——
+<b>它能筛掉完全没内容的瞎猜信号</b>。<b>右边</b>：相关是 <b>−0.09</b>，<b>等于没有</b>。</p>
+<p>原因很直白：<b>准确率只数"错了多少次"，不说"错在哪些步上"</b>。
+看右半边 —— <b>exact planner 和 pays inert 的吻合度差不多，但一个在上面一个在下面。</b></p>
+<p>下面还有一个坑：<b>最会算的那个估计器吻合度 .88，但那是在它只能打分的 14% 状态上</b>；
+强迫它给所有状态打分，掉到 <b>.24</b>。<b>在方便的子集上算准确率，不是准确率。</b>」</p></div>
+<h4>英文怎么出口</h4>
+<div class="en">“Agreement with true progress is a <b>gate, not a dial</b>. Below .55 it orders the rewards
+perfectly — it screens out signals with no content. Above .55 the correlation is <b>−0.09</b>. Look at the
+right half: the exact planner and the inert-payer agree about equally well and end up on opposite sides.
+<b>Accuracy counts how often a reward is wrong and never says which steps it was wrong about.</b>
+And it has a coverage trap: the best-agreeing estimator scores <b>.88 on the 14% of states it can reach</b>,
+and <b>.24</b> when forced to score all of them.”</div>
+<div class="q"><b>容易被问：</b>"那准确率还有用吗？" → <b>有，但只当闸门用</b>：
+低于 .55 就直接扔掉。<b>高于 .55 之后别拿它排序。</b></div>
+</div></div>
+
+<!-- ============ 6 Confirm ============ -->
+<div class="panel">
+<div class="pt">第 6 块 · 预注册确认 + Lessons<span>50 秒 · null 要自己先说</span></div>
+<div class="pim"><img src="panels/06_confirm.png" alt="确认"></div>
+<div class="pb">
+<h4>中文该说什么</h4>
+<div class="say"><p>「这是唯一的正式检验：<b>134 局全新房间、3 个种子、事先锁定、只开一次</b>。</p>
+<ul>
+<li><b>对比完全不给中间奖励：+7.1 个点 [4.6, 9.6]</b> —— 有用。</li>
+<li><b>对比把同样的分数打乱：+9.4 [6.7, 12.1]</b> —— 说明起作用的是信号的<b>内容</b>，不是多给了分。</li>
+<li><b>对比最强的已有方法：−1.1 [−3.4, 1.3]，null。</b></li>
+</ul>
+<p><b>最后一行我自己先说：我们的耦合没有打赢最强基线，我们就报 null。</b>
+赢过一个打乱的自己只是在确认代码没写错，不是一个发现。
+<b>这篇的成果是那条规则 —— 训练之前就能判断 —— 不是我们那个臂。</b>」</p></div>
+<h4>英文怎么出口</h4>
+<div class="en">“The one confirmatory test: 134 unseen games, three seeds, sealed in advance, opened once.
+Against outcome-only: <b>+7.1 [4.6, 9.6]</b>. Against the same values shuffled: <b>+9.4 [6.7, 12.1]</b> — so
+it is the content, not the extra credit. Against the strongest baseline: <b>−1.1 [−3.4, 1.3], null — and we
+report it as null.</b> Beating a randomised copy of yourself is a sanity check, not a finding.
+<b>The rule is the result; our coupling is not.</b>”</div>
+<div class="q"><b>最刁的问题：</b>"你们自己的方法没赢，那贡献是什么？" →
+<b>照直答</b>：我们没提出更好的奖励，我们提出的是<b>一套训练之前就能判断会不会被刷的指标</b>，
+10 个排对 10 个，还预测对 2 个没训过的。<b>省掉的是训练那些注定被刷的奖励的算力。</b></div>
+</div></div>
+
+<!-- ============ 7 Footer ============ -->
+<div class="panel">
+<div class="pt">页脚 · 引用 / 诚实性 / 限制<span>被追问时才讲</span></div>
+<div class="pim"><img src="panels/07_footer.png" alt="页脚"></div>
+<div class="pb">
+<h4>中文该说什么</h4>
+<div class="say"><p>「<b>中间那栏是我们怎么防止自己骗自己</b>：所有比较、胜负判据、排除规则
+<b>都在读任何 held-out 数字之前就写死了</b>；最终结果封存、只开一次。
+<b>而主比较出来是 null，我们照报</b> —— 没人会故意预注册一个 null。</p>
+<p><b>右边是限制，我主动说</b>：一个模型尺寸、一个主环境、<b>30–50 步（论文通常 150–300）</b>；
+错误注入和规则是单种子、开发集；<b>规则是在 10 个奖励上拟合的</b>。」</p></div>
+<div class="q"><b>最常见的追问：</b>"为什么只训 50 步？" →
+<ul>
+<li>总共<b>只有 23 天</b>，还要搭环境、实现 7×6、做离线审计、写预注册；</li>
+<li>一个 50 步实验 <b>28 卡时</b>；150 步就是 84 —— 确认波会从 <b>335 涨到约 1,000 卡时</b>；</li>
+<li>预算只够买一样：<b>要么一条长曲线，要么三个种子。三个种子才有误差区间。</b></li>
+<li><b>而且 50 步是预注册里事先定的</b>（11-30 提交）—— 看着数字好才停是骗自己。</li>
+</ul>
+<b>代价要承认</b>：别人同设置报 ~72%，我们 20 多，<b>而且第 50 步曲线还在涨</b> ——
+这是训练不足不是坏了。但<b>排序是稳的</b>：13 个同步数的臂，前半段和后半段排名相关 <b>+0.71</b>。</div>
+<div class="q"><b>"为什么不用 3B？"</b> → 不是没试：<b>3B 在 2 张卡上跑挂了，4B 直接显存不够</b>。
+3B 要 4 张卡，而每人上限 24 张，会让并行度砍半。<b>11-28 决定挂起 3B，先把 1.5B 跑完。</b></div>
+</div></div>
+
+</div></body></html>

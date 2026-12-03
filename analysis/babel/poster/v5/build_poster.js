@@ -150,24 +150,20 @@ const fbw = (c.w - 3 * 0.42) / 4, fbh = 1.4;
 // What the designs actually are. "7 estimators x 6 couplings" names the size of the space and says
 // nothing about it, and the design space is the subject of this work, so both axes are spelled out with
 // their formulas. Full width, two stacked bands: at 6.4in a line wraps and the box clips it.
-const dy = c.y + fbh + 0.12, dbh = 0.86, dh = 2 * dbh + 0.12;
+const dy = c.y + fbh + 0.12, dbh = 0.86, dbhB = 1.20, dh = dbh + dbhB + 0.12;
 rect(c.x, dy, c.w, dbh, C.background1, { r: 0.1, name: "designA", line: { color: HEX.sky, width: 2.5 } });
-text([B("\u03a6(s) \u2014 how far from the goal:  ", { color: HEX.sky }),
-      B("exact planner "), T("\u03a6 = \u2212h*  \u00b7  ", { color: C.text2 }),
-      B("task-stage rules "), T("\u03a6 = stage/K  \u00b7  ", { color: C.text2 }),
-      B("subgoal certificate "), T("\u00b7  ", { color: C.text2 }), B("hindsight "),
-      T("\u00b7  ", { color: C.text2 }), B("Monte-Carlo "), T("\u00b7  ", { color: C.text2 }),
-      B("learned value "), T("\u00b7  ", { color: C.text2 }), B("frozen LLM judge")],
-     c.x + 0.22, dy + 0.06, c.w - 0.44, dbh - 0.12, { fontSize: 21, valign: "middle" });
-rect(c.x, dy + dbh + 0.14, c.w, dbh, C.background1, { r: 0.1, name: "designB", line: { color: HEX.red, width: 2.5 } });
-text([B("Coupling \u2014 how \u0394\u03a6 enters the advantage.  ", { color: HEX.red }),
-      T("6 ways. Ours:  ", { color: C.text2 }),
-      B("A = A"), T("outcome", { fontSize: 15, color: C.text2 }), B(" + \u03b2\u00b7clip(\u0394\u03a6)"),
-      T("  with \u03b2 < .5  \u00b7  ", { color: C.text2 }),
-      B("tie-break "), T("\u00b7  ", { color: C.text2 }), B("per-step baselines "),
-      T("\u00b7  ", { color: C.text2 }), B("GiGPO "), T("\u00b7  ", { color: C.text2 }), B("anti-loop")],
-     c.x + 0.22, dy + dbh + 0.20, c.w - 0.44, dbh - 0.12, { fontSize: 21, valign: "middle" });
-const py = dy + dh + 0.18, pw = (c.w - 2 * 0.42) / 3, ph = 1.48;
+text([B("\u03a6(s) \u2014 a score for each state, higher when the goal is closer.  ", { color: HEX.sky }),
+      T("7 ways to estimate it \u2014 each one\u2019s numbers are in the table in panel 4.", { color: C.text1 })],
+     c.x + 0.22, dy + 0.06, c.w - 0.44, dbh - 0.12, { fontSize: 22, valign: "middle" });
+rect(c.x, dy + dbh + 0.14, c.w, dbhB, C.background1, { r: 0.1, name: "designB", line: { color: HEX.red, width: 2.5 } });
+s.addText([B("Coupling \u2014 what each step is paid.  ", { color: HEX.red }),
+      T("Ours: ", { color: C.text2 }),
+      B("advantage = outcome advantage ", { fontSize: 27 }),
+      B("+ \u03b2 \u00d7 (\u03a6 gained this step)", { fontSize: 27, color: HEX.red }),
+      T(",  \u03b2 < .5 keeps the outcome ranking.", { color: C.text1 })],
+     { x: c.x + 0.22, y: dy + dbh + 0.20, w: c.w - 0.44, h: dbhB - 0.12, fontSize: 22, color: C.text1,
+       valign: "middle", margin: 0, isTextBox: true, objectName: nm("formula") });
+const py = dy + dh + 0.18, pw = (c.w - 2 * 0.42) / 3, ph = 1.40;
 [["offline", "Offline audit", "1,024 attempts, no training"], ["explore", "Exploratory", "dev games, 1 seed × 30 steps"],
  ["confirm", "Preregistered", "134 held-out games, 3 seeds × 50 steps"]].forEach(([k, t1, t2], i) => {
   const px = c.x + i * (pw + 0.42), col = EVID[k], d = 0.28;
@@ -175,7 +171,7 @@ const py = dy + dh + 0.18, pw = (c.w - 2 * 0.42) / 3, ph = 1.48;
   s.addShape(k === "offline" ? pres.shapes.RECTANGLE : pres.shapes.OVAL, { x: px + 0.18, y: py + 0.2, w: d, h: d,
     fill: { color: k === "explore" ? HEX.white : col }, line: { color: col, width: 2.5 }, objectName: nm("stageMark") });
   text(t1, px + 0.58, py + 0.08, pw - 0.66, 0.5, { fontSize: 22, bold: true, color: col, valign: "middle" });
-  text(t2, px + 0.18, py + 0.6, pw - 0.3, 0.9, { fontSize: 22 });
+  text(t2, px + 0.18, py + 0.52, pw - 0.3, 0.82, { fontSize: 21 });
   if (i < 2) s.addShape(pres.shapes.LINE, { x: px + pw + 0.04, y: py + ph / 2, w: 0.34, h: 0, objectName: nm("arrow"),
     line: { color: C.text2, width: 3, endArrowType: "triangle" } });
 });

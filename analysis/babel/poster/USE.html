@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>这三个指标对训练有什么用</title>
+<style>
+ :root{--red:#C41230;--blue:#007BC0;--ink:#1F1F1F;--iron:#6D6E71;--line:#e4e4e4;--grn:#0a7d38}
+ *{box-sizing:border-box}
+ body{margin:0;font:17px/1.9 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+      color:var(--ink);background:#fafafa}
+ .wrap{max-width:900px;margin:0 auto;padding:30px 24px 90px}
+ h1{font-size:28px;margin:0 0 4px}
+ .sub{color:var(--iron);margin:0 0 24px;font-size:15px}
+ h2{font-size:23px;margin:42px 0 12px;padding-top:20px;border-top:3px solid var(--red)}
+ h3{font-size:17.5px;margin:26px 0 8px;color:var(--red)}
+ p{margin:12px 0}
+ .box{background:#fff;border-left:4px solid var(--blue);padding:15px 19px;margin:16px 0;border-radius:0 6px 6px 0;
+      box-shadow:0 1px 3px rgba(0,0,0,.06)}
+ .warn{border-left-color:var(--red)} .key{border-left-color:var(--grn)}
+ table{border-collapse:collapse;width:100%;margin:16px 0;background:#fff;font-size:15.5px}
+ th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}
+ th{background:#f3f3f3;font-weight:700}
+ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ code{background:#f0f0f0;padding:1px 6px;border-radius:3px;font-size:14.5px}
+ .big{background:#fff;border:2px solid var(--red);border-radius:10px;padding:20px 24px;margin:18px 0;text-align:center}
+ .big .n{font-size:40px;font-weight:800;color:var(--red);line-height:1.2}
+ .big .l{color:var(--iron);font-size:15px;margin-top:4px}
+ ul,ol{margin:10px 0;padding-left:25px} li{margin:7px 0}
+ .t{color:var(--iron);font-size:14.5px}
+ b{color:#000}
+ .good{color:var(--grn);font-weight:700} .bad{color:var(--red);font-weight:700}
+ a.btn{display:inline-block;background:#C41230;color:#fff;text-decoration:none;padding:8px 16px;
+       border-radius:7px;font-size:14.5px;font-weight:600;margin-right:8px}
+ .say{background:#f6fbff;border-left:4px solid var(--blue);padding:13px 18px;margin:12px 0;border-radius:0 6px 6px 0}
+</style></head><body><div class="wrap">
+
+<h1>这三个指标对训练有什么用</h1>
+<p><a class="btn" href="index.html">从零讲明白</a><a class="btn" href="faq.html">问答整理</a><a class="btn" href="walk.html">逐块讲</a><a class="btn" href="gloss.html">每个 reward 是什么</a><a class="btn" style="background:#6D6E71" href="#">三个指标有什么用</a></p>
+<p class="sub">报告用。每个数字都从仓库里现算，没有一处是估的。</p>
+
+<h2>先定准：它们回答的是一个是非题</h2>
+<div class="box key"><p><b style="font-size:19px">这三个数字告诉你"这个奖励会不会被刷"，
+<u>不</u>告诉你"它能涨几个点"。</b></p>
+<p>分类是四选一：<b>能用 / 安全但没用 / 会被刷 / 有害</b>。
+在我们真训练过的 10 个奖励上，<b>前两个数字分对 8 个，第三个补上剩下 2 个 —— 10/10</b>。</p>
+<p class="t">这个区别要主动说清楚，否则会被问倒：<b>白付率对"涨幅"的秩相关只有 −0.125</b>，
+它不是一个单调的预测器。<b>它是一个闸门，不是一把尺。</b></p></div>
+
+<h2>用处一：训练之前筛掉注定失败的候选</h2>
+<p>这是最直接、也最好讲的一条。我们在 Stage 0 离线审计里一共评了 <b>25 个候选奖励</b>，
+用两条阈值（<b>白付率 &gt; .5 = 会被刷</b>、<b>召回 &lt; .3 = 没用</b>，绕圈漂移低的放行）去筛：</p>
+<div class="big"><div class="n">25 个候选 → 否决 16 个</div>
+<div class="l">全部在不训练的情况下完成</div></div>
+<table>
+<tr><th>如果真要挨个训练验证</th><th class="n">代价</th></tr>
+<tr><td>一个 50 步实验（2 张卡 × 14 小时）</td><td class="n">28 卡时</td></tr>
+<tr><td><b>16 个被否决的候选，各训一次</b></td><td class="n bad"><b>448 卡时</b></td></tr>
+<tr><td><b>各训 3 个种子（要误差区间就得这样）</b></td><td class="n bad"><b>1,344 卡时</b></td></tr>
+<tr><td class="t">对照：整个 FluxPO 项目至今的总消耗</td><td class="n t">2,066 卡时</td></tr>
+</table>
+<div class="box"><p><b>换成一句话：这条规则省下的，相当于这个项目总算力的 22%（单种子）到 65%（三种子）。</b>
+而算它本身只要一批<b>未训练模型的轨迹</b> —— 那批轨迹你本来就要跑，它是基线。</p></div>
+<p class="t">被否决的里面有哪些：全部 7 个打乱/边缘化的安慰剂、4 个状态噪声版本、2 个时序打乱版本，
+以及 3 个召回太低的（E2、E4f、E5a）。<b>这些如果真去训，结果都是已知的坏。</b></p>
+
+<h2>用处二：它说得出哪里坏了，所以你知道改什么</h2>
+<p>这一条比省算力更实用，但更少被想到。<b>准确率只会告诉你"73% 对"，不会告诉你该动哪里。</b>
+三个数字各自对应一个明确的修法：</p>
+<table>
+<tr><th>看到什么</th><th>毛病是</th><th>怎么修</th></tr>
+<tr><td><b>白付率高</b><br><span class="t">例：.79</span></td>
+    <td>它在给"什么都没变"的步发钱</td>
+    <td>把状态未变化的转移排除在计价之外；或加一个绕圈惩罚项</td></tr>
+<tr><td><b>召回低</b><br><span class="t">例：.15</span></td>
+    <td>真有进展的步它基本不给钱，信号太稀</td>
+    <td>放宽触发条件，或换一个覆盖更全的估计器</td></tr>
+<tr><td><b>绕圈漂移高</b><br><span class="t">例：3.16</span></td>
+    <td>势函数依赖历史，不是状态的函数</td>
+    <td>去掉历史依赖项，让 Φ 只看当前状态</td></tr>
+</table>
+<div class="box key"><p><b>这正是我们自己项目里发生过的事：</b>
+<code>E4 hindsight</code> 的一致度看着很高（.89），<b>但它只能给 14% 的状态打分</b>；
+强制它给所有状态打分，掉到 <b>.24</b>，<b>比最简单的手写规则还差</b>。
+<b>我们差一小时就把 GPU 时间花在它身上了。</b>把覆盖率一并报出来，是这三个数字顺带带来的纪律。</p></div>
+
+<h2>用处三：决定强度 β 能开多大</h2>
+<p>假设你已经选好了一个奖励，下一个问题是"这个中间奖励占多大分量"。
+<b>白付率直接给出答案：</b></p>
+<table>
+<tr><th>奖励</th><th class="n">白付率</th><th>在什么强度下被刷</th></tr>
+<tr><td>手写阶段规则</td><td class="n good">.21</td><td class="good">到 β = .75 都干净</td></tr>
+<tr><td>付白走步的那个</td><td class="n bad">.79</td><td class="bad">β = .25 就已经被刷</td></tr>
+</table>
+<p><b>所以白付率低不只是"更安全"，它还意味着你能开更大的强度、拿到更多信号。</b>
+而白付率高的那个，<b>调小强度也救不回来</b> —— 它不是一个可以靠调参规避的问题。</p>
+
+<h2>用处四：识破"看起来很能干"的噪声</h2>
+<p>还有一个组级的量：<b>在 8 次全失败的组里，这个奖励能不能把轨迹分出高下。</b>
+这很要紧，因为 <b>72% 的组是全失败</b>，那是最需要分辨的地方。</p>
+<table>
+<tr><th>估计器</th><th class="n">能分开的组占比</th><th class="n">分对了吗</th></tr>
+<tr><td>E1 精确规划器</td><td class="n">.967</td><td class="n good">1.000</td></tr>
+<tr><td>E3 阶段规则</td><td class="n">.554</td><td class="n good">.752</td></tr>
+<tr><td><b>E4 / E5 系列</b></td><td class="n bad"><b>.000</b></td><td class="n">从来分不开</td></tr>
+<tr><td><b>E6 学出来的 value</b></td><td class="n">1.000</td><td class="n bad"><b>.230</b></td></tr>
+<tr><td class="t"><i>打乱的安慰剂</i></td><td class="n t"><i>.989</i></td><td class="n bad"><i>.028</i></td></tr>
+</table>
+<div class="box warn"><p><b>安慰剂把 98.9% 的组都"分开"了，排序一致度却是 .028 —— 等于掷骰子。</b></p>
+<p>如果你只看"这个奖励有没有在发信号"，<b>安慰剂看起来是最勤奋的那个</b>。
+<b>一个总在发信号的奖励看起来很能干，可能完全是噪声。</b></p></div>
+
+<h2>有没有真的用它筛掉过文献里的方法？</h2>
+<p>有两个案例，<b>但强弱不同，要分开讲</b>。</p>
+
+<h3>案例一：冻结 LLM 打分（E7）—— 筛掉了，没训</h3>
+<p>"让一个冻结的大模型给进度打分"是文献里常见的做法。我们在离线审计里给它算了三个数字：</p>
+<table>
+<tr><th>E7 冻结 LLM 打分</th><th class="n">白付率</th><th class="n">召回</th><th class="n">绕圈漂移</th></tr>
+<tr><td>离线结果</td><td class="n bad">.817</td><td class="n">.699</td><td class="n bad">.401</td></tr>
+</table>
+<p><b>规则判它进"弱而无害"那一格，我们就没有训它。</b>
+按一次 50 步实验 28 卡时算，<b>这一条就省掉了 28 到 84 卡时</b>。</p>
+<div class="box warn"><p><b>但要诚实：这一条没有被验证过。</b>我们没训它，所以<b>不知道规则对它的判断对不对</b>。
+被问到时就这么说 —— <b>这是"按规则行事"的一个例子，不是"规则被证明正确"的证据。</b></p></div>
+
+<h3>案例二：学出来的 value（E6）—— 预测了，而且被独立验证了</h3>
+<p>"训一个 value / PRM 来打进度分"也是文献里的主流做法之一。它的离线数字很特别：</p>
+<table>
+<tr><th>E6 学出来的 value</th><th class="n">白付率</th><th class="n">绕圈漂移</th><th class="n">规则的判断</th></tr>
+<tr><td>离线结果</td><td class="n bad">.810</td><td class="n good">.080</td>
+    <td><b>白付率很高，但绕圈漂移极低 → 不会被刷，但也没用</b></td></tr>
+</table>
+<p><b>这是一个不平凡的预测。</b>光看白付率 .810，它应该落在"会被刷"那一格。
+但它的绕圈漂移只有 .080 —— <b>它的错误绕一圈之后自己抵消了，所以没有稳定的东西可以被收割</b>。
+规则因此说：<b>不会被刷，但也产生不了增益。</b></p>
+<div class="box key"><p><b>然后组员独立训了它 —— 结果是 −0.9，确实没有增益。预测对了。</b></p>
+<p>而且组员的逐步分析还排除了一个容易想到的替代解释：
+不是因为我们的 β 边界把它压小了。<b>她测到 E6 的进度项幅度（.0026）和 E3 一样大</b> ——
+<b>区别在方向不在幅度</b>：E6 给 <b>45%</b> 的真前进步负 advantage、给 <b>37%</b> 的后退步正 advantage，
+而 E3 只有 25% 和 6%。<b>错得更频繁，但绕一圈抵消了。</b></p>
+<p><b>这是我们最硬的一条证据</b>：一个在训练之前做出的、不平凡的预测，<b>被另一个人独立训练验证了</b>。</p></div>
+
+<h3>要主动说清楚的边界：它筛的是"奖励信号"，不是"算法"</h3>
+<div class="box warn"><p><b>我们复现的那 9 个已有方法（GRAFT、GACA、MVPO、TRCA、DAPO、GiGPO 等）——
+这条规则一个都没筛掉，而且筛不了。</b></p>
+<p>因为它们改的不是进度信号，而是<b>优势怎么算、损失怎么写</b>。
+<b>DAPO 根本没有进度奖励</b>，它只改损失函数 —— 三个数字对它无话可说。</p>
+<p><b>这条规则的适用范围是：你有一个给状态打分的进度信号，想知道它会不会被刷。</b>
+超出这个范围就别用它，被问到时这么答最稳。</p></div>
+
+<h2>准确率在这里是什么位置</h2>
+<p>要讲准，不能一句"准确率没用"带过 —— 会被问倒。实际是：</p>
+<table>
+<tr><th>口径</th><th class="n">和训练增益的关系</th><th>怎么解读</th></tr>
+<tr><td>全部 10 个奖励上的秩相关</td><td class="n">+0.449</td><td>看起来有用 ——</td></tr>
+<tr><td><b>但拆开看：低于 .55 的那一段</b></td><td class="n good"><b>ρ = +1.00</b></td><td>它在<b>筛掉完全没内容的信号</b></td></tr>
+<tr><td><b>高于 .55 的那一段</b></td><td class="n bad"><b>ρ = −0.09</b></td><td><b>一旦信号有内容，它就不再说明任何事</b></td></tr>
+</table>
+<div class="box"><p><b>所以准确率整体相关是正的，恰恰是因为它干了闸门的活。</b>
+<b>把它当刻度用才是错的。</b>原因是：<b>准确率只数"错了多少次"，从不说"错在哪些步上"</b> ——
+而后者决定能不能被刷。</p>
+<p class="t">顺带一提，白付率自己的秩相关只有 −0.125 —— <b>它也不是刻度，是闸门。</b>
+三个数字做的是分类，不是打分。</p></div>
+
+<h2>这三个指标<u>不能</u>做什么（主动说）</h2>
+<ul>
+<li><b>不预测涨幅。</b>它们说"会不会被刷"，不说"能涨几个点"。</li>
+<li><b>规则是在 10 个训练过的奖励上定的。</b>10 个拟合一条规则很薄，这是真限制。
+<b>能补的是：它还预测对了 2 个我们从没训练过的</b>，其中一个是组员独立做出来的学习型 value —— 那是真正的样本外。</li>
+<li><b>只在 50 步预算内验证过。</b>我们不知道这个排序在 300 步收敛时还成不成立。</li>
+<li><b>需要一把参照尺。</b>三个数字都是拿估计器和"真实进展"比出来的；
+ALFWorld 能算出真实进展，<b>换一个没有这把尺的环境，就得先找一个替代参照</b>。</li>
+</ul>
+
+<h2>一分钟口头版</h2>
+<div class="say"><p>「做 agent 的 RL，大家都会加一个中间的进度奖励，
+<b>问题是有的管用、有的会被模型刷掉，而你通常得训练完才知道 —— 一次 50 步实验两张卡 14 小时。</b></p>
+<p>我们找到三个只看轨迹、<b>不用训练</b>就能算的数字：
+<b>它给没变化的步发钱的比例、真有进展时它付了多少、以及世界绕回原状态时它的分数漂了多少。</b></p>
+<p>这三个数字把一个候选奖励分进四格 —— 能用 / 安全但没用 / 会被刷 / 有害。
+<b>在我们真训练过的 10 个上分对 10 个。</b>其中最硬的一条：我们预测"学出来的 value 不会被刷但也没用"，<b>组员独立训了它，确实没增益 —— 预测在样本外成立。</b></p>
+<p>实际价值：我们一共评了 25 个候选，<b>16 个在训练之前就被否决，省下 448 到 1,344 卡时</b> ——
+相当于这个项目总算力的两成到六成。而且<b>它还告诉你哪里坏了</b>：白付率高就去掉无变化步的计价，
+<b>而"准确率 73%"这种数字永远不会告诉你该改什么。</b>」</p></div>
+
+</div></body></html>

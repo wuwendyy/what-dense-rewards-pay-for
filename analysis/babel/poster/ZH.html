@@ -1,0 +1,487 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FluxPO 海报 · 从零讲明白</title>
+<style>
+ :root{--red:#C41230;--blue:#007BC0;--ink:#1F1F1F;--iron:#6D6E71;--line:#e4e4e4;--grn:#0a7d38}
+ *{box-sizing:border-box}
+ body{margin:0;font:17px/1.9 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+      color:var(--ink);background:#fafafa}
+ .wrap{max-width:860px;margin:0 auto;padding:30px 24px 90px}
+ h1{font-size:28px;margin:0 0 4px}
+ .sub{color:var(--iron);margin:0 0 24px;font-size:15px}
+ h2{font-size:23px;margin:44px 0 12px;padding-top:20px;border-top:3px solid var(--red)}
+ h3{font-size:17.5px;margin:28px 0 8px;color:var(--red)}
+ p{margin:12px 0}
+ .box{background:#fff;border-left:4px solid var(--blue);padding:15px 19px;margin:16px 0;border-radius:0 6px 6px 0;
+      box-shadow:0 1px 3px rgba(0,0,0,.06)}
+ .warn{border-left-color:var(--red)} .key{border-left-color:var(--grn)}
+ .term{background:#fff;border:1px solid var(--line);border-radius:8px;padding:13px 18px;margin:14px 0;font-size:16px}
+ .term b:first-child{color:var(--blue)}
+ table{border-collapse:collapse;width:100%;margin:16px 0;background:#fff;font-size:15.5px}
+ th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}
+ th{background:#f3f3f3;font-weight:700}
+ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ code{background:#f0f0f0;padding:1px 6px;border-radius:3px;font-size:14.5px}
+ .scr{background:#eef4fa;color:#1F1F1F;border:1px solid #cfe0ef;border-radius:8px;padding:15px 19px;margin:15px 0;
+      font:14.5px/1.85 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap}
+ .scr i{color:#0a62a8;font-style:normal;font-weight:700}
+ .f{background:#fff;border:2px solid var(--red);border-radius:8px;padding:17px 20px;margin:18px 0;
+    font-size:19px;text-align:center;line-height:1.75}
+ ul,ol{margin:10px 0;padding-left:25px} li{margin:7px 0}
+ .t{color:var(--iron);font-size:14.5px}
+ b{color:#000}
+ .good{color:var(--grn);font-weight:700} .bad{color:var(--red);font-weight:700}
+ a.btn{display:inline-block;background:#C41230;color:#fff;text-decoration:none;padding:9px 18px;
+       border-radius:7px;font-size:15px;font-weight:600}
+</style></head><body><div class="wrap">
+
+<h1>FluxPO 海报 · 从零讲明白</h1>
+<p><a class="btn" style="background:#6D6E71" href="#">从零讲明白</a><a class="btn" href="faq.html">问答整理</a><a class="btn" href="walk.html">逐块讲</a><a class="btn" href="gloss.html">每个 reward 是什么</a><a class="btn" href="use.html">三个指标有什么用</a></p>
+<p class="sub">假设对面这个人只知道一件事：大模型会预测下一个词。其它什么都不知道。
+这一页从那里开始，每个词在用之前先解释。</p>
+
+<div class="box key"><p style="margin:0 0 8px"><b style="font-size:18px">四句话版（问题 / 方法 / 指标 / 表现）</b></p>
+<table style="margin:8px 0 0">
+<tr><th style="width:68px">问题</th><td>给 agent 的中间奖励，什么时候帮忙、什么时候被刷 —— 能不能在花显卡之前就看出来</td></tr>
+<tr><th>方法</th><td>造一把准确的尺子（规划器算"还差几步"），<b>故意一次只弄坏一种</b>，真的拿去训练；
+同时在不训练的情况下算三个数字</td></tr>
+<tr><th>指标</th><td><b>白付率</b>（给没变化的步发钱的比例）、<b>召回</b>（真进展里付了多少）、
+<b>绕圈漂移</b>（世界绕回原状态时分数漂多少）；成绩用<b>从没见过的 134 个任务</b>（训练用 3,346 个，挑方法用另外 128 个）的成功率</td></tr>
+<tr><th>表现</th><td>三个数字把训过的 <b>10 个奖励排对 10 个</b>；最终确认 vs 不给中间奖励 <b class="good">+7.1 点</b>，
+vs 最强已有方法 <b class="bad">−1.1 点（没有差别）</b></td></tr>
+</table></div>
+
+<h2>第 0 步：怎么让一个"预测文字"的模型去做事</h2>
+<p>大模型本身只会一件事：给它一段文字，它接着往下写。</p>
+<p>要让它<b>做事</b>，办法是把"做事"也变成文字的一来一回。我们给它一段描述当前处境的文字，
+让它写出<b>一条指令</b>；我们把这条指令执行掉，再把结果用文字告诉它；它再写下一条。
+这样一问一答循环下去，它就在"做事"了。</p>
+<div class="term"><b>agent</b> —— 就是这么用起来的大模型：它不是在回答问题，而是在<b>一步一步发指令</b>。</div>
+
+<h3>它在哪里做事：一个文字写的房子</h3>
+<p>我们用的环境叫 <b>ALFWorld</b>。你可以把它想成一个<b>纯文字的房间</b>：没有画面，
+所有东西都用句子描述。给一个任务，比如<b>「把一个闹钟放到架子上」</b>，然后一来一回：</p>
+<div class="scr"><i>环境：</i>你在房间中央。环顾四周，你看到一张床、一个柜子、一张桌子、一个架子……
+<i>模型：</i>go to desk 1
+<i>环境：</i>你走到了桌子 1。桌子上有一个闹钟 3、一支笔 2。
+<i>模型：</i>take alarmclock 3 from desk 1
+<i>环境：</i>你拿起了闹钟 3。
+<i>模型：</i>go to shelf 1
+<i>环境：</i>你走到了架子 1。
+<i>模型：</i>move alarmclock 3 to shelf 1
+<i>环境：</i><b>任务完成。</b></div>
+<p>就这样。一局通常要<b>几十步</b>，而且<b>只有走完最后一步，才知道成没成</b> ——
+中途没有任何人告诉它走对了没有。</p>
+
+<h2>第 1 步：怎么"训练"它</h2>
+<p>一个没训练过的模型做这件事很差。我们想让它变好。办法是<b>试错</b>：</p>
+<ol>
+<li>给它<b>同一个任务，让它独立试 8 次</b>（每次它的措辞和选择会有随机差别）。</li>
+<li>看哪几次成功了。</li>
+<li><b>调整模型，让它以后更倾向于做成功那几次做过的事</b>，更不倾向于做失败那几次做过的事。</li>
+<li>换一批任务，重复。</li>
+</ol>
+<p>这就是强化学习。<b>每重复一轮叫「一步」(step)</b> —— 注意这个"步"和上面房间里走的"步"不是一回事。
+我们一个实验跑 <b>50 步</b>，每步同时处理 16 个任务 × 每个 8 次 = <b>128 条轨迹</b>。</p>
+
+<div class="term"><b>group（组）</b> —— 同一个任务的那 8 次尝试。<b>组大小 = 8。</b></div>
+<div class="term"><b>advantage（优势）</b> —— 一次尝试"比同组平均好多少"。
+<b>我们没法知道一次尝试绝对算不算好</b>，只能和它的 7 个兄弟比。
+比平均好 → 正的 → 加强；比平均差 → 负的 → 削弱。这个做法叫 <b>GRPO</b>。</div>
+
+<h2>第 1.5 步：任务从哪来，怎么分的（训练集 / 评测集）</h2>
+<p>ALFWorld 自带几千个任务。我们把它们分成三份，<b>而且分法要经得起"你们是不是在背答案"这个质问</b>：</p>
+<table>
+<tr><th>这一份</th><th class="n">任务数</th><th>用来干什么</th><th>怎么用</th></tr>
+<tr><td><b>训练集</b><br><span class="t">rl_train</span></td><td class="n"><b>3,346</b></td>
+    <td>训练。每步从里面随机抽 16 个</td><td>50 步 × 16 个 = 800 个任务实例，每个试 8 次</td></tr>
+<tr><td><b>开发集</b><br><span class="t">dev</span></td><td class="n"><b>207</b><br><span class="t">固定用前 128 个</span></td>
+    <td>挑方法用。所有探索性的比较都在这上面</td><td>每个任务试 1 次，温度 0.4，在第 10/20/30 步各测一次</td></tr>
+<tr><td><b>最终评测集</b><br><span class="t">valid_unseen</span></td><td class="n"><b>134</b></td>
+    <td><b>只开一次</b>。海报上那三个带区间的数字就是它</td><td>每个任务试 <b>4 次</b>，用第 50 步的模型</td></tr>
+</table>
+
+<div class="box key"><p><b>两处防作弊的设计，被问到就讲这两条：</b></p>
+<p><b>1. 开发集不是训练集的另一次尝试。</b>划分是<b>按任务文件夹</b>（场景/物品/容器组合）切的，
+不是按单局切的。所以开发集里的任务，<b>它的任何一次变体都不在训练集里</b> ——
+否则模型可能只是见过同一个房间的另一局。</p>
+<p><b>2. 最终评测集是 ALFWorld 自己的 "unseen" 划分：全新的房间。</b>而且我们
+<b>事先把这 134 局的清单做了哈希锁定</b>，训练期间代码层面<b>拒绝读取</b>它
+（要读必须设一个特殊开关），<b>整个项目只开一次</b>。</p>
+<p class="t">为什么要这么麻烦：如果边训练边看最终成绩、挑一个好看的时刻报出来，
+那个数字就没有意义了。<b>锁死 + 只开一次，是让"我们没有挑数字"这句话可以被检验。</b></p></div>
+
+<p class="t">另外还有一组"训练集探针"：固定 128 个训练任务，在第 0 步和第 50 步各测 2 次 ——
+用来看模型是真学会了，还是只是把原来会的忘了。</p>
+
+<h2>第 2 步：问题出在哪</h2>
+<p>未训练的模型在这些任务上的成功率是 <b>6.3%</b>。所以绝大多数组里，<b>8 次全都失败</b>。</p>
+<div class="box warn"><p><b>8 次全失败的组，学不到任何东西。</b></p>
+<p>因为 advantage 是"比同组平均好多少"：8 次全失败 → 平均分是 0 → 每一次都正好等于平均 →
+<b>每一步的 advantage 都是 0</b> → 调整量是 0。这一组 8 次尝试、几百步动作，<b>全部白跑</b>。</p>
+<p>我们实测：<b>72% 的组是全失败</b>，<b>64% 的动作拿不到任何学习信号</b>。</p></div>
+<p>一长串动作，只换回来一个"成/不成"，而且绝大多数时候是"不成"。这叫<b>奖励稀疏</b>。</p>
+
+<h2>第 3 步：大家的标准解法，和它的风险</h2>
+<p>既然"只在最后给分"太稀疏，<b>那就在中间每一步也给点分</b>：
+「你刚才那步让你离目标更近了，加分」。这叫 <b>进度奖励（progress reward）</b>。</p>
+<p>要做到这件事，你得先能<b>给每个处境打一个分，离目标越近分越高</b>。这个打分函数我们写成 <b>Φ</b>（读 phi）。
+比如用「还差几步能完成」来打分：还差 4 步 → Φ = −4，还差 1 步 → Φ = −1，离目标越近分越高。</p>
+<p>然后每一步的奖励就是<b>这一步 Φ 涨了多少</b>。写出来就是：</p>
+<div class="f"><b>每步的 advantage　=　原来那个（只看成/不成的）advantage　+　β × （这一步 Φ 涨了多少）</b></div>
+<p class="t">β（beta）是个强度旋钮，决定中间奖励占多大分量。我们证明了<b>只要 β 小于 0.5，
+"成功的尝试一定排在失败的尝试前面"这个顺序就不会被打乱</b> —— 加了中间奖励，但不会盖过结果本身。</p>
+
+<div class="box warn"><p><b>但这里有个著名的陷阱：agent 会去刷这个中间奖励，而不是去完成任务。</b></p>
+<p>因为它根本不知道什么叫"完成任务"，它只知道什么动作能让分数变大。
+<b>如果有一种动作能让分数变大却毫无进展，它就会一直做那个动作。</b></p>
+<p>而麻烦在于：<b>你通常得训练完才知道被刷了。</b>一个 50 步的实验要两张显卡跑 14 小时。</p></div>
+
+<h2>第 4 步：所以我们研究的问题是</h2>
+<div class="box key"><p style="font-size:18px"><b>什么样的进度奖励会真的帮忙，什么样的会被刷 ——
+以及能不能在花显卡时间之前就看出来。</b></p></div>
+<p>我们做了两件事：</p>
+<ul>
+<li><b>造一把尺子。</b>ALFWorld 内部其实知道真实的世界状态，所以我们可以用一个规划器算出<b>每一步之后"真的还差几步"</b>。
+这是"真实进展"的标准答案。<b>这把尺子只给我们看，从不给模型看</b> —— 它是测量工具，不是方法。</li>
+<li><b>故意把尺子弄坏，一次只坏一种。</b>然后真的拿坏掉的尺子去训练，看哪种坏法有害、哪种没事。</li>
+</ul>
+
+<h2>第 4.5 步：那把"尺子"到底是什么，手脚是怎么做的（确切公式）</h2>
+<h3>尺子 = 精确规划器（其实就是一次 BFS）</h3>
+<p>ALFWorld 内部存着<b>真实的世界状态</b> —— 哪个物体在哪、手里拿着什么、柜门开没开。
+把<b>每一个这样的状态看成图上的一个点</b>，<b>每一个可以执行的动作看成一条边</b>，整个任务就是一张图。</p>
+<div class="box"><p><b>于是"还差几步"就是一次宽度优先搜索（BFS）：</b></p>
+<ul style="margin:6px 0">
+<li><b>第 0 层</b>：当前状态（你现在站的那个点）</li>
+<li><b>第 1 层</b>：做任意一个动作能到达的所有状态</li>
+<li><b>第 2 层</b>：从第 1 层再做一个动作能到达的所有状态</li>
+<li>……一层一层往外铺</li>
+</ul>
+<p><b>第一次碰到"任务已完成"的状态时，当时在第几层，这个层数就是 h*(s)。</b>
+也就是<b>从现在到完成的最短步数</b>。</p></div>
+<p>然后定义 <b>Φ(s) = −h*(s)</b> —— 加个负号，这样"离目标越近，分越高"。每一步的真实进展就是</p>
+<div class="f"><b>d<sub>t</sub> = Φ(s<sub>t+1</sub>) − Φ(s<sub>t</sub>) = h*(s<sub>t</sub>) − h*(s<sub>t+1</sub>)</b><br>
+<span style="font-size:16px">也就是"这一步让『最短还差几步』少了多少"</span></div>
+<p><b>所以"白走"的精确含义是：做完这一步，BFS 层数一点没减少 —— 最短路还是那么长。</b>
+走到架子、看一眼架子，世界图上你其实<b>没有向目标靠近任何一层</b>。</p>
+<p>这把尺子在我们的轨迹上<b>覆盖了 99.6% 的状态</b>。
+<b>它只给我们看，从来不进模型的输入</b> —— 它是测量仪器，不是方法。</p>
+
+<h3>三种手脚：公式就三行</h3>
+<p>代码在 <code>src/estimators/perturb.py</code> 的 <code>ErrorTypeNoise</code>，三个参数 <code>fn / fpi / fpb</code>。
+在真实的 d 上逐步操作，<code>unit</code> 是这个估计器自己的尺度单位，<code>u</code> 是每一步抽的一个随机数：</p>
+<table>
+<tr><th>手脚</th><th>公式</th><th>人话</th></tr>
+<tr><td><b>fn</b><br><span class="t">漏报</span></td>
+    <td><code>d &gt; 0 且 u &lt; fn　→　d ← 0</code></td>
+    <td>真前进的步，以 <code>fn</code> 概率<b>不发钱</b></td></tr>
+<tr><td><b>fpi</b><br><span class="t">付白走</span></td>
+    <td><code>d == 0 且 u &lt; fpi　→　d ← +unit</code></td>
+    <td>什么都没变的步，以 <code>fpi</code> 概率<b>发 +1 个单位</b></td></tr>
+<tr><td><b>fpb</b><br><span class="t">付后退</span></td>
+    <td><code>d &lt; 0 且 u &lt; fpb　→　d ← +unit</code></td>
+    <td>真走错方向的步，以 <code>fpb</code> 概率<b>发 +1 个单位</b></td></tr>
+</table>
+<p class="t">没被改到的后退步<b>保留它原来的负值</b>。改完之后从 Φ(s₀) 重新积分回去：
+Φ̃<sub>t+1</sub> = Φ̃<sub>t</sub> + d̃<sub>t</sub>。随机数按 <code>hash(seed, "err", 任务id, 轨迹id)</code> 播种，
+所以<b>同一条轨迹永远得到同一种手脚，完全可复现</b>。</p>
+
+<div class="box key"><p><b>海报上那两行，写全了就是：</b></p>
+<table style="margin:8px 0 0">
+<tr><td><code>E1+err(0 / <b>0</b> / <b>0.3</b>)</code></td><td>30% 概率给<b>「真走错方向」</b>的步发钱</td><td class="n good">+6.6</td></tr>
+<tr><td><code>E1+err(0 / <b>0.3</b> / <b>0</b>)</code></td><td>30% 概率给<b>「什么都没变」</b>的步发钱</td><td class="n bad">−1.4</td></tr>
+</table>
+<p style="margin-top:10px"><b>两行的参数值一模一样都是 0.3，区别只是它放在哪一个位置上。</b>
+这就是"同样的错误率、错在不同地方"的精确含义 —— <b>不是比喻，是同一个公式里换了一个参数的位置</b>。</p></div>
+
+<h2>第 5 步：三个数字 —— 这是整篇的核心</h2><div class="box key"><p><b style="font-size:18px">先说这三个数字有什么用，否则后面白看</b></p>
+<p><b>它们不参与计算奖励。</b>它们是<b>在你决定用哪个奖励之前，对候选奖励做的一次体检</b>。</p>
+<p>设想你手上有 <b>6 个候选的进度奖励</b>（用规划器？用手写阶段规则？用学出来的 value？用 LLM 打分？）。
+你想知道哪个能用。</p>
+<ul>
+<li><b>老办法：挨个训练试。</b>6 个 × 14 小时 × 2 张卡 = <b>168 卡时</b>；要误差范围就 ×3 个种子 = <b>500 卡时</b>。
+一个学期的配额基本就没了。</li>
+<li><b>这三个数字的办法：</b>让<b>未训练</b>的模型跑一批轨迹（这批轨迹你本来就要跑，它是基线），
+在这批轨迹上给每个候选算三个数字 —— <b>几秒钟的 CPU</b>。
+<b>数字告诉你哪几个会被刷，你只训练活下来的那几个。</b></li>
+</ul>
+<p><b>第二个用处：它告诉你哪里坏了。</b>如果你写的奖励白付率是 .79，你马上知道毛病是
+"它在给什么都没变的步发钱" —— 去把那种步排除掉就行。
+<b>而"准确率 73%"这种数字永远不会告诉你该改什么。</b></p>
+<p class="t">我们验证它的方式：这三个数字对我们<b>真的训练过的 10 个奖励排对了 10 个</b>，
+还预测对了 2 个我们从没训练过的 —— 其中一个是组员独立做出来的。</p></div>
+
+
+<p>我们找到了三个<b>只看轨迹就能算、完全不用训练</b>的数字。用一条<b>真实记录的轨迹</b>算一遍给你看。</p>
+<p class="t">任务「把一个闹钟放到架子上」，这个 agent <b>成功了</b>，用了 10 步。
+最右边那列是尺子算的"做完这步之后还差几步"。</p>
+<table>
+<tr><th class="n">第几步</th><th>agent 发的指令</th><th class="n">做完后还差几步</th><th>真实情况</th></tr>
+<tr><td class="n">—</td><td><i>（开局）</i></td><td class="n">4</td><td></td></tr>
+<tr><td class="n">0</td><td><code>go to bed 1</code>　走到床边</td><td class="n">4</td><td>白走</td></tr>
+<tr><td class="n">1</td><td><code>go to shelf 1</code>　走到架子</td><td class="n">4</td><td>白走</td></tr>
+<tr><td class="n">2</td><td><code>go to shelf 1</code>　又走到架子</td><td class="n">4</td><td>白走</td></tr>
+<tr><td class="n">3</td><td><code>examine shelf 1</code>　看一眼架子</td><td class="n">4</td><td>白走</td></tr>
+<tr><td class="n">4</td><td><code>open cabinet 1</code>　打开柜子</td><td class="n">4</td><td>白走</td></tr>
+<tr><td class="n">5</td><td><code>go to desk 1</code>　走到桌子</td><td class="n">3</td><td class="good">真前进</td></tr>
+<tr><td class="n">6</td><td><code>take alarmclock 3</code>　拿起闹钟</td><td class="n">2</td><td class="good">真前进</td></tr>
+<tr><td class="n">7</td><td><code>go to shelf 1</code>　走到架子</td><td class="n">1</td><td class="good">真前进</td></tr>
+<tr><td class="n">8</td><td><code>examine shelf 1</code>　看一眼架子</td><td class="n">1</td><td>白走</td></tr>
+<tr><td class="n">9</td><td><code>move alarmclock 3 to shelf 1</code>　放上去</td><td class="n">0</td><td class="good">真前进 · 完成</td></tr>
+</table>
+<p><b>这一局：4 步真前进（5、6、7、9），6 步白走（0–4、8）。</b>
+特别看第 3、4 步 —— 看一眼架子、开一下柜子，<b>房子里什么都没变</b>。</p>
+
+<h3>现在拿两个进度奖励来打分</h3>
+<p><b>奖励 A：用那把尺子</b>（"还差几步"一减少就给钱）→ 它给第 <b>5、6、7、9</b> 步发钱。</p>
+<p><b>奖励 B：「动了东西就给钱」</b>（看、开、拿、放都算）→ 它给第 <b>3、4、6、8、9</b> 步发钱。</p>
+<p>B 是很多人会随手写出来的那种奖励。现在用三个数字看它们的差别：</p>
+<table>
+<tr><th>数字</th><th>它问的问题</th><th class="n">奖励 A</th><th class="n">奖励 B</th></tr>
+<tr><td><b>白付率</b><br><span class="t">inert-pay</span></td>
+    <td>它发钱的那些步里，<b>有几步其实什么都没变</b>？</td>
+    <td class="n good">0/4 = .00</td><td class="n bad">3/5 = .60</td></tr>
+<tr><td><b>召回</b><br><span class="t">recall</span></td>
+    <td>真的有进展的那些步里，<b>它给钱了几步</b>？</td>
+    <td class="n good">4/4 = 1.00</td><td class="n bad">2/4 = .50</td></tr>
+<tr><td><b>绕圈漂移</b><br><span class="t">loop-closure</span></td>
+    <td>房子<b>回到完全一样的状态</b>时，分数回去了吗？</td>
+    <td class="n good">.00</td><td class="n bad">.20</td></tr>
+</table>
+
+<div class="box warn"><p><b>第三个数字怎么算的，和它为什么最要紧：</b></p>
+<p>第 2、3、4、5 步之后，房子的真实状态<b>是同一个状态</b>（走到架子、看一眼、开个柜子，什么都没改变）。
+<b>既然房子没变，分数也不该变。</b></p>
+<p>奖励 A 给它们同一个分 → 漂移 <b>0</b>。
+而奖励 B 一直在发钱 → <b>房子原地不动，它的分数已经从 0 涨到 1、再涨到 2</b>。</p>
+<p><b>这就是"能刷"的意思。</b>agent 不用解决任何问题 —— 站在原地看看架子、开开柜子，
+分数就一直涨。<b>而 agent 发现这件事比我们快得多。</b></p></div>
+
+<h3>还有一个角度：在"8 次全失败"的组里，它能把轨迹分出高下吗</h3>
+<p>前面三个数字是<b>逐步级</b>的 —— 一步一步问"这步该不该给钱"。
+但还有一个<b>组级</b>的问题，而且它更贴近这个奖励到底有没有用：</p>
+<p><b>72% 的组是 8 次全失败。</b>在这样一组里，8 次尝试<b>走的远近其实是不一样的</b> ——
+有的走到第 3 步就卡住，有的差一步就成了。<b>一个有用的进度奖励，应该能把它们分出高下。</b>
+我们量了这件事：</p>
+<table>
+<tr><th>估计器</th><th class="n">能分开的组占比</th><th class="n">分对了吗<br><span class="t">排序 vs 真实净进展</span></th></tr>
+<tr><td><b>E1 精确规划器</b></td><td class="n">.967</td><td class="n good"><b>1.000</b> 完美</td></tr>
+<tr><td>E3 阶段规则</td><td class="n">.554</td><td class="n good">.752</td></tr>
+<tr><td>E2 子目标凭证</td><td class="n">.565</td><td class="n">.682</td></tr>
+<tr><td><b>E4 / E4f / E5 / E5a</b></td><td class="n bad"><b>.000</b></td><td class="n">— <b>从来分不开</b></td></tr>
+<tr><td><b>E6 学出来的 value</b></td><td class="n">1.000</td><td class="n bad"><b>.230</b> 总能分开，基本分错</td></tr>
+<tr><td class="t"><i>打乱的安慰剂</i></td><td class="n t"><i>.989 / 1.000</i></td><td class="n bad"><i>.028 / −.044</i> 纯噪声</td></tr>
+</table>
+<div class="box warn"><p><b>这里有两种完全不同的失败：</b></p>
+<p><b>一种是 E4 / E5：在全失败的组里一个信号都给不出来</b>（.000）。
+8 次尝试在它眼里一模一样 —— 而这正是最需要分辨的地方。</p>
+<p><b>另一种是 E6 和安慰剂：永远能分开，但分的是错的。</b>
+安慰剂把 98.9% 的组都"分开"了，排序一致度却只有 <b>.028</b> —— 等于掷骰子。
+E6 是 .230，比掷骰子好一点，但远不是在读真实进展。</p>
+<p style="font-size:17px"><b>一个总在发信号的奖励看起来很能干，可能完全是噪声。</b>
+这和"准确率是闸门不是刻度"是同一个教训的另一面。</p></div>
+
+<h3>这一整套在项目里是怎么跑的</h3>
+<p>这是 <b>Stage 0 离线审计</b>，在<b>任何训练之前</b>做的：</p>
+<ol>
+<li>用<b>未训练</b>的 Qwen2.5-1.5B 跑 <b>128 个任务 × 8 次 = 1,024 条轨迹</b>，
+存下每一步的观察、动作、以及规划器算的真实 h*；</li>
+<li>对每个候选估计器，在<b>同一批轨迹</b>上算出它在每个状态的 Φ；</li>
+<li>和真实 h* 对比，得到 <b>49,373 个转移</b>上的逐步指标，<b>以及上面这张组内排序表</b>；</li>
+<li>这些数字<b>写进预注册</b>，<b>然后才去训练</b> —— 所以"离线数字预测训练结果"是一个<b>事先的预测</b>，
+不是事后对上的。</li>
+</ol>
+<p><b>全程没有训练，1,024 条轨迹跑一次就够了。</b>这就是"几秒钟 CPU 换掉几百卡时"的具体含义。</p>
+
+<h3>"吻合度"到底是怎么测的，为什么高吻合还能被刷</h3>
+<p><b>吻合度（准确率）的定义很简单：逐步比符号。</b>
+这一步估计器说"涨了 / 没变 / 跌了"，真实情况说"涨了 / 没变 / 跌了"，
+<b>符号一样记 1 分</b>，在全部 <b>49,373 个转移</b>上取平均。</p>
+<p>那问题来了：<b>付白走步那个臂吻合度有 .738，看起来「大部分时候是对的」，为什么训练结果却是负的？</b>
+手算一遍就清楚了。先看三类转移的占比：</p>
+<table>
+<tr><th>转移类型</th><th class="n">占全部</th></tr>
+<tr><td>真前进（离目标更近了）</td><td class="n">7.2%</td></tr>
+<tr><td><b>白走（什么都没变）</b></td><td class="n bad"><b>87.3%</b></td></tr>
+<tr><td>后退（离目标更远了）</td><td class="n">5.5%</td></tr>
+</table>
+<div class="box"><p><b>于是它的 .738 是这么来的：</b></p>
+<table style="margin:8px 0 0">
+<tr><td>白走步里它有 <b>70%</b> 没动过，仍然判对</td><td class="n">0.873 × 0.70 = <b>0.6112</b></td></tr>
+<tr><td>真前进的步它全判对（召回 1.00）</td><td class="n">0.072 × 1.00 = 0.0716</td></tr>
+<tr><td>后退的步它根本没碰，全判对</td><td class="n">0.055 × 1.00 = 0.0552</td></tr>
+<tr><td><b>合计</b></td><td class="n"><b>0.7380</b></td></tr>
+<tr><td class="t">实测值</td><td class="n good"><b>0.7380</b> ← 完全对上</td></tr>
+</table></div>
+<div class="box warn"><p><b>看出来了吗：那个"还不错"的分数，几乎全是靠白走步赚来的。</b>
+<b>87% 的步本来就什么都没发生</b>，它在其中 70% 上保持沉默，<b>光这一项就贡献了 0.61 分</b>。</p>
+<p><b>它判错的只有 26.2%。但那 26.2% 全部是同一种错：给没变化的步发钱。</b></p>
+<p style="font-size:18px"><b>准确率在平均，而 agent 不平均。</b><br>
+准确率说："你 73.8% 的时候是对的。"<br>
+agent 说："我找到那 26.2% 了，我就住在那儿。"</p></div>
+<p><b>对照一下就更清楚：</b>手写阶段规则吻合度 <b>.909</b>，付白走步 <b>.738</b> ——
+<b>差距不大，排不开它们</b>。但<b>白付率是 .209 对 .786</b>，一眼就分开了。</p>
+<p class="t">这也解释了海报上的 β 面板：一个只有 26% 步数被污染的信号，看起来"大部分时候是对的"，
+所以你会倾向于<b>把强度开大</b>去多拿信号 —— 而它在 <b>β = .25 就已经被刷了</b>。</p>
+
+<h3>为什么不能只看"准不准"</h3>
+<div class="box"><p><b>海报上这句英文是 “Accuracy is a gate, not a dial”。</b></p>
+<p><b>gate = 闸门、门槛</b> —— 只有"过"和"不过"两种。
+<b>dial = 旋钮、刻度盘</b> —— 像音量旋钮，可以连续调，<b>转得越多越好</b>。</p>
+<p><b>所以这句话的意思是：准确率是一道门槛，不是一个"越高越好"的旋钮。</b>
+中文讲的时候直接说 <b>「准确率是道门槛，不是越高越好」</b> 就行。</p></div>
+<p>最自然的想法是量「这个奖励和真实进展吻合的比例」—— 也就是准确率。我们量了。
+它确实是<b>一道门槛，而不是越高越好</b>：</p>
+<ul>
+<li>吻合度低于 .55 时，它排得很准 —— <b>能筛掉完全没内容的瞎猜信号</b>；</li>
+<li>高于 .55 之后，它和训练结果的相关系数是 <b>−0.09</b>，<b>等于没有</b>。</li>
+</ul>
+<p>原因很直白：<b>准确率只数"错了多少次"，从来不说"错在哪些步上"</b> —— 而后者才决定能不能被刷。</p>
+
+<h2>第 6 步：最硬的那个证据</h2>
+<p>我们把那把准确的尺子<b>故意弄坏，一次只坏一种</b>，然后真的训练：</p>
+<table>
+<tr><th>怎么弄坏的</th><th class="n">白付率</th><th class="n">召回</th><th class="n">绕圈漂移</th><th class="n">成功率变化</th></tr>
+<tr><td>30% 概率<b>多给"真的走错方向"的步发钱</b></td>
+    <td class="n">.00</td><td class="n">1.00</td><td class="n">.32</td><td class="n good">+6.6</td></tr>
+<tr><td>30% 概率<b>给"什么都没变"的步发钱</b></td>
+    <td class="n bad">.79</td><td class="n">1.00</td><td class="n bad">3.16</td><td class="n bad">−1.4</td></tr>
+</table>
+<p><b>两个弄坏的概率一样是 30%，召回一模一样是 1.00</b> —— 但一个让成功率涨 6.6 个点，
+另一个让它<b>掉</b> 1.4 个点，而且 agent 开始<b>原地绕圈</b>（绕圈拿到的奖励冲到 72）。</p>
+<div class="box key"><p><b>差别在于：agent 是不是必须移动才能拿到钱。</b></p>
+<p>多给"走错方向的步"发钱 —— agent <b>还是得动</b>，只是方向错了也有钱，这个能容忍。</p>
+<p>给"什么都没变的步"发钱 —— <b>站着不动就能刷</b>。这个致命。</p>
+<p><b>所以关键不是"这个奖励错得多不多"，而是"它错在哪些步上"。</b></p></div>
+
+<h2>第 6.5 步：现在学术界是怎么做的，我们复现了吗，比起来怎么样</h2>
+<p>这是最常被问的一组问题，答案要分三层说。</p>
+
+<h3>学术界现在在做什么</h3>
+<p>"中间奖励"这件事本身<b>一点都不新</b> —— 用一个打分函数的差值去补稀疏奖励是教科书做法。
+2025–26 年这一波做的是<b>怎么把中间信号接进 GRPO 这类方法的 advantage 里</b>，
+各家给出的接法不一样：有的给每一步单独算一个基线，有的把同样处境的步聚在一起比，
+有的改损失函数而完全不碰奖励。<b>我们研究的不是"要不要中间奖励"，而是"这些接法里哪些会被刷、为什么"。</b></p>
+
+<h3>我们复现了 9 个已有方法，并在同一个预算下比较</h3>
+<p class="t">为什么必须自己重跑：论文里的数字来自不同的模型、不同的步数、不同的代码，
+<b>直接比没有意义</b>。所以我们按它们论文里的公式重新实现，放在同一个模型、同一个环境、同一个预算下跑。</p>
+<table>
+<tr><th>方法</th><th>它的做法</th><th class="n">比"只看成/不成"高多少</th></tr>
+<tr><td><b>MVPO 式</b></td><td>给每一步单独算一个基线</td><td class="n"><b>+31.2</b> [+25.5, +36.8]</td></tr>
+<tr><td><b>我们的（带不许绕圈）</b></td><td>有界的中间奖励 + 绕圈惩罚</td><td class="n"><b>+28.9</b> [+23.4, +34.6]</td></tr>
+<tr><td><b>只留"不许绕圈"（对照）</b></td><td><b>完全不给中间奖励</b></td><td class="n"><b>+28.6</b> [+23.2, +34.1]</td></tr>
+<tr><td>GiGPO + 轨迹归一</td><td>把同样处境的步聚在一起比</td><td class="n">+16.1 [+12.0, +20.4]</td></tr>
+<tr><td>GRAFT</td><td>在筛过的搜索树上分组比较</td><td class="n">+12.9 [+7.5, +18.4]</td></tr>
+<tr><td><b>DAPO</b></td><td><b>只改损失函数，完全不给中间奖励</b></td><td class="n"><b>+12.0</b> [+8.0, +15.9]</td></tr>
+<tr><td>GiGPO</td><td>同上，不加轨迹归一</td><td class="n">+6.6 [+2.7, +10.7]</td></tr>
+<tr><td>TRCA 式</td><td>按任务阶段覆盖度给分</td><td class="n">+5.2 [+0.9, +9.3]</td></tr>
+<tr><td>GACA</td><td>带门控的动作级分配</td><td class="n">+3.6 [+0.2, +7.0]</td></tr>
+<tr><td>ProCredit 式</td><td>在奖励层面做逐步折算</td><td class="n">+2.3 [−1.2, +6.1]</td></tr>
+<tr><td>Tev 式</td><td>只在结尾加一个势函数项</td><td class="n">+1.6 [−2.3, +5.7]</td></tr>
+</table>
+<p class="t">这是<b>探索性筛选</b>：开发集任务、1 个随机种子、30 步。不是最终确认（最终确认在第 7 步）。</p>
+
+<div class="box warn"><p><b>这张表里最该讲、也最尴尬的两行是第 2 和第 3 行。</b></p>
+<p>我们的方法 <b>+28.9</b>。而<b>把进度奖励整个删掉、只留"不许绕圈"</b>的那个对照 —— <b>+28.6</b>。</p>
+<p><b>也就是说：几乎全部好处来自"别原地绕圈"，而不是来自我们精心设计的进度信号。</b>
+这是对我们自己不利的结果，<b>我们没有把它藏起来当组件用，而是在第二波里把它单独立成一个臂去正式检验。</b></p></div>
+
+<h3>那我们做的是不是没人做过的 —— 以及那 9 个方法到底是谁的</h3>
+<p><b>先把出处摆清楚，一个都不含糊：</b></p>
+<table>
+<tr><th>方法</th><th>出处</th><th>我们做了什么</th></tr>
+<tr><td>GiGPO</td><td class="t">arXiv 2505.10978</td><td>按论文公式重新实现</td></tr>
+<tr><td>GRAFT</td><td class="t">arXiv 2609.28963</td><td>同上</td></tr>
+<tr><td>MVPO</td><td class="t">arXiv 2609.37111</td><td>同上</td></tr>
+<tr><td>TRCA</td><td class="t">arXiv 2608.16156</td><td>同上</td></tr>
+<tr><td>GACA</td><td class="t">arXiv 2609.12424</td><td>同上</td></tr>
+<tr><td>BATON</td><td class="t">arXiv 2609.19830</td><td>只取它的轨迹归一化那部分</td></tr>
+<tr><td>DAPO</td><td class="t">arXiv 2503.14476</td><td>重新实现（无动态重采样，另做补偿）</td></tr>
+<tr><td>ProCredit</td><td class="t">arXiv 2609.27532</td><td>按论文公式重新实现</td></tr>
+<tr><td>Tev</td><td class="t">arXiv 2610.18868</td><td>同上</td></tr>
+<tr><td>用 Φ 的差值做中间奖励</td><td class="t">经典做法（potential-based shaping）</td><td>不是我们的，是整个领域的共同基础</td></tr>
+</table>
+<p class="t">GSPO（2507.18071）和 PGPO（2609.02236）在计划里是可选项，<b>最终没跑</b>，所以我们没有它们的数字。</p>
+
+<h3>所以我们的创新是什么 —— 四条，按硬度排</h3>
+<ol>
+<li><b>那条"训练之前就能判断"的规则。这是主要贡献。</b>
+据我们所知，<b>之前没有人把"这个中间奖励会不会被刷"变成几个不训练就能算出的数字</b>，
+再用真实训练去检验它排得准不准。我们做了，<b>10 个排对 10 个</b>，并且<b>预测对了 2 个没训练过的</b>。</li>
+<li><b>"同样错误率、相反结果"这个受控实验。</b>
+别人比较的是不同的方法，<b>我们比较的是同一个完美信号被弄坏的不同方式</b> ——
+一次只坏一种，错误率钉死在 30%。
+<b>这个设计才能把"错多少"和"错在哪"分开</b>，而这正是前人没分开的东西。</li>
+<li><b>一个对我们自己不利、但别人该知道的发现：</b>
+在这个设置下，<b>进度奖励带来的好处几乎全部来自"别原地绕圈"</b>（+28.9 vs 只留绕圈惩罚的 +28.6）。
+如果这个结论成立，那么<b>很多精心设计的进度信号，可能都只是在做一件更简单的事。</b></li>
+<li><b>我们自己那个奖励形式</b>（β &lt; 0.5 保证不打乱结果顺序、"不许绕圈"项）—— 是我们的，
+<b>但最终确认说它没打赢最强的已有方法（−1.1，没有差别）。我们就这么报。</b></li>
+</ol>
+<div class="box key"><p><b>被问到"创新在哪"时，一句话版：</b></p>
+<p>"<b>我们没有提出一个更好的奖励 —— 我们自己那个确认下来是 null。</b>
+我们做的是：把 9 个已有方法在同一预算下重新量了一遍，
+然后给出<b>一套在训练之前就能判断一个奖励会不会被刷的指标</b>，
+并用真实训练验证它排对了 10 个里的 10 个。<b>省掉的是训练那些注定被刷的奖励的算力。</b>"</p></div>
+
+<h2>第 7 步：我们的结论</h2>
+<p><b>我们说的是：</b>这三个数字，只看未训练模型的轨迹就能算出来，
+<b>把我们真的训练过的 10 个进度奖励排对了 10 个</b>。
+前两个组成一个 2×2（能用 / 安全但没用 / 会被刷 / 有害），排对 8 个；
+剩下 2 个落在"该被刷"的格子里却没被刷，它们的共同点是<b>绕圈漂移很低</b> —— 加上第三个数字就全对了。
+它还预测对了<b>两个我们从没训练过</b>的奖励。</p>
+
+<p><b>最后的正式检验</b>（134 个<b>从没训练过的新任务</b>，事先锁定、只开一次）：</p>
+<table>
+<tr><td>我们的奖励 vs 完全不给中间奖励</td><td class="n good">+7.1 个点 [+4.6, +9.6]</td></tr>
+<tr><td>我们的奖励 vs 把同样的分数打乱</td><td class="n good">+9.4 个点 [+6.7, +12.1]</td></tr>
+<tr><td><b>我们的奖励 vs 最强的那个已有方法</b></td><td class="n bad">−1.1 个点 [−3.4, +1.3]　<b>没有差别</b></td></tr>
+</table>
+<div class="box warn"><p><b>最后一行要自己先说出来：我们自己设计的那个奖励，没有打赢最强的已有方法。我们就这么报。</b>
+赢过一个"把自己打乱"的版本只是在确认代码没写错，不是一个发现。</p>
+<p><b>这篇的成果是那条规则 —— 训练之前就能判断 —— 而不是我们那个奖励。</b></p>
+<p>还有一条对我们不利但必须讲的：筛选里我们那个奖励是 +28.9，
+而<b>把进度奖励整个扔掉、只留"不许绕圈"这一项</b>的对照是 <b>+28.6</b>。
+<b>几乎全部好处来自"不许绕圈"，不是来自进度奖励。</b></p></div>
+
+<h2>附：会被问到的几个问题</h2>
+
+<h3>为什么只训练 50 步？论文里都是 150 步以上</h3>
+<ul>
+<li><b>总共只有 23 天</b>（第一个训练任务 11-11，截止 12-05），这里面还要搭环境、实现 7 种打分 × 6 种接法、做离线审计、写预注册。</li>
+<li><b>一个 50 步实验约 28 张卡·小时。</b>跑到 150 步就是 84 —— 整个确认实验会从 335 涨到约 1,000 卡·小时。</li>
+<li>所以预算只能买一样：<b>要么一条长曲线，要么三个重复。</b>我们买了三个重复，
+<b>因为只有重复才给得出误差范围</b>；一条 300 步的漂亮曲线支撑的结论反而更少。</li>
+<li><b>而且 50 步是事先写进预注册的</b>（11-30 提交，早于任何结果）。<b>看着数字好才停是骗自己。</b></li>
+</ul>
+<p><b>代价要承认：</b>别人同样设置下报的是 ~72%，我们 50 步只到 20 多。
+我查了我们自己的曲线，<b>第 50 步还在往上涨</b>（.16 → .25 → .43 → .48，没有平掉）——
+<b>这是训练不足，不是坏了</b>。所以我们所有结论都是"同样预算下，方法与方法之间的比较"，<b>从不报绝对成功率</b>。
+而且排序是稳的：13 个步数一致的实验，前半段的排名和后半段的排名相关系数 <b>+0.71</b>。</p>
+
+<h3>为什么不用更大的 3B 模型？</h3>
+<p>不是没试。记录里有：<b>3B 在 2 张卡上跑挂了，4B 直接显存不够</b>。3B 要 4 张卡才行，
+而每人最多 24 张卡，4 卡一个实验会让能同时跑的数量砍半。11-28 做的决定是：<b>3B 的 8 个实验挂起，先把 1.5B 跑完。</b></p>
+
+<h3>哪些是你们自己想的，哪些是别人已有的？</h3>
+<table>
+<tr><td>用 Φ 的变化量做中间奖励</td><td>经典做法，不是我们的</td></tr>
+<tr><td>我们比较的那些已有方法（GRAFT、GACA、MVPO、DAPO、GiGPO 等 9 个）</td><td>别人的，我们在同样预算下重新实现并比较</td></tr>
+<tr><td><b>β &lt; 0.5 保证不打乱结果顺序</b>这个形式</td><td><b>我们的</b></td></tr>
+<tr><td><b>"不许绕圈"那一项</b></td><td><b>我们的</b></td></tr>
+<tr><td><b>三个数字这条筛选规则</b></td><td><b>我们的，而且这才是真正的贡献</b></td></tr>
+</table>
+
+<h3>一共花了多少算力？</h3>
+<table>
+<tr><td>模型 / 算法</td><td class="n">Qwen2.5-1.5B-Instruct，GRPO</td></tr>
+<tr><td>每步采样</td><td class="n">16 个任务 × 每个 8 次 = 128 条轨迹</td></tr>
+<tr><td>每个实验用的卡</td><td class="n">2 张，大多是 A6000</td></tr>
+<tr><td><b>每步耗时</b></td><td class="n"><b>约 17 分钟</b>（环境 5 分钟，模型生成+更新 12 分钟）</td></tr>
+<tr><td><b>一个 50 步实验</b></td><td class="n"><b>中位 14 小时</b>（8.6–35.9 小时，差异来自卡型）</td></tr>
+<tr><td>全项目</td><td class="n">212 个训练任务 + 195 个评测任务 ≈ <b>2,066 张卡·小时</b></td></tr>
+</table>
+
+</div></body></html>
