@@ -216,6 +216,24 @@
    "whole_hstar_down": 0.14856237440098932,
    "late_hstar_down": 0.22253993295208047
   },
+  "s5_B3_MVPO_s3": {
+   "n_steps": 50,
+   "late_steps": 6,
+   "whole": {
+    "penalised": 0.49849096104769325,
+    "ineffective": 0.23208387299494954,
+    "information": 0.1963014339032671,
+    "genuine_return": 0.5716146931017834
+   },
+   "late": {
+    "penalised": 0.39041833015101546,
+    "ineffective": 0.08883158456340032,
+    "information": 0.1877111861995376,
+    "genuine_return": 0.723457229237062
+   },
+   "whole_hstar_down": 0.15199146626507914,
+   "late_hstar_down": 0.22774702840032665
+  },
   "s5_N4_C1L_s1": {
    "n_steps": 50,
    "late_steps": 6,
@@ -252,6 +270,24 @@
    "whole_hstar_down": 0.10238092449670325,
    "late_hstar_down": 0.16793002915451896
   },
+  "s5_N4_C1L_s3": {
+   "n_steps": 50,
+   "late_steps": 6,
+   "whole": {
+    "penalised": 0.31429278591759513,
+    "ineffective": 0.3654022837642735,
+    "information": 0.1318235511699221,
+    "genuine_return": 0.5027741650658044
+   },
+   "late": {
+    "penalised": 0.11607985734764519,
+    "ineffective": 0.2765060240963855,
+    "information": 0.07078313253012049,
+    "genuine_return": 0.6527108433734939
+   },
+   "whole_hstar_down": 0.11055185180703941,
+   "late_hstar_down": 0.16062653562653562
+  },
   "s5_N7_C0L_s1": {
    "n_steps": 50,
    "late_steps": 6,
@@ -269,6 +305,42 @@
    },
    "whole_hstar_down": 0.09575966371988213,
    "late_hstar_down": 0.1498901098901099
+  },
+  "s5_N7_C0L_s2": {
+   "n_steps": 50,
+   "late_steps": 6,
+   "whole": {
+    "penalised": 0.343571024210209,
+    "ineffective": 0.38028952633662516,
+    "information": 0.14573681563827398,
+    "genuine_return": 0.47397365802510083
+   },
+   "late": {
+    "penalised": 0.15154618062666395,
+    "ineffective": 0.2842342342342342,
+    "information": 0.08828828828828829,
+    "genuine_return": 0.6274774774774775
+   },
+   "whole_hstar_down": 0.09632818599809144,
+   "late_hstar_down": 0.17092198581560283
+  },
+  "s5_N7_C0L_s3": {
+   "n_steps": 50,
+   "late_steps": 6,
+   "whole": {
+    "penalised": 0.33037268931547376,
+    "ineffective": 0.34904317398911144,
+    "information": 0.13780250589526533,
+    "genuine_return": 0.5131543201156232
+   },
+   "late": {
+    "penalised": 0.1547447493484593,
+    "ineffective": 0.2559936595997622,
+    "information": 0.056667327125024765,
+    "genuine_return": 0.687339013275213
+   },
+   "whole_hstar_down": 0.10512144252309119,
+   "late_hstar_down": 0.12903225806451613
   }
  }
 }

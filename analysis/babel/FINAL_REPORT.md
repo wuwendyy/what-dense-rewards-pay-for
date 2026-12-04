@@ -59,8 +59,8 @@ says "not changing the state" rather than "anti-looping": the term's own name ov
 
 - **The composition shifts over training, and the term gets *less* precise.** Within a single 50-step run, the
   share of penalised steps that genuinely lowered the true distance to the goal *rises*, and it does so on
-  **every one of the five wave-2 runs that has reached step 50** — C1L 10.2% → 15.5% and 10.2% → 16.8%,
-  MVPO 15.2% → 24.2% and 14.9% → 22.3%, C0L 9.6% → 15.0%, comparing all logged steps against the last 6 of
+  **every one of the nine wave-2 runs** — MVPO 15.2% → 22.3–24.2%, C1L 10.2–11.1% → 15.5–16.8%, C0L
+  9.6–10.5% → 12.9–17.1% (per-run table in `STAGE5_REPORT §1a`), comparing all logged steps against the last 6 of
   the same run so neither seed nor horizon is confounded (`analysis.stage5_mechanism`,
   `results/babel/stage5/mechanism.json` `_drift`). The cheap mistakes are trained away
   first and what remains is harder to tell from progress. So the term's cost grows with training, and we cannot

@@ -709,11 +709,16 @@ def check_drift_claim(problems, notes):
     must match `_drift`, and the DIRECTION must hold on every run, because the caveat is the direction."""
     d = _load(f"{RES}/stage5/mechanism.json") or {}
     drift = d.get("_drift") or {}
-    md = f"{ANA}/FINAL_REPORT.md"
-    if not drift or not os.path.exists(md):
-        notes.append("skip drift claim: mechanism.json `_drift` or the report is absent")
+    # The per-run table lives in STAGE5_REPORT and FINAL_REPORT quotes the summary ranges, so a value is
+    # traceable if it appears in EITHER. Requiring every run in FINAL_REPORT was right only while exactly
+    # the quoted runs existed; when the last four finished it started reporting six false mismatches, and
+    # a check that cries wolf is one people stop reading (D73, D86).
+    mds = [f"{ANA}/STAGE5_REPORT.md", f"{ANA}/FINAL_REPORT.md"]
+    mds = [m for m in mds if os.path.exists(m)]
+    if not drift or not mds:
+        notes.append("skip drift claim: mechanism.json `_drift` or both reports are absent")
         return
-    txt = open(md).read()
+    txt = "\n".join(open(m).read() for m in mds)
     wrong_way = [r for r, v in drift.items()
                  if v.get("whole_hstar_down") is not None and v.get("late_hstar_down") is not None
                  and v["late_hstar_down"] <= v["whole_hstar_down"]]
@@ -729,7 +734,7 @@ def check_drift_claim(problems, notes):
             if shown not in txt:
                 missing.append(f"{run} {key.split('_')[0]} {shown}")
     if missing:
-        problems.append(f"drift claim: these computed values are not in the report: {missing}")
+        problems.append(f"drift claim: these computed values appear in neither report: {missing}")
     notes.append(f"drift claim: {len(drift)} run(s), all drifting the stated way, "
                  f"{2 * len(drift)} value(s) matched")
 

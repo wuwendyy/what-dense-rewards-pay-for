@@ -1,6 +1,6 @@
 # Stage 5 report — 2025-26 method screen, our fusions, and the anti-loop mechanism
 
-Status: **wave 1 complete (12 of 13 arms); wave 2 in progress.** Pre-registered in `shared/specs/PREREG_v2.md`, frozen
+Status: **complete.** Wave 1 screened 12 of 13 arms; wave 2 confirmed 3 arms × 3 seeds × 50 steps and the pre-registered primary endpoint was **unsealed once on 2026-12-04** (§0). Pre-registered in `shared/specs/PREREG_v2.md`, frozen
 before any wave-1 valid_seen number existed (D24), with the deadline cut amended once by `PREREG_v3.md` (§3 below).
 Selection applied once by `python -m analysis.stage5` (D28). Live state: `python -m analysis.stage5_status`.
 
@@ -13,6 +13,60 @@ decisions D21–D28.
 
 **Read every wave-1 number as a single-seed screen.** dev is 128 games × 1 attempt; valid_seen is 140 × 4, so the
 valid_seen differences below are the reliable ones, but none of them has a seed-level interval yet.
+
+## 0. The pre-registered primary endpoint (sealed valid_unseen, unsealed once on 2026-12-04)
+
+Manifest committed at `066883d` **before** the unseal, then `verify` reported 9 byte-identical files, 0
+changed, 0 missing; unsealed at `e6cb193`. 134 games × 4 attempts, 3 seeds pooled, game-paired bootstrap
+(10k), Holm over **all six** P1 and P2 comparisons together.
+
+| arm | success | P1: − C0 (.144) | P2: − E3·C1 (.215) | verdict |
+|---|---|---|---|---|
+| B3 MVPO-style | **.575** | **+43.1** [+38.4, +47.7] (Holm-lb +36.9) | **+36.0** [+31.6, +40.4] (+30.2) | beneficial on both |
+| N4 C1L (progress + anti-loop) | **.539** | **+39.4** [+33.7, +45.1] (+32.2) | **+32.3** [+26.8, +37.9] (+25.6) | beneficial on both |
+| N7 C0L (anti-loop only, β=0) | **.446** | **+30.2** [+25.0, +35.4] (+24.3) | **+23.1** [+18.0, +28.3] (+18.0) | beneficial on both |
+
+All six comparisons survive Holm. **No comparison is seed-dependent**: every seed of every arm lands far
+above C0 (C0L .463/.511/.364, C1L .543/.535/.537, MVPO .655/.565/.506 against C0 .119/.146/.168).
+
+**Why these numbers are large but not an artefact.** Four checks, each of which would have caught the
+obvious failure:
+
+1. **The reused references reproduce their published value exactly.** C0 and E3·C1 come from Stage 2's
+   sealed files (not re-run), and E3·C1 − C0 = **+.071** — the number in `STAGE2_REPORT.md`. If the
+   comparison were confounded, this is where it would show.
+2. **The eval protocol is identical on both sides**: same split (`valid_unseen`), same 134 games, same
+   group of 4, same temperature .4, same 536 rows, same boolean `success` field, same game identifiers.
+   The Stage 4 hazard — a graded measure raising "score" without raising success — cannot apply here.
+3. **§6 validity passes for all 9 runs at the full 50 steps** (`STAGE5_HACKING.md`): cycle mass −196 to
+   −286, i.e. these arms *punish* loops; 0 steps over the cycle threshold; proxy−true gap .043–.067,
+   in line with Stage 2 (.04–.05) and far from the 2.2 of the Stage 3 inert-pay arm. The five flagged arms
+   are all wave-1 arms that were **not** selected — and three of them farm loops heavily (B1 GRAFT mean
+   cycle **+1152**, N1 GRAFT-E3 **+1207**, B2 GACA **+475**, each over threshold on 30/30 steps).
+4. **Episodes get shorter, not longer**: mean length falls from ~46 steps (C0) to ~29 (MVPO), with validity
+   .90–.99. That is the shape of solving tasks, not of gaming a detector.
+
+One honest qualification: `h*` reaching 0 coincides with `success` in **every** row, so h\* is *not* an
+independent corroboration of the success flag — it is the same event measured twice. The anti-hacking
+evidence is item 3, not that identity.
+
+### What the endpoint says about the mechanism (exploratory — not pre-registered, not in Holm)
+
+N7 C0L is N4 C1L with β=0, i.e. the identical code path with the progress term switched off, so the
+contrast is a clean ablation:
+
+| step | success | gain |
+|---|---|---|
+| C0 (outcome-only GRPO) | .144 | — |
+| **+ anti-loop only (C0L)** | .446 | **+30.2** over C0 |
+| **+ progress term (C1L)** | .539 | **+9.3** [+6.3, +12.4] over C0L |
+| MVPO-style | .575 | +3.7 [−1.4, +8.6] over C1L — not distinguishable |
+
+**About three quarters of the total gain (30.2 of 39.4 points) is the anti-loop term alone.** The progress
+estimator adds a further 9.3 points, which is real — all three seeds agree in sign and the interval excludes
+zero — but much smaller, and its seed spread is wide (+8.0, +2.4, +17.4). This is the §1 thesis, now on
+sealed data and with seeds: **the progress-potential coupling helps, but most of what it buys is
+anti-looping rather than progress credit.**
 
 ## 1. The headline: the gain is anti-looping, not progress credit
 
@@ -93,18 +147,23 @@ against only the last 6 (so no seed or horizon is confounded, both wave-2 runs t
 |---|---|---|
 | `s5_B3_MVPO_s1` | 49.4% → 37.8% | 15.2% → **24.2%** |
 | `s5_B3_MVPO_s2` | 51.0% → 39.7% | 14.9% → **22.3%** |
+| `s5_B3_MVPO_s3` | 49.8% → 39.0% | 15.2% → **22.8%** |
 | `s5_N4_C1L_s1` | 36.1% → 16.9% | 10.2% → **15.5%** |
 | `s5_N4_C1L_s2` | 32.9% → 13.2% | 10.2% → **16.8%** |
+| `s5_N4_C1L_s3` | 31.4% → 11.6% | 11.1% → **16.1%** |
 | `s5_N7_C0L_s1` | 33.5% → 14.4% | 9.6% → **15.0%** |
+| `s5_N7_C0L_s2` | 34.4% → 15.2% | 9.6% → **17.1%** |
+| `s5_N7_C0L_s3` | 33.0% → 15.5% | 10.5% → **12.9%** |
 
-**The false-positive share rises late in 5 of 5 runs that reached step 50.** When this was first written only
-two runs had finished and the eight numbers were computed by hand and typed in; nothing could regenerate
-them, and the audit could not see them. `analysis.stage5_mechanism` now computes this for every selected
+**The false-positive share rises late in 9 of 9 runs**, now that every selected arm × seed has reached step
+50. When this was first written only two runs had finished and the eight numbers were computed by hand and
+typed in; nothing could regenerate them, and the audit could not see them. The audit caught this very table
+going stale when the last four runs finished (D86), which is the whole point of having built it. `analysis.stage5_mechanism` now computes this for every selected
 arm × seed that reaches step 50, writes it to `results/babel/stage5/mechanism.json` under `_drift`, and
 prints the count of runs in which the share rises — so if it ever stops rising everywhere, the output says
 so instead of this sentence quietly going stale.
 
-Both arms move the same way, and three things follow:
+All three arms move the same way, and three things follow:
 
 1. **The agent stops revisiting.** The share of transitions the term penalises roughly halves over training
    (36.1% → 16.9%, 49.4% → 37.8%).
@@ -114,8 +173,7 @@ Both arms move the same way, and three things follow:
    starts, not a fixed property of the term.
 3. **The term becomes less precise, not more.** The share of penalised steps that actually reduced the true
    distance to the goal *rises* — and on **all five wave-2 runs that reached step 50**, not just the two
-   quoted when this was written: C1L 10.2% → 15.5% / 10.2% → 16.8%, MVPO 15.2% → 24.2% / 14.9% → 22.3%,
-   C0L 9.6% → 15.0%. Computed per run against its own last 6 steps, so seed and horizon are not
+   across all nine runs: MVPO 15.2% → 22.3–24.2%, C1L 10.2–11.1% → 15.5–16.8%, C0L 9.6–10.5% → 12.9–17.1%. Computed per run against its own last 6 steps, so seed and horizon are not
    confounded (`analysis.stage5_mechanism`, `mechanism.json` `_drift`). By the end of MVPO's run
    nearly a quarter of what it penalised was real progress. The easy cases go first and what is left is
    increasingly hard to tell from progress.
