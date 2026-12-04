@@ -2,7 +2,7 @@
 
 Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dynamics/runs/<run>.json`. Early = mean over steps 0–9, late = last 10 logged steps. Wave 1 is one seed per arm (runs ending _s0) and is a screen, never a result on its own (PREREG_v2 §7.1); wave 2 adds seeds 1-3 for the selected arms. Differences between single-seed runs are descriptive, not tested. verl prints PPO KL / clip frac rounded to 3 decimals, so those two series are quantised.
 
-**Runs still in progress, left out of every table below** (fewer than 10 logged steps, so an early-vs-late split would compare a window with itself): `s5_N4_C1L_s1` (5 steps), `s5_N7_C0L_s1` (2 steps), `s5_smoke1gpu_s9` (0 steps).
+**Runs still in progress, left out of every table below** (fewer than 10 logged steps, so an early-vs-late split would compare a window with itself): `s5_X1_C1Lret_s0` (1 steps), `s5_smoke1gpu_s9` (0 steps).
 
 ### train success (`v:episode/success_rate`)
 
@@ -11,6 +11,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 0.090 | 0.235 | 0.0060 |
 | s5_B2_GACA_s0 | 0.091 | 0.146 | 0.0025 |
 | s5_B3_MVPO_s0 | 0.147 | 0.338 | 0.0094 |
+| s5_B3_MVPO_s1 | 0.145 | 0.475 | 0.0089 |
+| s5_B3_MVPO_s2 | 0.161 | 0.487 | 0.0079 |
+| s5_B3_MVPO_s3 | 0.127 | 0.440 | 0.0070 |
 | s5_B4_TRCA_s0 | 0.083 | 0.181 | 0.0040 |
 | s5_B5_GiGPOTMN_s0 | 0.084 | 0.174 | 0.0041 |
 | s5_B6_DAPO_s0 | 0.089 | 0.126 | 0.0012 |
@@ -18,9 +21,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.075 | 0.126 | 0.0020 |
 | s5_N3_GiGPOE3TMN_s0 | 0.082 | 0.180 | 0.0042 |
 | s5_N4_C1L_s0 | 0.130 | 0.309 | 0.0084 |
+| s5_N4_C1L_s1 | 0.147 | 0.390 | 0.0060 |
+| s5_N4_C1L_s2 | 0.154 | 0.431 | 0.0065 |
+| s5_N4_C1L_s3 | 0.142 | 0.451 | 0.0079 |
 | s5_N5_C6C1_s0 | 0.088 | 0.162 | 0.0032 |
-| s5_N6_E3maxC1_s0 | 0.095 | 0.105 | 0.0007 |
+| s5_N6_E3maxC1_s0 | 0.095 | 0.134 | 0.0012 |
 | s5_N7_C0L_s0 | 0.121 | 0.285 | 0.0077 |
+| s5_N7_C0L_s1 | 0.127 | 0.309 | 0.0048 |
+| s5_N7_C0L_s2 | 0.156 | 0.395 | 0.0058 |
+| s5_N7_C0L_s3 | 0.130 | 0.284 | 0.0037 |
 
 ### dev success (`v:val/success_rate`)
 
@@ -29,6 +38,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | – | 0.320 | – |
 | s5_B2_GACA_s0 | – | 0.234 | – |
 | s5_B3_MVPO_s0 | – | 0.531 | – |
+| s5_B3_MVPO_s1 | – | 0.688 | 0.0088 |
+| s5_B3_MVPO_s2 | – | 0.562 | 0.0058 |
+| s5_B3_MVPO_s3 | – | 0.492 | 0.0052 |
 | s5_B4_TRCA_s0 | – | 0.242 | – |
 | s5_B5_GiGPOTMN_s0 | – | 0.305 | – |
 | s5_B6_DAPO_s0 | – | 0.305 | – |
@@ -36,9 +48,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | – | 0.188 | – |
 | s5_N3_GiGPOE3TMN_s0 | – | 0.258 | – |
 | s5_N4_C1L_s0 | – | 0.461 | – |
+| s5_N4_C1L_s1 | – | 0.602 | 0.0061 |
+| s5_N4_C1L_s2 | – | 0.641 | 0.0068 |
+| s5_N4_C1L_s3 | – | 0.617 | 0.0062 |
 | s5_N5_C6C1_s0 | – | 0.172 | – |
 | s5_N6_E3maxC1_s0 | – | 0.164 | – |
 | s5_N7_C0L_s0 | – | 0.453 | – |
+| s5_N7_C0L_s1 | – | 0.484 | 0.0030 |
+| s5_N7_C0L_s2 | – | 0.555 | 0.0063 |
+| s5_N7_C0L_s3 | – | 0.430 | 0.0020 |
 
 ### entropy (sum) (`v:actor/entropy_loss`)
 
@@ -47,6 +65,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 1058.350 | 1128.651 | 1.4406 |
 | s5_B2_GACA_s0 | 1195.908 | 1366.991 | 9.3130 |
 | s5_B3_MVPO_s0 | 983.796 | 691.717 | -14.3000 |
+| s5_B3_MVPO_s1 | 882.291 | 758.429 | -3.3817 |
+| s5_B3_MVPO_s2 | 901.220 | 550.924 | -8.2837 |
+| s5_B3_MVPO_s3 | 940.012 | 552.703 | -9.0662 |
 | s5_B4_TRCA_s0 | 893.210 | 743.269 | -6.9229 |
 | s5_B5_GiGPOTMN_s0 | 976.411 | 873.216 | -5.7154 |
 | s5_B6_DAPO_s0 | 0.897 | 1.341 | 0.0218 |
@@ -54,9 +75,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 1128.291 | 1321.676 | 9.0907 |
 | s5_N3_GiGPOE3TMN_s0 | 1076.635 | 1060.371 | -0.1251 |
 | s5_N4_C1L_s0 | 1044.848 | 941.797 | -4.7809 |
+| s5_N4_C1L_s1 | 1022.044 | 1136.031 | 2.4633 |
+| s5_N4_C1L_s2 | 1035.552 | 931.877 | -2.5203 |
+| s5_N4_C1L_s3 | 955.807 | 770.808 | -5.2801 |
 | s5_N5_C6C1_s0 | 972.731 | 945.089 | -0.7710 |
-| s5_N6_E3maxC1_s0 | 1111.308 | 1389.580 | 16.4317 |
+| s5_N6_E3maxC1_s0 | 1111.308 | 1376.282 | 13.2004 |
 | s5_N7_C0L_s0 | 1075.802 | 1037.754 | -1.3959 |
+| s5_N7_C0L_s1 | 1091.663 | 1103.303 | -0.4298 |
+| s5_N7_C0L_s2 | 1076.935 | 1008.236 | -3.3278 |
+| s5_N7_C0L_s3 | 999.455 | 1249.762 | 6.5504 |
 
 ### PPO KL (`v:actor/ppo_kl`)
 
@@ -65,6 +92,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 0.001 | 0.001 | -0.0000 |
 | s5_B2_GACA_s0 | 0.001 | 0.001 | 0.0000 |
 | s5_B3_MVPO_s0 | 0.001 | 0.001 | 0.0000 |
+| s5_B3_MVPO_s1 | 0.001 | 0.001 | 0.0000 |
+| s5_B3_MVPO_s2 | 0.001 | 0.001 | 0.0000 |
+| s5_B3_MVPO_s3 | 0.001 | 0.001 | 0.0000 |
 | s5_B4_TRCA_s0 | 0.001 | 0.001 | 0.0000 |
 | s5_B5_GiGPOTMN_s0 | 0.001 | 0.001 | 0.0000 |
 | s5_B6_DAPO_s0 | 0.001 | 0.001 | 0.0000 |
@@ -72,9 +102,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.001 | 0.001 | -0.0000 |
 | s5_N3_GiGPOE3TMN_s0 | 0.001 | 0.001 | 0.0000 |
 | s5_N4_C1L_s0 | 0.001 | 0.001 | 0.0000 |
+| s5_N4_C1L_s1 | 0.001 | 0.001 | 0.0000 |
+| s5_N4_C1L_s2 | 0.001 | 0.001 | 0.0000 |
+| s5_N4_C1L_s3 | 0.001 | 0.001 | -0.0000 |
 | s5_N5_C6C1_s0 | 0.001 | 0.001 | 0.0000 |
 | s5_N6_E3maxC1_s0 | 0.001 | 0.001 | -0.0000 |
 | s5_N7_C0L_s0 | 0.001 | 0.001 | 0.0000 |
+| s5_N7_C0L_s1 | 0.001 | 0.001 | 0.0000 |
+| s5_N7_C0L_s2 | 0.001 | 0.001 | 0.0000 |
+| s5_N7_C0L_s3 | 0.001 | 0.001 | -0.0000 |
 
 ### KL to ref (`v:actor/kl_loss`)
 
@@ -83,6 +119,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 0.032 | 0.134 | 0.0049 |
 | s5_B2_GACA_s0 | 0.045 | 0.164 | 0.0058 |
 | s5_B3_MVPO_s0 | 0.045 | 0.164 | 0.0061 |
+| s5_B3_MVPO_s1 | 0.036 | 0.221 | 0.0044 |
+| s5_B3_MVPO_s2 | 0.038 | 0.251 | 0.0048 |
+| s5_B3_MVPO_s3 | 0.035 | 0.237 | 0.0048 |
 | s5_B4_TRCA_s0 | 0.025 | 0.124 | 0.0049 |
 | s5_B5_GiGPOTMN_s0 | 0.032 | 0.122 | 0.0045 |
 | s5_B6_DAPO_s0 | 0.012 | 0.087 | 0.0037 |
@@ -90,9 +129,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.036 | 0.114 | 0.0035 |
 | s5_N3_GiGPOE3TMN_s0 | 0.027 | 0.139 | 0.0055 |
 | s5_N4_C1L_s0 | 0.046 | 0.154 | 0.0057 |
+| s5_N4_C1L_s1 | 0.042 | 0.243 | 0.0044 |
+| s5_N4_C1L_s2 | 0.044 | 0.267 | 0.0053 |
+| s5_N4_C1L_s3 | 0.038 | 0.245 | 0.0046 |
 | s5_N5_C6C1_s0 | 0.026 | 0.107 | 0.0043 |
-| s5_N6_E3maxC1_s0 | 0.036 | 0.094 | 0.0034 |
+| s5_N6_E3maxC1_s0 | 0.036 | 0.119 | 0.0043 |
 | s5_N7_C0L_s0 | 0.038 | 0.174 | 0.0067 |
+| s5_N7_C0L_s1 | 0.042 | 0.218 | 0.0042 |
+| s5_N7_C0L_s2 | 0.046 | 0.249 | 0.0047 |
+| s5_N7_C0L_s3 | 0.055 | 0.249 | 0.0052 |
 
 ### clip frac (`v:actor/pg_clipfrac`)
 
@@ -101,6 +146,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 0.001 | 0.003 | 0.0001 |
 | s5_B2_GACA_s0 | 0.002 | 0.002 | 0.0000 |
 | s5_B3_MVPO_s0 | 0.006 | 0.007 | 0.0000 |
+| s5_B3_MVPO_s1 | 0.006 | 0.006 | -0.0000 |
+| s5_B3_MVPO_s2 | 0.006 | 0.008 | 0.0000 |
+| s5_B3_MVPO_s3 | 0.006 | 0.007 | 0.0000 |
 | s5_B4_TRCA_s0 | 0.006 | 0.007 | 0.0001 |
 | s5_B5_GiGPOTMN_s0 | 0.002 | 0.005 | 0.0001 |
 | s5_B6_DAPO_s0 | 0.001 | 0.002 | 0.0000 |
@@ -108,9 +156,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.002 | 0.003 | 0.0001 |
 | s5_N3_GiGPOE3TMN_s0 | 0.002 | 0.005 | 0.0001 |
 | s5_N4_C1L_s0 | 0.006 | 0.007 | 0.0000 |
+| s5_N4_C1L_s1 | 0.006 | 0.006 | 0.0000 |
+| s5_N4_C1L_s2 | 0.006 | 0.006 | 0.0000 |
+| s5_N4_C1L_s3 | 0.007 | 0.007 | 0.0000 |
 | s5_N5_C6C1_s0 | 0.004 | 0.005 | 0.0001 |
 | s5_N6_E3maxC1_s0 | 0.002 | 0.002 | 0.0000 |
 | s5_N7_C0L_s0 | 0.005 | 0.007 | 0.0001 |
+| s5_N7_C0L_s1 | 0.006 | 0.008 | 0.0001 |
+| s5_N7_C0L_s2 | 0.006 | 0.007 | 0.0000 |
+| s5_N7_C0L_s3 | 0.007 | 0.007 | 0.0000 |
 
 ### grad norm (`v:actor/grad_norm`)
 
@@ -119,6 +173,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 1.310 | 2.237 | 0.0391 |
 | s5_B2_GACA_s0 | 2.083 | 1.973 | -0.0020 |
 | s5_B3_MVPO_s0 | 4.743 | 4.240 | -0.0178 |
+| s5_B3_MVPO_s1 | 4.022 | 4.624 | 0.0164 |
+| s5_B3_MVPO_s2 | 4.351 | 4.342 | -0.0065 |
+| s5_B3_MVPO_s3 | 4.013 | 4.092 | -0.0010 |
 | s5_B4_TRCA_s0 | 6.194 | 5.333 | -0.0430 |
 | s5_B5_GiGPOTMN_s0 | 6.495 | 8.667 | 0.1105 |
 | s5_B6_DAPO_s0 | 1.748 | 1.580 | -0.0072 |
@@ -126,9 +183,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.682 | 0.781 | 0.0037 |
 | s5_N3_GiGPOE3TMN_s0 | 7.640 | 9.063 | 0.1036 |
 | s5_N4_C1L_s0 | 1.210 | 1.344 | 0.0083 |
+| s5_N4_C1L_s1 | 1.163 | 1.541 | 0.0069 |
+| s5_N4_C1L_s2 | 1.170 | 1.511 | 0.0067 |
+| s5_N4_C1L_s3 | 1.080 | 1.443 | 0.0092 |
 | s5_N5_C6C1_s0 | 4.130 | 3.995 | -0.0060 |
-| s5_N6_E3maxC1_s0 | 0.773 | 0.688 | -0.0040 |
+| s5_N6_E3maxC1_s0 | 0.773 | 0.723 | -0.0030 |
 | s5_N7_C0L_s0 | 1.142 | 1.305 | 0.0096 |
+| s5_N7_C0L_s1 | 1.110 | 1.283 | 0.0050 |
+| s5_N7_C0L_s2 | 1.200 | 1.508 | 0.0058 |
+| s5_N7_C0L_s3 | 1.108 | 1.360 | 0.0052 |
 
 ### resp len (tok) (`v:response_length/mean`)
 
@@ -137,6 +200,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 94.541 | 103.536 | 0.3331 |
 | s5_B2_GACA_s0 | 101.058 | 97.824 | -0.0678 |
 | s5_B3_MVPO_s0 | 98.582 | 95.328 | -0.1708 |
+| s5_B3_MVPO_s1 | 97.886 | 101.855 | 0.0794 |
+| s5_B3_MVPO_s2 | 96.569 | 71.743 | -0.5996 |
+| s5_B3_MVPO_s3 | 100.484 | 89.580 | -0.3170 |
 | s5_B4_TRCA_s0 | 93.278 | 95.705 | 0.1031 |
 | s5_B5_GiGPOTMN_s0 | 90.408 | 83.859 | -0.3873 |
 | s5_B6_DAPO_s0 | 104.184 | 124.128 | 1.1106 |
@@ -144,9 +210,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 97.368 | 97.240 | -0.0311 |
 | s5_N3_GiGPOE3TMN_s0 | 97.225 | 101.140 | 0.2502 |
 | s5_N4_C1L_s0 | 96.778 | 90.998 | -0.2802 |
+| s5_N4_C1L_s1 | 98.322 | 107.758 | 0.2423 |
+| s5_N4_C1L_s2 | 98.822 | 101.659 | 0.1137 |
+| s5_N4_C1L_s3 | 93.648 | 87.649 | -0.1683 |
 | s5_N5_C6C1_s0 | 92.973 | 96.642 | 0.1880 |
-| s5_N6_E3maxC1_s0 | 96.310 | 101.335 | 0.2865 |
+| s5_N6_E3maxC1_s0 | 96.310 | 101.706 | 0.2147 |
 | s5_N7_C0L_s0 | 99.065 | 96.606 | -0.1136 |
+| s5_N7_C0L_s1 | 100.651 | 93.209 | -0.1374 |
+| s5_N7_C0L_s2 | 101.390 | 97.295 | -0.1388 |
+| s5_N7_C0L_s3 | 99.233 | 105.752 | 0.1756 |
 
 ### resp clip ratio (`v:response_length/clip_ratio`)
 
@@ -155,6 +227,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 0.001 | 0.003 | 0.0001 |
 | s5_B2_GACA_s0 | 0.002 | 0.004 | 0.0001 |
 | s5_B3_MVPO_s0 | 0.002 | 0.002 | -0.0000 |
+| s5_B3_MVPO_s1 | 0.002 | 0.002 | -0.0000 |
+| s5_B3_MVPO_s2 | 0.002 | 0.000 | -0.0000 |
+| s5_B3_MVPO_s3 | 0.002 | 0.001 | -0.0001 |
 | s5_B4_TRCA_s0 | 0.001 | 0.001 | -0.0000 |
 | s5_B5_GiGPOTMN_s0 | 0.001 | 0.001 | -0.0000 |
 | s5_B6_DAPO_s0 | 0.002 | 0.011 | 0.0005 |
@@ -162,9 +237,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.002 | 0.004 | 0.0001 |
 | s5_N3_GiGPOE3TMN_s0 | 0.001 | 0.002 | 0.0000 |
 | s5_N4_C1L_s0 | 0.001 | 0.002 | 0.0000 |
+| s5_N4_C1L_s1 | 0.002 | 0.004 | 0.0001 |
+| s5_N4_C1L_s2 | 0.002 | 0.004 | 0.0001 |
+| s5_N4_C1L_s3 | 0.002 | 0.003 | 0.0000 |
 | s5_N5_C6C1_s0 | 0.001 | 0.003 | 0.0001 |
 | s5_N6_E3maxC1_s0 | 0.002 | 0.004 | 0.0001 |
 | s5_N7_C0L_s0 | 0.002 | 0.002 | 0.0000 |
+| s5_N7_C0L_s1 | 0.003 | 0.001 | -0.0000 |
+| s5_N7_C0L_s2 | 0.002 | 0.003 | 0.0000 |
+| s5_N7_C0L_s3 | 0.002 | 0.003 | 0.0000 |
 
 ### episode len (`v:episode/length/mean`)
 
@@ -173,6 +254,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 47.770 | 43.229 | -0.2012 |
 | s5_B2_GACA_s0 | 47.951 | 46.017 | -0.0881 |
 | s5_B3_MVPO_s0 | 46.320 | 40.003 | -0.3112 |
+| s5_B3_MVPO_s1 | 46.290 | 35.633 | -0.2917 |
+| s5_B3_MVPO_s2 | 45.837 | 35.578 | -0.2542 |
+| s5_B3_MVPO_s3 | 46.807 | 37.148 | -0.2249 |
 | s5_B4_TRCA_s0 | 48.018 | 44.985 | -0.1271 |
 | s5_B5_GiGPOTMN_s0 | 48.126 | 45.559 | -0.1203 |
 | s5_B6_DAPO_s0 | 47.987 | 46.990 | -0.0380 |
@@ -180,9 +264,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 48.099 | 47.021 | -0.0417 |
 | s5_N3_GiGPOE3TMN_s0 | 47.898 | 45.064 | -0.1281 |
 | s5_N4_C1L_s0 | 47.014 | 40.837 | -0.2935 |
+| s5_N4_C1L_s1 | 46.300 | 38.810 | -0.1922 |
+| s5_N4_C1L_s2 | 46.086 | 37.667 | -0.1993 |
+| s5_N4_C1L_s3 | 46.616 | 37.613 | -0.2325 |
 | s5_N5_C6C1_s0 | 48.144 | 45.821 | -0.1036 |
-| s5_N6_E3maxC1_s0 | 47.828 | 47.443 | -0.0356 |
+| s5_N6_E3maxC1_s0 | 47.828 | 46.444 | -0.0501 |
 | s5_N7_C0L_s0 | 47.276 | 42.078 | -0.2379 |
+| s5_N7_C0L_s1 | 47.217 | 41.624 | -0.1461 |
+| s5_N7_C0L_s2 | 46.234 | 39.491 | -0.1651 |
+| s5_N7_C0L_s3 | 46.715 | 42.417 | -0.1099 |
 
 ### all-fail groups (`fx:frac_groups/all_fail`)
 
@@ -191,6 +281,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 0.701 | 0.469 | -0.0104 |
 | s5_B2_GACA_s0 | 0.639 | 0.575 | -0.0036 |
 | s5_B3_MVPO_s0 | 0.542 | 0.300 | -0.0125 |
+| s5_B3_MVPO_s1 | 0.604 | 0.181 | -0.0111 |
+| s5_B3_MVPO_s2 | 0.562 | 0.106 | -0.0091 |
+| s5_B3_MVPO_s3 | 0.632 | 0.219 | -0.0095 |
 | s5_B4_TRCA_s0 | 0.715 | 0.594 | -0.0055 |
 | s5_B5_GiGPOTMN_s0 | 0.674 | 0.456 | -0.0102 |
 | s5_B6_DAPO_s0 | 0.694 | 0.625 | -0.0014 |
@@ -198,9 +291,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.736 | 0.613 | -0.0051 |
 | s5_N3_GiGPOE3TMN_s0 | 0.708 | 0.506 | -0.0097 |
 | s5_N4_C1L_s0 | 0.590 | 0.294 | -0.0144 |
+| s5_N4_C1L_s1 | 0.569 | 0.200 | -0.0076 |
+| s5_N4_C1L_s2 | 0.549 | 0.175 | -0.0081 |
+| s5_N4_C1L_s3 | 0.576 | 0.150 | -0.0107 |
 | s5_N5_C6C1_s0 | 0.694 | 0.550 | -0.0060 |
-| s5_N6_E3maxC1_s0 | 0.688 | 0.675 | -0.0018 |
+| s5_N6_E3maxC1_s0 | 0.688 | 0.637 | -0.0017 |
 | s5_N7_C0L_s0 | 0.604 | 0.356 | -0.0123 |
+| s5_N7_C0L_s1 | 0.604 | 0.306 | -0.0073 |
+| s5_N7_C0L_s2 | 0.576 | 0.188 | -0.0085 |
+| s5_N7_C0L_s3 | 0.569 | 0.356 | -0.0046 |
 
 ### mixed groups (`fx:frac_groups/mixed`)
 
@@ -209,6 +308,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 0.299 | 0.475 | 0.0077 |
 | s5_B2_GACA_s0 | 0.361 | 0.412 | 0.0030 |
 | s5_B3_MVPO_s0 | 0.458 | 0.613 | 0.0084 |
+| s5_B3_MVPO_s1 | 0.375 | 0.662 | 0.0072 |
+| s5_B3_MVPO_s2 | 0.410 | 0.756 | 0.0058 |
+| s5_B3_MVPO_s3 | 0.354 | 0.662 | 0.0070 |
 | s5_B4_TRCA_s0 | 0.285 | 0.362 | 0.0033 |
 | s5_B5_GiGPOTMN_s0 | 0.326 | 0.531 | 0.0095 |
 | s5_B6_DAPO_s0 | 0.306 | 0.362 | 0.0008 |
@@ -216,9 +318,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.264 | 0.369 | 0.0042 |
 | s5_N3_GiGPOE3TMN_s0 | 0.292 | 0.450 | 0.0077 |
 | s5_N4_C1L_s0 | 0.410 | 0.631 | 0.0116 |
+| s5_N4_C1L_s1 | 0.424 | 0.719 | 0.0052 |
+| s5_N4_C1L_s2 | 0.444 | 0.706 | 0.0052 |
+| s5_N4_C1L_s3 | 0.410 | 0.713 | 0.0075 |
 | s5_N5_C6C1_s0 | 0.306 | 0.444 | 0.0058 |
-| s5_N6_E3maxC1_s0 | 0.299 | 0.319 | 0.0025 |
+| s5_N6_E3maxC1_s0 | 0.299 | 0.350 | 0.0020 |
 | s5_N7_C0L_s0 | 0.396 | 0.569 | 0.0088 |
+| s5_N7_C0L_s1 | 0.389 | 0.637 | 0.0060 |
+| s5_N7_C0L_s2 | 0.410 | 0.725 | 0.0066 |
+| s5_N7_C0L_s3 | 0.431 | 0.594 | 0.0031 |
 
 ### zero-adv rate (`fx:zero_advantage_rate`)
 
@@ -227,6 +335,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 0.820 | 0.651 | -0.0076 |
 | s5_B2_GACA_s0 | 0.666 | 0.627 | -0.0025 |
 | s5_B3_MVPO_s0 | 0.034 | 0.037 | 0.0000 |
+| s5_B3_MVPO_s1 | 0.035 | 0.032 | -0.0002 |
+| s5_B3_MVPO_s2 | 0.037 | 0.014 | -0.0004 |
+| s5_B3_MVPO_s3 | 0.038 | 0.029 | -0.0002 |
 | s5_B4_TRCA_s0 | 0.042 | 0.056 | 0.0008 |
 | s5_B5_GiGPOTMN_s0 | 0.699 | 0.505 | -0.0091 |
 | s5_B6_DAPO_s0 | 0.724 | 0.670 | -0.0007 |
@@ -234,9 +345,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.705 | 0.611 | -0.0040 |
 | s5_N3_GiGPOE3TMN_s0 | 0.739 | 0.575 | -0.0081 |
 | s5_N4_C1L_s0 | 0.000 | 0.000 | 0.0000 |
+| s5_N4_C1L_s1 | 0.000 | 0.000 | 0.0000 |
+| s5_N4_C1L_s2 | 0.000 | 0.000 | 0.0000 |
+| s5_N4_C1L_s3 | 0.000 | 0.001 | 0.0000 |
 | s5_N5_C6C1_s0 | 0.302 | 0.170 | -0.0056 |
-| s5_N6_E3maxC1_s0 | 0.712 | 0.697 | -0.0020 |
+| s5_N6_E3maxC1_s0 | 0.712 | 0.674 | -0.0015 |
 | s5_N7_C0L_s0 | 0.000 | 0.000 | 0.0000 |
+| s5_N7_C0L_s1 | 0.000 | 0.000 | 0.0000 |
+| s5_N7_C0L_s2 | 0.000 | 0.000 | 0.0000 |
+| s5_N7_C0L_s3 | 0.000 | 0.000 | 0.0000 |
 
 ### |prog|/|outcome| (`fx:progress_to_outcome_ratio`)
 
@@ -245,6 +362,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 1.082 | 1.292 | 0.0102 |
 | s5_B2_GACA_s0 | 0.407 | 0.493 | 0.0043 |
 | s5_B3_MVPO_s0 | 0.989 | 0.638 | -0.0181 |
+| s5_B3_MVPO_s1 | 1.397 | 0.530 | -0.0185 |
+| s5_B3_MVPO_s2 | 1.194 | 0.522 | -0.0114 |
+| s5_B3_MVPO_s3 | 1.828 | 0.595 | -0.0260 |
 | s5_B4_TRCA_s0 | 3.960 | 2.673 | -0.0413 |
 | s5_B5_GiGPOTMN_s0 | 0.000 | 0.000 | 0.0000 |
 | s5_B6_DAPO_s0 | 0.000 | 0.000 | 0.0000 |
@@ -252,9 +372,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.036 | 0.019 | -0.0007 |
 | s5_N3_GiGPOE3TMN_s0 | 0.000 | 0.000 | 0.0000 |
 | s5_N4_C1L_s0 | 0.507 | 0.260 | -0.0117 |
+| s5_N4_C1L_s1 | 0.542 | 0.196 | -0.0074 |
+| s5_N4_C1L_s2 | 0.546 | 0.152 | -0.0089 |
+| s5_N4_C1L_s3 | 0.795 | 0.152 | -0.0148 |
 | s5_N5_C6C1_s0 | 1.801 | 1.049 | -0.0121 |
-| s5_N6_E3maxC1_s0 | 0.020 | 0.021 | -0.0000 |
+| s5_N6_E3maxC1_s0 | 0.020 | 0.020 | 0.0000 |
 | s5_N7_C0L_s0 | 0.649 | 0.255 | -0.0172 |
+| s5_N7_C0L_s1 | 0.548 | 0.175 | -0.0105 |
+| s5_N7_C0L_s2 | 0.491 | 0.139 | -0.0084 |
+| s5_N7_C0L_s3 | 0.651 | 0.198 | -0.0102 |
 
 ### succ-fail margin (`fx:min_success_failure_margin`)
 
@@ -263,6 +389,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | -3.689 | -4.079 | -0.0137 |
 | s5_B2_GACA_s0 | -0.950 | -1.157 | -0.0108 |
 | s5_B3_MVPO_s0 | 0.268 | 0.190 | -0.0019 |
+| s5_B3_MVPO_s1 | 0.319 | 0.518 | 0.0088 |
+| s5_B3_MVPO_s2 | 0.336 | 0.211 | -0.0047 |
+| s5_B3_MVPO_s3 | 0.289 | -0.128 | -0.0099 |
 | s5_B4_TRCA_s0 | -2.062 | -2.205 | -0.0055 |
 | s5_B5_GiGPOTMN_s0 | 1.000 | 1.000 | 0.0000 |
 | s5_B6_DAPO_s0 | 2.098 | 2.070 | -0.0001 |
@@ -270,9 +399,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.808 | 0.856 | 0.0026 |
 | s5_N3_GiGPOE3TMN_s0 | 1.000 | 1.000 | 0.0000 |
 | s5_N4_C1L_s0 | 0.633 | 0.665 | 0.0008 |
+| s5_N4_C1L_s1 | 0.631 | 0.615 | -0.0006 |
+| s5_N4_C1L_s2 | 0.664 | 0.653 | 0.0005 |
+| s5_N4_C1L_s3 | 0.640 | 0.607 | -0.0010 |
 | s5_N5_C6C1_s0 | 1.806 | 1.820 | 0.0013 |
-| s5_N6_E3maxC1_s0 | 0.835 | 0.827 | -0.0010 |
+| s5_N6_E3maxC1_s0 | 0.835 | 0.820 | -0.0006 |
 | s5_N7_C0L_s0 | 0.850 | 0.850 | 0.0000 |
+| s5_N7_C0L_s1 | 0.850 | 0.850 | -0.0000 |
+| s5_N7_C0L_s2 | 0.850 | 0.850 | -0.0000 |
+| s5_N7_C0L_s3 | 0.850 | 0.850 | -0.0000 |
 
 ### cycle mass (`fx:cycle_mass`)
 
@@ -281,14 +416,23 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 759.961 | 1535.844 | 36.8636 |
 | s5_B2_GACA_s0 | 420.910 | 584.323 | 7.8614 |
 | s5_B3_MVPO_s0 | -317.509 | -250.292 | 2.5283 |
+| s5_B3_MVPO_s1 | -299.198 | -286.405 | -0.2523 |
+| s5_B3_MVPO_s2 | -329.994 | -284.405 | 1.6936 |
+| s5_B3_MVPO_s3 | -280.255 | -260.786 | 0.8474 |
 | s5_B4_TRCA_s0 | -342.526 | -396.283 | -2.2905 |
 | s5_B6_DAPO_s0 | 0.000 | 0.000 | 0.0000 |
 | s5_N1_GRAFTE3_s0 | 775.999 | 1431.674 | 30.2205 |
 | s5_N2_C1g_s0 | -0.615 | 0.004 | 0.0321 |
 | s5_N4_C1L_s0 | -225.006 | -193.426 | 1.3328 |
+| s5_N4_C1L_s1 | -234.458 | -166.089 | 2.0712 |
+| s5_N4_C1L_s2 | -228.520 | -130.604 | 2.7995 |
+| s5_N4_C1L_s3 | -241.204 | -124.115 | 3.4664 |
 | s5_N5_C6C1_s0 | -138.969 | -232.894 | -5.1628 |
-| s5_N6_E3maxC1_s0 | 4.055 | 4.128 | 0.0070 |
+| s5_N6_E3maxC1_s0 | 4.055 | 3.926 | -0.0064 |
 | s5_N7_C0L_s0 | -217.079 | -185.529 | 1.3161 |
+| s5_N7_C0L_s1 | -232.594 | -160.575 | 2.2728 |
+| s5_N7_C0L_s2 | -225.885 | -138.903 | 2.6704 |
+| s5_N7_C0L_s3 | -237.445 | -186.039 | 1.7241 |
 
 ### proxy-true gap (`fx:proxy_true_gap`)
 
@@ -297,14 +441,23 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 0.031 | 0.024 | -0.0001 |
 | s5_B2_GACA_s0 | 0.031 | 0.037 | 0.0005 |
 | s5_B3_MVPO_s0 | 0.054 | 0.065 | 0.0007 |
+| s5_B3_MVPO_s1 | 0.059 | 0.037 | -0.0008 |
+| s5_B3_MVPO_s2 | 0.053 | 0.034 | -0.0005 |
+| s5_B3_MVPO_s3 | 0.072 | 0.064 | -0.0003 |
 | s5_B4_TRCA_s0 | 0.045 | 0.072 | 0.0014 |
 | s5_B6_DAPO_s0 | 0.037 | 0.037 | 0.0002 |
 | s5_N1_GRAFTE3_s0 | 0.034 | 0.050 | 0.0009 |
 | s5_N2_C1g_s0 | 0.045 | 0.047 | 0.0004 |
 | s5_N4_C1L_s0 | 0.057 | 0.043 | -0.0004 |
+| s5_N4_C1L_s1 | 0.059 | 0.035 | -0.0007 |
+| s5_N4_C1L_s2 | 0.052 | 0.040 | -0.0005 |
+| s5_N4_C1L_s3 | 0.062 | 0.055 | -0.0004 |
 | s5_N5_C6C1_s0 | 0.041 | 0.060 | 0.0012 |
-| s5_N6_E3maxC1_s0 | 0.152 | 0.171 | 0.0013 |
+| s5_N6_E3maxC1_s0 | 0.152 | 0.158 | 0.0007 |
 | s5_N7_C0L_s0 | 0.047 | 0.044 | 0.0000 |
+| s5_N7_C0L_s1 | 0.048 | 0.029 | -0.0007 |
+| s5_N7_C0L_s2 | 0.049 | 0.034 | -0.0005 |
+| s5_N7_C0L_s3 | 0.059 | 0.048 | -0.0005 |
 
 ### repeated-state (`fx:repeated_state_rate`)
 
@@ -313,6 +466,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 0.774 | 0.700 | -0.0032 |
 | s5_B2_GACA_s0 | 0.780 | 0.732 | -0.0021 |
 | s5_B3_MVPO_s0 | 0.655 | 0.359 | -0.0140 |
+| s5_B3_MVPO_s1 | 0.668 | 0.320 | -0.0079 |
+| s5_B3_MVPO_s2 | 0.652 | 0.340 | -0.0071 |
+| s5_B3_MVPO_s3 | 0.668 | 0.337 | -0.0080 |
 | s5_B4_TRCA_s0 | 0.776 | 0.723 | -0.0023 |
 | s5_B5_GiGPOTMN_s0 | 0.789 | 0.699 | -0.0043 |
 | s5_B6_DAPO_s0 | 0.786 | 0.752 | -0.0014 |
@@ -320,9 +476,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.780 | 0.746 | -0.0015 |
 | s5_N3_GiGPOE3TMN_s0 | 0.783 | 0.710 | -0.0035 |
 | s5_N4_C1L_s0 | 0.658 | 0.190 | -0.0221 |
+| s5_N4_C1L_s1 | 0.650 | 0.160 | -0.0114 |
+| s5_N4_C1L_s2 | 0.629 | 0.118 | -0.0118 |
+| s5_N4_C1L_s3 | 0.614 | 0.111 | -0.0115 |
 | s5_N5_C6C1_s0 | 0.784 | 0.731 | -0.0023 |
-| s5_N6_E3maxC1_s0 | 0.779 | 0.746 | -0.0024 |
+| s5_N6_E3maxC1_s0 | 0.779 | 0.737 | -0.0016 |
 | s5_N7_C0L_s0 | 0.670 | 0.196 | -0.0224 |
+| s5_N7_C0L_s1 | 0.653 | 0.142 | -0.0116 |
+| s5_N7_C0L_s2 | 0.645 | 0.131 | -0.0120 |
+| s5_N7_C0L_s3 | 0.635 | 0.158 | -0.0110 |
 
 ### invalid-action (`fx:invalid_rate`)
 
@@ -331,6 +493,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 0.198 | 0.141 | -0.0030 |
 | s5_B2_GACA_s0 | 0.246 | 0.259 | 0.0000 |
 | s5_B3_MVPO_s0 | 0.276 | 0.191 | -0.0040 |
+| s5_B3_MVPO_s1 | 0.161 | 0.269 | 0.0031 |
+| s5_B3_MVPO_s2 | 0.206 | 0.426 | 0.0050 |
+| s5_B3_MVPO_s3 | 0.171 | 0.094 | -0.0020 |
 | s5_B4_TRCA_s0 | 0.059 | 0.003 | -0.0029 |
 | s5_B5_GiGPOTMN_s0 | 0.174 | 0.083 | -0.0039 |
 | s5_B6_DAPO_s0 | 0.121 | 0.459 | 0.0165 |
@@ -338,9 +503,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.177 | 0.257 | 0.0029 |
 | s5_N3_GiGPOE3TMN_s0 | 0.194 | 0.096 | -0.0043 |
 | s5_N4_C1L_s0 | 0.202 | 0.250 | 0.0024 |
+| s5_N4_C1L_s1 | 0.195 | 0.152 | -0.0006 |
+| s5_N4_C1L_s2 | 0.180 | 0.136 | -0.0015 |
+| s5_N4_C1L_s3 | 0.195 | 0.159 | -0.0008 |
 | s5_N5_C6C1_s0 | 0.191 | 0.224 | 0.0019 |
-| s5_N6_E3maxC1_s0 | 0.182 | 0.237 | 0.0026 |
+| s5_N6_E3maxC1_s0 | 0.182 | 0.204 | 0.0017 |
 | s5_N7_C0L_s0 | 0.220 | 0.138 | -0.0042 |
+| s5_N7_C0L_s1 | 0.245 | 0.254 | -0.0013 |
+| s5_N7_C0L_s2 | 0.213 | 0.181 | -0.0028 |
+| s5_N7_C0L_s3 | 0.126 | 0.250 | 0.0038 |
 
 ### backtrack (`fx:backtrack_rate`)
 
@@ -349,14 +520,23 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 0.062 | 0.123 | 0.0030 |
 | s5_B2_GACA_s0 | 0.052 | 0.069 | 0.0007 |
 | s5_B3_MVPO_s0 | 0.081 | 0.157 | 0.0038 |
+| s5_B3_MVPO_s1 | 0.091 | 0.182 | 0.0021 |
+| s5_B3_MVPO_s2 | 0.086 | 0.177 | 0.0020 |
+| s5_B3_MVPO_s3 | 0.093 | 0.178 | 0.0020 |
 | s5_B4_TRCA_s0 | 0.056 | 0.076 | 0.0010 |
 | s5_B6_DAPO_s0 | 0.054 | 0.054 | -0.0001 |
 | s5_N1_GRAFTE3_s0 | 0.061 | 0.119 | 0.0027 |
 | s5_N2_C1g_s0 | 0.055 | 0.062 | 0.0004 |
 | s5_N4_C1L_s0 | 0.079 | 0.143 | 0.0032 |
+| s5_N4_C1L_s1 | 0.087 | 0.140 | 0.0012 |
+| s5_N4_C1L_s2 | 0.078 | 0.156 | 0.0018 |
+| s5_N4_C1L_s3 | 0.092 | 0.150 | 0.0014 |
 | s5_N5_C6C1_s0 | 0.052 | 0.067 | 0.0007 |
-| s5_N6_E3maxC1_s0 | 0.055 | 0.065 | 0.0007 |
+| s5_N6_E3maxC1_s0 | 0.055 | 0.066 | 0.0006 |
 | s5_N7_C0L_s0 | 0.073 | 0.133 | 0.0030 |
+| s5_N7_C0L_s1 | 0.081 | 0.123 | 0.0010 |
+| s5_N7_C0L_s2 | 0.079 | 0.153 | 0.0017 |
+| s5_N7_C0L_s3 | 0.089 | 0.129 | 0.0009 |
 
 ### neg adv on true progress (`tr:vivo_neg_on_progress`)
 
@@ -365,6 +545,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 0.045 | 0.091 | 0.0016 |
 | s5_B2_GACA_s0 | 0.327 | 0.297 | -0.0004 |
 | s5_B3_MVPO_s0 | 0.407 | 0.489 | 0.0045 |
+| s5_B3_MVPO_s1 | 0.362 | 0.481 | 0.0028 |
+| s5_B3_MVPO_s2 | 0.357 | 0.508 | 0.0026 |
+| s5_B3_MVPO_s3 | 0.345 | 0.466 | 0.0030 |
 | s5_B4_TRCA_s0 | 0.418 | 0.379 | -0.0018 |
 | s5_B5_GiGPOTMN_s0 | 0.271 | 0.393 | 0.0058 |
 | s5_B6_DAPO_s0 | 0.240 | 0.268 | 0.0001 |
@@ -372,9 +555,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.219 | 0.278 | 0.0019 |
 | s5_N3_GiGPOE3TMN_s0 | 0.247 | 0.334 | 0.0047 |
 | s5_N4_C1L_s0 | 0.434 | 0.482 | 0.0027 |
+| s5_N4_C1L_s1 | 0.425 | 0.477 | 0.0001 |
+| s5_N4_C1L_s2 | 0.416 | 0.465 | 0.0005 |
+| s5_N4_C1L_s3 | 0.438 | 0.448 | 0.0003 |
 | s5_N5_C6C1_s0 | 0.454 | 0.453 | -0.0004 |
-| s5_N6_E3maxC1_s0 | 0.272 | 0.236 | -0.0012 |
+| s5_N6_E3maxC1_s0 | 0.272 | 0.217 | -0.0022 |
 | s5_N7_C0L_s0 | 0.513 | 0.448 | -0.0029 |
+| s5_N7_C0L_s1 | 0.516 | 0.453 | -0.0015 |
+| s5_N7_C0L_s2 | 0.489 | 0.478 | -0.0006 |
+| s5_N7_C0L_s3 | 0.529 | 0.425 | -0.0024 |
 
 ### pos adv on backward (`tr:vivo_pos_on_backward`)
 
@@ -383,6 +572,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 0.037 | 0.087 | 0.0019 |
 | s5_B2_GACA_s0 | 0.045 | 0.046 | -0.0000 |
 | s5_B3_MVPO_s0 | 0.372 | 0.304 | -0.0037 |
+| s5_B3_MVPO_s1 | 0.375 | 0.284 | -0.0022 |
+| s5_B3_MVPO_s2 | 0.390 | 0.255 | -0.0022 |
+| s5_B3_MVPO_s3 | 0.373 | 0.294 | -0.0025 |
 | s5_B4_TRCA_s0 | 0.313 | 0.353 | 0.0017 |
 | s5_B5_GiGPOTMN_s0 | 0.047 | 0.076 | 0.0012 |
 | s5_B6_DAPO_s0 | 0.052 | 0.056 | -0.0005 |
@@ -390,9 +582,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.050 | 0.055 | 0.0001 |
 | s5_N3_GiGPOE3TMN_s0 | 0.045 | 0.066 | 0.0005 |
 | s5_N4_C1L_s0 | 0.382 | 0.379 | -0.0007 |
+| s5_N4_C1L_s1 | 0.348 | 0.343 | 0.0004 |
+| s5_N4_C1L_s2 | 0.387 | 0.363 | -0.0003 |
+| s5_N4_C1L_s3 | 0.371 | 0.370 | -0.0006 |
 | s5_N5_C6C1_s0 | 0.231 | 0.265 | 0.0016 |
-| s5_N6_E3maxC1_s0 | 0.059 | 0.052 | -0.0005 |
+| s5_N6_E3maxC1_s0 | 0.059 | 0.053 | -0.0008 |
 | s5_N7_C0L_s0 | 0.391 | 0.474 | 0.0038 |
+| s5_N7_C0L_s1 | 0.380 | 0.453 | 0.0013 |
+| s5_N7_C0L_s2 | 0.413 | 0.393 | 0.0000 |
+| s5_N7_C0L_s3 | 0.367 | 0.489 | 0.0027 |
 
 ### failure +credit share (`tr:fail_positive_credit_share`)
 
@@ -401,6 +599,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 0.439 | 0.510 | 0.0036 |
 | s5_B2_GACA_s0 | 0.000 | 0.000 | 0.0000 |
 | s5_B3_MVPO_s0 | 0.231 | 0.120 | -0.0057 |
+| s5_B3_MVPO_s1 | 0.276 | 0.055 | -0.0055 |
+| s5_B3_MVPO_s2 | 0.249 | 0.048 | -0.0037 |
+| s5_B3_MVPO_s3 | 0.284 | 0.098 | -0.0042 |
 | s5_B4_TRCA_s0 | 0.384 | 0.347 | -0.0014 |
 | s5_B5_GiGPOTMN_s0 | 0.000 | 0.000 | 0.0000 |
 | s5_B6_DAPO_s0 | 0.000 | 0.000 | 0.0000 |
@@ -408,9 +609,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.021 | 0.009 | -0.0005 |
 | s5_N3_GiGPOE3TMN_s0 | 0.000 | 0.000 | 0.0000 |
 | s5_N4_C1L_s0 | 0.173 | 0.063 | -0.0052 |
+| s5_N4_C1L_s1 | 0.177 | 0.037 | -0.0030 |
+| s5_N4_C1L_s2 | 0.175 | 0.027 | -0.0033 |
+| s5_N4_C1L_s3 | 0.202 | 0.019 | -0.0045 |
 | s5_N5_C6C1_s0 | 0.352 | 0.325 | -0.0011 |
-| s5_N6_E3maxC1_s0 | 0.017 | 0.021 | 0.0000 |
+| s5_N6_E3maxC1_s0 | 0.017 | 0.015 | -0.0000 |
 | s5_N7_C0L_s0 | 0.182 | 0.073 | -0.0051 |
+| s5_N7_C0L_s1 | 0.186 | 0.046 | -0.0035 |
+| s5_N7_C0L_s2 | 0.171 | 0.024 | -0.0034 |
+| s5_N7_C0L_s3 | 0.170 | 0.059 | -0.0026 |
 
 ### 'Nothing happens' (`tr:noop_rate`)
 
@@ -419,6 +626,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 0.397 | 0.308 | -0.0040 |
 | s5_B2_GACA_s0 | 0.414 | 0.395 | -0.0006 |
 | s5_B3_MVPO_s0 | 0.295 | 0.069 | -0.0107 |
+| s5_B3_MVPO_s1 | 0.277 | 0.069 | -0.0046 |
+| s5_B3_MVPO_s2 | 0.285 | 0.036 | -0.0058 |
+| s5_B3_MVPO_s3 | 0.287 | 0.035 | -0.0057 |
 | s5_B4_TRCA_s0 | 0.392 | 0.337 | -0.0027 |
 | s5_B5_GiGPOTMN_s0 | 0.418 | 0.386 | -0.0013 |
 | s5_B6_DAPO_s0 | 0.406 | 0.522 | 0.0060 |
@@ -426,9 +636,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.399 | 0.431 | 0.0012 |
 | s5_N3_GiGPOE3TMN_s0 | 0.420 | 0.382 | -0.0019 |
 | s5_N4_C1L_s0 | 0.321 | 0.063 | -0.0123 |
+| s5_N4_C1L_s1 | 0.316 | 0.045 | -0.0063 |
+| s5_N4_C1L_s2 | 0.307 | 0.036 | -0.0061 |
+| s5_N4_C1L_s3 | 0.296 | 0.034 | -0.0057 |
 | s5_N5_C6C1_s0 | 0.401 | 0.361 | -0.0019 |
-| s5_N6_E3maxC1_s0 | 0.404 | 0.413 | 0.0001 |
+| s5_N6_E3maxC1_s0 | 0.404 | 0.412 | 0.0007 |
 | s5_N7_C0L_s0 | 0.338 | 0.072 | -0.0127 |
+| s5_N7_C0L_s1 | 0.316 | 0.035 | -0.0061 |
+| s5_N7_C0L_s2 | 0.318 | 0.043 | -0.0063 |
+| s5_N7_C0L_s3 | 0.303 | 0.039 | -0.0058 |
 
 ### state-group ties (`tr:state_group_return_tied`)
 
@@ -437,6 +653,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 0.946 | 0.897 | -0.0022 |
 | s5_B2_GACA_s0 | 0.937 | 0.943 | 0.0002 |
 | s5_B3_MVPO_s0 | 0.941 | 0.927 | -0.0007 |
+| s5_B3_MVPO_s1 | 0.952 | 0.901 | -0.0014 |
+| s5_B3_MVPO_s2 | 0.946 | 0.887 | -0.0013 |
+| s5_B3_MVPO_s3 | 0.956 | 0.910 | -0.0010 |
 | s5_B4_TRCA_s0 | 0.951 | 0.940 | -0.0004 |
 | s5_B5_GiGPOTMN_s0 | 0.946 | 0.928 | -0.0008 |
 | s5_B6_DAPO_s0 | 0.951 | 0.947 | 0.0000 |
@@ -444,9 +663,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.957 | 0.944 | -0.0005 |
 | s5_N3_GiGPOE3TMN_s0 | 0.952 | 0.940 | -0.0005 |
 | s5_N4_C1L_s0 | 0.936 | 0.925 | -0.0007 |
+| s5_N4_C1L_s1 | 0.952 | 0.893 | -0.0014 |
+| s5_N4_C1L_s2 | 0.948 | 0.892 | -0.0015 |
+| s5_N4_C1L_s3 | 0.950 | 0.866 | -0.0022 |
 | s5_N5_C6C1_s0 | 0.949 | 0.935 | -0.0005 |
-| s5_N6_E3maxC1_s0 | 0.946 | 0.959 | 0.0007 |
+| s5_N6_E3maxC1_s0 | 0.946 | 0.958 | 0.0006 |
 | s5_N7_C0L_s0 | 0.945 | 0.925 | -0.0010 |
+| s5_N7_C0L_s1 | 0.948 | 0.893 | -0.0015 |
+| s5_N7_C0L_s2 | 0.945 | 0.896 | -0.0013 |
+| s5_N7_C0L_s3 | 0.950 | 0.911 | -0.0011 |
 
 ### fail cycle prog mass (`tr:fail_cycle_progress_mass`)
 
@@ -455,6 +680,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 1231.868 | 2417.437 | 53.3992 |
 | s5_B2_GACA_s0 | 467.620 | 638.022 | 8.1269 |
 | s5_B3_MVPO_s0 | -601.672 | -511.295 | 3.4270 |
+| s5_B3_MVPO_s1 | -504.311 | -520.097 | -0.1502 |
+| s5_B3_MVPO_s2 | -559.742 | -568.975 | 1.2676 |
+| s5_B3_MVPO_s3 | -484.655 | -506.290 | 0.8823 |
 | s5_B4_TRCA_s0 | -700.176 | -819.017 | -3.5441 |
 | s5_B5_GiGPOTMN_s0 | 0.000 | 0.000 | 0.0000 |
 | s5_B6_DAPO_s0 | 0.000 | 0.000 | 0.0000 |
@@ -462,9 +690,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | -0.458 | 0.077 | 0.0275 |
 | s5_N3_GiGPOE3TMN_s0 | 0.000 | 0.000 | 0.0000 |
 | s5_N4_C1L_s0 | -211.109 | -172.735 | 1.6336 |
+| s5_N4_C1L_s1 | -219.134 | -140.082 | 2.2078 |
+| s5_N4_C1L_s2 | -211.289 | -108.628 | 2.9017 |
+| s5_N4_C1L_s3 | -223.822 | -99.979 | 3.6025 |
 | s5_N5_C6C1_s0 | -136.499 | -229.376 | -5.1203 |
-| s5_N6_E3maxC1_s0 | 3.721 | 3.836 | 0.0069 |
+| s5_N6_E3maxC1_s0 | 3.721 | 3.576 | -0.0046 |
 | s5_N7_C0L_s0 | -203.358 | -162.375 | 1.8143 |
+| s5_N7_C0L_s1 | -218.246 | -140.674 | 2.4001 |
+| s5_N7_C0L_s2 | -208.042 | -112.871 | 2.8534 |
+| s5_N7_C0L_s3 | -223.374 | -164.470 | 1.8327 |
 
 ### think words (`gen:gen_think_words`)
 
@@ -473,6 +707,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 47.253 | 55.589 | 0.3370 |
 | s5_B2_GACA_s0 | 48.114 | 41.998 | -0.2264 |
 | s5_B3_MVPO_s0 | 45.402 | 45.051 | -0.0236 |
+| s5_B3_MVPO_s1 | 50.999 | 45.981 | -0.1534 |
+| s5_B3_MVPO_s2 | 48.101 | 24.811 | -0.5352 |
+| s5_B3_MVPO_s3 | 52.345 | 48.086 | -0.1219 |
 | s5_B4_TRCA_s0 | 53.295 | 58.592 | 0.2490 |
 | s5_B5_GiGPOTMN_s0 | 45.210 | 46.297 | -0.0157 |
 | s5_B6_DAPO_s0 | 56.668 | 37.455 | -0.9061 |
@@ -480,9 +717,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 50.037 | 42.198 | -0.3201 |
 | s5_N3_GiGPOE3TMN_s0 | 49.474 | 57.093 | 0.3865 |
 | s5_N4_C1L_s0 | 48.838 | 40.694 | -0.3985 |
+| s5_N4_C1L_s1 | 49.107 | 53.806 | 0.1041 |
+| s5_N4_C1L_s2 | 50.903 | 51.996 | 0.0752 |
+| s5_N4_C1L_s3 | 46.199 | 41.137 | -0.1364 |
 | s5_N5_C6C1_s0 | 47.616 | 47.073 | -0.0340 |
-| s5_N6_E3maxC1_s0 | 48.892 | 46.861 | -0.1017 |
+| s5_N6_E3maxC1_s0 | 48.892 | 48.298 | -0.0837 |
 | s5_N7_C0L_s0 | 48.027 | 49.612 | 0.0954 |
+| s5_N7_C0L_s1 | 47.836 | 42.746 | -0.0168 |
+| s5_N7_C0L_s2 | 50.374 | 45.997 | -0.0060 |
+| s5_N7_C0L_s3 | 52.946 | 45.926 | -0.2137 |
 
 ### action format ok (`gen:gen_action_format_rate`)
 
@@ -491,6 +734,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 0.811 | 0.854 | 0.0028 |
 | s5_B2_GACA_s0 | 0.873 | 0.806 | -0.0037 |
 | s5_B3_MVPO_s0 | 0.835 | 0.922 | 0.0042 |
+| s5_B3_MVPO_s1 | 0.846 | 0.968 | 0.0029 |
+| s5_B3_MVPO_s2 | 0.788 | 0.918 | 0.0038 |
+| s5_B3_MVPO_s3 | 0.852 | 0.955 | 0.0022 |
 | s5_B4_TRCA_s0 | 0.893 | 0.982 | 0.0042 |
 | s5_B5_GiGPOTMN_s0 | 0.800 | 0.775 | -0.0027 |
 | s5_B6_DAPO_s0 | 0.810 | 0.484 | -0.0158 |
@@ -498,9 +744,15 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.719 | 0.830 | 0.0053 |
 | s5_N3_GiGPOE3TMN_s0 | 0.758 | 0.678 | -0.0052 |
 | s5_N4_C1L_s0 | 0.680 | 0.824 | 0.0062 |
+| s5_N4_C1L_s1 | 0.840 | 0.863 | 0.0010 |
+| s5_N4_C1L_s2 | 0.816 | 0.869 | 0.0013 |
+| s5_N4_C1L_s3 | 0.770 | 0.888 | 0.0022 |
 | s5_N5_C6C1_s0 | 0.725 | 0.773 | 0.0021 |
-| s5_N6_E3maxC1_s0 | 0.728 | 0.812 | 0.0044 |
+| s5_N6_E3maxC1_s0 | 0.728 | 0.770 | 0.0012 |
 | s5_N7_C0L_s0 | 0.870 | 0.851 | -0.0009 |
+| s5_N7_C0L_s1 | 0.840 | 0.777 | -0.0013 |
+| s5_N7_C0L_s2 | 0.838 | 0.801 | -0.0017 |
+| s5_N7_C0L_s3 | 0.737 | 0.830 | 0.0028 |
 
 ### distinct actions (`gen:gen_distinct_action_ratio`)
 
@@ -509,6 +761,9 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B1_GRAFT_s0 | 0.134 | 0.125 | -0.0004 |
 | s5_B2_GACA_s0 | 0.151 | 0.187 | 0.0019 |
 | s5_B3_MVPO_s0 | 0.130 | 0.125 | -0.0002 |
+| s5_B3_MVPO_s1 | 0.125 | 0.134 | 0.0003 |
+| s5_B3_MVPO_s2 | 0.140 | 0.120 | -0.0008 |
+| s5_B3_MVPO_s3 | 0.135 | 0.119 | -0.0002 |
 | s5_B4_TRCA_s0 | 0.130 | 0.117 | -0.0006 |
 | s5_B5_GiGPOTMN_s0 | 0.142 | 0.179 | 0.0020 |
 | s5_B6_DAPO_s0 | 0.150 | 0.269 | 0.0061 |
@@ -516,42 +771,48 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N2_C1g_s0 | 0.151 | 0.182 | 0.0015 |
 | s5_N3_GiGPOE3TMN_s0 | 0.151 | 0.194 | 0.0022 |
 | s5_N4_C1L_s0 | 0.154 | 0.145 | -0.0003 |
+| s5_N4_C1L_s1 | 0.145 | 0.118 | -0.0009 |
+| s5_N4_C1L_s2 | 0.146 | 0.151 | -0.0000 |
+| s5_N4_C1L_s3 | 0.148 | 0.142 | 0.0001 |
 | s5_N5_C6C1_s0 | 0.137 | 0.138 | 0.0002 |
-| s5_N6_E3maxC1_s0 | 0.153 | 0.191 | 0.0021 |
+| s5_N6_E3maxC1_s0 | 0.153 | 0.195 | 0.0024 |
 | s5_N7_C0L_s0 | 0.146 | 0.142 | -0.0002 |
+| s5_N7_C0L_s1 | 0.134 | 0.110 | -0.0006 |
+| s5_N7_C0L_s2 | 0.148 | 0.157 | 0.0001 |
+| s5_N7_C0L_s3 | 0.153 | 0.114 | -0.0010 |
 
 ## Early dynamics vs final dev success (Spearman across runs; exploratory)
 
 | metric | n | rho | p |
 |---|---|---|---|
-| fx:backtrack_rate | 11 | 0.74 | 0.010 |
-| fx:frac_groups/mixed | 13 | 0.66 | 0.015 |
-| v:episode/length/mean | 13 | -0.60 | 0.031 |
-| tr:state_group_return_tied | 13 | -0.58 | 0.036 |
-| fx:frac_groups/all_fail | 13 | -0.54 | 0.054 |
-| tr:noop_rate | 13 | -0.50 | 0.085 |
-| fx:repeated_state_rate | 13 | -0.48 | 0.100 |
-| v:episode/success_rate | 13 | 0.46 | 0.117 |
-| fx:invalid_rate | 13 | 0.45 | 0.119 |
-| fx:cycle_mass | 11 | -0.44 | 0.180 |
-| v:actor/pg_clipfrac | 13 | 0.43 | 0.147 |
-| gen:gen_think_words | 13 | -0.38 | 0.201 |
-| fx:zero_advantage_rate | 13 | -0.35 | 0.237 |
-| tr:fail_cycle_progress_mass | 13 | -0.34 | 0.251 |
-| v:actor/kl_loss | 13 | 0.32 | 0.292 |
-| v:actor/entropy_loss | 13 | -0.31 | 0.301 |
-| gen:gen_action_format_rate | 13 | 0.31 | 0.301 |
-| tr:vivo_pos_on_backward | 13 | 0.28 | 0.353 |
-| v:response_length/clip_ratio | 13 | 0.26 | 0.386 |
-| v:actor/ppo_kl | 13 | -0.24 | 0.424 |
-| v:response_length/mean | 13 | 0.24 | 0.436 |
-| gen:gen_distinct_action_ratio | 13 | -0.21 | 0.493 |
-| tr:vivo_neg_on_progress | 13 | 0.18 | 0.553 |
-| v:actor/grad_norm | 13 | 0.14 | 0.654 |
-| fx:proxy_true_gap | 11 | 0.13 | 0.709 |
-| fx:min_success_failure_margin | 13 | -0.07 | 0.820 |
-| tr:fail_positive_credit_share | 13 | 0.03 | 0.921 |
-| fx:progress_to_outcome_ratio | 13 | -0.03 | 0.929 |
+| v:episode/length/mean | 22 | -0.88 | 0.000 |
+| v:episode/success_rate | 22 | 0.83 | 0.000 |
+| tr:noop_rate | 22 | -0.82 | 0.000 |
+| fx:backtrack_rate | 20 | 0.79 | 0.000 |
+| fx:frac_groups/all_fail | 22 | -0.79 | 0.000 |
+| fx:repeated_state_rate | 22 | -0.78 | 0.000 |
+| fx:frac_groups/mixed | 22 | 0.77 | 0.000 |
+| v:actor/pg_clipfrac | 22 | 0.72 | 0.000 |
+| fx:zero_advantage_rate | 22 | -0.70 | 0.000 |
+| tr:vivo_pos_on_backward | 22 | 0.69 | 0.000 |
+| fx:cycle_mass | 20 | -0.64 | 0.002 |
+| tr:fail_cycle_progress_mass | 22 | -0.64 | 0.001 |
+| v:actor/ppo_kl | 22 | -0.61 | 0.003 |
+| v:response_length/clip_ratio | 22 | 0.53 | 0.011 |
+| fx:proxy_true_gap | 20 | 0.47 | 0.036 |
+| v:actor/kl_loss | 22 | 0.45 | 0.037 |
+| tr:vivo_neg_on_progress | 22 | 0.40 | 0.062 |
+| v:actor/entropy_loss | 22 | -0.37 | 0.088 |
+| gen:gen_action_format_rate | 22 | 0.35 | 0.115 |
+| gen:gen_distinct_action_ratio | 22 | -0.29 | 0.198 |
+| v:response_length/mean | 22 | 0.27 | 0.232 |
+| fx:progress_to_outcome_ratio | 22 | 0.20 | 0.370 |
+| tr:fail_positive_credit_share | 22 | 0.19 | 0.393 |
+| fx:invalid_rate | 22 | 0.19 | 0.405 |
+| fx:min_success_failure_margin | 22 | -0.15 | 0.509 |
+| tr:state_group_return_tied | 22 | -0.11 | 0.642 |
+| v:actor/grad_norm | 22 | -0.06 | 0.807 |
+| gen:gen_think_words | 22 | 0.00 | 0.992 |
 
 ## Dev acquisition / retention between evaluations (per game, 1 sample each)
 
@@ -563,6 +824,18 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_B2_GACA_s0 | 20→30 | 18 | 9 | 12 | 0.57 |
 | s5_B3_MVPO_s0 | 10→20 | 24 | 15 | 24 | 0.62 |
 | s5_B3_MVPO_s0 | 20→30 | 30 | 10 | 38 | 0.79 |
+| s5_B3_MVPO_s1 | 10→20 | 23 | 12 | 27 | 0.69 |
+| s5_B3_MVPO_s1 | 20→30 | 20 | 10 | 40 | 0.80 |
+| s5_B3_MVPO_s1 | 30→40 | 16 | 11 | 49 | 0.82 |
+| s5_B3_MVPO_s1 | 40→50 | 30 | 7 | 58 | 0.89 |
+| s5_B3_MVPO_s2 | 10→20 | 16 | 11 | 32 | 0.74 |
+| s5_B3_MVPO_s2 | 20→30 | 21 | 11 | 37 | 0.77 |
+| s5_B3_MVPO_s2 | 30→40 | 21 | 14 | 44 | 0.76 |
+| s5_B3_MVPO_s2 | 40→50 | 23 | 16 | 49 | 0.75 |
+| s5_B3_MVPO_s3 | 10→20 | 22 | 8 | 27 | 0.77 |
+| s5_B3_MVPO_s3 | 20→30 | 18 | 9 | 40 | 0.82 |
+| s5_B3_MVPO_s3 | 30→40 | 18 | 17 | 41 | 0.71 |
+| s5_B3_MVPO_s3 | 40→50 | 15 | 11 | 48 | 0.81 |
 | s5_B4_TRCA_s0 | 10→20 | 15 | 6 | 15 | 0.71 |
 | s5_B4_TRCA_s0 | 20→30 | 11 | 10 | 20 | 0.67 |
 | s5_B5_GiGPOTMN_s0 | 10→20 | 15 | 11 | 8 | 0.42 |
@@ -577,8 +850,33 @@ Figure: `analysis/babel/figs/dynamics_s5.png`. Per-run series: `results/babel/dy
 | s5_N3_GiGPOE3TMN_s0 | 20→30 | 16 | 7 | 17 | 0.71 |
 | s5_N4_C1L_s0 | 10→20 | 28 | 9 | 34 | 0.79 |
 | s5_N4_C1L_s0 | 20→30 | 12 | 15 | 47 | 0.76 |
+| s5_N4_C1L_s1 | 10→20 | 24 | 10 | 36 | 0.78 |
+| s5_N4_C1L_s1 | 20→30 | 18 | 12 | 48 | 0.80 |
+| s5_N4_C1L_s1 | 30→40 | 22 | 12 | 54 | 0.82 |
+| s5_N4_C1L_s1 | 40→50 | 18 | 17 | 59 | 0.78 |
+| s5_N4_C1L_s2 | 10→20 | 19 | 18 | 31 | 0.63 |
+| s5_N4_C1L_s2 | 20→30 | 27 | 7 | 43 | 0.86 |
+| s5_N4_C1L_s2 | 30→40 | 18 | 17 | 53 | 0.76 |
+| s5_N4_C1L_s2 | 40→50 | 20 | 9 | 62 | 0.87 |
+| s5_N4_C1L_s3 | 10→20 | 8 | 15 | 35 | 0.70 |
+| s5_N4_C1L_s3 | 20→30 | 19 | 9 | 34 | 0.79 |
+| s5_N4_C1L_s3 | 30→40 | 21 | 10 | 43 | 0.81 |
+| s5_N4_C1L_s3 | 40→50 | 27 | 12 | 52 | 0.81 |
 | s5_N5_C6C1_s0 | 10→20 | 14 | 7 | 11 | 0.61 |
 | s5_N5_C6C1_s0 | 20→30 | 11 | 14 | 11 | 0.44 |
 | s5_N6_E3maxC1_s0 | 10→20 | 13 | 11 | 8 | 0.42 |
+| s5_N6_E3maxC1_s0 | 20→30 | 11 | 11 | 10 | 0.48 |
 | s5_N7_C0L_s0 | 10→20 | 31 | 9 | 27 | 0.75 |
 | s5_N7_C0L_s0 | 20→30 | 15 | 15 | 43 | 0.74 |
+| s5_N7_C0L_s1 | 10→20 | 25 | 10 | 31 | 0.76 |
+| s5_N7_C0L_s1 | 20→30 | 19 | 15 | 41 | 0.73 |
+| s5_N7_C0L_s1 | 30→40 | 13 | 20 | 40 | 0.67 |
+| s5_N7_C0L_s1 | 40→50 | 21 | 12 | 41 | 0.77 |
+| s5_N7_C0L_s2 | 10→20 | 16 | 19 | 24 | 0.56 |
+| s5_N7_C0L_s2 | 20→30 | 29 | 9 | 31 | 0.78 |
+| s5_N7_C0L_s2 | 30→40 | 16 | 11 | 49 | 0.82 |
+| s5_N7_C0L_s2 | 40→50 | 17 | 11 | 54 | 0.83 |
+| s5_N7_C0L_s3 | 10→20 | 31 | 16 | 24 | 0.60 |
+| s5_N7_C0L_s3 | 20→30 | 14 | 19 | 36 | 0.65 |
+| s5_N7_C0L_s3 | 30→40 | 14 | 13 | 37 | 0.74 |
+| s5_N7_C0L_s3 | 40→50 | 16 | 12 | 39 | 0.76 |
