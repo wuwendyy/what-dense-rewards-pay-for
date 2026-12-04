@@ -1,0 +1,159 @@
+{
+ "runs": {
+  "s5_B3_MVPO_s1": {
+   "file": "sealed_s5_B3_MVPO_s1_step50.jsonl",
+   "sha256": "51636e1470960255a8a2986f3af6d9434fcad93cf15a4ea4e4bc06bb6f80a639",
+   "n_lines": 536,
+   "meta": {
+    "group": 4,
+    "identical_groups": 1,
+    "model": "/data/user_data/wendywu2/fluxpo_work/runs/s5_B3_MVPO_s1/final_hf",
+    "n_games": 134,
+    "sealed": true,
+    "sha256": "51636e1470960255a8a2986f3af6d9434fcad93cf15a4ea4e4bc06bb6f80a639",
+    "split": "valid_unseen",
+    "temperature": 0.4,
+    "wall_s": 559.6355526447296
+   }
+  },
+  "s5_B3_MVPO_s2": {
+   "file": "sealed_s5_B3_MVPO_s2_step50.jsonl",
+   "sha256": "6fa3b02123cfb81358db121f8ba3126d4c0b3d5d13889e7df786771132709bab",
+   "n_lines": 536,
+   "meta": {
+    "group": 4,
+    "identical_groups": 1,
+    "model": "/data/user_data/wendywu2/fluxpo_work/runs/s5_B3_MVPO_s2/final_hf",
+    "n_games": 134,
+    "sealed": true,
+    "sha256": "6fa3b02123cfb81358db121f8ba3126d4c0b3d5d13889e7df786771132709bab",
+    "split": "valid_unseen",
+    "temperature": 0.4,
+    "wall_s": 453.29208493232727
+   }
+  },
+  "s5_B3_MVPO_s3": {
+   "file": "sealed_s5_B3_MVPO_s3_step50.jsonl",
+   "sha256": "7652d16af1641c5d9faa7f692e4b2ff6db3f5e638602cceb6fe1f45a62c13f65",
+   "n_lines": 536,
+   "meta": {
+    "group": 4,
+    "identical_groups": 2,
+    "model": "/data/user_data/wendywu2/fluxpo_work/runs/s5_B3_MVPO_s3/final_hf",
+    "n_games": 134,
+    "sealed": true,
+    "sha256": "7652d16af1641c5d9faa7f692e4b2ff6db3f5e638602cceb6fe1f45a62c13f65",
+    "split": "valid_unseen",
+    "temperature": 0.4,
+    "wall_s": 424.36991930007935
+   }
+  },
+  "s5_N4_C1L_s1": {
+   "file": "sealed_s5_N4_C1L_s1_step50.jsonl",
+   "sha256": "bdd0384f696c1f5f13ff26155f4bbbdd998b07996f387bcde467da8da6ef0546",
+   "n_lines": 536,
+   "meta": {
+    "group": 4,
+    "identical_groups": 0,
+    "model": "/data/user_data/wendywu2/fluxpo_work/runs/s5_N4_C1L_s1/final_hf",
+    "n_games": 134,
+    "sealed": true,
+    "sha256": "bdd0384f696c1f5f13ff26155f4bbbdd998b07996f387bcde467da8da6ef0546",
+    "split": "valid_unseen",
+    "temperature": 0.4,
+    "wall_s": 607.9570589065552
+   }
+  },
+  "s5_N4_C1L_s2": {
+   "file": "sealed_s5_N4_C1L_s2_step50.jsonl",
+   "sha256": "a7d1af467c11a574f8a2addb517c001308fd0ac1242be9a4dec7a1bc4da6a0db",
+   "n_lines": 536,
+   "meta": {
+    "group": 4,
+    "identical_groups": 1,
+    "model": "/data/user_data/wendywu2/fluxpo_work/runs/s5_N4_C1L_s2/final_hf",
+    "n_games": 134,
+    "sealed": true,
+    "sha256": "a7d1af467c11a574f8a2addb517c001308fd0ac1242be9a4dec7a1bc4da6a0db",
+    "split": "valid_unseen",
+    "temperature": 0.4,
+    "wall_s": 529.5715651512146
+   }
+  },
+  "s5_N4_C1L_s3": {
+   "file": "sealed_s5_N4_C1L_s3_step50.jsonl",
+   "sha256": "3cbb4ad3ede45e52aeb383d949542692236bb0de274c52c5ad763ede285c6085",
+   "n_lines": 536,
+   "meta": {
+    "group": 4,
+    "identical_groups": 0,
+    "model": "/data/user_data/wendywu2/fluxpo_work/runs/s5_N4_C1L_s3/final_hf",
+    "n_games": 134,
+    "sealed": true,
+    "sha256": "3cbb4ad3ede45e52aeb383d949542692236bb0de274c52c5ad763ede285c6085",
+    "split": "valid_unseen",
+    "temperature": 0.4,
+    "wall_s": 403.6092302799225
+   }
+  },
+  "s5_N7_C0L_s1": {
+   "file": "sealed_s5_N7_C0L_s1_step50.jsonl",
+   "sha256": "44dc67bb2b8c08c71f5345083a73e41b458dd48380faff11956d124a0ea2fcc5",
+   "n_lines": 536,
+   "meta": {
+    "group": 4,
+    "identical_groups": 0,
+    "model": "/data/user_data/wendywu2/fluxpo_work/runs/s5_N7_C0L_s1/final_hf",
+    "n_games": 134,
+    "sealed": true,
+    "sha256": "44dc67bb2b8c08c71f5345083a73e41b458dd48380faff11956d124a0ea2fcc5",
+    "split": "valid_unseen",
+    "temperature": 0.4,
+    "wall_s": 607.4464311599731
+   }
+  },
+  "s5_N7_C0L_s2": {
+   "file": "sealed_s5_N7_C0L_s2_step50.jsonl",
+   "sha256": "81c528208c16c2f8a8f0c0066879d208eb35c49827093031ca48da4a920aca4c",
+   "n_lines": 536,
+   "meta": {
+    "group": 4,
+    "identical_groups": 0,
+    "model": "/data/user_data/wendywu2/fluxpo_work/runs/s5_N7_C0L_s2/final_hf",
+    "n_games": 134,
+    "sealed": true,
+    "sha256": "81c528208c16c2f8a8f0c0066879d208eb35c49827093031ca48da4a920aca4c",
+    "split": "valid_unseen",
+    "temperature": 0.4,
+    "wall_s": 529.4112386703491
+   }
+  },
+  "s5_N7_C0L_s3": {
+   "file": "sealed_s5_N7_C0L_s3_step50.jsonl",
+   "sha256": "31729c5c2b3d5e49bdf65cd364bd173c9aa25de5ddcdf8e8644c6f1e6d82ae63",
+   "n_lines": 536,
+   "meta": {
+    "group": 4,
+    "identical_groups": 0,
+    "model": "/data/user_data/wendywu2/fluxpo_work/runs/s5_N7_C0L_s3/final_hf",
+    "n_games": 134,
+    "sealed": true,
+    "sha256": "31729c5c2b3d5e49bdf65cd364bd173c9aa25de5ddcdf8e8644c6f1e6d82ae63",
+    "split": "valid_unseen",
+    "temperature": 0.4,
+    "wall_s": 488.67049741744995
+   }
+  }
+ },
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "reused_from_stage2": {
+  "C0": "s2_01_C0",
+  "E3C1": "s2_04_E3C1"
+ },
+ "missing": [],
+ "excluded": []
+}
