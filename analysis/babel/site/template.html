@@ -203,6 +203,22 @@ pre.turn { font-family: var(--f-mono); font-size: 11.5px; line-height: 1.55; bac
     <li><b>最重要的结果（第一波筛选，单 seed，未封存）：收益来自"惩罚绕圈"，不是进度信号。</b>只给 outcome-only GRPO 加一个"回到走过的状态就扣分"的项、完全不给进度信号，就比 C0 高 +28.6 个点；在它之上再加进度项只多 +0.4 [−3.8, +4.5]。两者都比预注册确认过的 E3·C1 高约 26 个点。详见"新方法筛选"页。</li>
   </ul></div>
 
+  <h2>Stage 5 主结果（预注册、封存、3 seed，2026-12-04 一次性解封）</h2>
+  <p class="small">清单先提交（<code>066883d</code>），<code>verify</code> 报 9 个文件字节级一致、0 变更、0 缺失，
+    然后解封（<code>e6cb193</code>）。封存 valid_unseen，134 个游戏 × 4 次，3 seed 合并，配对自助 10k，
+    Holm 覆盖全部 6 个比较。<b>Holm 下界</b>才是预注册据以判定的量，不是名义区间。</p>
+  <div class="tbl"><table id="t-s5ep"></table></div>
+  <div class="concl"><ul>
+    <li><b>六个比较全部通过 Holm，没有一个是 seed 依赖的</b>——每个臂的每个 seed 都远高于 C0。</li>
+    <li><b>总增益里约四分之三来自反绕圈项本身</b>：C0 .144 → 只有反绕圈 .446（+.302）→ 再加进度项 .539（+.093 [+.063, +.124]）。</li>
+    <li><b>第一波的结论被推翻了一半。</b>单 seed、30 步时进度项的贡献是 +.004 [−.038, +.045]（测不出）；
+      三 seed、50 步、封存集上是 <b>+.093</b>，三个 seed 方向一致。方向没错，错的是"贡献为零"这个更强的说法——
+      而预注册里"禁止单独报第一波排名"那条规则，正是它把错误结论挡在了报告之外。</li>
+    <li><b>不是刷分</b>：§6 有效性在全 9 个 run 的完整 50 步上通过（cycle mass −196 到 −286，即惩罚绕圈；
+      proxy−true gap .043–.067）；平均局长从 ~46 步降到 ~29 步，有效动作率 .90–.99。
+      被标记的五个臂全是<b>未被选中</b>的第一波臂。</li>
+  </ul></div>
+
   <h2>预注册主结果：封存的 valid_unseen（134 个游戏 × 4 次，3 seed 合并）</h2>
   <div class="tbl"><table id="t-primary"></table></div>
   <p class="small">判定规则（PREREG_v1 §4）：Holm 校正后的 95% 下界 &gt; 0 记为 beneficial。区间是按游戏配对的 bootstrap（10,000 次）；seed 级差值列在旁边。</p>
@@ -835,6 +851,21 @@ function forest(items) {
               const clear = x.ci[0] > 0 || x.ci[1] < 0;
               return `<td class="n">${pct(x.mean)} ${clear ? "<b>" : ""}${pp(x.diff)}${clear ? "</b>" : ""} ${ci(x.ci)}</td>`; }).join("")
           + `</tr>`; }).join("") + `</tbody>`;
+
+  // --- Stage 5 pre-registered primary endpoint (sealed, unsealed once)
+  const EP = D.s5_ep || null;
+  const ep = $("#t-s5ep");
+  if (ep && EP && EP.rows.length) {
+    const refs = Object.keys(EP.rows[0].vs);
+    ep.innerHTML = `<thead><tr><th>臂</th><th class="n">成功率</th>`
+      + refs.map(k => `<th class="n">对 ${esc(EP.rows[0].vs[k].ref_label)}</th>`).join("")
+      + `</tr></thead><tbody>`
+      + EP.rows.map(r => `<tr><td>${esc(r.label)}</td><td class="n"><b>${pct(r.mean)}</b></td>`
+          + refs.map(k => { const v = r.vs[k]; if (!v) return `<td class="n">—</td>`;
+              return `<td class="n"><b>${pp(v.diff)}</b> ${ci(v.ci)}<br><span class="ci">Holm 下界 `
+                + `${pp(v.holm_lower)}</span></td>`; }).join("")
+          + `</tr>`).join("") + `</tbody>`;
+  }
 
   // --- what the working methods reinforce (Stage 2 behaviour patterns)
   const PT = D.s2_pat || null;

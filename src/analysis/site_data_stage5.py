@@ -68,6 +68,9 @@ def penalty():
     m = json.load(open(MECH))
     out = {}
     for run, r in m.items():
+        # mechanism.json grew a `_drift` block whose shape is different; metadata keys start with "_".
+        if run.startswith("_") or not isinstance(r, dict) or "counts" not in r:
+            continue
         c = r["counts"]
         p = c.get("penalised", 0)
         if not p:
