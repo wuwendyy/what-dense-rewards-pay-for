@@ -227,7 +227,7 @@ different setups and cannot be compared directly.”</p></div>
 <tr><td>ProCredit-style (C5)</td><td>turn-level return-to-go in reward space</td><td class="n">+2.3 [−1.2, +6.1]</td></tr>
 <tr><td>Tev-style (C6)</td><td>terminal potential in reward space</td><td class="n">+1.6 [−2.3, +5.7]</td></tr>
 </table>
-<p class="t">Exploratory screen: dev games, one seed, 30 steps. Not the confirmation — that is section 6.</p>
+<p class="t">Exploratory screen: dev games, one seed, 30 steps. Not the confirmation — that is section 6.</p><div class="box key"><p><b style="font-size:18px">⚠️ 这个结论在 12-04 被封存集推翻了</b></p><p><b>30 步 dev 筛选上：</b>完整版 +28.9，只留防绕圈 +28.6 —— 差 <b>0.3</b>，看起来进度项毫无作用。<b>我们据此写下了「好处几乎全来自防绕圈」。</b></p><p><b>50 步 held-out 封存集上（134 局配对，3 seed）：</b></p><table style="margin:8px 0"><tr><td>C1L　完整（β=.25, κ=.15）</td><td class="n"><b>53.9%</b></td></tr><tr><td>C0L　只防绕圈（β=0）</td><td class="n"><b>44.6%</b></td></tr><tr><td><b>进度项的净贡献</b></td><td class="n good"><b>+9.3 [+6.3, +12.4]</b></td></tr></table><p><b>从 0.3 变成 9.3 —— 进度项确实在起作用。</b></p><p>之前看不出来是两件事叠加：<b>30 步太早</b>（两臂都还在爬坡）、<b>dev 集不是 held-out</b>（单 seed）。</p><p class="t">这个比较<b>不在预注册的六个主比较里</b>，没有 Holm 校正，按次要比较报。但 N7_C0L 当初就是为此设计的机制对照，区间离零很远。</p><p><b>讲的时候这样说最有价值：</b>「我们先前报过一个对自己不利的结论 —— 好处全来自防绕圈。<b>跑到 50 步、换到 held-out 之后它不成立了。</b><b>同一个预算不足的毛病，既可能让我们高估，也可能让我们低估 —— 这次是后者。</b>」</p></div>
 
 <h3>The line to deliver here</h3>
 <div class="say"><p>“Look at rows two and three. Our coupling gets <b>+28.9</b>. The control that keeps only

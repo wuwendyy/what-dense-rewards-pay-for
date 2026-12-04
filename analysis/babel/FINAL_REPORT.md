@@ -1,12 +1,11 @@
 # FluxPO on Babel — final report
 
-**Status (2026-12-03 ET): PREREG_v1's endpoints are all unsealed and reported; PREREG_v2's (Stage 5 wave 2) is
-not — its runs are still training and its sealed split has not been opened.** Live state:
+**Status (2026-12-04 ET): every pre-registered endpoint in this project is now unsealed and reported.** PREREG_v1's (Stages 1–3) were unsealed on 2026-11-26 and 11-28; PREREG_v2's (Stage 5 wave 2) was unsealed once on 2026-12-04 — manifest `066883d` committed first, `verify` clean, unsealing `e6cb193`. Live state:
 `python -m analysis.stage5_status`; the steps to finish are in `STAGE5_FINISH_RUNBOOK.md`.
 - **Final:** Stages 0–4. The Stage 2 primary endpoint (sealed valid_unseen, 6 arms × 3 seeds, 50 steps) was unsealed per PREREG_v1 §5: manifest `2168c67`, unsealing `f8fde10`.
 - **Secondary Stage 2 arms unsealed** on 2026-11-28 with a second manifest (`45bebf5`), including the E1~shuffle placebo the "signal content effective" rule needs. That rule is **met** (`STAGE2_REPORT.md` §4).
 - **Cancelled (D20)** to free GPUs for the Stage 5 method screen: the 3B confirmation and WebShop seed 1.
-- **Stage 5** (2025-26 method screen plus our fusions) finished wave 1 on 2026-11-29; wave 2 (3 selected arms × 3 seeds × 50 steps) is training; **five of the nine runs are at step 50** with their sealed evaluations in place, the other four are running and projected to finish by 12-04 00:19, inside the 12-05 cut, and **no Stage 5 sealed number has been read**. Pre-registered in `PREREG_v2.md`, with the deadline cut amended once by `PREREG_v3.md` (declared deviation). **Its wave-1 result changes the answer to Q2** (`STAGE5_REPORT.md`).
+- **Stage 5** (2025-26 method screen plus our fusions): wave 1 finished 2026-11-29; wave 2 (3 selected arms × 3 seeds × 50 steps) **complete**, all nine runs at step 50, sealed endpoint unsealed and reported in Headline 1. §6 validity passes for all nine.
 - **Scope:** all numbers are Babel runs (Qwen2.5-1.5B-Instruct; 3B only in the Stage 0 replication).
 
 Notation and conventions:
@@ -23,11 +22,39 @@ Reports (in `analysis/babel/`):
 | dynamics and evals | `DYNAMICS_s{1,2,3,4}.md`, `EVAL_UNSEALED.md` |
 | process | `RUN_HYGIENE.md` (Stages 1–4 and a separate Stage 5 section), `DECISIONS.md` (D1–D77; two numbers were used twice by concurrent sessions and are annotated D20b / D34b) |
 
-## Headline 1 (Stage 5 wave 1, single seed, unsealed): what wins is a cheap penalty on not changing the state, not progress credit
+## Headline 1 (Stage 5, sealed, 3 seeds, confirmed): most of the gain is a cheap penalty on not changing the state — but the progress term is **not** free of contribution
 
 A control arm that adds **only** a penalty for revisiting an already-visited state to outcome-only GRPO — no progress
-signal of any kind — captures essentially the whole gain of the best method, and adding a progress term on top adds
-nothing measurable.
+signal of any kind — captures about **three quarters** of the best method's gain. The progress term on top adds a
+further, smaller amount that **is** measurable once there are three seeds and a sealed split.
+
+**The pre-registered confirmation (sealed `valid_unseen`, 134 games × 4, 3 seeds pooled, Holm over all 6
+comparisons; manifest `066883d` committed before the unseal, unsealed at `e6cb193`):**
+
+| arm | success | vs C0 (.144) | vs E3·C1 (.215) |
+|---|---|---|---|
+| MVPO-style (`s5_B3_MVPO`) | **.575** | **+.431 [+.384, +.477]** Holm-lb **+.369** | **+.360 [+.316, +.404]** Holm-lb **+.302** |
+| C1L: E3 progress **+** anti-loop (`s5_N4_C1L`) | **.539** | **+.394 [+.337, +.451]** Holm-lb **+.322** | **+.323 [+.268, +.379]** Holm-lb **+.256** |
+| **C0L (control): anti-loop only (β=0)** (`s5_N7_C0L`) | **.446** | **+.302 [+.250, +.354]** Holm-lb **+.243** | **+.231 [+.180, +.283]** Holm-lb **+.180** |
+
+Holm-lb is the Holm-adjusted lower bound — the quantity the pre-registration decides on, not the nominal interval. All six survive Holm; none is seed-dependent (every seed of every arm is far above C0). §6 validity passes for
+all nine runs at 50 steps. The decomposition, **exploratory** because it is not one of the pre-registered
+comparisons:
+
+| step | success | gain |
+|---|---|---|
+| C0 → **anti-loop only** | .144 → .446 | **+.302** |
+| anti-loop → **+ progress term** | .446 → .539 | **+.093 [+.063, +.124]** |
+| C1L → MVPO-style | .539 → .575 | +.037 [−.014, +.086] — not distinguishable |
+
+**Wave 1's "adds nothing measurable" did not survive.** On one seed at 30 steps the progress term's
+contribution was +.004 [−.038, +.045]; on three seeds at 50 steps on the sealed split it is **+.093 [+.063,
++.124]**, with all three seeds agreeing in sign (+.080, +.024, +.174). The wave-1 caveat below was therefore
+right to refuse the equivalence reading, and PREREG_v2 §7.1's ban on reporting a wave-1 ranking as a result
+is what kept the wrong conclusion out of this report. The seed spread (+.024 to +.174) is wide, so the size
+of the progress term's contribution is much less certain than its existence.
+
+### Wave 1, for the record (single seed, 30 steps, unsealed — superseded by the table above)
 
 | arm | valid_seen | vs C0 [95% CI] |
 |---|---|---|
@@ -37,7 +64,7 @@ nothing measurable.
 | E3·C1 (the arm PREREG_v1 confirmed) | .162 | +.023 [−.009, +.055] |
 | **C1L − C0L: what the progress term adds** | | **+.004 [−.038, +.045]** |
 
-Single seed, 30 steps, unsealed; wave 2 (3 seeds, 50 steps, sealed) is the confirmation. `STAGE5_REPORT.md` §1.
+Single seed, 30 steps, unsealed. Superseded by the sealed confirmation above; kept because the difference between the two is itself the finding. `STAGE5_REPORT.md` §0 and §1.
 
 **What the last row does not say.** +.004 [−.038, +.045] means the progress term's contribution is not detectable at
 this budget — not that it is zero. The interval resamples the 140 games and nothing else, so it carries no seed
@@ -504,20 +531,17 @@ The goal's §5 lists three conditions. All three are met by Stages 0–4; Stage 
 | Every conclusion carries an evidence path and an interval | **met** | every table above cites its json/report; intervals are game-paired bootstrap |
 | Unfinished parts explicitly marked | **met** | this section, Limitations above, and the Stage 5 wave-2 row below |
 
-Not finished, and marked as such rather than quietly dropped:
+Stage 5 wave 2 is **finished**: all nine runs reached step 50 and the endpoint is unsealed (Headline 1). What remains not finished, marked as such rather than quietly dropped:
 
 | item | state | why |
 |---|---|---|
-| Stage 5 wave 2 (3 arms × 3 seeds × 50 steps, sealed) | **in progress** — **five** of the nine runs have reached step 50 with a merged actor (`B3_MVPO` seeds 1–2, `N4_C1L` seeds 1–2, `N7_C0L` seed 1) and all five pass the §6 validity checks; the remaining four are queued with Slurm starts of 12-03 03:45–04:30, about 20 h of training each, against the `PREREG_v3` cut of 12-05 00:00 ET | `python -m analysis.stage5_status` prints every gate and the latest-safe-start time per run |
 | 3B confirmation | **cancelled** | D20, to free GPUs for the Stage 5 method screen |
 | WebShop beyond seed 0 | **cancelled** | D20, same reason |
 | `s5_N6_E3maxC1` wave-1 arm | **incomplete (step 25 of 30)** | node `/tmp` filled up (D29); reported incomplete and not selected, per the frozen rule |
 
 ## Open items
 
-1. **Stage 5 wave 2** under `PREREG_v2`: nine runs queued. Everything downstream of them — seal manifest, one-shot
-   unseal, the §4 statistics, the winners' pattern analysis — is written and tested on synthetic data (D30, D31),
-   so the remaining work is to run it on the real files.
+1. **Stage 5 wave 2 is done.** One seed needed rescuing: `s5_B3_MVPO_s3` spent two days crash-looping on a node that had been in the exclude list for two days, because a job keeps the `--exclude` it was submitted with across every requeue (D85). Resubmitted, it reached step 50 with 20 hours of margin. Had it been missed, §6a would have dropped that seed and the shrunken Holm scope would have **flattered** the survivors.
 2. Decision requests still open for Wendy:
    - `shared/requests/2026-11-21_stage1_kill_conflict.md`: E1·C1 and GiGPO run as secondary arms.
    - `shared/requests/2026-11-28_stage5_confirm.md`: whether the Stage 5 results, which land after the 11/29

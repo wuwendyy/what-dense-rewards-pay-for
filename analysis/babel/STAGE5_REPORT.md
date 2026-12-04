@@ -22,9 +22,9 @@ changed, 0 missing; unsealed at `e6cb193`. 134 games × 4 attempts, 3 seeds pool
 
 | arm | success | P1: − C0 (.144) | P2: − E3·C1 (.215) | verdict |
 |---|---|---|---|---|
-| B3 MVPO-style | **.575** | **+43.1** [+38.4, +47.7] (Holm-lb +36.9) | **+36.0** [+31.6, +40.4] (+30.2) | beneficial on both |
-| N4 C1L (progress + anti-loop) | **.539** | **+39.4** [+33.7, +45.1] (+32.2) | **+32.3** [+26.8, +37.9] (+25.6) | beneficial on both |
-| N7 C0L (anti-loop only, β=0) | **.446** | **+30.2** [+25.0, +35.4] (+24.3) | **+23.1** [+18.0, +28.3] (+18.0) | beneficial on both |
+| B3 MVPO-style (`s5_B3_MVPO`) | **.575** | **+43.1** [+38.4, +47.7] (Holm-lb +36.9) | **+36.0** [+31.6, +40.4] (+30.2) | beneficial on both |
+| N4 C1L (progress + anti-loop) (`s5_N4_C1L`) | **.539** | **+39.4** [+33.7, +45.1] (+32.2) | **+32.3** [+26.8, +37.9] (+25.6) | beneficial on both |
+| N7 C0L (anti-loop only, β=0) (`s5_N7_C0L`) | **.446** | **+30.2** [+25.0, +35.4] (+24.3) | **+23.1** [+18.0, +28.3] (+18.0) | beneficial on both |
 
 All six comparisons survive Holm. **No comparison is seed-dependent**: every seed of every arm lands far
 above C0 (C0L .463/.511/.364, C1L .543/.535/.537, MVPO .655/.565/.506 against C0 .119/.146/.168).
