@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# GENERATED for the teammate track from src/train/run_arm.sbatch at commit 21899e3. Two changes only:
-#   1. entry module fluxpo_verl.main -> prm_track.main (main-line patches + the track's turn-level GAE hook),
-#   2. default WandB project fluxpo-babel -> fluxpo-prm-track.
+# GENERATED for the teammate track from src/train/run_arm.sbatch at commit 922c659. Three changes only:
+#   1. entry module fluxpo_verl.main -> prm_track.main (main-line patches + the track's hooks),
+#   2. default WandB project fluxpo-babel -> fluxpo-prm-track,
+#   3. verl-agent's invalid-action penalty is settable (IAP=True IAP_COEF=0.1); off by default, as on the main
+#      line. It only acts for coupling=native: fx couplings never read token_level_scores (prm_track/inv_penalty.py).
 # Regenerate after main-line fixes to run_arm.sbatch:  bash src/prm_track/regen_scripts.sh
 #SBATCH --job-name=fx_arm
 #SBATCH --nodes=1
@@ -17,7 +19,7 @@ U=$USER; W=/data/user_data/$U/fluxpo_work; SRC=/data/user_data/$U/FluxPO/src
 RUN=$W/runs/$RUN_ID; mkdir -p $RUN/ckpt $RUN/fx $RUN/data
 echo "[launch] $(date -Is) job=$SLURM_JOB_ID restart=${SLURM_RESTART_COUNT:-0} node=$(hostname) run=$RUN_ID" | tee -a $RUN/launches.log
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | tee -a $RUN/launches.log
-python3 -c "import json,os,sys; ks='RUN_ID MODEL EST COUPLING CKW SEED STEPS NGPU ADV GIGPO_W MAXTOK DYN GPU_MEM VAL_N TEST_FREQ SAVE_FREQ ENV_NAME CONDA_ENV MAX_STEPS PROMPT_LEN FX_EXTRA AGG CLIP_LOW CLIP_HIGH'.split(); d={k:os.environ.get(k) for k in ks}; d['git']=sys.argv[1]; d['job']=os.environ.get('SLURM_JOB_ID'); json.dump(d,open(sys.argv[2],'w'),indent=1)" "$(git -C $SRC rev-parse HEAD 2>/dev/null)" $RUN/fx/config.json
+python3 -c "import json,os,sys; ks='RUN_ID MODEL EST COUPLING CKW SEED STEPS NGPU ADV GIGPO_W MAXTOK DYN GPU_MEM VAL_N TEST_FREQ SAVE_FREQ ENV_NAME CONDA_ENV MAX_STEPS PROMPT_LEN FX_EXTRA AGG CLIP_LOW CLIP_HIGH IAP IAP_COEF'.split(); d={k:os.environ.get(k) for k in ks}; d['git']=sys.argv[1]; d['job']=os.environ.get('SLURM_JOB_ID'); json.dump(d,open(sys.argv[2],'w'),indent=1)" "$(git -C $SRC rev-parse HEAD 2>/dev/null)" $RUN/fx/config.json
 source /data/user_data/$U/miniconda3/etc/profile.d/conda.sh && conda activate ${CONDA_ENV:-fluxpo}
 export ALFWORLD_DATA=$W/alfworld_data HF_HOME=/data/user_data/$U/hf_home PYTHONPATH=$SRC:$PYTHONPATH
 export VLLM_WORKER_MULTIPROC_METHOD=spawn VLLM_USE_V1=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
@@ -69,7 +71,7 @@ python3 -m prm_track.main \
   actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=${DYN:-True} actor_rollout_ref.rollout.log_prob_max_token_len_per_gpu=${MAXTOK:-12288} \
   actor_rollout_ref.ref.log_prob_use_dynamic_bsz=${DYN:-True} actor_rollout_ref.ref.log_prob_max_token_len_per_gpu=${MAXTOK:-12288} \
   actor_rollout_ref.actor.fsdp_config.param_offload=${PARAM_OFF:-False} actor_rollout_ref.actor.fsdp_config.optimizer_offload=${OPT_OFF:-False} \
-  actor_rollout_ref.actor.use_invalid_action_penalty=False \
+  actor_rollout_ref.actor.use_invalid_action_penalty=${IAP:-False} actor_rollout_ref.actor.invalid_action_penalty_coef=${IAP_COEF:-0.1} \
   actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=${MICRO:-16} actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=${MICRO:-16} \
   actor_rollout_ref.rollout.tensor_model_parallel_size=${TP:-1} actor_rollout_ref.rollout.name=vllm \
   actor_rollout_ref.rollout.gpu_memory_utilization=${GPU_MEM:-0.5} actor_rollout_ref.rollout.enable_chunked_prefill=False \

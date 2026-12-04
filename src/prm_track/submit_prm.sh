@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GENERATED for the teammate track from src/train/submit_arm.sh at commit 21899e3: identical except that it submits
+# GENERATED for the teammate track from src/train/submit_arm.sh at commit 922c659: identical except that it submits
 # src/prm_track/run_arm_prm.sbatch. Same node excludes and the same CKW guard (D42).
 # submit_arm.sh RUN_ID MODEL EST COUPLING SEED STEPS NGPU [extra sbatch args...]
 # Card types we report on, as an explicit allow-list (CONSTRAINT): L40S/L40/A6000/6000Ada/A100-80.

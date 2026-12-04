@@ -1,7 +1,8 @@
 """Entry point for the teammate track: the main line's fluxpo_verl.main plus the track's own hook.
 
 Identical to `python -m fluxpo_verl.main` (same patches, same diagnostics, same resume logic), except that after
-`fluxpo_verl.patches.install` it also runs `prm_track.turn_gae.install`, which only acts when `+fx.prm=turn_gae`.
+`fluxpo_verl.patches.install` it also runs `prm_track.turn_gae.install`, which only acts when `+fx.prm=turn_gae`,
+and `prm_track.inv_penalty.install`, which only acts when `+fx.inv_kappa` > 0.
 No main-line file is modified.
 
 Usage (via src/prm_track/run_arm_prm.sbatch): python -m prm_track.main <hydra overrides> +fx.prm=turn_gae ...
@@ -21,8 +22,10 @@ class PrmTaskRunner:
         sys.path.insert(0, config.fx.src_path)
         from fluxpo_verl.patches import install
         from prm_track.turn_gae import install as install_prm
+        from prm_track.inv_penalty import install as install_inv
         install(config)
         install_prm(config)
+        install_inv(config)       # acts only when +fx.inv_kappa > 0 (REVIEW_2026-12-03 controls)
         orig_cls = M.TaskRunner.__ray_metadata__.modified_class
         return orig_cls.run(self, config)
 
