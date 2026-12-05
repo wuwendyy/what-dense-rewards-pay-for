@@ -10,7 +10,8 @@
 #
 # These runs are exploratory and outside every pre-registered family. Nothing here unseals anything.
 W=/data/user_data/wendywu2/fluxpo_work
-ARMS="C0 E3C1 C0L FPI30 C1L MVPO GiGPOTMN E3C6"
+# C0 and FPI30 moved to Hanyu's account (her queue priority is ~5x ours); see her request file.
+ARMS="E3C1 C0L C1L MVPO GiGPOTMN E3C6"
 STOP=$(date -d '2026-12-08 00:00:00' +%s)
 cd /data/user_data/wendywu2/FluxPO
 while :; do
@@ -22,8 +23,8 @@ while :; do
     short=$((short+1))
     grep -q "^fx_$r|" <<<"$q" || absent="$absent $a"
   done
-  if [ "$short" -eq 0 ]; then echo "ALL 150-STEP RUNS COMPLETE: $ARMS"; exit 0; fi
-  if [ -n "$absent" ]; then echo "STALLED: no actor and no job for:$absent  ($short of 8 still short)"; exit 0; fi
-  if [ "$(date +%s)" -ge "$STOP" ]; then echo "BACKSTOP 12-08: $short of 8 still short"; exit 0; fi
+  if [ "$short" -eq 0 ]; then echo "ALL 150-STEP RUNS COMPLETE (6 arms on this account): $ARMS"; exit 0; fi
+  if [ -n "$absent" ]; then echo "STALLED: no actor and no job for:$absent  ($short of 6 still short)"; exit 0; fi
+  if [ "$(date +%s)" -ge "$STOP" ]; then echo "BACKSTOP 12-08: $short of 6 still short"; exit 0; fi
   sleep 600
 done
