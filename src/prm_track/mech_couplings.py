@@ -12,8 +12,14 @@ line's C1Lret (D55) penalises only the genuine returns. These two arms complete 
            penalised turns, same group mean, same magnitude, also a nonzero signal in all-fail groups, but on random
            turns. Tests whether targeting the revisits matters, or any centred per-turn signal of that size would do.
 
+  C1Lrn    genuine returns (as C1Lret) plus steps the environment answers "Nothing happens" (the main line's no-op test,
+           fluxpo_verl/patches.py and analysis/patterns.py). Exempts the remaining unchanged-state steps: look, examine,
+           inventory, and clean/cool, whose effect the state key does not encode. Added 12/5 after the split showed
+           neither half alone works (returns only drove the agent into no-ops): is C1L minus its information-gathering
+           penalty as good as C1L?
+
 Same construction as C1L in every other respect: A = A_out + beta p_t - kappa (x_t - group mean of x). Importing this
-module registers both names in couplings.REGISTRY; prm_track.main imports it before the main-line patches build the
+module registers all three names in couplings.REGISTRY; prm_track.main imports it before the main-line patches build the
 coupling. Exploratory arms, outside every pre-registered family.
 """
 from __future__ import annotations
@@ -84,4 +90,31 @@ class C1Lshuf(C1L):
         return out, complete, {**d, "loop_rate": m, "shuf_on_real_revisit": float(hit.sum() / max(m * hit.size, 1e-9))}
 
 
-REGISTRY.update({c.name: c for c in (C1Lself, C1Lshuf)})
+def is_noop(obs) -> bool:
+    """The main line's no-op test: the environment answered "Nothing happens"."""
+    return str(obs).strip().lower().startswith("nothing happens")
+
+
+class C1Lrn(C1L):
+    """C1L without the information-gathering part: penalise genuine returns and "Nothing happens" steps only."""
+    name = "C1Lrn"
+
+    def compute(self, group, phis, a_out, delta_scale, goal_value):
+        adv, complete, d = C1.compute(self, group, phis, a_out, delta_scale, goal_value)
+        xs, n_info = [], 0
+        for t in group:
+            ks = state_keys(t)
+            seen, x = {ks[0]}, np.zeros(t.T)
+            for j in range(t.T):
+                changed = ks[j + 1] != ks[j]
+                noop = is_noop(t.observations[j + 1])
+                x[j] = float((changed and ks[j + 1] in seen) or noop)
+                n_info += int(not changed and not noop)
+                seen.add(ks[j + 1])
+            xs.append(x)
+        out, m = _penalise(adv, self.kappa, xs)
+        tot = max(sum(t.T for t in group), 1)
+        return out, complete, {**d, "loop_rate": m, "info_exempt_rate": n_info / tot}
+
+
+REGISTRY.update({c.name: c for c in (C1Lself, C1Lshuf, C1Lrn)})
