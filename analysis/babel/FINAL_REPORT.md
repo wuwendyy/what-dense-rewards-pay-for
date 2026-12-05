@@ -505,6 +505,20 @@ PREREG_v2 §4 secondary).
 
 - **Scale:** one model size for training (1.5B), 50 steps, 3 seeds. The 3B confirmation was **cancelled** (D20) to free GPUs for the Stage 5 method screen — a choice, not a shortfall of allocation.
 - **H1a's size depends heavily on one seed:** seed 1 is +.149; seeds 2–3 are +.03.
+- **A single seed carries about ±14 points of noise, so most single-seed effects in this study are inside it.**
+  Across the nine three-seed comparisons that have seed-level diffs (Stage 2 and wave 2), the seed-to-seed SD
+  averages **6.9 points**. H1a's own seeds are +14.9 / +3.5 / +2.8, and **H2 changes sign across seeds**
+  (+9.7 / −8.6 / −4.3). Every single-seed number here — Stage 1, Stage 3, the wave-1 screen, the β sweep,
+  the error injections — should be read against that, and effects of ±2–8 points are not distinguishable from
+  seed noise. The *direction* of the pre-registered results is stable (every seed positive for H1a and H1b);
+  the *size* is not. Raised by Hanyu (`shared/requests/2026-12-03_review_from_hanyu.md`), recomputed here.
+- **The baseline is missing a standard component, and this flatters the anti-loop result.**
+  verl-agent's ALFWorld GRPO ships a −0.1 invalid-action penalty and the GiGPO paper uses it for every method.
+  Our pre-registration switched it off (`PREREG_v1.md` line 25, `run_arm.sbatch` line 68:
+  `use_invalid_action_penalty=False`). An anti-loop term penalises re-entering a visited state, and an invalid
+  action leaves the state unchanged, so **part of what the anti-loop arm gains may be restoring a component we
+  removed from its own baseline**. How much is not yet measured; a control is running on the teammate's account.
+  This should be assumed to inflate the anti-loop numbers until that control lands.
 - **The H2 baseline shares the E3 estimator** with the arm it is compared against, and was chosen on the sealed data (pre-registered).
 - **Hardware:** seeds ran on mixed GPU types (A100-80GB / L40 / L40S / 6000 Ada / A6000). Per-step wall-clock is set by the node, not the method, so it is never reported as method overhead (D29, corrected in D35, confirmed in D51).
 - **Code:** the h* search cap (D16) changed mid-run for some jobs; it affects only E1 arms and instrument metrics.

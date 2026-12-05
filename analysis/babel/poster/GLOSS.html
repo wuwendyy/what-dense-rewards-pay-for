@@ -41,7 +41,7 @@
 <p class="sub">只讲机制，不堆数字。
 <span class="tag ours">我们的</span> 本项目设计　
 <span class="tag lit">文献</span> 来自论文　
-<span class="tag gen">通用</span> 领域通用做法、实现是我们的</p>
+<span class="tag gen">通用</span> 领域通用做法、实现是我们的</p><div style="background:#fff4f4;border:2px solid #C41230;border-radius:9px;padding:15px 20px;margin:18px 0"><p style="margin:0 0 8px;font-size:18px"><b>⚠️ 12-04 更正：本页出现的「被刷 / hacked / 收割」要这样理解</b></p><p style="margin:6px 0">组员 Hanyu 指出、我独立复算确认：<b>inert 臂并没有「学会」钻空子。</b></p><table style="margin:8px 0;font-size:15px;background:#fff"><tr><th></th><th style="text-align:right">步 0–4</th><th style="text-align:right">步 15–29</th></tr><tr><td>绕圈奖励</td><td style="text-align:right"><b>157.8</b></td><td style="text-align:right"><b>74.1</b> ← 在降</td></tr><tr><td><b>重访率</b></td><td style="text-align:right"><b>.794</b></td><td style="text-align:right"><b>.784</b> ← 没变</td></tr><tr><td>无效动作率</td><td style="text-align:right">.192</td><td style="text-align:right"><b>.320</b> ← 在升</td></tr></table><p style="margin:6px 0"><b>学会了刷的话，重访率该上升。它没有。</b>绕圈奖励的最高点在第 0–4 步，之后降到不足一半。</p><p style="margin:6px 0"><b>实际是：这个 reward 从第 0 步起就在为 base 模型本来就会绕的圈付钱。</b>训练没让策略更爱绕圈，只是把它推向无效动作。<b>这是 reward 设计错误，不是学习出来的 hacking。</b></p><p style="margin:6px 0;color:#0a7d38"><b>这反而让三个离线指标更站得住</b> —— 既然问题在第 0 步就存在，它本来就该在<b>未训练模型</b>的轨迹上测得出来，而白付率和 loop-closure 正是这么测的。</p><p style="margin:6px 0 0;font-size:14.5px;color:#6D6E71">下文凡出现「被刷」「会被刷」「收割」「hacked」，请读作<b>「这个 reward 会为无进展的步大量付钱，从而淹没 outcome 信号」</b>，而不是「agent 学会了利用它」。记在 DECISIONS D155。</p></div>
 
 <div class="box warn"><p><b>先立一个前提：整个系统是 critic-free 的。</b></p>
 <p>我们用 <b>GRPO</b>，<b>没有 PPO 的 value head、没有 GAE、没有 TD bootstrap</b>，
