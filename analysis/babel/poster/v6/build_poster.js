@@ -113,7 +113,7 @@ s.addShape(pres.shapes.RECTANGLE, { x: M, y: 4.55, w: FULLW, h: 0.06, fill: { co
 // "same error rate" does not hold: the two injections corrupt 30% of different populations, and inert
 // transitions are 87% of the total against 5.5% backward, so one arm corrupts 26% of all steps and the
 // other 1.7%. What separates them is which steps they pay for, which is what the banner now says.
-text([T("Two corrupted progress rewards had opposite outcomes: one helped, the other "), B("was gamed for standing still", { color: C.accent1 }), T(". "),
+text([T("Two corrupted progress rewards had opposite outcomes: one helped, the other "), B("paid for standing still", { color: C.accent1 }), T(". "),
       T("Three numbers measured before training predicted which; accuracy did not.", { color: C.text2 })],
      M, 4.7, FULLW, 0.8, { fontSize: 32, valign: "middle" });
 
@@ -171,7 +171,12 @@ text("Qwen2.5-1.5B-Instruct · GRPO in verl-agent [4] · ALFWorld [5] · WebShop
 
 // 2 Anchor: the experiment, two columns wide
 const AX = COLX[1], AW = COLX[2] + COLW - COLX[1];
-c = card(AX, AW, TOP, HA, 3, "One kind of error is tolerated, another is farmed");
+// "gamed"/"farmed" both say the policy LEARNED to exploit. It did not: on the inert arm the excess
+// credit is 2.37 at step 0 and 2.22 by step 29, the loop reward HALVES (158 -> 72) and the revisit
+// rate is flat (.794 -> .774). The reward pays for loops the base policy already makes. That is a
+// mis-specified reward, visible before training - which is the better story anyway, since it is what
+// makes an offline check possible.
+c = card(AX, AW, TOP, HA, 3, "Where the error lands decides whether the reward is usable");
 let yy = evidence(c, "explore", "Exploratory · dev games · 1 seed × 30 steps");
 // worked example (adapted from Wendy's poster, D145): one real episode with the exact planner's distance after each step
 text([T("One real episode, with the exact planner's distance to the goal after each step, and what two rewards would pay for it. "),
@@ -206,8 +211,9 @@ const ix = c.x - 0.15 + fg.w;
 text("Is it the reward's strength?", ix + 0.55, fy - 0.12, AX + AW - PAD - ix - 0.55, 0.55, { fontSize: 25, bold: true, valign: "middle" });
 figure("fig_beta.png", ix, fy + 0.45);
 takeaway(c, fy + fg.h + 0.15, c.bottom - (fy + fg.h + 0.15),
-  "Over-paying real moves is tolerated. Paying for inert steps is gamed within 30 steps, already at β\u00a0=\u00a0.25; "
-  + "task-stage rules stay clean up to β\u00a0=\u00a0.75.");
+  "Over-paying real moves is tolerated. Paying for inert steps pays for loops the base policy already "
+  + "makes \u2014 2.37 excess credit at step 0, before any training \u2014 and the arm never recovers. "
+  + "Task-stage rules stay clean up to \u03b2\u00a0=\u00a0.75.");
 
 // ======================================================================== ROW B
 // 3 The rule
@@ -217,7 +223,7 @@ const lw = 2.7, cw2 = (c.w - lw - 0.2) / 2, hh = 0.45, rh = 1.0;
 text("recall high", c.x + lw + 0.1, yy, cw2, hh, { fontSize: 22, bold: true, align: "center", color: C.text2, valign: "middle" });
 text("recall low", c.x + lw + 0.2 + cw2, yy, cw2, hh, { fontSize: 22, bold: true, align: "center", color: C.text2, valign: "middle" });
 [["inert-pay ≈ 0", [["WORKS", HEX.sky, HEX.white, "stage rules · exact · back-pay"], ["SAFE, USELESS", HEX.gray, HEX.ink, "misses 75% · detects 25%"]]],
- ["inert-pay high", [["HACKED", HEX.red, HEX.white, "pays inert steps*"], ["HARMFUL", HEX.dark, HEX.white, "shuffled placebos"]]]]
+ ["inert-pay high", [["PAYS LOOPS", HEX.red, HEX.white, "pays inert steps*"], ["HARMFUL", HEX.dark, HEX.white, "shuffled placebos"]]]]
   .forEach(([rl, cs], ri) => {
     const ry = yy + hh + 0.08 + ri * (rh + 0.1);
     text(rl, c.x, ry, lw, rh, { fontSize: 22, bold: true, color: C.text2, valign: "middle" });
@@ -265,7 +271,7 @@ const yL = YB + H5 + GAP;
 c = card(COLX[2], COLW, yL, FOOT - 0.35 - yL, null, "Lessons", { fill: C.accent1, headColor: C.background1 });
 text([
   B("1  Better: "), T("a progress reward helps on unseen games, if its content is real.", { breakLine: true }),
-  B("2  Stably: "), T("hacking comes from paying inert steps, not from error rate or strength.", { breakLine: true }),
+  B("2  Stably: "), T("what breaks a reward is which steps it pays, not its error rate or its strength.", { breakLine: true }),
   B("3  Measurable: "), T("check inert-pay, recall and loop closure before training."),
 ], c.x, c.y - 0.2, c.w, c.bottom - c.y + 0.2, { fontSize: 27, color: C.background1, paraSpaceAfter: 10, valign: "middle" });
 

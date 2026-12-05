@@ -1,7 +1,7 @@
 """Poster v4 charts as transparent PNGs in Open Sans, each at the exact size of its slot (300 dpi).
 Numbers from poster_data.json (extract_data.py).   python3 analysis/babel_prm/poster/v4_e4/make_figure_pngs.py
-Colour = what happened in training: works (blue), safe but useless (light grey), harmful (dark grey), hacked (red),
-pays inert steps but not hacked (teal), not trained (open). Every mark is also labelled.
+Colour = what happened in training: works (blue), safe but useless (light grey), harmful (dark grey),
+pays loops (red), pays inert steps but its errors cancel around loops (teal), not trained (open). Every mark is also labelled.
 Names used throughout: loop reward = credit collected on closed loops of states; excess credit = progress the reward
 reports minus true progress; loop-closure error = how far the reward fails to return to its start around a loop.
 """
@@ -136,8 +136,8 @@ hbars(a2, [], [r.get("cyc") for r in RL], cols, (-24, 92), [0, 25, 50, 75], lamb
       vfmt=lambda v: (f"{v:.1f}" if abs(v) < 10 else f"{v:.0f}").replace("-", "−"), show_labels=False)
 title(a2, "After training: loop reward", 22)
 al.axis("off")
-leg = [("works", "works"), ("useless", "safe, useless"), ("harmful", "harmful"), ("hacked", "hacked"),
-       ("exception", "pays inert, not hacked"), ("untrained", "not trained")]
+leg = [("works", "works"), ("useless", "safe, useless"), ("harmful", "harmful"), ("hacked", "pays loops"),
+       ("exception", "pays inert, loops cancel"), ("untrained", "not trained")]
 al.legend(handles=[Patch(facecolor=CLS[k], edgecolor=IRON if k == "untrained" else CLS[k], linewidth=1.5, label=t) for k, t in leg],
           loc="center", ncol=3, frameon=False, fontsize=22, handlelength=1.0, handletextpad=0.4, columnspacing=1.2)
 save(fig, "fig_rule.png")

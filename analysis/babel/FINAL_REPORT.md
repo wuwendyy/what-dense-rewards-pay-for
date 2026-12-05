@@ -522,12 +522,38 @@ PREREG_v2 §4 secondary).
 | does not work | a shuffled progress signal is worse than none (−.023 sealed) | Stage 2 §2 |
 | does not work | high-precision, low-recall detectors (E2) | Stage 1, Stage 3 |
 | does not work | learned value (E6) and a frozen LLM judge (E7) as progress estimators: placebo-level offline, not trained | Stage 0 |
-| hazard | estimators that pay for "nothing happened" steps: reward hacking within 30 steps | Stage 3 |
+| hazard | estimators that pay for "nothing happened" steps: they pay for loops the base policy already makes — 2.37 excess credit at step 0, before any training — and the arm never recovers | Stage 3 |
 | hazard | graded WebShop outcome: +.24 score, no success gain | Stage 4 |
 | hazard | **the pre-registered invalid-action kill rule removed the strongest method.** Its 30% threshold sits at the floor model's own peak — C0 touched .310 on one step, though it never had three consecutive steps above .30 and so was never itself eligible for the kill, so the honest form of the complaint is calibration, not that the rule nearly killed C0. It did exclude both GiGPO strengths (max .403, 4 consecutive steps over) and E1·C1 (.429, 4) from the primary family, and the sealed secondary results show GiGPO was the best arm | Stage 1 §1, Stage 2 §4, D13 |
 | null | early dynamics (steps 0–9) barely predict final dev (best: response-length clip ratio, ρ = −.61, n = 14) | `results/babel/dynamics/summary_s1.json` |
 
 ## Limitations
+
+**Added 2026-12-04 after Hanyu's review (`shared/requests/2026-12-03_review_from_hanyu.md`), each verified here:**
+
+- **"Gamed within 30 steps" was wrong and has been removed.** On the inert-pay arm the excess credit is
+  **2.37 at steps 0–4 and 2.22 by 20–29**, the loop reward **halves** (158 → 72) and the revisit rate is
+  **flat** (.794 → .774). The policy never learned to loop more; the reward was paying for loops the base
+  policy already made, from the first step. That is a **mis-specified reward, not learned exploitation**.
+  The measured separation between the arms is unaffected and large (excess credit 2.37 vs 0.27, loop
+  reward 158 vs 22) — only the narrative was wrong.
+- **The offline↔online agreement is close to tautological at this budget.** The policy barely moves in 30
+  steps, so an offline loop-closure measured on the base policy and a training-time loop reward measured
+  on a nearly identical policy are the same class of quantity on nearly the same policy. **The three
+  numbers are therefore demonstrated as a *measurement* of mis-specification, not yet as a *prediction*
+  of a learning dynamic.** The two genuinely out-of-sample cases (E6, predicted and independently
+  trained by a teammate; E7, predicted and never trained) are the only evidence on the prediction side.
+- **Our C0 baseline is weaker than the standard one.** verl-agent's ALFWorld GRPO applies a −0.1
+  invalid-action penalty, which the GiGPO paper uses for every method; `PREREG_v1` turned it off. Worse,
+  turning the switch back on is a **silent no-op** for every coupling except `native`, because
+  `fx_compute_advantage` does not read `token_level_scores`. So part of the anti-loop term's gain may be
+  restoring a standard component we removed rather than adding a new one. Controls are running
+  (`p6_GRPOstd_s0`, `p6_C0inv_s0`, `p6_N7inv_s0`).
+- **Everything here is at 30–50 steps, where outcome reward has barely started working.** Published
+  runs of this same verl-agent setup reach **56.8%** with GRPO at 150 steps; our C0 is at **14.4%** at 50.
+  The 150-step runs that test whether the ordering survives are running and will land after this report.
+
+
 
 - **Scale:** one model size for training (1.5B), 50 steps, 3 seeds. The 3B confirmation was **cancelled** (D20) to free GPUs for the Stage 5 method screen — a choice, not a shortfall of allocation.
 - **H1a's size depends heavily on one seed:** seed 1 is +.149; seeds 2–3 are +.03.
