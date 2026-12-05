@@ -16,7 +16,7 @@ report/
 
 - **Hanyu and Wendy can both sync** (`shared/sync_overleaf.sh`), each from their own clone with their own Overleaf
   token. Hanyu links the project once (`setup`); anyone else attaches with `join`.
-- **Always `git pull origin main` right before syncing and `git push origin main` right after.** If you skip it,
+- **Always `git pull --no-rebase origin main` right before syncing and `git push origin main` right after.** If you skip it,
   nothing breaks: an Overleaf edit can reach a clone both through Overleaf and through GitHub, and git merges the two
   copies into one (tested). Pulling first just keeps that window short and avoids an extra merge commit.
 - **Everyone, including Claude sessions:** edit `report/` in the repo, commit with a `[report]` prefix, and push to
@@ -52,10 +52,18 @@ shared/sync_overleaf.sh join https://git.overleaf.com/6b147519008295e59982e389
 ```
 It only adds the `overleaf` remote, and refuses unless this clone already has the linked `report/` from GitHub.
 
+**If git cannot prompt for the token** (Claude Code's `!` shell, or a VS Code terminal whose password helper is not
+reachable, which fails with "Missing or invalid credentials"): store the token once from a real terminal, after which
+nothing prompts again:
+```
+git config --global credential.https://git.overleaf.com.username git
+GIT_ASKPASS= git ls-remote https://git.overleaf.com/6b147519008295e59982e389    # paste the token when asked
+```
+
 ## Everyday use (either of you)
 
 ```
-git pull origin main             # first: teammates' commits from GitHub
+git pull --no-rebase origin main # first: teammates' commits from GitHub (a merge, never a rebase: see rule 1)
 shared/sync_overleaf.sh pull     # Overleaf edits -> repo (one "[report] sync from Overleaf" commit)
 shared/sync_overleaf.sh          # pull first, then repo edits -> Overleaf
 git push origin main             # last: the script never pushes to GitHub itself
@@ -69,12 +77,15 @@ you have not pulled; the script always pulls first, so just rerun it.
 
 ## Rules
 
-1. Never rename or move `report/`; the link is tied to that path.
-2. Commit `report/` edits before syncing (the script refuses otherwise).
-3. Avoid editing the same section on Overleaf and in the repo between two syncs; one file per section makes this easy.
-4. Put the source of every number in a `%` comment next to it (the result file it comes from), so the numbers can be
+1. **Never rebase over a sync.** Each sync makes merge commits that tie `report/` to Overleaf; a rebase (`git pull
+   --rebase`, `git rebase`, or `pull.rebase=true` in your git config) flattens them and breaks the link. Pull with
+   `--no-rebase`. If a rebase stops on a commit named "Squashed 'report/' …", run `git rebase --abort`.
+2. Never rename or move `report/`; the link is tied to that path.
+3. Commit `report/` edits before syncing (the script refuses otherwise).
+4. Avoid editing the same section on Overleaf and in the repo between two syncs; one file per section makes this easy.
+5. Put the source of every number in a `%` comment next to it (the result file it comes from), so the numbers can be
    audited against `results/`.
-5. Do not commit build output (`report/.gitignore` covers it) or the Overleaf token.
+6. Do not commit build output (`report/.gitignore` covers it) or the Overleaf token.
 
 **Local build:** `cd report && latexmk -pdf main.tex` (build files are ignored). Overleaf builds on its own.
 
