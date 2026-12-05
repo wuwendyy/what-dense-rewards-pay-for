@@ -199,6 +199,32 @@ and also did not: level with outcome-only (+.009 [−.027, +.045] on valid_seen)
 placebos** (+.041, +.052), and with cycle mass **−0.9** and a proxy−true gap of **−0.12** — nowhere near the
 72.2 and 2.22 of the arm that does hack. So the rule is **8 of 10** on the variants with training data.
 
+> **Correction (2026-12-04): “hacked” is the wrong word for what the inert-pay arm does, and the dynamics
+> say so.** Raised by Hanyu, recomputed here from `s3_E1err_fpi30`'s per-step log:
+>
+> | | steps 0–4 | steps 5–14 | steps 15–29 |
+> |---|---|---|---|
+> | loop reward | **157.8** | 109.5 | **74.1** |
+> | excess credit | 2.374 | 2.255 | 2.252 |
+> | **revisit rate** | **.794** | .777 | **.784** |
+> | invalid-action rate | .192 | .329 | .320 |
+>
+> A policy that learned to farm the reward would revisit more. It does not: the revisit rate is flat, and the
+> loop reward **peaks in the first five steps and then halves**. The excess credit is already at its final
+> level before any training has happened.
+>
+> So the reward is not exploited — it **pays, from step 0, for loops the base policy already makes**, and
+> training moves the policy toward invalid actions (.19 → .32) rather than toward more looping. That is a
+> misdesigned reward whose credit drowns the outcome signal, not learned reward hacking. The cell labels in
+> the 2×2 are kept as published, but every “hacked” in this report should be read as **“pays heavily for
+> steps with no progress”**.
+>
+> This makes the offline rule *more* defensible, not less: a defect present at step 0 is by definition
+> visible in untrained rollouts, which is where inert-pay and loop-closure measure it. The weaker part of the
+> same observation, also Hanyu's: offline loop-closure agreeing with training-time loop reward over 30 steps
+> is close to guaranteed — the same family of quantity on nearly the same policy — so that agreement is not
+> independent evidence. See `DECISIONS.md` D155.
+
 **What the exceptions have in common is also measured offline, which completes the rule.** The audit records
 `cycle_violation_mean`: over closed true-state cycles within a trajectory (sᵢ = sⱼ), the mean
 **|Φ(sⱼ) − Φ(sᵢ)|**, divided by that estimator's own `delta_scale`. Two things to read correctly, because the
