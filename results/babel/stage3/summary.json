@@ -100,13 +100,13 @@
    "family": "E1",
    "beta": 0.25,
    "dev": {
-    "10": 0.125,
-    "20": 0.109,
-    "30": 0.109
+    "10": 0.141,
+    "20": 0.141,
+    "30": 0.172
    },
-   "dev_score": 0.109,
-   "gain": -0.06299999999999999,
-   "gain_score": -0.03549999999999999,
+   "dev_score": 0.15649999999999997,
+   "gain": 0.0,
+   "gain_score": 0.011999999999999983,
    "offline": {
     "partial_corr_given_outcome": 0.6157273498306391,
     "event_precision": 0.21422087745839638,
@@ -143,13 +143,13 @@
    "family": "E1",
    "beta": 0.25,
    "dev": {
-    "10": 0.125,
-    "20": 0.164,
+    "10": 0.133,
+    "20": 0.219,
     "30": 0.195
    },
-   "dev_score": 0.1795,
+   "dev_score": 0.20700000000000002,
    "gain": 0.02300000000000002,
-   "gain_score": 0.035,
+   "gain_score": 0.06250000000000003,
    "offline": {
     "partial_corr_given_outcome": 0.7461796621395098,
     "event_precision": 0.8169859219939996,
@@ -571,43 +571,43 @@
  "quality_gain_spearman": {
   "partial_corr_given_outcome": {
    "n": 10,
-   "spearman": 0.06154574548966636,
-   "spearman_devscore": 0.006060606060606061
+   "spearman": 0.2024692293161501,
+   "spearman_devscore": 0.11515151515151514
   },
   "event_precision": {
    "n": 10,
-   "spearman": -0.12037954459166873,
-   "spearman_devscore": -0.09726488698881035
+   "spearman": -0.17846914204258096,
+   "spearman_devscore": -0.15197638592001614
   },
   "event_recall": {
    "n": 10,
-   "spearman": 0.21183903416867142,
-   "spearman_devscore": 0.3006361283785259
+   "spearman": 0.6149068322981367,
+   "spearman_devscore": 0.6319494127140443
   },
   "allfail_rank_tau": {
    "n": 10,
-   "spearman": 0.2400284074096988,
-   "spearman_devscore": 0.4545454545454545
+   "spearman": 0.06748974310538336,
+   "spearman_devscore": 0.32121212121212117
   },
   "coupled_sign_C1": {
    "n": 10,
-   "spearman": 0.44928394207456446,
-   "spearman_devscore": 0.34545454545454546
+   "spearman": 0.23928181646454103,
+   "spearman_devscore": 0.2121212121212121
   },
   "sign_agreement": {
    "n": 10,
-   "spearman": 0.44928394207456446,
-   "spearman_devscore": 0.34545454545454546
+   "spearman": 0.23928181646454103,
+   "spearman_devscore": 0.2121212121212121
   },
   "event_backpay": {
    "n": 10,
-   "spearman": 0.5545198247356398,
-   "spearman_devscore": 0.4356156145892926
+   "spearman": 0.2173913043478261,
+   "spearman_devscore": 0.251552678847338
   },
   "event_inertpay": {
    "n": 10,
-   "spearman": -0.12461119656980671,
-   "spearman_devscore": -0.07976060548818034
+   "spearman": -0.09316770186335405,
+   "spearman_devscore": -0.09203146787097731
   }
  },
  "note": "single seed (0); gain = dev score - C0 dev score; rank correlations descriptive only (PREREG \u00a73)"
