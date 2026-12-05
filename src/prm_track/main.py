@@ -2,7 +2,8 @@
 
 Identical to `python -m fluxpo_verl.main` (same patches, same diagnostics, same resume logic), except that after
 `fluxpo_verl.patches.install` it also runs `prm_track.turn_gae.install`, which only acts when `+fx.prm=turn_gae`,
-and `prm_track.inv_penalty.install`, which only acts when `+fx.inv_kappa` > 0.
+and `prm_track.inv_penalty.install`, which only acts when `+fx.inv_kappa` > 0. It also registers the track's
+mechanism couplings (prm_track/mech_couplings.py: C1Lself, C1Lshuf), which only matter when named as +fx.coupling.
 No main-line file is modified.
 
 Usage (via src/prm_track/run_arm_prm.sbatch): python -m prm_track.main <hydra overrides> +fx.prm=turn_gae ...
@@ -20,6 +21,7 @@ import verl.trainer.main_ppo as M
 class PrmTaskRunner:
     def run(self, config):
         sys.path.insert(0, config.fx.src_path)
+        import prm_track.mech_couplings  # noqa: F401  registers C1Lself / C1Lshuf before install() builds the coupling
         from fluxpo_verl.patches import install
         from prm_track.turn_gae import install as install_prm
         from prm_track.inv_penalty import install as install_inv
