@@ -1,0 +1,12 @@
+# LaTeX build products (Overleaf builds its own; local builds go here)
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+main.pdf
+.DS_Store
