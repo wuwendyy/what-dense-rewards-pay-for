@@ -1,3 +1,57 @@
 \section{Introduction}\label{sec:intro}
 % SPEC: The problem in AI agents and the gap that motivates the work; the approach; a brief overview of results and insights.
-% TODO
+% [Wendy] DECIDE: the framing below follows Hanyu's proposed claim (REVIEW_2026-12-03.md §7, revised 12/4). Rewrite this
+% section if the two of you settle on a different storyline or different RQs.
+
+Reinforcement learning from outcome rewards is now the standard way to turn a language model into a multi-turn agent:
+the agent acts for dozens of turns and is rewarded only when the episode ends in success.
+Critic-free group methods such as GRPO~\citep{shao2024deepseekmath} make this cheap, because each prompt's advantage is
+computed from a group of rollouts rather than from a learned value function.
+For a small model the same design is also its weakness. When every rollout in a group fails, every advantage is zero and
+the group teaches nothing, and at 1.5B parameters most groups on ALFWorld are like this. % src: shared/specs/STAGE5_PLAN_v1.md §3b; src/couplings/stage5.py docstring ("all-fail groups (65-72% of groups at 1.5B)")
+% [Wendy] CHECK: give the all-fail share as a number here (65--72%, Stage 0) if there is room.
+
+A large and fast-growing literature therefore adds dense, per-turn credit: progress potentials, process reward models,
+and state-grouped step advantages~\citep{feng2025gigpo,choudhury2025prm}.
+Two questions are usually left open. First, is the gain due to \emph{what} the dense signal says, or simply to there
+being more signal? Few studies compare against a placebo with the same density and the same coupling but no
+information. Second, which property of a dense reward actually matters? Accuracy against the true distance to the goal
+is the natural offline score, but reward-shaping theory~\citep{ng1999policy} says the dangerous property is a different
+one: whether a closed loop of states can earn reward.
+
+We study these questions in a controlled, pre-registered setting: Qwen2.5-1.5B-Instruct~\citep{qwen2025qwen25} trained
+with GRPO in verl-agent on ALFWorld~\citep{shridhar2021alfworld}, at a budget of 30--50 updates. % src: shared/specs/PREREG_v1.md §2; PREREG_v2.md §2
+We separate \emph{estimators} of task progress from \emph{couplings} that turn a progress potential into per-turn
+advantages, audit every estimator offline against an exact planner before training, and confirm the main contrasts on a
+sealed held-out split whose result files were hashed and committed before anyone read them.
+A second pre-registered wave screens 2025--26 credit-assignment methods and our own variants of them, and confirms the
+winners with three fresh seeds.
+
+Our findings, in order of strength:
+\begin{itemize}
+\item \textbf{The content of a progress signal matters.} A rule-based task-stage potential beats outcome-only GRPO by
+  +7.1 points and beats its own shuffled copy, matched in density and coupling, by +9.4 points on sealed held-out
+  games; the second contrast is positive on every seed (\S\ref{sec:results}). % src: analysis/babel/STAGE2_REPORT.md §1 (H1a +.071, H1b +.094)
+\item \textbf{Most of the best gain comes from penalising wasted turns, not from progress credit.} A penalty on
+  entering an already-visited state, with no progress signal at all, takes held-out success from 14.4\% to 44.6\%
+  (+30.2, Holm-adjusted lower bound +24.3). Adding the progress term gives 53.9\%, and the strongest re-implemented
+  method reaches 57.5\%. % src: analysis/babel/STAGE5_REPORT.md §0; FINAL_REPORT.md Headline 1
+\item \textbf{The training budget changes the conclusion.} At 30 steps on one seed the progress term added nothing
+  measurable on top of the penalty (+0.4 points); at 50 steps on three sealed seeds it adds +9.3. % src: FINAL_REPORT.md Headline 1 (wave 1 +.004 [-.038,+.045]; wave 2 +.093 [+.063,+.124])
+\item \textbf{Targeting, not signal density, explains the penalty} (single-seed controls, \S\ref{sec:results}):
+  % [Hanyu] one sentence summarising the anti-loop split and the placebo (REVIEW §8.4) once the mechanism section is final.
+  the same penalties placed on random turns gain nothing. % src: analysis/babel_prm/REVIEW_2026-12-03.md §8.4 (C1Lshuf +1.2 [-2.1,4.6] valid_seen)
+\end{itemize}
+
+We read these results as evidence about the \emph{early-training regime}, in which outcome reward alone has barely
+started to work: our outcome-only baseline is at 14.4\% after 50 updates, far below what the same stack reaches after
+150. % src: REVIEW_2026-12-03.md §1 (GiGPO paper Table 1: GRPO 56.8% at 150 iterations; quoted as context only)
+In that regime, the first-order problem for a small agent is wasted behaviour that the outcome reward cannot see, and a
+dense reward helps to the extent that it makes such behaviour costly.
+
+\paragraph{Contributions.}
+(1)~A pre-registered, sealed comparison of progress estimators and couplings against density-matched placebos.
+(2)~A confirmed decomposition of the strongest method's gain into a state-revisit penalty and a smaller progress term.
+(3)~Controls showing that the penalty's effect depends on where it lands.
+(4)~An offline audit showing that standard accuracy metrics misrank progress estimators.
+% [Wendy] DECIDE: keep (4) as a headline contribution or move it to Discussion (Hanyu's review rates it "holds", offline).
