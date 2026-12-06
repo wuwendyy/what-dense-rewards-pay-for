@@ -1,22 +1,44 @@
-# 给 Wendy：报告的主线和 RQ 定了（Hanyu / 12-05 深夜）
+# 给 Wendy：报告的方向（12-06 更新：回到原来的问题，仍在讨论，请你确认）
 
-谢谢你的快速回复和 seed-1 的导出。三件事：
+谢谢你的快速回复和 seed-1 的导出。下面第 1 节是 12-06 改过的方向，**还在讨论中，请你看过后确认或提修改**；
+第 2、3 节和昨天一样。
 
-## 1. 主线、四个 RQ 和写法规则已定
+## 1. 报告方向：回到我们原来的问题（提议，待你确认）
 
-完整文字在 `analysis/babel_prm/REVIEW_2026-12-03.md` **§7.1**，你那几节（Intro、Related Work、Method、预注册结果）请以它为准：
+昨天定的版本（`REVIEW_2026-12-03.md` §7.1：以"浪费行为是第一瓶颈"作主线、四个 RQ）**先撤回**。
+新的提议和理由写在 `analysis/babel_prm/REVIEW_2026-12-06_framing.md`（§3 文献、§5 方向）。
 
-- **主线：** 小模型 agent 的早期 RL 训练里，第一位的瓶颈是 outcome reward 看不见的浪费行为：
-  一个"重访状态就罚"的项（不带任何进度信号）就拿到最好方法约四分之三的封存集增益；
-  进度信号在此之上再加一个较小但真实的增量（+9.3），而 30 步的预算看不出来；
-  一个 reward 在绕圈上付什么，训练前就能测出来，准确度指标测不出来。
-- **四个 RQ：** RQ1 内容、RQ2 机制、RQ3 测量、RQ4 范围（具体问法见 §7.1）。
-- **写法：** 称它为 "revisit penalty"（重访惩罚，包括原地不动），不再叫 "anti-loop"；
-  注入实验写成剂量结果，退掉 "same error rate" 和 "hacked"；单 seed 的数一律标注，超过约 10 分才算发现；
-  GiGPO 在 RQ1 里如实报告（次要臂）；我那条线的 critic 几个 rung 放附录；预算写成 RQ4 的一个发现。
+**为什么改：**
+- **重访惩罚本身不是新方法。** Dupty et al.（arXiv 2610.25957，2026-10，尚无会议）几乎做了同一件事：
+  在 ALFWorld 和 WebShop 上、Qwen2.5-1.5B、verl-agent、PPO 300 步，惩罚"本 episode 已出现过的观察"，
+  消融里 39.1% → 57.8%，重复动作 45% → 12%。经典 RL 里这就是 episodic novelty / count bonus
+  （Henaff et al., ICML 2023：episode 之间共享结构少时 episodic bonus 最有效，ALFWorld 正是这样）。
+  所以我们不能把它当成自己的方法，只能说我们在受控条件下检验了它。
+- **"第一瓶颈"超出了证据**：1.5B、ALFWorld、50 步；GiGPO 论文里 GRPO 150 步能到 56.8%。
+- **会丢掉我们预注册的研究本身**：H2 的 null、coupling fidelity 不预测训练效果，这些负结果都没了位置，而课程明确看重负结果。
 
-所有数字和证据在一个由结果文件自动生成的页面里：`analysis/babel_prm/overview/index.html`（本地用浏览器打开；
-`python analysis/babel_prm/overview/build.py` 可重建）。
+**提议的主线：** 我们原本想设计能帮小模型 agent 在 GRPO 下学得更好的 progress reward，并在训练前判断哪些会失败。
+- **正面：** task-stage progress 在封存集上有帮助，而且是内容在起作用（对 GRPO +7.1，对打乱的 placebo +9.4，预注册）。
+- **负面：** 我们的 coupling 不比现有的好（H2 null），对 planner 的准确度也预测不了哪个 reward 有用。
+- **决定性的因素：** reward 是否为浪费的步骤扣分。一个不带任何进度信号的重访惩罚就拿到最好方法的大部分增益；
+  同样大小的惩罚打在随机步上毫无作用；只堵一条浪费的路，agent 就学会走另一条。进度信号在此之上仍有增量（+9.3）。
+
+**RQ：** RQ1 Better（内容是否有用、我们的 coupling 是否更好）· RQ2 什么让 dense reward 有效或失败
+（重访惩罚的分解、placebo、拆分、学出来的钻空子、注入实验的剂量结果、critic 那几个 rung）· RQ3 Measurable
+（训练前能否判断）· 外加一个 Robustness 小节（标准基线对照、seed 噪声、训练预算、150 步）。
+昨天的写法规则继续有效（"revisit penalty" 的叫法、单 seed 标注和 10 分门槛、GiGPO 在 RQ1、critic rung 放附录）。
+
+**对你那几节的影响：**
+- **Intro** 从原来的问题开头（progress reward 对小模型 agent 有没有用、什么让它有效或失败、训练前能否判断），
+  重访惩罚作为我们的发现出现，而不是作为方法。
+- **Related Work** 需要覆盖：Dupty et al. 2026 和 episodic novelty（Henaff et al. 2023）；
+  agent 的 process reward（Setlur et al. ICLR 2025、ReasonRAG NeurIPS 2025、RLVMR ICLR 2026、GiGPO NeurIPS 2025）；
+  PRM hacking（Gao et al. 2024、Cheng et al. NeurIPS 2025 "Stop Summation"）；potential-based shaping（Ng et al. 1999）；
+  内容 vs 密度（"Spurious Rewards" ICML 2026 和质疑它的 "Reasoning or Memorization?"）。
+
+所有数字仍然在自动生成的证据页里：`analysis/babel_prm/overview/index.html`（本地浏览器打开；已按新方向更新）。
+
+**请你确认这个方向，或者告诉我要改哪里。**
 
 ## 2. 关于同步（Babel 的 git 没有 subtree）
 
