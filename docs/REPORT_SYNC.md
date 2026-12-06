@@ -23,9 +23,11 @@ report/
   GitHub as usual. People can also edit directly on Overleaf; those edits come back at the next sync.
 - **Claude sessions do not run the sync script or touch the `overleaf` remote** unless asked to (it needs your token,
   and an autonomous session syncing on its own would surprise the other person).
-- **Proposed section owners (to confirm):** Wendy: Data, Method, the preregistered and sealed results. Hanyu:
-  Introduction, Related Work, the mechanism results (controls, anti-loop split, placebo), Discussion, Limitations.
-  Shared: Abstract, Conclusion, Ethics, Contributions.
+- **Section owners:** Wendy: Introduction, Related Work, Method, the preregistered and sealed results (Stage 2,
+  wave 2). Hanyu: Data, the mechanism results (controls, anti-loop split, placebo), Discussion, Limitations. Shared:
+  Abstract, Conclusion, Ethics, Contributions.
+- **Schedule:** final deadline 12/7 23:59; a submittable version by the end of 12/6; results that land after that
+  (the 150-step runs, about 12/7 morning) are added on 12/7.
 
 ## One-time setup (Hanyu, once for the project)
 
