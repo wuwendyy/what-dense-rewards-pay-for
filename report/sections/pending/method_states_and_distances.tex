@@ -1,0 +1,13 @@
+% PENDING TEXT FOR METHOD (04_method.tex, owned by Wendy). NOT \input ANYWHERE: merge it into Method when we revise it.
+% Moved out of Data on 12/6 (Hanyu): Data keeps how every state is labeled (state hash, exact distance h*, validation,
+% coverage); this part says how the methods USE those labels. Suggested place: where Method introduces the estimators
+% (E1, the exact planner) and the revisit penalty. Source comments always END a line.
+
+\paragraph{How the methods use the state labels.}
+The revisit penalty and our revisit statistics compare the state hashes of Section~\ref{sec:data}, so the revisit
+penalty relies on the simulator's state rather than on the text the agent sees. In practice the effects of cleaning and
+cooling do not register in the hash, so those actions count as leaving the state unchanged. % src: src/couplings/stage5.py (state_keys reads state_hash); src/envs/alfworld_hstar.py (World.key); analysis/babel/STAGE5_MECHANISM.md (clean/cool in the unchanged-key bucket)
+On WebShop, which exposes no simulator state, the revisit penalty compares normalized page text instead. % src: analysis/babel/WEBSHOP_ANTILOOP.md (state_keys falls back to normalised page text; loop_rate .35 mean); src/couplings/stage5.py (state_keys fallback _norm_obs)
+The exact distance $h^*$ is privileged information. It serves as the exact-planner estimator, as the reference
+against which we evaluate the other estimators, and as the basis of the deliberately corrupted estimators; no other
+estimator reads it. % src: src/envs/alfworld_env.py docstring (h* is a measurement instrument; planner-free estimators never read it)
