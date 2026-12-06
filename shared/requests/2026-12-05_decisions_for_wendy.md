@@ -40,6 +40,11 @@
 
 **请你确认这个方向，或者告诉我要改哪里。**
 
+**另外，我会另写一版 Introduction**（`report/sections/01_introduction_hanyu.tex`），这样我后面写的几节（RQ2、RQ3、
+Robustness、Discussion、Limitations）能和同一个叙事保持一致。这不是要替换你的版本：`main.tex` 会加一个开关，
+默认（包括 Overleaf）仍编译你的 `01_introduction.tex`，只有定义了 `\HanyuIntro` 时才编译我的。
+两版都写完后我们再一起比较，选更好的那版，或者合并。
+
 ## 2. 关于同步（Babel 的 git 没有 subtree）
 
 我核对过：你手动推到 Overleaf 的内容和 repo 的 `report/` 完全一致（tree `45dc8b7`），所以这次没有问题。
