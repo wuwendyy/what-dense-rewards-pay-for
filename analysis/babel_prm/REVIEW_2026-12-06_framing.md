@@ -2,7 +2,7 @@
 
 2026-12-06, PRM track (Hanyu). Compares the current write-up direction with the original plan and the v3 poster, checks it
 against the literature, and switches the report to the original-spine framing (§5). **Status: Hanyu's choice; pending
-Wendy's confirmation** (`shared/requests/2026-12-05_decisions_for_wendy.md`). Supersedes the claim and research questions
+Wendy's confirmation** (`shared/requests/2026-12-06_decisions_for_wendy.md`). Supersedes the claim and research questions
 of `REVIEW_2026-12-03.md` §7.1; the presentation rules there still apply except where §5 says otherwise.
 
 ## 1. How the direction changed
