@@ -207,23 +207,28 @@ the 3-seed Stage 2 comparisons, a difference moves by about ±{2 * noise:.0f} po
 ~10 points as noise.</p></header>""")
 
     add(f"""<h2 id="summary">Where the evidence stands</h2>
+<p>In the order of the questions we set out to answer: does a progress reward help, what makes a dense reward help or fail,
+and can we tell before training.</p>
 <div class="summary">
-<div class="claim"><b>1. A penalty on revisiting a state is the largest effect we have.</b> {chip("prereg")}{chip("sealed")}
-<p>With no progress signal at all, it takes outcome-only GRPO from {n7['b']:.1f}% to {n7['a']:.1f}% on sealed held-out games
-({n7['d']:+.1f} points, Holm lower bound {n7['holm']:+.1f}; seeds {', '.join(f'{x:+.1f}' for x in n7['seeds'])}).</p></div>
-<div class="claim"><b>2. Progress credit helps, but less.</b> {chip("prereg")}{chip("secondary")}
-<p>Task-stage progress beats outcome-only GRPO by {h1a['d']:+.1f} and its own shuffled placebo by {h1b['d']:+.1f} (pre-registered),
-and adds {q['progress_on_top_sealed']['d']:+.1f} on top of the anti-loop penalty (sealed, secondary). GiGPO, which uses no progress
-estimate, does as well or better.</p></div>
-<div class="claim"><b>3. The anti-loop gain comes from targeting, and needs both of its halves.</b> {chip("single")}
-<p>The same penalties on random turns gain {sv['shuf-C0']['d']:+.1f}. Penalising only steps that change nothing gains
-{sv['self-C0']['d']:+.1f}; penalising only genuine returns loses {sv['ret-C0']['d']:+.1f}, because the agent learns to stand still.
-Full anti-loop: {sv['N7-C0']['d']:+.1f}. One seed, but the gaps are 16–36 points.</p></div>
-<div class="claim"><b>4. Accuracy metrics do not tell a working reward from a placebo.</b> {chip("offline")}
-<p>On steps that change the state, a placebo that pays by turn number agrees in sign with true progress more often than the
-real task-stage estimator. Loop-closure error separates real potentials from placebos; whether it predicts training outcomes
-rests on single-seed runs.</p></div>
-<div class="claim"><b>5. All of it is early training.</b> {chip("scope")}
+<div class="claim"><b>1. A progress reward helps on held-out games, modestly, and its content matters.</b> {chip("prereg")}{chip("sealed")}
+<p>Task-stage progress beats outcome-only GRPO by {h1a['d']:+.1f} and its own shuffled placebo by {h1b['d']:+.1f}, every seed positive,
+and adds {q['progress_on_top_sealed']['d']:+.1f} on top of the revisit penalty (sealed, secondary).</p></div>
+<div class="claim"><b>2. Our coupling is no better than existing ones.</b> {chip("prereg")}{chip("secondary")}
+<p>Against the strongest pre-registered baseline it is {h2['d']:+.1f} [{h2['lo']:+.1f}, {h2['hi']:+.1f}] (null). GiGPO, which uses no progress
+estimate, beats the progress arm by {S['13_GiGPOw1 - 04_E3C1']['d']:+.1f}. The most faithful coupling is not the one that trains best.</p></div>
+<div class="claim"><b>3. What decides whether a dense reward helps is whether it charges for wasted moves.</b> {chip("prereg")}{chip("sealed")}
+<p>A plain penalty on revisiting a state, with no progress signal, takes GRPO from {n7['b']:.1f}% to {n7['a']:.1f}% on sealed held-out games
+({n7['d']:+.1f} points, Holm lower bound {n7['holm']:+.1f}), most of the best method's gain. It is a known idea (episodic novelty bonuses;
+Dupty et al. 2026), tested here under controls.</p></div>
+<div class="claim"><b>4. Targeting matters, and both routes to waste must be closed.</b> {chip("single")}
+<p>The same penalties on random turns gain {sv['shuf-C0']['d']:+.1f}. Penalizing only steps that change nothing gains
+{sv['self-C0']['d']:+.1f}; penalizing only genuine returns loses {sv['ret-C0']['d']:+.1f}, because the agent learns to stand still.
+The full penalty: {sv['N7-C0']['d']:+.1f}. One seed, but the gaps are 16–36 points.</p></div>
+<div class="claim"><b>5. Before training, accuracy does not tell a working reward from a placebo.</b> {chip("offline")}
+<p>On steps that change the state, a placebo that pays by turn number agrees with true progress more often than the real
+estimator. Loop-closure error separates real potentials from placebos, but whether it predicts training outcomes rests on
+single-seed runs.</p></div>
+<div class="claim"><b>6. All of it is early training.</b> {chip("scope")}
 <p>Outcome-only GRPO is at {h1a['b']:.1f}% after 50 steps; the same setup reached {q['gigpo_paper']['grpo']}% at 150 iterations in the
 GiGPO paper. One conclusion already flipped between 30 and 50 steps. The 150-step runs land 12/7.</p></div>
 </div>""")
@@ -260,7 +265,7 @@ In an all-fail group outcome-only GRPO has no learning signal, which is why dens
  ["3", "error injection and β sweep", "30", "1 (+ seed 1 of two arms)", "done"],
  ["4", "WebShop", "40", "1", "done"],
  ["5", "2025–26 methods and fusions: wave 1 screen, wave 2 confirmation", "30 / 50", "1 / 3", "done, sealed read 12/4"],
- ["track", "critic rungs (E6·C1, PPO, Turn-PPO), controls, anti-loop split", "30 / 50", "1–2", "partly running"],
+ ["track", "critic rungs (E6·C1, PPO, Turn-PPO), controls, revisit-penalty split", "30 / 50", "1–2", "partly running"],
  ["D152", "150-step check", "150", "1", "running"],
 ], "prose")}""")
 
@@ -304,12 +309,12 @@ Each placebo is re-integrated into a potential trace from Φ(s<sub>0</sub>).</p>
         ["GiGPO + TMN, DAPO-lite", "re-implemented baselines"],
         ["fusions N1–N6", "GRAFT with an E3 prior, gated FluxPO, GiGPO + E3·C1, C6 + C1, E3-max · C1"],
     ], "prose"))
-    add("""<h3 id="antiloop">The anti-loop family</h3>
+    add("""<h3 id="antiloop">The revisit-penalty family</h3>
 <p>All use A = A<sub>out</sub> + β p<sub>t</sub> − κ (x<sub>t</sub> − mean<sub>group</sub> x), κ = .15. The indicator x<sub>t</sub> marks which
 turns pay. Centring within the group moves credit away from those turns instead of shifting every turn. β = 0 means no progress term.</p>""")
     add(table(["arm", "β", "x<sub>t</sub> = 1 when …", "status"], [
-        ["C1L (N4): progress + anti-loop", ".25", "s<sub>t+1</sub> was already visited in this episode (includes s<sub>t+1</sub> = s<sub>t</sub>)", "sealed, 3 seeds"],
-        ["C0L (N7): anti-loop only", "0", "same", "sealed, 3 seeds"],
+        ["C1L (N4): progress + revisit penalty", ".25", "s<sub>t+1</sub> was already visited in this episode (includes s<sub>t+1</sub> = s<sub>t</sub>)", "sealed, 3 seeds"],
+        ["C0L (N7): revisit penalty only", "0", "same", "sealed, 3 seeds"],
         ["unchanged-state only (C1Lself)", "0", "the state key did not change (“Nothing happens”, look, examine, inventory, and clean/cool, which the key does not encode)", "seed 0 done; seeds 1–2 at 50 steps running"],
         ["genuine returns only (C1Lret)", "0", "the state changed, to one seen earlier", "seed 0 done; seeds 1–2 at 50 steps running"],
         ["returns + “Nothing happens” (C1Lrn)", "0", "a genuine return, or the environment answered “Nothing happens”", "running"],
@@ -319,9 +324,9 @@ turns pay. Centring within the group moves credit away from those turns instead 
 the penalty.</p>
 <h3 id="controls">Controls, injected errors, and the critic rungs</h3>""")
     add(table(["arm", "what it tests"], [
-        ["C0 + invalid penalty", "A −= .15 (inv<sub>t</sub> − group mean): the anti-loop construction aimed at invalid actions. verl-agent's own flag is a silent no-op for these couplings, which never read the per-turn reward"],
+        ["C0 + invalid penalty", "A −= .15 (inv<sub>t</sub> − group mean): the revisit-penalty construction aimed at invalid actions. verl-agent's own flag is a silent no-op for these couplings, which never read the per-turn reward"],
         ["verl-agent GRPO as shipped", "native GRPO, std-normalised over all turns, with the standard −0.1 penalty: the literal standard baseline"],
-        ["N7 + invalid penalty", "does anti-loop add anything once invalid actions are already penalised?"],
+        ["N7 + invalid penalty", "does the revisit penalty add anything once invalid actions are already penalised?"],
         ["E1 + errors (fn / fpi / fpb)", "the exact planner with injected errors: drop 75% of true progress (fn), pay 30% of inert steps (fpi), pay 30% of backward steps (fpb)"],
         ["E1 + 1.9% inert", "pays the same number of steps as the 30% backward arm (inert steps are 87.3% of transitions, backward 5.5%)"],
         ["E3·C1 β ∈ {.1, .25, .5, .75}", "progress weight sweep"],
@@ -331,7 +336,7 @@ the penalty.</p>
     # ---------------------------------------------------------------- 3. results
     add("""<h2 id="results">3 · Results by research question</h2>""")
     # RQ1
-    add(f"""<h3 id="rq1">RQ1 · Does a progress signal's content help, beyond its density?</h3>
+    add(f"""<h3 id="rq1">RQ1 · Better: does a progress reward's content help, and does our coupling beat existing ones?</h3>
 <p>The pre-registered Stage 2 test, sealed held-out games, 3 seeds, 50 steps, Holm over the three primary hypotheses
 {chip("prereg")}{chip("sealed")}:</p>""")
     add(table(["hypothesis", "arms", "success", "difference [95% CI]", "Holm lower bound", "per seed"], [
@@ -349,7 +354,7 @@ the penalty.</p>
             sec_rows.append([lab, ci(v), ", ".join(str(x) for x in (v["seeds_used"] or []))])
     add(f"<p>Secondary sealed comparisons {chip('secondary')}; not in the Holm family, and some seeds were stopped early (D20):</p>")
     add(table(["comparison", "difference [95% CI]", "seeds"], sec_rows))
-    add(f"""<p>Stage 5 adds the same question on top of anti-loop: progress + anti-loop (C1L) vs anti-loop only (N7) on sealed games,
+    add(f"""<p>Stage 5 adds the same question on top of the revisit penalty: progress + revisit penalty (C1L) vs revisit penalty only (N7) on sealed games,
 {chip("secondary")}{chip("quoted")} {q['progress_on_top_sealed']['d']:+.1f} [{q['progress_on_top_sealed']['lo']:+.1f},
 {q['progress_on_top_sealed']['hi']:+.1f}], seeds {", ".join(f"{x:+.1f}" for x in q['progress_on_top_sealed']['seeds'])}
 (<span class="src">{E(q['progress_on_top_sealed']['src'])}</span>). The wave-1 screen at 30 steps on one seed showed
@@ -366,18 +371,18 @@ Tev-style baseline (H2 null), and GiGPO, which uses no estimator, beats it ({ci(
 not matter. The 30-step screen understated the progress term both times it was measured against the 50-step sealed result.</p></div>""")
 
     # RQ2
-    add(f"""<h3 id="rq2">RQ2 · Why does the anti-loop penalty work?</h3>
+    add(f"""<h3 id="rq2">RQ2 · What makes a dense reward help or fail?</h3>
 <p>The Stage 5 confirmation, sealed held-out games, 3 seeds, 50 steps, Holm over six comparisons {chip("prereg")}{chip("sealed")}:</p>""")
     add(table(["arm", "success", "vs C0 [95% CI]", "Holm lower bound", "per seed", "vs E3·C1"], [
         ["C0 (outcome only)", f"{n7['b']:.1f}", "", "", "", ""],
-        ["anti-loop only (N7)", f"{n7['a']:.1f}", ci(n7), n(n7['holm'], 1, True), " / ".join(f"{x:+.1f}" for x in n7['seeds']), ci(SE['s5_N7_C0L - E3C1'])],
-        ["progress + anti-loop (C1L)", f"{c1l['a']:.1f}", ci(c1l), n(c1l['holm'], 1, True), " / ".join(f"{x:+.1f}" for x in c1l['seeds']), ci(SE['s5_N4_C1L - E3C1'])],
+        ["revisit penalty only (N7)", f"{n7['a']:.1f}", ci(n7), n(n7['holm'], 1, True), " / ".join(f"{x:+.1f}" for x in n7['seeds']), ci(SE['s5_N7_C0L - E3C1'])],
+        ["progress + revisit penalty (C1L)", f"{c1l['a']:.1f}", ci(c1l), n(c1l['holm'], 1, True), " / ".join(f"{x:+.1f}" for x in c1l['seeds']), ci(SE['s5_N4_C1L - E3C1'])],
         ["MVPO-style", f"{mvpo['a']:.1f}", ci(mvpo), n(mvpo['holm'], 1, True), " / ".join(f"{x:+.1f}" for x in mvpo['seeds']), ci(SE['s5_B3_MVPO - E3C1'])],
     ]))
     add(f"""<figure class="fig"><figcaption><b>In-training dev success, mean of 3 seeds.</b> 128 held-out training games, 1 attempt, every 10 steps.
-Outcome-only GRPO is nearly flat; the anti-loop arms are still climbing at step 50.</figcaption><div class="scroll">{curve_chart(cur)}</div></figure>""")
+Outcome-only GRPO is nearly flat; the revisit-penalty arms are still climbing at step 50.</figcaption><div class="scroll">{curve_chart(cur)}</div></figure>""")
     add(forest([("C0 + invalid penalty − C0", sv["C0inv-C0"], False), ("verl-agent GRPO as shipped − C0", sv["GRPOstd-C0"], False),
-                ("full anti-loop (N7) − C0", sv["N7-C0"], True), ("N7 + invalid − C0 + invalid", sv["N7inv-C0inv"], True),
+                ("full revisit penalty (N7) − C0", sv["N7-C0"], True), ("N7 + invalid − C0 + invalid", sv["N7inv-C0inv"], True),
                 ("unchanged-state only − C0", sv["self-C0"], False), ("genuine returns only − C0", sv["ret-C0"], False),
                 ("returns + Nothing happens − C0", sv["rn-C0"], False), ("placebo (random turns) − C0", sv["shuf-C0"], False)],
                "Mechanism arms against C0", "valid_seen, seed 0, 30 steps " + chip("single")))
@@ -397,7 +402,7 @@ Outcome-only GRPO is nearly flat; the anti-loop arms are still climbing at step 
     mc, mn = s5["mech"]["s1_01_C0"], s5["mech"]["s5_N7_C0L_s0"]
     add(f"""<p>What the penalty hits ({chip("single")}; <code>STAGE5_MECHANISM.md</code>): on C0's own trained policy, {mc['pen_share']:.1f}% of
 transitions re-enter a state; of those, {mc['ineffective']:.1f}% are “Nothing happens”, {mc['information']:.1f}% information-gathering,
-{mc['genuine']:.1f}% genuine returns. After anti-loop training, {mn['pen_share']:.1f}% are penalised, now {mn['ineffective']:.1f}% /
+{mc['genuine']:.1f}% genuine returns. After revisit-penalty training, {mn['pen_share']:.1f}% are penalised, now {mn['ineffective']:.1f}% /
 {mn['information']:.1f}% / {mn['genuine']:.1f}%. Only {mc['hstar_down']:.1f}% (C0) and {mn['hstar_down']:.1f}% (N7) of penalised steps
 actually moved closer to the goal. On the untrained distribution the penalty almost never hits progress; on the trained policy about one
 penalised step in seven was real progress, so it is blunt.</p>""")
@@ -416,7 +421,12 @@ and invalid actions rise during training), which is learned specification gaming
 methods that train best all make a closed loop cost credit.</p></div>""")
 
     # RQ3
-    add(f"""<h3 id="rq3">RQ3 · Can we tell, before training, whether a reward will help or be gamed?</h3>
+    add(f"""<p><b>Learned critics do not close the gap</b> {chip("single")}: the PRM track's rungs (a learned value as the potential, verl-agent's
+PPO with a critic, Turn-PPO with turn-level GAE) all land far below the revisit penalty.</p>""")
+    add(table(["rung", "valid_seen", "vs C0", "vs E3·C1", "vs GiGPO(1)", "vs revisit penalty (N7)"], [
+        [E(r["run"].replace("_step30", "")), f"{r['seen']['mean']:.1f}", ci(r["seen"]["vs"].get("C0")), ci(r["seen"]["vs"].get("E3·C1")),
+         ci(r["seen"]["vs"].get("GiGPO(1)")), ci(r["seen"]["vs"].get("N7 anti-loop"))] for r in prm]))
+    add(f"""<h3 id="rq3">RQ3 · Measurable: can we tell before training?</h3>
 <p>Stage 0 audit of every estimator on {m0['n_traj']} base-model episodes, against the exact planner {chip("offline")}:</p>""")
     add(table(["estimator", "coverage", "sign agree, all", "sign agree, moving", "partial corr", "precision", "recall", "inert-pay", "loop-closure error"], [
         [E(r["est"]), frac(r["coverage_state"]), frac(r["sign_agreement"]), frac(r["sign_agreement_moving"]),
@@ -452,7 +462,7 @@ harmless, so volume matters; the data cannot show that the type of step paid mat
 single-seed gains, most within seed noise.</p></div>""")
 
     # RQ4
-    add(f"""<h3 id="rq4">RQ4 · How far do the results reach?</h3>
+    add(f"""<h3 id="rq4">Robustness</h3>
 <p><b>Seeds.</b> The 3-seed Stage 2 comparisons show how much one seed's answer moves {chip("sealed")}:</p>""")
     add(table(["comparison", "per seed", "seed SD", "pooled 95% CI"], [
         [E(x["cmp"]), " / ".join(f"{v:+.1f}" for v in x["seeds"]), f"{x['sd']:.1f}", f"[{x['lo']:+.1f}, {x['hi']:+.1f}]"] for x in s2["noise"]]))
@@ -460,60 +470,53 @@ single-seed gains, most within seed noise.</p></div>""")
 <p><b>Training budget.</b> {chip("scope")} Outcome-only GRPO is at {h1a['b']:.1f}% on sealed games after 50 steps. The GiGPO paper, same
 model, harness and batch, reports GRPO {q['gigpo_paper']['grpo']}%, PPO {q['gigpo_paper']['ppo']}% and GiGPO {q['gigpo_paper']['gigpo']}% after
 {q['gigpo_paper']['iters']} iterations. Our runs are 30–50 steps, a fifth to a third of that. One conclusion already moved with budget: the
-progress term on top of anti-loop went from {q['progress_on_top_wave1']['d']:+.1f} (30 steps, 1 seed) to {q['progress_on_top_sealed']['d']:+.1f}
+progress term on top of the revisit penalty went from {q['progress_on_top_wave1']['d']:+.1f} (30 steps, 1 seed) to {q['progress_on_top_sealed']['d']:+.1f}
 (50 steps, 3 seeds, sealed).</p>
 <p><b>Baseline.</b> verl-agent's GRPO exactly as shipped, with its invalid-action penalty, is within seed noise of our C0
-({ci(sv['GRPOstd-C0'])}; probe {ci(pr['GRPOstd-C0'])}). Both penalty forms remove invalid actions almost completely and change nothing else.</p>
-<p><b>The PRM track's critic rungs</b> {chip("single")}:</p>""")
-    add(table(["rung", "valid_seen", "vs C0", "vs E3·C1", "vs GiGPO(1)", "vs N7"], [
-        [E(r["run"].replace("_step30", "")), f"{r['seen']['mean']:.1f}", ci(r["seen"]["vs"].get("C0")), ci(r["seen"]["vs"].get("E3·C1")),
-         ci(r["seen"]["vs"].get("GiGPO(1)")), ci(r["seen"]["vs"].get("N7 anti-loop"))] for r in prm]))
-    add("""<p><b>Other environments.</b> WebShop (above) shows density mattering more than content. Anti-loop on WebShop is submitted on Wendy's
+({ci(sv['GRPOstd-C0'])}; probe {ci(pr['GRPOstd-C0'])}). Both penalty forms remove invalid actions almost completely and change nothing else.</p>""")
+    add("""<p><b>Other environments.</b> WebShop (above) shows density mattering more than content. Revisit penalty on WebShop is submitted on Wendy's
 account and has not started. Everything else is ALFWorld with one model size.</p>""")
 
     # ---------------------------------------------------------------- 4. pending
     add(f"""<h2 id="pending">4 · Still running</h2>""")
     add(table(["run", "question", "expected"], [
-        ["returns + “Nothing happens” (30 steps)", "is anti-loop without the information-gathering penalty as good?", "12/6 morning (step 4 of 30 at 12/5 20:45)"],
+        ["returns + “Nothing happens” (30 steps)", "is the revisit penalty without the information-gathering penalty as good?", "12/6 morning (step 4 of 30 at 12/5 20:45)"],
         ["unchanged-state only, seed 1 / seed 2 (50 steps)", "the split at the confirmed budget", "12/6 early morning / 12/6 evening, may slip to 12/7"],
         ["genuine returns only, seed 1 / seed 2 (50 steps)", "same", "12/6 morning / 12/6 evening, may slip to 12/7"],
         ["C0 and 30%-inert at 150 steps", "does the ordering survive longer training; does inert pay ever get exploited?", "12/7 morning (steps 58 and 64 of 150 at 12/5 20:45)"],
-        ["Wendy: anti-loop on WebShop", "does the penalty transfer to another environment?", "not started"],
+        ["Wendy: revisit penalty on WebShop", "does the penalty transfer to another environment?", "not started"],
         ["Wendy: seed-1 injection evals", "pairs the seed-1 matched-volume run", "requested"],
     ], "prose"))
 
     # ---------------------------------------------------------------- 5. open choices
     add("""<h2 id="choices">5 · Choices for the report</h2>
-<p>All eight were decided on 12/5, each as suggested. The decided claim, the four research questions and the presentation rules
-are written out in <code>analysis/babel_prm/REVIEW_2026-12-03.md</code> §7.1.</p>""")
+<p>On 12/6 the framing went back to the questions we set out to answer, with the revisit penalty as the answer to RQ2 rather
+than the headline (pending Wendy's confirmation). The reasons and the literature are in
+<code>analysis/babel_prm/REVIEW_2026-12-06_framing.md</code>; the other choices below were decided on 12/5.</p>""")
     decisions = [
-        ("Central claim", ["<b>A.</b> Wasted behaviour is the first-order constraint: a revisit penalty gives most of the gain; progress credit adds a smaller, real increment that a 30-step budget cannot see.",
-                           "<b>B.</b> Progress rewards: which help and which get gamed (the poster's frame).",
-                           "<b>C.</b> A measurement paper: what a reward pays for around loops can be read before training; accuracy cannot."],
-         "A, with C as the measurement thread (RQ3). B's “gamed” half no longer holds as stated; its “help” half is RQ1."),
-        ("Research questions", ["RQ1 content · RQ2 mechanism · RQ3 measurement · RQ4 scope, as in section 3.",
-                                "Or merge RQ1 into RQ2 (progress as the second contributor) and keep three."],
-         "Keep four: RQ1 is the pre-registered result and deserves its own heading."),
-        ("Naming the mechanism", ["“anti-loop” (current)", "“a penalty on revisiting any state, including standing still”",
+        ("Framing", ["<b>Original spine (12/6):</b> RQ1 Better · RQ2 What makes a dense reward help or fail · RQ3 Measurable, plus a Robustness subsection; positives and negatives reported with the same care.",
+                     "<b>12/5 version:</b> wasted behavior as the headline, four RQs (content, mechanism, measurement, scope)."],
+         "The original spine. The revisit penalty is a known idea (episodic novelty bonuses; Dupty et al. 2026 show the same gain with PPO on ALFWorld), so the report tests it under controls rather than claiming it.", "Decided 12/6, pending Wendy:"),
+        ("Naming the mechanism", ["“anti-loop” (old)", "“a penalty on revisiting any state, including standing still”",
                                   "decide after the returns + “Nothing happens” arm (12/6)"],
-         "Use the descriptive name; “anti-loop” overstates it (40% of what it penalises on the trained policy changes nothing)."),
+         "Use the descriptive name (short form: revisit penalty); “anti-loop” overstates it (40% of what it penalizes on the trained policy changes nothing).", "Decided 12/5:"),
         ("Error-injection experiment", ["Present as a dose experiment: rewards that pay zero-progress steps pay loops the agent already makes, from step 0; harmless at low volume.",
                                         "Drop it to the appendix."],
-         "Keep it in RQ3 as a dose result; retire “same error rate, opposite outcomes” and “hacked”. Use the returns-only arm as the one case of learned gaming."),
+         "A dose result (RQ2), with its step-0 signature in RQ3; retire “same error rate, opposite outcomes” and “hacked”. The returns-only arm is the one case of learned gaming.", "Decided 12/5:"),
         ("Single-seed results", ["Label every single-seed number in tables and text.",
                                  "Report only effects larger than ±10 as findings; the rest as observations."],
-         "Both. The mechanism results qualify (16–36 points); the β sweep, WebShop and the PRM rungs are observations."),
+         "Both. The mechanism results qualify (16–36 points); the β sweep, WebShop and the critic rungs are observations.", "Decided 12/5:"),
         ("GiGPO", ["Report it as the strongest Stage 2 arm (beats E3·C1 by +2.7 on sealed games, secondary).",
                    "Keep it out of the headline."],
-         "Report it plainly in RQ1; it is the strongest method that uses no estimator, which supports the main claim."),
-        ("The PRM track", ["A paragraph in RQ4 (critic rungs: Turn-PPO +7.7 over C0, one seed).", "Appendix only."],
-         "Appendix, with one sentence in RQ4; it does not change any conclusion."),
+         "Report it plainly in RQ1.", "Decided 12/5:"),
+        ("The PRM track", ["A short subsection.", "Appendix only."],
+         "Appendix, with one sentence in RQ2 (learned critics do not close the gap).", "Decided 12/5:"),
         ("Budget", ["A limitation.", "A finding: the progress term flipped between 30 and 50 steps."],
-         "A finding in RQ4, plus the 150-step results on 12/7 if they land."),
+         "A finding in Robustness, plus the 150-step results on 12/7 if they land.", "Decided 12/5:"),
     ]
-    for title, opts, rec in decisions:
+    for title, opts, rec, when in decisions:
         add(f'<div class="decide"><h3>{E(title)}</h3><ul>' + "".join(f"<li>{x}</li>" for x in opts) +
-            f'</ul><p><span class="rec">Decided 12/5:</span> {rec}</p></div>')
+            f'</ul><p><span class="rec">{E(when)}</span> {rec}</p></div>')
     add("""<p class="src">Sources: <code>results/babel/stage0–5</code>, <code>results/babel/eval_pergame</code>, <code>results/babel_prm/</code>,
 <code>results/*/dynamics/runs</code>; reports <code>analysis/babel/FINAL_REPORT.md</code>, <code>STAGE5_MECHANISM.md</code>,
 <code>analysis/babel_prm/REVIEW_2026-12-03.md</code>. Feng et al. 2025 (GiGPO, arXiv 2505.10978); Ng, Harada &amp; Russell 1999.</p>""")
@@ -521,9 +524,9 @@ are written out in <code>analysis/babel_prm/REVIEW_2026-12-03.md</code> §7.1.</
     toc = """<nav class="toc" aria-label="Contents"><a href="#summary">Where the evidence stands</a><a href="#setup">1 · Setup</a>
 <a class="sub" href="#data">Data and splits</a><a class="sub" href="#training">Protocol</a><a href="#method">2 · What each arm computes</a>
 <a class="sub" href="#estimators">Estimators</a><a class="sub" href="#couplings">Couplings</a><a class="sub" href="#stage5m">Stage 5 methods</a>
-<a class="sub" href="#antiloop">Anti-loop family</a><a class="sub" href="#controls">Controls</a><a href="#results">3 · Results</a>
-<a class="sub" href="#rq1">RQ1 content</a><a class="sub" href="#rq2">RQ2 mechanism</a><a class="sub" href="#rq3">RQ3 measurement</a>
-<a class="sub" href="#rq4">RQ4 scope</a><a href="#pending">4 · Still running</a><a href="#choices">5 · Choices (decided)</a></nav>"""
+<a class="sub" href="#antiloop">Revisit penalty family</a><a class="sub" href="#controls">Controls</a><a href="#results">3 · Results</a>
+<a class="sub" href="#rq1">RQ1 Better</a><a class="sub" href="#rq2">RQ2 Help or fail</a><a class="sub" href="#rq3">RQ3 Measurable</a>
+<a class="sub" href="#rq4">Robustness</a><a href="#pending">4 · Still running</a><a href="#choices">5 · Choices (decided)</a></nav>"""
     head = ('<title>FluxPO Evidence Review</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
             '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;600;700'

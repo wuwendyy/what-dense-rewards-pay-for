@@ -218,7 +218,7 @@ def controls():
                 C[sp][f"{arm}_s{sd}-C0_s{sd}"] = cmp(sp, f"p7_{arm}_s{sd}_step50", f"s2_01_C0_s{sd}_step50")
     beh = []
     for run, label in [("s1_01_C0", "C0"), ("p6_C0inv_s0", "C0 + invalid penalty"), ("p6_GRPOstd_s0", "verl-agent GRPO as shipped"),
-                       ("s5_N7_C0L_s0", "full anti-loop (N7)"), ("p6_N7inv_s0", "N7 + invalid penalty"),
+                       ("s5_N7_C0L_s0", "full revisit penalty (N7)"), ("p6_N7inv_s0", "N7 + invalid penalty"),
                        ("p7_C1Lself_s0", "unchanged-state steps only"), ("p7_C1Lret_s0", "genuine returns only"),
                        ("p7_C1Lrn_s0", "returns + “Nothing happens”"), ("p7_C1Lshuf_s0", "placebo (random turns)")]:
         if series(run) is None:
@@ -244,8 +244,8 @@ def curves():
     out = {}
     for arm, runs in {"C0 (outcome only)": [f"s2_01_C0_s{i}" for i in (1, 2, 3)],
                       "E3·C1 (progress)": [f"s2_04_E3C1_s{i}" for i in (1, 2, 3)],
-                      "anti-loop only (N7)": [f"s5_N7_C0L_s{i}" for i in (1, 2, 3)],
-                      "progress + anti-loop (C1L)": [f"s5_N4_C1L_s{i}" for i in (1, 2, 3)],
+                      "revisit penalty only (N7)": [f"s5_N7_C0L_s{i}" for i in (1, 2, 3)],
+                      "progress + revisit penalty (C1L)": [f"s5_N4_C1L_s{i}" for i in (1, 2, 3)],
                       "MVPO-style": [f"s5_B3_MVPO_s{i}" for i in (1, 2, 3)]}.items():
         cs = [dev_curve(r) for r in runs]
         steps = sorted(set.intersection(*[set(c) for c in cs if c])) if any(cs) else []
