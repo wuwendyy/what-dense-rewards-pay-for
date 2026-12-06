@@ -1,3 +1,20 @@
 \section*{Ethical Considerations}
-% SPEC: Risks from the agent's capabilities, tool access, data or deployment; privacy, bias, misuse, safeguards where applicable.
-% TODO
+% SPEC: Risks from the agent's capabilities, tool access, data or deployment; privacy, bias, misuse, safeguards.
+
+The experiments here train a 1.5B model to act in two simulated text environments. The agent has no network access,
+no filesystem access and no tool use outside the simulator; nothing it emits reaches a real system. ALFWorld and
+WebShop are public research benchmarks containing no personal data, and we collected no new data from people. No
+human subjects were involved and no annotation was commissioned.
+
+Two things are nevertheless worth stating. First, the subject of this paper is how a dense reward can pay an agent
+for behaviour that does not accomplish the task --- a small, benign instance of the reward-specification problem that
+becomes consequential at larger scale and with real tool access. We read our result as a mild argument for cheap
+pre-training checks on reward specifications, and specifically against choosing one by its accuracy alone.
+Second, we report compute honestly rather than only the successful runs: this study consumed roughly 2{,}100
+GPU-hours on shared university hardware, most of it on configurations that were screened out. Studies of this shape
+are expensive, and reporting only the arms that worked would understate that cost to anyone deciding whether to
+repeat them.
+
+We used an AI coding assistant for implementation, analysis scripts and drafting throughout; all claims in this
+report are checked against the committed result files, and the checking code is in the repository.
+% [Wendy] the course may want this disclosure worded a particular way --- adjust if so.

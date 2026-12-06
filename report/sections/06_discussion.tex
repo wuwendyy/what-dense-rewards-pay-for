@@ -1,3 +1,42 @@
 \section{Discussion}\label{sec:discussion}
-% SPEC: Interpretation against the research question; strengths and weaknesses; unexpected behaviour; implications for building or studying agents.
-% TODO
+% SPEC: Interpretation against the research question; strengths and weaknesses; unexpected behaviour; implications.
+
+\paragraph{What dense credit bought, and what it was.} The question we set was what a dense progress reward buys a
+small agent in early RL. The sealed answer is that it buys a great deal --- up to $+43$ points over outcome-only ---
+but that most of it is not progress credit. A penalty for re-entering a visited state, with the progress term
+switched off, recovers .446 of the .575 reached by the best method, and the progress term adds .093 on top.
+% src: analysis/babel/STAGE5_REPORT.md §0
+The reading we favour is that in this regime the first-order problem is not that the agent lacks a gradient towards
+the goal, but that it wastes turns the outcome reward cannot see. Anything that makes waste expensive helps; a signal
+that also points towards the goal helps somewhat more.
+
+\paragraph{This connects a measured quantity to an old result.} \citet{ng1999policy} showed that shaping which is not
+a potential function can create cycles with positive net reward. Our loop-closure error is a direct measurement of
+how far an estimator is from being such a potential: it asks whether the score returns to itself when the world does.
+That the quantity separating the usable estimators from the unusable ones is exactly the quantity the theory names is,
+to us, the most interesting thing in this study --- and it is why the measurement is cheap, since it needs no
+training, only rollouts and a notion of state identity.
+
+\paragraph{Accuracy is the wrong instrument, and we can say why.} Agreement with true progress is the obvious way to
+choose an estimator, and it fails here in two separate ways. It is a gate rather than a dial: below .55 it orders our
+arms perfectly, above .55 its rank correlation with training gain is $-0.09$. % src: analysis/babel/FINAL_REPORT.md Headline 3
+And it is computed over a population dominated by transitions in which nothing happens --- 87.3\% of ours --- so an
+estimator can score .738 while being wrong on 26.2\% of all steps, all of the same exploitable kind.
+% src: results/babel/stage0/audit_q15_err.json
+Accuracy counts how often a reward is wrong; it never says which steps it was wrong about, and that is the part that
+decides whether the reward is usable.
+
+\paragraph{An unexpected result, and what we did with it.} The single-seed screen reported that adding a progress
+term to the revisit penalty gains nothing measurable: $+.004$ [$-.038$, $+.045$]. Three seeds on the sealed split give
+$+.093$ [$+.063$, $+.124$], with all three seeds agreeing in sign. The wave-1 claim did not survive. We keep both in
+the report because the discrepancy is itself the lesson: an interval that resamples games but not seeds understates
+the uncertainty of a single run, and our pre-registration's refusal to report a single-seed ranking as a result is
+what kept the wrong conclusion out of the confirmation.
+
+\paragraph{What we would tell someone building an agent.} Before spending a training run on a candidate dense reward,
+collect rollouts from the untrained policy and ask two questions of the reward: what fraction of the steps it pays
+for changed nothing, and whether its score returns to itself around a closed loop. Those two numbers separated the
+usable from the unusable across every estimator we trained. Do not rank candidates by their agreement with true
+progress, and do not report an agreement figure without the fraction of states it was computed on --- our
+best-agreeing estimator scores .88 on the 14\% of states it can reach and .24 when forced to score all of them.
+% src: analysis/babel/FINAL_REPORT.md Headline 3

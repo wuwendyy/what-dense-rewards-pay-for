@@ -1,2 +1,19 @@
 % SPEC: Research question, why it matters, approach, main findings, contribution.
-% TODO
+A small LLM agent on long household tasks succeeds rarely, so outcome-only RL gives it almost nothing to learn from:
+in our setting 72\% of eight-attempt groups fail outright, and for those groups the group-relative advantage is
+identically zero. % src: results/babel/stage0/audit_q15.json
+The standard remedy is a dense \emph{progress} reward, and the standard risk is that it pays for behaviour which does
+not advance the task. We ask what such a reward actually buys, and whether the difference can be measured before any
+training is spent. We pre-registered and sealed two confirmations on held-out ALFWorld games, re-implemented nine
+2025--26 credit-assignment methods under a single budget, and injected one kind of error at a time into an exact
+planner used only as a measuring instrument.
+
+Our confirmed result is a decomposition. Adding a penalty for re-entering an already-visited state to outcome-only
+GRPO raises held-out success from .144 to .446; adding a progress term on top of that yields a further .093
+[.063, .124]. % src: analysis/babel/STAGE5_REPORT.md §0
+About three quarters of the gain therefore needs no progress signal at all. A single-seed screen had reported that
+the progress term adds nothing measurable; three seeds on the sealed split overturn that, and we report both, because
+the difference between them is itself a result about single-seed evidence.
+Offline, the quantity most often used to choose a progress estimator --- its agreement with true progress --- misranks
+them, while two cheap quantities computed on untrained rollouts separate the usable from the unusable.
+All of this describes the early-training regime, in which outcome reward has barely begun to work.
