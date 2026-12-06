@@ -1,0 +1,35 @@
+\section{Data}\label{sec:data}
+% SPEC: Tasks, environments, datasets: sources, sizes, domains, splits; why they suit the question; preprocessing.
+
+\paragraph{Environment.} ALFWorld \citep{shridhar2021alfworld} renders embodied household tasks as text: the agent
+reads a description of its situation, emits one command, and receives the result, for tens of turns, learning only at
+the end whether it succeeded. That structure is the reason we use it --- the credit-assignment problem we study
+exists precisely because a long sequence of actions returns a single bit. We use the TextWorld variant, which carries
+the underlying PDDL state and therefore admits an exact planner. The planner is used \emph{only} as a measuring
+instrument, to define what true progress was when scoring an estimator; it is never part of any reward the agent
+trains on and never enters its context (\S\ref{sec:method}).
+
+\paragraph{Splits.} Training uses the 3{,}346 \texttt{rl\_train} games, 16 sampled per update at 8 attempts each.
+% src: shared/specs/PREREG_v1.md §2; src/envs/alfworld_env.py:game_manifest
+Every exploratory decision --- including the Stage 5 arm selection --- is made on a \texttt{dev} split of 207 games,
+of which a fixed 128 are scored at one attempt each. The split is taken \textbf{by task folder} (scene, object,
+receptacle), not by individual game, so a dev game is never another trial of a training task.
+Confirmation uses ALFWorld's own \texttt{valid\_unseen} split: 134 games in rooms the model never trains on, four
+attempts each. % src: shared/specs/PREREG_v1.md §3
+
+\paragraph{Sealing.} The confirmation files are hashed and the manifest committed \emph{before} any of them is read,
+and the evaluation code refuses the split unless an explicit flag is set. Each pre-registration opened them exactly
+once: Stage 2 at manifest \texttt{2168c67}, Stage 5 at \texttt{066883d}, with hash verification reporting nine
+byte-identical files and nothing missing immediately before the unsealing.
+% src: results/babel/stage5/sealed_manifest.json; analysis/babel/STAGE5_REPORT.md §0
+The purpose is not ceremony: it is so that ``we did not choose the comparison after seeing the numbers'' is a claim
+someone else can check from the repository history rather than take on trust.
+
+\paragraph{Offline audit set.} The three offline quantities are computed on 1{,}024 logged attempts (128 task groups
+$\times$ 8) from the \emph{untrained} model, with no training of any kind, giving 49{,}373 transitions.
+% src: results/babel/stage0/audit_q15.json
+Of these, 7.2\% make true progress, 87.3\% leave the planner's distance unchanged, and 5.5\% move away from the goal
+--- a skew that matters for how the metrics in \S\ref{sec:results} behave.
+
+\paragraph{Second environment.} WebShop \citep{yao2022webshop} is used for exploratory checks only, at 40 updates and
+a single seed; no pre-registered claim rests on it.
