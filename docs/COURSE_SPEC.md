@@ -1,5 +1,7 @@
 # 11-768 AI Agents — Research Project (course page, saved 2026-11-05)
 
+> **Superseded on deadlines (2026-12-05):** see docs/REPORT_REQUIREMENTS.md. Late days ARE allowed for the report, through Mon Dec 7 11:59 PM ET.
+
 Source: https://www.cmu-agents.com/#/project (text copied verbatim from the page; Piazza notice appended at the end).
 
 ## Overview
