@@ -16,17 +16,14 @@
 \usepackage{booktabs}
 \usepackage{amsmath}
 
-% [Wendy] title to confirm
-\title{Penalise the Wasted Turn: What Dense Credit Buys a Small LLM Agent in Early RL\\[4pt]
-  \normalsize 11-768 AI Agents Final Report, Team 30}
+% Title (Hanyu, 12/6): follows the three RQs (helps / fails / tell before training); to confirm with Wendy.
+\title{Progress Rewards for Small LLM Agents:\\What Helps, What Fails, and What You Can Tell Before Training\\[4pt]
+  \normalsize CMU 11-768 AI Agents, Team 30}
 
 \author{Wendy Wu \\
-  Carnegie Mellon University \\
-  Andrew ID: \texttt{wendywu2} \And
+  \texttt{wendywu2@andrew.cmu.edu} \And
   Hanyu Zhou \\
-  Carnegie Mellon University \\
-  Andrew ID: \texttt{TODO-andrewid}}
-% TODO: Hanyu's Andrew ID (the course requires all members' names and Andrew IDs, plus the group number).
+  \texttt{hanyuzho@andrew.cmu.edu}}
 
 \begin{document}
 \maketitle
@@ -35,7 +32,9 @@
 \input{sections/00_abstract}
 \end{abstract}
 
-\input{sections/01_introduction}
+% Two Introduction drafts while we decide: the RQ-structured one (default) and Wendy's original
+% (build with -usepretex='\def\IntroOriginal{}', or add \def\IntroOriginal{} as the first line on Overleaf).
+\ifdefined\IntroOriginal \input{sections/01_introduction} \else \input{sections/01_introduction_rqs} \fi
 \input{sections/02_related_work}
 \input{sections/03_data}
 \input{sections/04_method}

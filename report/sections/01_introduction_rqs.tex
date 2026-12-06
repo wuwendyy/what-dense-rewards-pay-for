@@ -1,0 +1,83 @@
+\section{Introduction}\label{sec:intro}
+% RQ-structured draft (Hanyu, 12/6), from analysis/babel_prm/REVIEW_2026-12-06_framing.md §5, written without reading
+% Wendy's version. The default Introduction (see main.tex); Wendy's 01_introduction.tex builds with \def\IntroOriginal{}.
+% Ideas only: no section pointers, few numbers; details belong in Data and Results. Terms follow the ALFWorld literature
+% (tasks, episodes, unseen split, success rate). Source comments always END a line (a % mid-line would comment out the
+% rest of the sentence).
+
+% --- Background
+Large language models are increasingly trained as agents that act over many turns in an environment, typically with
+reinforcement learning from a sparse outcome reward: the agent receives a single reward at the end of an episode, for
+success or failure \citep{zhou2024archer,wang2025ragen,feng2025gigpo}. Group-relative methods such as GRPO
+\citep{shao2024deepseekmath} are widely used for this because they need no learned critic. They sample several
+episodes of the same task and give every action in an episode that episode's outcome relative to the group mean.
+
+% --- Problem
+This comparison, however, has nothing to work with when every episode in a group fails: every advantage is zero and
+the group contributes nothing to the update. For a small model early in training, this is the common case. % src: results/babel/stage0/audit_q15.json (92 of 128 groups all-fail before training)
+Even when an episode succeeds, all its actions receive the same credit, so the policy cannot tell the actions that
+advanced the task from redundant ones. A dense reward that credits progress at every step is the natural remedy.
+Process rewards play this role in mathematical reasoning
+\citep{lightman2023verify,wang2024mathshepherd,setlur2025rewarding}, and step-level credit is being carried over to
+agents \citep{choudhury2025prm,feng2025gigpo}.
+
+% --- Gap
+A dense reward is also a new objective, however, and it can be wrong in ways an outcome reward cannot. Process rewards
+that are not potential-based can be gamed: policies learn to repeat unnecessary steps or take circuitous paths that
+collect reward without solving the task \citep{gao2024designing,cheng2025stop,ai2026shape}, which recent work
+prevents by making the reward potential-based \citep{ai2026shape,forbes2026preventing}. An improvement from a dense
+reward does not show that its content is right, either, since even random rewards improve some models in
+reinforcement learning with verifiable rewards \citep{shao2025spurious}. What is missing is an understanding of which
+properties of a progress reward determine whether it helps or hurts, and a way to check them before training.
+
+% --- Approach
+We study this question in early training, where most groups contain no success: on the ALFWorld benchmark
+\citep{shridhar2021alfworld}, we train Qwen2.5-1.5B-Instruct \citep{qwen2025qwen25} with GRPO in verl-agent
+\citep{feng2025gigpo} for up to 50 training steps. % src: results/babel/stage0/audit_q15.json (92/128 all-fail groups at step 0); results/babel/dynamics/runs/s1_01_C0.json (fx:zero_advantage_rate .78 -> .71, steps 0-4 vs 25-29); REVIEW_2026-12-03.md §1 (30-step exploratory, 50-step main runs)
+We treat a progress reward as two design choices. A \emph{progress estimator} scores how far along the task a state
+is; we compare seven, ranging from an exact planner, used only as a privileged reference, to hand-written rules,
+hindsight estimates, a learned regressor and an LLM judge. A \emph{coupling} determines how the change in estimated
+progress enters the advantage; we compare a bounded additive coupling of our own with existing ones. Besides standard
+baselines (outcome-only GRPO and GiGPO), we construct uninformative baselines, for example by paying a reward's values
+on random steps, which separate a reward's content from its density, and we corrupt the exact planner with controlled
+errors. The main comparisons are evaluated over three seeds on held-out tasks from ALFWorld's unseen split, set in
+scenes not seen during training.
+
+When early experiments showed that the two best-performing methods both discouraged closed loops, we added a
+\emph{revisit penalty} in the spirit of episodic novelty bonuses \citep{henaff2023study}. It penalizes both kinds of
+redundant action, returning to a state already visited in the
+episode and leaving the state unchanged, and uses no progress estimate. % src: results/babel/stage5/screen_summary.json, cycle_mass_normalised.json (top three on valid_seen, one seed: MVPO-style, C1L, N7; credit per loop -0.37, -3.28, -3.26)
+
+% --- Research questions and what we learned
+We organize the study around three research questions.
+
+\textbf{RQ1.} \emph{Does a progress reward's content improve success on held-out tasks, and does our coupling
+outperform existing ones?} Comparing our rule-based progress reward against outcome-only GRPO, its shuffled baseline
+and existing couplings, we find that content helps, but modestly, and that the coupling matters little: ours does not
+outperform the strongest existing coupling, and GiGPO, which uses no progress estimate, slightly outperforms ours. % src: results/babel/stage2/primary_endpoint.json (H1a +7.1, H1b +9.4, H2 -1.1 [-3.4, 1.3]); secondary_endpoint.json (13_GiGPOw1 - 04_E3C1 +2.7 [0.1, 5.4])
+
+\textbf{RQ2.} \emph{What makes a dense reward help or fail?} Through ablations of the revisit penalty, which apply it
+to random actions or to only one kind of redundant action, we find that what matters is whether the reward penalizes
+redundant actions. After 50 training steps, the revisit penalty alone raises GRPO's success rate from 14.4\% to
+44.6\%, most of the improvement of the best methods we tested. % src: results/babel/stage5/primary_endpoint.json (s5_N7_C0L - C0; best: s5_N4_C1L +39.4, s5_B3_MVPO +43.1)
+Applied to random actions, the same penalty gives no improvement, so the gain comes from targeting redundant actions
+rather than from adding learning signal, % src: results/babel_prm/eval_pergame/seen_p7_C1Lshuf_s0_step30.json vs results/babel/eval_pergame/seen_s1_01_C0_step30.json (+1.2) and vs seen_s5_N7_C0L_s0_step30.json (-27.3)
+and the penalty keeps most of its gain when combined with a penalty on invalid actions. % src: results/babel_prm/eval_pergame/seen_p6_N7inv_s0_step30.json vs seen_p6_C0inv_s0_step30.json (+19.8; probe +25.0) against N7 - C0 (+28.6; probe +25.8)
+Penalized only for returning to visited states, the agent instead learns to repeat actions that change nothing. % src: results/babel_prm/dynamics/runs/p7_C1Lret_s0.json (no-ops .42 -> .54, steps 0-4 vs 25-29) and p7_C1Lret_s1.json (no-ops .38 -> .52, steps 1-5 vs 46-50); seen_p7_C1Lret_s0_step30 vs seen_s1_01_C0_step30 (-7.7), seen_p7_C1Lret_s1_step50 vs seen_s2_01_C0_s1_step50 (-4.6 [-8.0, -1.4])
+Progress credit still improves on the revisit penalty alone. % src: analysis/babel/FINAL_REPORT.md Headline 1; DECISIONS D154 (+9.3 [6.3, 12.4], 3 seeds, secondary)
+
+\textbf{RQ3.} \emph{Can we predict before training which rewards will help?} Partly: we can rule rewards out.
+Evaluating each estimator offline against the exact planner, on episodes of the untrained model, we find that
+agreement with the planner, a common measure of an estimator's quality, does not reliably separate real estimators
+from uninformative baselines, % src: results/babel/stage0/audit_q15.json (sign_agreement, all transitions: E3 .91, E1~shuffle .79, E3~shuffle .81; moving only: E1~chrono .73 vs E3 .50)
+whereas the credit a reward accumulates around closed loops of states largely does, % src: results/babel/stage0/audit_q15.json (cycle_violation_mean: E1 0.00, E3 .07; baselines .17-.88; also flags E4 .70, E4f .31, E7 .40)
+and the flagged baselines we trained over several seeds did not help. % src: results/babel/stage2/primary_endpoint.json (E3~shuffle 12.1 vs C0 14.4, seeds 1-3, from mean_b; loop error .63); secondary_endpoint.json (03_E1shufC1 - 01_C0 +1.5 [-0.7, 3.6], seeds 1-2; loop error .68)
+
+% --- Contributions
+In summary, we present a controlled study of progress rewards for a small LLM agent that separates the progress
+estimate from how it enters the advantage and compares each against standard and uninformative baselines on held-out
+tasks. We find that progress content helps modestly while the choice of coupling matters little; that a dense reward
+helps when it penalizes redundant actions of both kinds; and that the credit a reward accumulates around closed loops,
+unlike agreement with a planner, can be measured before training and rules out uninformative rewards. In environments
+where revisited states can be recognized, progress rewards for LLM agents should therefore be compared against a
+simple revisit penalty.
