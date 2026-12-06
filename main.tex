@@ -38,7 +38,9 @@
 \input{sections/02_related_work}
 \input{sections/03_data}
 \input{sections/04_method}
-\input{sections/05_results}
+% Two Results drafts while we decide: the RQ-structured one (default) and Wendy's original
+% (build with -usepretex='\def\ResultsOriginal{}', or add \def\ResultsOriginal{} as the first line on Overleaf).
+\ifdefined\ResultsOriginal \input{sections/05_results} \else \input{sections/05_results_rqs} \fi
 \input{sections/06_discussion}
 \input{sections/07_conclusion}
 \input{sections/08_limitations}
