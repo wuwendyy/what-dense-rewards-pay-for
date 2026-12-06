@@ -1,3 +1,117 @@
 \section{Method}\label{sec:method}
 % SPEC: Approach and baselines, justified design choices, setup and metrics; model, agent harness, training procedure, compute budget and hyperparameters needed to reproduce (details may go to the appendix).
-% TODO
+
+\subsection{Progress estimators and couplings}\label{sec:method-design}
+We factor every dense-credit method into an \emph{estimator}, which assigns a potential $\Phi(s)$ to each state, and a
+\emph{coupling}, which turns potentials into per-turn advantages inside a GRPO group. % src: docs/RESEARCH_DESIGN.md §2-4
+A group holds the $G$ rollouts of one prompt; rollout $i$ has binary outcome $o_i$, and its outcome advantage is
+mean-centred, $A^{\text{out}}_i = o_i - \frac{1}{G}\sum_j o_j$. % src: src/couplings/core.py docstring ('mean' normalisation); PREREG_v1.md §2
+Turn $t$ moves the state from $s_t$ to $s_{t+1}$, with progress increment $d_t=\Phi(s_{t+1})-\Phi(s_t)$.
+
+\paragraph{Estimators.}
+\textbf{E1} is the exact planner: $\Phi=-h^*(s)$, the shortest-plan length to the goal from a PDDL planner. It is the
+reference against which all other estimators are audited. \textbf{E3} is a rule-based task-stage potential that needs no
+planner: it parses observations into the ALFWorld stages \emph{find object $\rightarrow$ take it $\rightarrow$
+heat/clean/cool it $\rightarrow$ place it}, and $\Phi$ counts completed stages. We also audit a subgoal certificate (E2),
+a hindsight distance from successful rollouts (E4), a learned remaining-steps regressor (E6) and a frozen-LLM judge (E7).
+% src: docs/RESEARCH_DESIGN.md §3
+For every real estimator we build a \textbf{shuffle placebo} ($\sim$shuffle): the same increments, permuted within each
+trajectory, so the density, magnitude and coupling are identical and only the alignment with real progress is destroyed.
+% src: docs/RESEARCH_DESIGN.md §6 (sum-preserving semantic shuffle)
+
+\paragraph{Couplings.}
+\textbf{C0} is outcome-only GRPO. \textbf{C1} adds a bounded progress term,
+\begin{equation}
+A_{i,t} = A^{\text{out}}_i + \beta\, p_{i,t}, \qquad |p_{i,t}|\le 1,\ \beta<\tfrac12, \label{eq:c1}
+\end{equation}
+where $p$ is $d$ normalised by the largest increment in the group and by the action's token count. With $\beta<\tfrac12$ a
+success always keeps a higher advantage than a failure, and with the token normalisation the progress coefficients of any
+closed state cycle sum to zero, so a loop cannot earn credit. % src: src/couplings/core.py docstring (C1; 'token' measure)
+As baselines on the same estimator we use a tie-break coupling (C2: progress ranks trajectories only within the same
+outcome), a ProCredit-style reward-space return-to-go (C5), a Tev-style terminal potential (C6), and native GiGPO
+(C7)~\citep{feng2025gigpo}. % src: src/couplings/core.py docstring (C2, C5, C6, C7)
+
+\paragraph{State-revisit penalty (C1L, C0L).}
+C1L adds to Eq.~\ref{eq:c1} a group-centred penalty on entering a state already visited earlier in the same trajectory:
+\begin{align}
+A_{i,t} &= A^{\text{out}}_i + \beta\, p_{i,t} - \kappa\,\bigl(\ell_{i,t}-\bar{\ell}\bigr), \label{eq:c1l}\\
+\ell_{i,t} &= \mathbf{1}\bigl[s_{i,t+1}\in\{s_{i,0},\dots,s_{i,t}\}\bigr], \nonumber
+\end{align}
+with $\bar\ell$ the mean of $\ell$ over all turns of the group. Centring moves credit away from revisiting turns rather than
+shifting every turn, and $\beta+\kappa<\tfrac12$ preserves the outcome order. We use $\beta=.25$, $\kappa=.15$. % src: src/couplings/stage5.py (class C1L defaults beta=.25, kappa=.15; docstring)
+States are keyed by an exact environment-state hash. % src: src/couplings/stage5.py docstring ("state key")
+\textbf{C0L} is the same code path with $\beta=0$, i.e.\ outcome-only GRPO plus the penalty and no progress signal. Note
+that $\ell_{i,t}=1$ also when the action leaves the state unchanged (a no-op or a look/examine), so the penalty covers
+both returns and standing still. % src: REVIEW_2026-12-03.md §8.4 ("a penalty on revisiting any state, including standing still"); FINAL_REPORT.md Headline 1 (59.6% returns / 31.7% "Nothing happens" / 8.7% information-gathering)
+
+\paragraph{Re-implemented 2025--26 methods.}
+For the method screen we re-implement GRAFT, GACA, MVPO, TRCA, GiGPO with BATON's trajectory mass normalisation, and
+DAPO from their equations; constants the papers leave open are recorded as arguments in our code. % src: shared/specs/PREREG_v2.md §7.3; src/couplings/stage5.py docstring
+The one that reaches confirmation, \textbf{MVPO-style}, uses GiGPO's anchor-state step advantage where an anchor group is
+informative and, where it is degenerate, a milestone potential (mean E3 stage progress minus $0.2\times$ the loop
+fraction); $A = A^E + 0.5\,A^{\text{route}}$. % src: src/couplings/stage5.py docstring (MVPO: omega=.5, delta=.2)
+We also test six fusions of our own (e.g.\ GRAFT with an E3 prior in all-fail groups, GiGPO with E3$\cdot$C1); all
+arms are listed in Appendix~\ref{sec:appendix}. % src: analysis/babel/STAGE5_SCREEN.md
+% [Wendy] CHECK: the appendix has no arm table yet; add one (STAGE5_SCREEN.md) or drop this reference.
+
+\subsection{Training setup}\label{sec:method-setup}
+Table~\ref{tab:setup} lists the setup shared by every arm. % src: shared/specs/PREREG_v1.md §2; PREREG_v2.md §2
+It matches verl-agent's ALFWorld recipe except that the invalid-action penalty is off, as pre-registered; a control with
+the penalty on is reported in \S\ref{sec:results}. % src: REVIEW_2026-12-03.md §2, §8.2
+Each prompt's game sequence is deterministic in (seed, step), so arms with the same seed see the same games. % src: PREREG_v1.md §2
+Preempted runs resume from checkpoints; the game schedule continues deterministically. % src: STAGE2_REPORT.md §5
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lp{4.3cm}@{}}
+\toprule
+Model & Qwen2.5-1.5B-Instruct \\
+Stack & verl-agent @\,\texttt{20bd331} + our patches \\
+Environment & ALFWorld (TextWorld), \texttt{rl\_train}: 3{,}346 games \\
+Batch & 16 games $\times$ 8 rollouts per step \\
+Episode & $\le$ 50 turns, history 2, response $\le$ 512 tok. \\
+Optimiser & lr $10^{-6}$, KL loss 0.01 (low-var), no KL in reward \\
+Loss & seq-mean-token-sum-norm \\
+Invalid-act.\ penalty & off (pre-registered) \\
+Temperature & 1.0 rollouts, 0.4 evaluation \\
+Budget & 30 steps (screens), 50 steps (confirmation) \\
+Hardware & 2 GPUs per run, $\ge$48\,GB (A100, L40/L40S, A6000) \\
+\bottomrule
+\end{tabular}
+\caption{Setup shared by all arms.} % src: PREREG_v1.md §2; STAGE2_REPORT.md §5 (hardware mix)
+\label{tab:setup}
+\end{table}
+% [Wendy] CHECK: total GPU-hours for the compute-budget sentence the spec asks for (not in the reports I read).
+
+\subsection{Evaluation and statistics}\label{sec:method-eval}
+We evaluate on four game sets (Section~\ref{sec:data}): \texttt{dev} (the first 128 of 207 held-out training-task
+games, one attempt), \texttt{valid\_seen} (140 games $\times$ 4 attempts), the sealed \texttt{valid\_unseen} (134 games
+$\times$ 4 attempts), and a fixed train-probe of 128 training games $\times$ 2 attempts. % src: PREREG_v1.md §3 (dev), §4 (valid_unseen, probe); PREREG_v2.md §3 (valid_seen 140x4)
+A game's success is the mean over its attempts; seeds are pooled by averaging per-game success over seeds; intervals are
+95\% from a 10{,}000-replicate bootstrap that resamples games, paired so both arms see the same games. % src: PREREG_v1.md §4
+The three splits share 97.9--99.1\% of game templates and are not treated as independent replications. % src: PREREG_v1.md §4
+
+\paragraph{Pre-registration and sealing.}
+Two confirmations were pre-registered before any of their held-out numbers existed.
+\emph{Stage 2} (PREREG v1) compares six arms at 50 steps on seeds 1--3, with three primary hypotheses:
+H1a, E3$\cdot$C1 $>$ C0; H1b, E3$\cdot$C1 $>$ E3$\sim$shuffle$\cdot$C1; and H2, E3$\cdot$C1 versus the best of the
+C5/C6/GiGPO baselines. % src: PREREG_v1.md §1, §4
+\emph{Stage 5} (PREREG v2) screens 13 new arms on one seed at 30 steps, selects the top three by \texttt{valid\_seen}
+gain over C0, and confirms them at 50 steps on seeds 1--3 against C0 (P1) and against E3$\cdot$C1 (P2). % src: PREREG_v2.md §2-4; STAGE5_SCREEN.md (13/13 arms)
+A one-clause amendment (PREREG v3) moved the deadline cut from Dec 2 to Dec 5, because the original cut had been set
+for poster printing rather than the report. It was committed before any wave-2 held-out evaluation existed (only
+training telemetry had been read), applies uniformly to all nine runs, and changed no arm, endpoint or rule. % src: shared/specs/PREREG_v3.md §1-3
+In both, an effect is called \emph{beneficial} only if its Holm-adjusted 95\% lower bound is above zero (Holm over all
+primary comparisons of that stage), and a pooled effect whose seeds disagree in sign is not claimed. % src: PREREG_v1.md §4; PREREG_v2.md §4
+Sealed evaluation jobs write only a file and its SHA-256; the hashes are committed before any file is opened, and all
+primary arms are unsealed together by one script that re-verifies the hashes. % src: PREREG_v1.md §5; PREREG_v2.md §5
+The Stage 2 manifest was committed at \texttt{2168c67} and unsealed at \texttt{f8fde10}; the Stage 5 manifest at
+\texttt{066883d} and unsealed at \texttt{e6cb193}. % src: STAGE2_REPORT.md status; STAGE5_REPORT.md §0
+% [Wendy] DECIDE (four_decisions.md item 2): add one sentence on who ran the Stage 5 unseal and when (an agent session, 2026-12-04 04:44, after the manifest commit and a clean verify, without your sign-off)?
+Everything else, including all single-seed screens and the mechanism controls, is exploratory and labelled as such.
+
+\paragraph{Behavioural metrics.}
+From each run's per-step logs we track the revisit rate (share of turns entering an already-visited state), the
+no-op and invalid-action rates, the share of zero-advantage turns, and, against the exact planner, \emph{cycle mass} (the
+progress credit collected over closed state cycles) and the \emph{proxy--true gap} (estimator net progress minus true
+net progress). % src: PREREG_v1.md §4 (dynamics, hacking metrics)

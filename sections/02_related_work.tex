@@ -1,3 +1,38 @@
 \section{Related Work}\label{sec:related}
 % SPEC: The closest studies in enough detail to say how this work builds on them and which limitations or open questions it addresses.
-% TODO
+
+\paragraph{RL for multi-turn LLM agents.}
+PPO~\citep{schulman2017ppo} and its critic-free variant GRPO~\citep{shao2024deepseekmath} are the usual optimisers;
+ArCHer~\citep{zhou2024archer} adds a hierarchical, turn-level critic, and RAGEN~\citep{wang2025ragen} documents unstable,
+repetitive collapse in multi-turn agent RL. We use verl-agent, the GiGPO training stack, with its ALFWorld
+setting~\citep{feng2025gigpo,shridhar2021alfworld}; WebShop~\citep{yao2022webshop} serves as a second environment.
+
+\paragraph{Step-level credit without a critic.}
+GiGPO~\citep{feng2025gigpo} groups turns that start from the same anchor state across a group's rollouts and adds a
+step-level advantage to the episode advantage. A wave of 2025--26 methods builds on that idea:
+GRAFT (graph Bellman values over merged states), GACA (uncertainty-gated mixing of episode and step advantages),
+MVPO (anchor credit with a milestone potential), TRCA (rubric coverage rewards), BATON (trajectory mass
+normalisation), ProCredit (reward-space progress) and Tev (a terminal potential). % TODO verify citation: these are cited in the repo only by arXiv id (shared/specs/STAGE5_PLAN_v1.md §2: GRAFT 2609.28963, GACA 2609.12424, MVPO 2609.37111, TRCA 2608.16156, BATON 2609.19830, ProCredit 2609.27532, Tev 2610.18868). Add bib entries with verified authors before submission.
+They report large gains on ALFWorld after 150--300 updates. % src: shared/specs/STAGE5_PLAN_v1.md §2
+We re-implement all of them from their equations, together with the loss-level DAPO~\citep{yu2025dapo} as a non-credit
+reference, and test them at one fifth to one third of that budget. This isolates early-training efficiency and lets us
+ask which component of each method carries its gain.
+
+\paragraph{Process rewards.}
+Process reward models score intermediate steps, first for mathematical reasoning~\citep{lightman2023verify,wang2024mathshepherd}
+and more recently for agents~\citep{choudhury2025prm}. \citet{gao2024designing} show that a process reward used at
+training time can be exploited by producing many unnecessary steps. Our estimators are cheaper (rules, an exact planner,
+hindsight distances, a learned regressor, a frozen LLM), but the question is the same: what must a step-level signal get
+right for RL to profit from it?
+
+\paragraph{Reward shaping and its failure modes.}
+Potential-based shaping, $F(s,s')=\gamma\Phi(s')-\Phi(s)$, leaves the optimal policy unchanged; shaping terms that are
+not differences of a potential can create positive-reward cycles~\citep{ng1999policy}, as in the bicycle agent that
+learned to ride in circles~\citep{randlov1998learning}. Reward hacking more broadly is the optimisation of a proxy that
+diverges from the intended objective~\citep{skalse2022defining}. Our coupling C1 is built to be cycle-neutral, and our
+audit measures how far each estimator is from closing around a loop.
+
+\paragraph{What this study adds.}
+Three things that the closest studies do not provide together: density- and coupling-matched placebos for every real
+signal; confirmation on a sealed split with pre-registered decision rules and Holm correction; and an ablation that
+separates the loop-penalty component from the progress component of the strongest methods.

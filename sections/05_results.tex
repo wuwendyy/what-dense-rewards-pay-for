@@ -1,3 +1,119 @@
 \section{Results}\label{sec:results}
 % SPEC: Evidence for the claims: tables, plots, concrete examples; baselines; uncertainty or significance; failures as well as successes; qualitative findings.
-% TODO
+% All numbers in this section are success rates (fractions) or differences in percentage points on held-out games.
+
+\subsection{Pre-registered confirmation I: does the content of a progress signal matter?}\label{sec:res-stage2}
+Table~\ref{tab:stage2} gives the Stage 2 primary endpoint: sealed \texttt{valid\_unseen}, 134 games $\times$ 4 attempts,
+50 steps, seeds 1--3. % src: analysis/babel/STAGE2_REPORT.md §1; results/babel/stage2/primary_endpoint.json
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Arm & s1 & s2 & s3 & pooled \\
+\midrule
+C0 (GRPO)            & .119 & .146 & .168 & .144 \\ % src: STAGE2_REPORT.md §1
+E3$\cdot$C1          & .269 & .181 & .196 & \textbf{.215} \\ % src: STAGE2_REPORT.md §1
+E3$\sim$shuffle$\cdot$C1 & .099 & .125 & .140 & .121 \\ % src: STAGE2_REPORT.md §1
+E3$\cdot$C2          & .157 & .209 & .114 & .160 \\ % src: STAGE2_REPORT.md §1
+E3$\cdot$C5 (ProCredit-style) & .166 & .205 & .205 & .192 \\ % src: STAGE2_REPORT.md §1
+E3$\cdot$C6 (Tev-style) & .172 & .267 & .239 & .226 \\ % src: STAGE2_REPORT.md §1
+\midrule
+\multicolumn{5}{@{}l}{\emph{Primary comparisons (pts): diff [95\% CI], Holm l.b.}} \\
+H1a: E3$\cdot$C1 $-$ C0 & \multicolumn{4}{r}{+7.1 [4.6, 9.6], \textbf{+4.0}} \\ % src: STAGE2_REPORT.md §1
+H1b: E3$\cdot$C1 $-$ shuffle & \multicolumn{4}{r}{+9.4 [6.7, 12.1], \textbf{+6.3}} \\ % src: STAGE2_REPORT.md §1
+H2: E3$\cdot$C1 $-$ E3$\cdot$C6 & \multicolumn{4}{r}{$-$1.1 [$-$3.4, 1.3], $-$3.4} \\ % src: STAGE2_REPORT.md §1
+\bottomrule
+\end{tabular}
+\caption{Stage 2 primary endpoint (sealed \texttt{valid\_unseen}, 50 steps). H1a and H1b are beneficial under the
+pre-registered rule; H2 is null.}
+\label{tab:stage2}
+\end{table}
+
+\textbf{The content of the signal matters (H1b).} E3$\cdot$C1 beats its own shuffled copy by +9.4 points, and the
+difference is positive with an interval above zero on every seed (+17.0, +5.6, +5.6). % src: STAGE2_REPORT.md §1 (seed-level +.170 [+.121,+.222]; +.056 [+.022,+.091]; +.056 [+.013,+.101])
+The placebo, which has the same density, magnitude and coupling, is itself \emph{below} outcome-only GRPO
+($-$2.3 [$-$4.4, $-$0.3]). % src: STAGE2_REPORT.md §1 (E3~shuffle - C0 -.023 [-.044,-.003])
+The pre-registered ``signal content effective'' rule, which also requires a positive lower bound against the E1-matched
+placebo, is met (+4.0 at H1b's adjusted level; that placebo has seeds 1--2 only). % src: STAGE2_REPORT.md §4 ("signal content effective": +.040; deviation D20)
+
+\textbf{The gain over GRPO is real but its size is uncertain (H1a).} All three seeds are positive, but only seed~1 is
+individually clear of zero (+14.9, +3.5, +2.8). % src: STAGE2_REPORT.md §1 (seed-level +.149, +.035, +.028)
+The pooled +7.1 is therefore best read as ``between 3 and 15 points depending on the seed''.
+
+\textbf{Our coupling does not beat the strongest baseline (H2).} E3$\cdot$C1 and the Tev-style E3$\cdot$C6 are
+indistinguishable, and their seed-level differences change sign (+9.7, $-$8.6, $-$4.3). % src: STAGE2_REPORT.md §1 (+.097; -.086; -.043)
+In training dynamics C5 and C6 mis-sign about 46\% of true-progress steps yet nearly eliminate zero-advantage groups and
+make cycle mass strongly negative, i.e.\ they punish loops; this observation motivated the explicit revisit penalty
+tested in Stage 5. % src: STAGE2_REPORT.md §3 (neg. adv. on true-progress .458/.464; zero-adv .090/.150; cycle mass -369/-78); shared/specs/STAGE5_PLAN_v1.md §3b N4
+
+\textbf{A failure of our own design.} Native GiGPO was excluded from the primary family by the Stage 1 kill rule on
+invalid actions, which also fired on C0. As a secondary arm it is the strongest Stage 2 method:
++10.9 [8.1, 13.9] over C0 at $\omega=.5$, positive on every seed. % src: STAGE2_REPORT.md §4 (GiGPO(.5) - C0 +.109 [+.081,+.139]; seeds +.127,+.116,+.086); unadjusted, outside Holm
+Our primary comparison therefore does not include the best baseline, and the rule that removed it was mis-calibrated for a
+1.5B model; PREREG v2 dropped it. % src: STAGE2_REPORT.md §4 item 1; PREREG_v2.md §6
+Finally, the exact planner is not a better training signal than the rule-based E3: E3$\cdot$C1 $-$ E1$\cdot$C1 is
++1.9 [$-$0.4, 4.2]. % src: STAGE2_REPORT.md §4 (secondary, unadjusted)
+
+\subsection{Pre-registered confirmation II: methods and the revisit penalty}\label{sec:res-stage5}
+The single-seed Stage 5 screen of 13 new arms selected, by its pre-specified rule, MVPO-style (+31.2 on
+\texttt{valid\_seen} over C0), C1L (+28.9) and its $\beta=0$ control C0L (+28.6); the next arm, GiGPO with trajectory mass
+normalisation, was at +16.1. % src: analysis/babel/STAGE5_SCREEN.md (valid_seen vs C0, seed 0, 30 steps)
+Table~\ref{tab:stage5} gives their sealed confirmation. % src: analysis/babel/STAGE5_REPORT.md §0; FINAL_REPORT.md Headline 1
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Arm & succ. & P1: $-$ C0 & P2: $-$ E3$\cdot$C1 \\
+\midrule
+C0 (ref.)           & .144 & & \\ % src: STAGE5_REPORT.md §0
+E3$\cdot$C1 (ref.)  & .215 & & \\ % src: STAGE5_REPORT.md §0
+C0L (penalty)  & .446 & +30.2 [25.0,35.4] & +23.1 [18.0,28.3] \\ % src: STAGE5_REPORT.md §0
+                    &      & \textbf{+24.3}     & \textbf{+18.0} \\ % src: STAGE5_REPORT.md §0 (Holm-lb)
+C1L (E3+pen.)  & .539 & +39.4 [33.7,45.1] & +32.3 [26.8,37.9] \\ % src: STAGE5_REPORT.md §0
+                    &      & \textbf{+32.2}     & \textbf{+25.6} \\ % src: STAGE5_REPORT.md §0 (Holm-lb)
+MVPO-style          & .575 & +43.1 [38.4,47.7] & +36.0 [31.6,40.4] \\ % src: STAGE5_REPORT.md §0
+                    &      & \textbf{+36.9}     & \textbf{+30.2} \\ % src: STAGE5_REPORT.md §0 (Holm-lb)
+\bottomrule
+\end{tabular}
+\caption{Stage 5 primary endpoint (sealed \texttt{valid\_unseen}, 50 steps, seeds 1--3 pooled). Differences in points,
+95\% CI; bold: Holm-adjusted lower bound over all six comparisons. C0 and E3$\cdot$C1 are the Stage 2 runs.}
+\label{tab:stage5}
+\end{table}
+
+\textbf{All six comparisons are beneficial, and none is seed-dependent.} Every seed of every selected arm lands far above
+C0 (C0L .463/.511/.364, C1L .543/.535/.537, MVPO-style .655/.565/.506, against C0 .119/.146/.168). % src: STAGE5_REPORT.md §0
+Because C0 and E3$\cdot$C1 are reused from Stage 2, their difference reproduces the Stage 2 value exactly (+7.1), and the
+evaluation protocol is identical on both sides. % src: STAGE5_REPORT.md §0 item 1-2
+
+\textbf{Three quarters of the best gain needs no progress signal.} C0L differs from C1L only in $\beta=0$, so the
+pair is a clean ablation (exploratory, outside Holm): % src: STAGE5_REPORT.md §0 ("What the endpoint says about the mechanism")
+the penalty alone gives +30.2 over C0; the E3 progress term adds +9.3 [6.3, 12.4] on top (seeds +8.0, +2.4, +17.4);
+and MVPO-style is not distinguishable from C1L (+3.7 [$-$1.4, 8.6]). % src: STAGE5_REPORT.md §0; FINAL_REPORT.md Headline 1
+Hence 30.2 of the 39.4 points that C1L gains over GRPO come from the revisit penalty.
+
+\textbf{The 30-step screen got the progress term wrong.} On one seed at 30 steps, C1L $-$ C0L was +0.4
+[$-$3.8, 4.5] on \texttt{valid\_seen}, which the screen's write-up read as ``the progress term adds nothing''. The sealed
+three-seed, 50-step result (+9.3) overturns that reading. % src: FINAL_REPORT.md Headline 1 ("Wave 1's 'adds nothing measurable' did not survive"); STAGE5_REPORT.md §1
+PREREG v2 forbids reporting a screen ranking as a result, which kept the wrong conclusion out of the confirmation; the
+episode is also a warning about single-seed, short-budget comparisons in general (see Limitations). % src: PREREG_v2.md §7.1
+
+\textbf{The gains are not reward gaming.} For all nine confirmation runs, cycle mass is $-$196 to $-$286 (the arms charge
+for loops) and the proxy--true gap is .043--.067, in line with Stage 2 and far from the 2.2 of the Stage 3 arm that pays
+30\% of inert steps. % src: STAGE5_REPORT.md §0 item 3 (STAGE5_HACKING.md)
+Mean episode length falls from about 46 turns (C0) to about 29 (MVPO-style): agents finish tasks rather than prolong
+them. % src: STAGE5_REPORT.md §0 item 4
+Behaviourally, the penalty cuts the revisit rate from .74 to .18 and the no-op rate from .38 to .06 over training. % src: REVIEW_2026-12-03.md §8.2 (N7, steps 0-4 -> 25-29; seed 0, 30 steps)
+% [Wendy] CHECK: the revisit/no-op numbers are from the seed-0, 30-step N7 run; replace with wave-2 (50-step) numbers if available in results/babel/dynamics/runs/s5_N7_C0L_s{1,2,3}.json.
+
+\textbf{Context, not comparison.} Our outcome-only baseline reaches 14.4\% after 50 steps; the GiGPO paper reports
+56.8\% for GRPO on the same stack after 150 iterations. % src: REVIEW_2026-12-03.md §1 (arXiv 2505.10978 Table 1)
+All our numbers describe early training, and the ranking may change at convergence (PREREG v2 \S7.2). % src: PREREG_v2.md §7.2
+
+\subsection{Mechanism: what the penalty removes, and does targeting matter?}\label{sec:res-mechanism}
+% [Hanyu] mechanism results (controls, anti-loop split, placebo) go here.
+% Sources: analysis/babel_prm/REVIEW_2026-12-03.md §8.2 (invalid-action controls), §8.4 (C1Lself / C1Lret split, C1Lshuf placebo); shared/requests/2026-12-05_reply_from_hanyu.md.
+% Single seed, 30 steps: say so, and compare against the ~±10-point single-seed noise (REVIEW §3).
