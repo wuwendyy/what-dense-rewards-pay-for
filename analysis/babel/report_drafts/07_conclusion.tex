@@ -1,0 +1,31 @@
+\section{Conclusion and Future Work}\label{sec:conclusion}
+% SPEC: Main takeaway and its significance beyond this setup; follow-up experiments or directions.
+
+We set out to find a better progress reward and did not get one: our own coupling is not distinguishable from the
+strongest baseline we tested. What we got instead is a decomposition and a measurement. On held-out ALFWorld games,
+with three seeds and a sealed split, about three quarters of the best method's gain over outcome-only GRPO is
+recovered by a penalty on re-entering a visited state, with no progress signal at all; the progress term adds a
+real but smaller amount on top. And the property that separates a usable dense reward from an unusable one ---
+whether it pays for turns in which nothing changed, and whether its score returns to itself around a loop --- is
+measurable on untrained rollouts, before any GPU time is spent.
+
+The significance we claim beyond this setup is modest and specific. For anyone adding dense credit to a small agent,
+the cheap and large win is to make wasted turns expensive, and the natural quantity to check first is not how
+accurate the signal is but where its errors land. The link to potential-based shaping makes this more than an
+empirical rule of thumb: loop-closure error measures the departure from a potential that the theory says creates
+exploitable cycles.
+
+\paragraph{Future work.} Three things would change what we can claim, in order of how much.
+\textbf{(1) Longer horizons.} Everything here is 30--50 updates, where outcome reward has barely begun to work.
+Runs at 150 updates were in flight at submission; if the ordering holds there, the decomposition becomes a statement
+about dense credit rather than about early training.
+\textbf{(2) A standard baseline.} Our outcome-only arm lacks the invalid-action penalty that the methods we compare
+against all use, so part of the revisit penalty's gain may be restoring it. Controls isolating the two were running
+at submission.
+\textbf{(3) A second environment with the same rigour.} An exploratory WebShop run shows the penalty's mechanism
+transferring while its dominance does not, which is enough to stop us generalising the ALFWorld ordering and not
+enough to replace it. A pre-registered WebShop confirmation, with the density-matched placebo we used on ALFWorld,
+is the experiment we would run next.
+Beyond that, the offline rule is fit on ten rewards in one environment and needs a reference for true progress;
+finding a usable substitute for that reference in environments without a planner is what would make it a tool rather
+than a finding.

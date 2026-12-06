@@ -1,0 +1,32 @@
+\section{Appendix}\label{sec:appendix}
+% SPEC: Optional supporting material (does not count toward the 9 pages); not for essential claims or results.
+
+\subsection{Reproducing the numbers in this report}
+Every table and figure is generated from committed result files by committed code. The command
+\texttt{python -m analysis.audit\_report\_numbers} re-reads each report against the JSON it came from and fails if
+any quoted number disagrees; at submission it checks 24 endpoint numbers and reports none off. The sealed
+confirmation can be re-verified without re-running anything:
+\texttt{python -m analysis.stage5\_endpoint verify} re-hashes the nine evaluation files against the manifest
+committed before the unsealing.
+
+\subsection{Compute}
+Training used two GPUs per run (A6000 for 10 of 14 wave-2 runs, otherwise L40 or L40S), 16 tasks $\times$ 8 attempts
+per update. A 50-update run takes a median of 14 hours wall-clock, with a range of 8.6--35.9 hours driven by which
+node it lands on rather than by the arm. The pre-registered confirmation (3 arms $\times$ 3 seeds) is about 335
+GPU-hours; the project as a whole is about 2{,}100 GPU-hours across 212 training and 195 evaluation jobs.
+Of each update, roughly 5 minutes is environment interaction and 12 is generation plus the policy update.
+% src: cluster accounting since 2026-11-01; results/babel/stage5/
+
+\subsection{Why the horizon is 50 updates}
+The constraint is not the cluster's job limit, which is far longer than any run here. It is that a 50-update run
+costs about 28 GPU-hours and a 150-update run about 84, so the confirmation budget buys either three seeds at 50
+updates or one seed at 150. We chose seeds, because a single long curve cannot support an interval, and recorded
+that choice in the pre-registration before any result existed.
+
+\subsection{Full screen and secondary analyses}
+The complete 13-arm Stage 5 screen, the Stage 1 estimator screen, the dose--response and $\beta$ sweeps, the
+behaviour-pattern analysis of the confirmed arms, the per-coupling credit-fidelity tables, and the \S6 validity
+checks for every run are in the repository under \texttt{analysis/babel/}: \texttt{STAGE5\_SCREEN.md},
+\texttt{STAGE5\_REPORT.md}, \texttt{STAGE5\_HACKING.md}, \texttt{STAGE5\_MECHANISM.md},
+\texttt{PATTERNS\_STAGE5.md} and \texttt{FINAL\_REPORT.md}. The learned-reward track's results and the
+2026-12-03 critical review are under \texttt{analysis/babel\_prm/}.
