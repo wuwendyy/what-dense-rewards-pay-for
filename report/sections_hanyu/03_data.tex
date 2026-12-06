@@ -1,0 +1,102 @@
+\section{Data}\label{sec:data}
+% Hanyu, 12/6. Sources: the ALFWorld paper (Shridhar et al. 2021, §2, §3, Table 1), the code that builds our splits and
+% labels states (src/envs/), the protocol (shared/specs/PREREG_v1.md) and the result files named in each comment.
+% How the methods USE the state labels is in sections_hanyu/pending/method_states_and_distances.tex, to merge into Method.
+% Source comments always END a line (a % mid-line would comment out the rest of the sentence).
+
+\paragraph{ALFWorld.}
+We train and evaluate on ALFWorld \citep{shridhar2021alfworld}, a benchmark of household tasks that renders the
+embodied tasks of ALFRED \citep{shridhar2020alfred} as text games in TextWorld \citep{cote2018textworld}. Each task
+gives the agent a goal in a room, such as putting a clean object on a receptacle. Tasks come in six types (pick and
+place, examine in light, clean and place, heat and place, cool and place, and pick two and place) and are set in 120
+rooms: kitchens, bedrooms, bathrooms and living rooms. % src: Shridhar et al. 2021, §2 and Table 1
+The agent observes text: a description of the room that lists its receptacles, the goal, and after each action the
+environment's feedback, together with the commands admissible in the current state. It acts with text commands such
+as \texttt{go to}, \texttt{take}, \texttt{put}, \texttt{open}, \texttt{heat}, \texttt{cool}, \texttt{clean},
+\texttt{examine} and \texttt{look}; a command that fails or changes nothing returns \texttt{Nothing happens.} % src: Shridhar et al. 2021, §2 and §3.2; src/envs/alfworld_env.py (admissible commands)
+We use success at the end of an episode as the only reward, and an episode ends at success or after 50 actions. % src: src/train/run_arm.sbatch (env.max_steps=50)
+
+\paragraph{Splits.}
+ALFWorld provides three splits: \texttt{train}, with 3,553 tasks, and two evaluation splits, \texttt{seen}, with 140
+tasks set in rooms that appear in training but with new object placements, and \texttt{unseen}, with 134 tasks set in
+rooms that never appear in training. % src: Shridhar et al. 2021, Table 1 and §2 (data folders json_2.1.1/train, valid_seen, valid_unseen)
+We use every task in each split and derive two more splits from \texttt{train} (Table~\ref{tab:splits}). ALFWorld
+groups its training tasks into folders, each a task configuration (type, objects, receptacle and room) with several
+trials; we assign 6\% of the folders, chosen by a fixed hash, to a \emph{dev} split, so that no dev task is a trial of a
+task in our \emph{train} split. % src: src/envs/alfworld_env.py, game_manifest (dev_frac=0.06, split by task folder)
+This leaves 3,346 tasks in train and 207 in dev. % src: shared/specs/PREREG_v1.md lines 23 and 56 (3,346 + 207 = 3,553)
+A \emph{train-eval} set of 128 fixed tasks from train measures success on the training distribution. % src: shared/specs/PREREG_v1.md line 125 (the train probe)
+Each training step draws 16 tasks from train on a fixed, seeded schedule and plays 8 episodes of each. % src: src/train/run_arm.sbatch (TRAIN_N=16, GROUP_N=8); src/envs/alfworld_env.py docstring (game chosen from run seed, step, group)
+The dev split monitors training. The seen split serves exploratory comparisons and ablations, and was also
+used to select the methods for our second main comparison. The unseen split is reserved for the main comparisons: our
+environment wrapper refuses to load it until the training runs of a comparison have finished, and each evaluation is
+read once, after the hashes of its result files have been recorded. All evaluations sample at temperature 0.4. % src: src/envs/alfworld_env.py (gamefile refuses valid_unseen unless FLUXPO_UNSEAL=1); shared/specs/PREREG_v1.md lines 100-101, 150-151; run_arm.sbatch (val temperature 0.4)
+
+% TO DECIDE (Hanyu, 12/6; revisit once the other sections are done): whether to say how dev was used. Monitoring
+% evaluates a fixed 128 of the 207 dev tasks, the first 128 in alphabetical order of task folder
+% (src/fluxpo_verl/envs.py, _pick with fixed=True; launch scripts set VAL_N=128); the other 79 are never trained on or
+% evaluated. Folder names start with the task type, so the 128 probably contain no heat or pick-two tasks (estimate;
+% check on Babel with game_manifest()['dev'][:128]). Comparisons between methods are unaffected; absolute dev success
+% and dev curves would describe four of the six task types. Candidate footnote: "A fixed 128 of these are evaluated;
+% the other 79 are not used."
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}llrcl@{}}
+\toprule
+ALFWorld & Ours & Tasks & Ep. & Use \\
+\midrule
+\texttt{train} (3,553) & train & 3,346 & 8 & training \\ % src: PREREG_v1.md line 23; run_arm.sbatch (GROUP_N=8)
+                       & dev & 207 & 1 & monitoring \\ % src: PREREG_v1.md line 56 (first 128, 1 attempt, T=0.4)
+                       & train-eval$^{\dagger}$ & 128 & 2 & training tasks \\ % src: PREREG_v1.md line 125; results/babel/eval_pergame/probe_* (per-task success in halves)
+\midrule
+\texttt{seen} (140)    & seen        & 140 & 4 & exploratory \\ % src: Shridhar et al. 2021 Table 1; results/babel/eval_pergame/seen_* (n_games 140, per-task success in quarters)
+\texttt{unseen} (134)  & unseen      & 134 & 4 & main comparisons \\ % src: Shridhar et al. 2021 Table 1; PREREG_v1.md line 101 (134 games x 4 attempts)
+\bottomrule
+\end{tabular}
+\caption{ALFWorld's splits and the splits we use, with the number of episodes per task (Ep.). Our train and
+dev splits partition \texttt{train} by task folder. $^{\dagger}$A fixed subset of our train split, to measure success on
+the training distribution.}
+\label{tab:splits}
+\end{table}
+
+\paragraph{State labels.}
+We add no human annotation. Instead, every state the agent visits is labeled automatically from the simulator. We
+parse the PDDL facts it exposes into a symbolic state (the agent's location, the object it holds, where each object
+is, which receptacles are open, and which objects are hot, cool, clean or switched on) and record a hash of that
+state. % src: src/envs/alfworld_env.py (_pack: state_hash); src/envs/alfworld_hstar.py (World.key)
+We also compute the state's exact distance to the goal, $h^*(s)$: the number of actions in a shortest plan, found by
+breadth-first search over a goal-relevant projection of ALFWorld's own PDDL domain. It agrees with the Fast Downward
+planner \citep{helmert2006fast} on 99.8\% and 100\% of two random samples of 568 and 560 states, and it is available
+for 99.6\% of the states the untrained model visits; the search stops beyond 60 actions or 400,000 visited states. % src: src/envs/alfworld_hstar.py (docstring; max_depth=60, MAX_STATES=400000); results/babel/env/hstar_validation_v2_seed0.json (568 states, 159 tasks, .998) and _seed1.json (560, 154, 1.0); results/babel/stage0/audit_q15.json (hstar_coverage .996)
+
+\paragraph{Episodes of the untrained model.}
+To evaluate estimators before training, we collected 1,024 episodes from the untrained Qwen2.5-1.5B-Instruct
+\citep{qwen2025qwen25}, 8 on each of 128 tasks from train, with the same prompts and sampling as the first training
+step, and labeled every state as above. These episodes also show how little an outcome reward offers here: 6.25\% of
+them succeed, and 92 of the 128 groups of eight contain no success at all, so outcome-only GRPO has no learning
+signal in most groups. % src: src/stage0/collect_rollouts.py (rl_train only; verl-agent prompts); results/babel/stage0/audit_q15.json (n_traj 1024, n_groups 128, success_rate .0625, all_fail 92, mixed 36)
+
+\paragraph{Why ALFWorld.}
+ALFWorld suits our questions for three reasons. It poses the problem we study: long tasks, a reward only for success,
+and a small model that mostly fails. Its symbolic PDDL state gives the true distance to the goal, so we can evaluate
+progress estimators against ground truth, corrupt a perfect estimator in a controlled way, and recognize when the
+agent returns to a state. And it is a standard benchmark for training small LLM agents with RL, with published GRPO
+and GiGPO results in verl-agent \citep{feng2025gigpo}, the framework we use; its unseen split tests generalization
+to new rooms.
+
+% APPENDIX-CANDIDATE: WebShop serves exploratory experiments (Stage 4 and the revisit penalty, one seed each); its details could move to the appendix.
+\paragraph{WebShop.}
+To test whether our findings carry over to an environment without a planner, we add WebShop
+\citep{yao2022webshop}, a simulated shopping website on which the agent must find and buy a product that matches a
+written instruction. It differs from ALFWorld in what a progress reward can exploit. There is no planner; the reward is
+graded, scoring how well the purchase matches the instruction, with success a perfect match; and every episode moves
+through the same sequence of pages (search, results, product, purchase), so progress is largely ordered in time, which
+makes a reward that pays by turn number the key uninformative baseline there. % src: analysis/babel/DECISIONS.md D10 (WebShop progress is mostly time-ordered; chrono is the key placebo)
+We label every state with the score that buying the best product on the current page would earn, which plays the role
+of $h^*$: a reference for evaluating estimators that no estimator reads. % src: src/envs/webshop_phi.py (Phi_env, instrument only)
+As in ALFWorld, we collected 1,024 episodes of the untrained model, 8 on each of 128 training goals; only 2.3\% of them
+succeed. % src: src/stage0/collect_webshop.py (goals sampled from 1500-6909, 128 x 8); results/babel/stage4/audit_ws_q15_success.json (n_traj 1024, success_rate .0234, all_fail 114 of 128)
+We use WebShop for exploratory experiments on one seed, with verl-agent's default catalog of 1,000 products and up to 15
+actions per episode; we train on goals 1,500 to 6,909 (16 goals and 8 episodes per step) and evaluate on the 128
+held-out goals 500 to 627. % src: src/fluxpo_verl/webshop_envs.py (RANGES); src/env/install_webshop_train.sh (items_shuffle_1000.json, verl-agent default); src/train/launch_stage4.sh (MAX_STEPS=15, 16 goals x 8, dev 500-627); analysis/babel/WEBSHOP_ANTILOOP.md (revisit penalty on WebShop, seed 0, 40 steps, Stage 4 settings)
