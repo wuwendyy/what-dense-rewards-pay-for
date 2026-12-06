@@ -1,3 +1,49 @@
 \section*{Limitations}
 % SPEC: Boundaries of the evidence: data, tasks, models, resources, evaluation; settings the findings may not generalise to.
-% TODO
+
+\paragraph{Everything here is early training.} Our outcome-only baseline reaches 14.4\% after 50 updates. The same
+verl-agent stack is reported at 56.8\% for GRPO after 150. % src: analysis/babel_prm/REVIEW_2026-12-03.md §1 (GiGPO paper, quoted as context)
+Our training curves are still rising at the last step we can afford, so every result describes the regime in which
+outcome reward has barely started to work, and none of them establishes an ordering at convergence. Our
+pre-registration said so before the results existed, and 150-update runs testing it were still in flight at submission.
+
+\paragraph{The baseline is weaker than the standard one.} verl-agent's ALFWorld configuration applies a $-0.1$
+invalid-action penalty, which the methods we re-implement use throughout; our pre-registration disabled it.
+% src: shared/specs/PREREG_v1.md; src/train/run_arm.sbatch
+Re-enabling the switch is moreover a silent no-op for every coupling except \texttt{native}, because our advantage
+path does not read \texttt{token\_level\_scores}. Part of what the revisit penalty buys may therefore be restoring a
+standard component we had removed rather than adding a new one. Controls that add the penalty inside our own path
+were running at submission and are not included here.
+
+\paragraph{``Gamed within 30 updates'' was wrong, and we removed it.} An earlier draft described the inert-paying arm
+as learning to exploit its reward. It does not. Its excess credit is 2.37 in the first five updates and 2.22 in the
+last ten, its loop reward \emph{halves} (158 to 72), and its revisit rate is flat (.794 to .774).
+% src: fluxpo_work/runs/s3_E1err_fpi30/fx/fx_steps.jsonl
+The reward was paying for loops the untrained policy already produced. That is a mis-specified reward, not learned
+exploitation. The measured separation between the arms is unaffected and large; only the mechanism was mis-stated.
+
+\paragraph{Offline and online agreement is close to tautological at this budget.} Because the policy changes little
+in 30 updates, an offline loop-closure error measured on untrained rollouts and a training-time loop reward measured
+on a nearly identical policy are the same class of quantity on nearly the same policy. Our three offline numbers are
+therefore demonstrated as a \emph{measurement} of mis-specification, not yet as a \emph{prediction} of a learning
+dynamic. The two genuinely out-of-sample cases --- a learned value predicted weak and then independently trained by a
+teammate, and a frozen LLM judge predicted weak and never trained --- are the only evidence on the prediction side.
+
+\paragraph{One model size, one main environment.} All training uses Qwen2.5-1.5B-Instruct; a 3B configuration ran out
+of memory on the two GPUs available per run and was cut. % src: analysis/babel/DECISIONS.md D20
+Pre-registered claims rest on ALFWorld alone. An exploratory WebShop control shows the revisit penalty's
+\emph{mechanism} transferring --- revisits more than halve, .376 to .153, and episodes shorten from 11.4 turns to
+6.9 --- while its \emph{dominance} does not: there a progress signal reaches .143 against the penalty's .090, the
+reverse of the ALFWorld ordering. % src: analysis/babel/WEBSHOP_ANTILOOP.md
+That single seed is not enough to generalise from, but it is enough to stop us generalising the ALFWorld ordering.
+
+\paragraph{Seed noise bounds what single-seed results can say.} Across Stage 2's three seeds, the between-seed
+standard deviation of a difference averages 5.1 points, so a single-seed comparison carries roughly $\pm$10 points of
+seed noise. % src: analysis/babel_prm/REVIEW_2026-12-03.md §3
+Every single-seed number in this report --- the screen, the injection arms, the $\beta$ sweep --- sits inside or near
+that band unless stated otherwise, and we draw rankings rather than magnitudes from them. The $\beta$ sweep covers
+the task-stage estimator only; the inert-paying arm was run at a single $\beta$, so its dose response is unmeasured.
+
+\paragraph{The rule is fit on ten rewards.} The offline classification is validated on the ten rewards we trained
+plus two predictions. Ten points is thin for a rule with three inputs, and we do not claim it transfers to a new
+environment, where the reference for ``true progress'' that all three numbers need may not exist at all.
