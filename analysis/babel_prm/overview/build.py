@@ -9,7 +9,7 @@ import html
 import os
 import statistics as st
 
-from data import QUOTED, collect, mean_of
+from data import QUOTED, collect, mean_of, series, win
 
 E = html.escape
 OUT = os.path.join(os.path.dirname(__file__), "index.html")
@@ -465,6 +465,19 @@ harmless, so volume matters; the data cannot show that the type of step paid mat
 single-seed gains, most within seed noise.</p></div>""")
 
     # RQ4
+    h150 = series("p7_h150FPI30_s0")
+    if h150:
+        dv = {int(k): 100 * v["v:val/success_rate"] for k, v in h150.items() if v.get("v:val/success_rate") is not None}
+        w = lambda k, a, b: win("p7_h150FPI30_s0", k, a, b)
+        h150_text = (f"The same arm that showed no learned exploitation at 30 steps was trained for 150 (seed 0). In-training dev success "
+                     f"{' → '.join(f'{v:.1f}% ({k})' for k, v in sorted(dv.items()))}; final valid_seen {frac(mean_of('seen', 'p7_h150FPI30_s0_step150'), 3)}, "
+                     f"probe {frac(mean_of('probe', 'p7_h150FPI30_s0_step150'), 3)}. Between steps 85–89 and 115–119, no-ops went "
+                     f"{w('tr:noop_rate', 85, 90):.2f} → {w('tr:noop_rate', 115, 120):.2f}, invalid actions {w('fx:invalid_rate', 85, 90):.2f} → "
+                     f"{w('fx:invalid_rate', 115, 120):.2f}, and the reward paid around loops {w('fx:cycle_mass', 85, 90):.0f} → {w('fx:cycle_mass', 115, 120):.0f}: "
+                     "the policy collapsed into exactly the steps this reward pays for. Given time, the misspecification was exploited. Whether "
+                     "this is the reward or a generic long-run collapse needs C0 at 150 steps, which is still queued.")
+    else:
+        h150_text = "Pending."
     add(f"""<h3 id="rq4">Robustness</h3>
 <p><b>Seeds.</b> The 3-seed Stage 2 comparisons show how much one seed's answer moves {chip("sealed")}:</p>""")
     add(table(["comparison", "per seed", "seed SD", "pooled 95% CI"], [
@@ -475,6 +488,8 @@ model, harness and batch, reports GRPO {q['gigpo_paper']['grpo']}%, PPO {q['gigp
 {q['gigpo_paper']['iters']} iterations. Our runs are 30–50 steps, a fifth to a third of that. One conclusion already moved with budget: the
 progress term on top of the revisit penalty went from {q['progress_on_top_wave1']['d']:+.1f} (30 steps, 1 seed) to {q['progress_on_top_sealed']['d']:+.1f}
 (50 steps, 3 seeds, sealed).</p>
+<p><b>Longer training: the 30%-inert reward collapses</b> {chip("single", "1 seed · 150 steps")}{chip("pending", "C0 control pending")}.
+{h150_text}</p>
 <p><b>Baseline.</b> verl-agent's GRPO exactly as shipped, with its invalid-action penalty, is within seed noise of our C0
 ({ci(sv['GRPOstd-C0'])}; probe {ci(pr['GRPOstd-C0'])}). Both penalty forms remove invalid actions almost completely and change nothing else.</p>""")
     add("""<p><b>Other environments.</b> WebShop (above) shows density mattering more than content. Revisit penalty on WebShop is submitted on Wendy's
@@ -486,7 +501,7 @@ account and has not started. Everything else is ALFWorld with one model size.</p
         ["returns + “Nothing happens” (30 steps)", "is the revisit penalty without the information-gathering penalty as good?", "12/6 morning (step 4 of 30 at 12/5 20:45)"],
         ["unchanged-state only, seed 1 / seed 2 (50 steps)", "the split at the confirmed budget", "12/6 early morning / 12/6 evening, may slip to 12/7"],
         ["genuine returns only, seed 1 / seed 2 (50 steps)", "same", "12/6 morning / 12/6 evening, may slip to 12/7"],
-        ["C0 and 30%-inert at 150 steps", "does the ordering survive longer training; does inert pay ever get exploited?", "12/7 morning (steps 58 and 64 of 150 at 12/5 20:45)"],
+        ["C0 at 150 steps (30%-inert done: it collapses)", "control for the 30%-inert collapse; does the ordering survive longer training?", "resubmitted 12/7 12:08 after a hold; queued"],
         ["Wendy: revisit penalty on WebShop", "does the penalty transfer to another environment?", "not started"],
         ["Wendy: seed-1 injection evals", "pairs the seed-1 matched-volume run", "requested"],
     ], "prose"))
