@@ -13,8 +13,9 @@ agreement with a planner does not. Beyond our setup, the lesson is that a dense 
 by how well it measures progress than by what it pays for steps that make none, which being potential-based does not
 settle.
 
-Several follow-ups would test how far this reaches. Training for 150 to 300 steps would show whether the conclusions
-hold once the outcome reward starts to work, and more seeds would make the ablations and injected errors confirmatory.
+Several follow-ups would test how far this reaches. Training for 150 to 300 steps, which in our first runs turned a
+misspecified but unexploited reward into an exploited one, would show whether the conclusions hold once the outcome
+reward starts to work, and more seeds would make the ablations and injected errors confirmatory.
 Recognizing revisits from observations or learned state embeddings would carry the revisit penalty and the loop check
 to web and tool-use environments without a simulator. Training the real estimators that the loop check flags would
 test whether it also rules out good rewards, and a second measure is needed to rank those that pass. Repeating the

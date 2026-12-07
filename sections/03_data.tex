@@ -3,11 +3,11 @@
 
 \paragraph{ALFWorld.}
 ALFWorld \citep{shridhar2021alfworld} renders the household tasks of ALFRED \citep{shridhar2020alfred} as text games
-in TextWorld \citep{cote2018textworld}. Each task gives the agent a goal in a room, such as putting a clean object on a
-receptacle; tasks come in six types and are set in 120 rooms. The agent reads text (the room, the goal, the feedback to
-its last action and the admissible commands) and acts with commands such as \texttt{go to}, \texttt{take},
-\texttt{open}, \texttt{clean} or \texttt{look}; a command that fails or changes nothing returns \texttt{Nothing
-happens}. The only reward is success, and an episode ends at success or after 50 actions.
+in TextWorld \citep{cote2018textworld}: six task types, such as placing a clean object on a receptacle, set in 120
+rooms. The agent observes the room, the goal, the feedback to its last action and the admissible commands, and acts
+with commands such as \texttt{go to}, \texttt{take}, \texttt{clean} or \texttt{look}; a command that fails or changes
+nothing returns \texttt{Nothing happens}. The only reward is success, and an episode ends at success or after 50
+actions.
 
 \paragraph{Splits.}
 ALFWorld provides \texttt{train} (3,553 tasks) and two evaluation splits: \texttt{seen} (140 tasks in training rooms
@@ -27,14 +27,13 @@ states the untrained model visits. % src: results/babel/env/hstar_validation_v2_
 
 \paragraph{Episodes of the untrained model.}
 To evaluate rewards before training, we collected 1,024 episodes from the untrained model, 8 on each of 128 training
-tasks, and labeled every state. Only 6.25\% succeed, and 92 of the 128 groups contain no success. Most steps change
-nothing that matters: 87.3\% of transitions leave the distance to the goal unchanged, 7.2\% reduce it and 5.5\%
-increase it. % src: results/babel/stage0/audit_q15.json (success .0625; all-fail 92/128; dh* = 0 / <0 / >0: .873 / .072 / .055)
+tasks, and labeled every state. Only 6.25\% succeed, and 92 of the 128 groups contain no success. Most transitions
+do not change the distance to the goal: 87.3\% leave it unchanged, 7.2\% reduce it and 5.5\% increase it. % src: results/babel/stage0/audit_q15.json (success .0625; all-fail 92/128; dh* = 0 / <0 / >0: .873 / .072 / .055)
 
 \paragraph{Why ALFWorld.}
-ALFWorld poses the problem we study (long tasks, a reward only for success, a model that mostly fails), and it is a
-standard benchmark for training small agents with GRPO and GiGPO in verl-agent \citep{feng2025gigpo}. Its symbolic
-state is also rare among agent benchmarks: it gives the true distance to the goal, which we use not as a reward to
-recommend but as a measuring stick, to score estimators, to corrupt a perfect one in a controlled way, and to recognize
-returns. To see whether findings carry over to an environment without a planner, we run exploratory experiments on
-WebShop \citep{yao2022webshop}, where states are compared by page text (Appendix~\ref{sec:app-webshop}).
+ALFWorld poses the problem we study (long tasks, a success-only reward, a model that mostly fails) and is a standard
+benchmark for GRPO and GiGPO in verl-agent \citep{feng2025gigpo}. Unusually among agent benchmarks, its symbolic state
+yields the true distance to the goal, which we use as a measuring stick rather than as a recommended reward: to score
+estimators, to corrupt a perfect one, and to recognize returns. Exploratory experiments on WebShop
+\citep{yao2022webshop}, which has no planner and where states are compared by page text, test whether the findings
+transfer (Appendix~\ref{sec:app-webshop}).

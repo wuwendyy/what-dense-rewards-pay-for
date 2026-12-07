@@ -1,7 +1,7 @@
 """Figure: ablations of the revisit penalty (ALFWorld seen split, seed 0, 30 training steps).
 
-Run from the repository root:  python3 report/figures_hanyu/ablations.py
-Writes report/figures_hanyu/ablations.pdf.
+Run from the repository root:  python3 report/hanyu/v1/figures/ablations.py
+Writes report/hanyu/v1/figures/ablations.pdf.
 
 Numbers come from the evidence page's own code, analysis/babel_prm/overview/data.py:
   cmp("seen", run_step30, "s1_01_C0_step30")   difference in success from GRPO, game-paired, 95% bootstrap interval
@@ -18,7 +18,7 @@ matplotlib.use("pdf")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[4]  # figures/ -> v1/ -> hanyu/ -> report/ -> repo
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "analysis/babel_prm/overview"))
 import data  # noqa: E402  (evidence page)

@@ -3,50 +3,56 @@
 % for". Source comments always END a line.
 
 Large language models are increasingly trained as agents that act over many turns, typically with reinforcement
-learning from a sparse outcome reward: a single reward at the end of an episode, for success or failure
+learning (RL) from a sparse outcome reward: a single reward at the end of an episode, for success or failure
 \citep{zhou2024archer,wang2025ragen,feng2025gigpo}. Group-relative methods such as GRPO \citep{shao2024deepseekmath}
 need no learned critic: they sample several episodes of the same task and give every action in an episode that
 episode's outcome relative to the group mean. When every episode in a group fails, every advantage is zero and the
 group contributes nothing. For a small model early in training this is the common case: before training, 92 of our 128
-groups contain no success. % src: results/babel/stage0/audit_q15.json (92/128 all-fail groups)
+groups contain no success (Figure~\ref{fig:teaser}). % src: results/babel/stage0/audit_q15.json (92/128 all-fail groups)
 A dense reward that credits progress at every step is the natural remedy, as process rewards are in mathematical
 reasoning \citep{lightman2023verify,setlur2025rewarding}.
 
-A dense reward is also a new objective, and it can be wrong in ways an outcome reward cannot. Process rewards can be
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/episode_credit.pdf}
+\caption{A failed GRPO episode on the ALFWorld task ``put some tomato on microwave'', with the planner's distance to
+the goal after each step (right). A progress reward pays each decrease ($+1$) and charges each increase ($-1$), so the
+loop (dashed) nets zero; the revisit penalty charges every step that revisits a state or changes nothing ($-\kappa$);
+outcome-only GRPO gives every step zero, since every episode of the group failed.}
+\label{fig:teaser}
+\end{figure*}
+
+A dense reward is also a new objective that can be wrong in ways an outcome reward cannot: process rewards can be
 farmed by repeating unnecessary steps \citep{gao2024designing,cheng2025stop}, which recent work prevents by making them
-potential-based \citep{ai2026shape,forbes2026preventing}. Nor does a gain from a dense reward show that its content is
-right. Random rewards improve some models in RL with verifiable rewards \citep{shao2025spurious}, and for GRPO-trained
-agents on ALFWorld and WebShop, content-free placebos match a dense next-observation-prediction signal
-\citep{wang2026darkroom}. A progress reward may therefore help only because it adds signal to groups that have none,
-not because it rewards the right steps. Progress rewards are usually judged by the accuracy of their estimate, yet accuracy need
-not capture what makes a reward an effective training signal \citep{razin2025teacher}. It therefore remains unclear
-which properties of a dense reward decide whether it helps an agent, and whether they can be checked before
+potential-based \citep{ai2026shape,forbes2026preventing}. A gain from a dense reward also does not show that its
+content is right: random rewards improve some models in RL with verifiable rewards \citep{shao2025spurious}, and
+content-free placebos match a dense next-observation-prediction reward for GRPO-trained agents on ALFWorld and WebShop
+\citep{wang2026darkroom}. Finally, progress rewards are usually judged by the accuracy of their estimate, yet accuracy
+need not capture what makes a reward an effective training signal \citep{razin2025teacher}. It therefore remains
+unclear which properties of a dense reward decide whether it helps an agent, and whether they can be checked before
 training.
 
-In the spirit of controlled studies of what matters in reinforcement learning
-\citep{andrychowicz2021matters}, we study this question by varying one property of the reward at a time while
-holding the rest of the training pipeline fixed. We train Qwen2.5-1.5B-Instruct \citep{qwen2025qwen25}
-with GRPO on ALFWorld \citep{shridhar2021alfworld}, whose simulator gives the exact distance to the goal, and split a
-progress reward into two choices: a \emph{progress estimator}, which scores how far along the task a state is (from an
-exact planner to hand-written rules, a learned regressor and an LLM judge), and a \emph{coupling}, which decides how
-the change in that score enters the advantage. Against these we build \emph{uninformative baselines} that pay a
-reward's own values on the wrong steps, so a gain over them can only come from content, and we corrupt the exact
-planner with controlled errors. Because the best methods in an early screen all discouraged loops, we also test a
-\emph{revisit penalty}, a known idea \citep{henaff2023study,dupty2026productive} that charges steps returning to an
-already visited state and uses no progress estimate. The main comparisons are fixed in advance and evaluated once,
-over three seeds, on tasks in rooms never seen in training. Three questions organize the results.
+In the spirit of controlled studies of what matters in reinforcement learning \citep{andrychowicz2021matters}, we vary
+one property of the reward at a time while holding the rest of the training pipeline fixed. We train
+Qwen2.5-1.5B-Instruct \citep{qwen2025qwen25} with GRPO on ALFWorld \citep{shridhar2021alfworld}, whose simulator
+provides the exact distance to the goal, and decompose a progress reward into a \emph{progress estimator}, which scores
+how far along the task a state is, and a \emph{coupling}, which determines how the change in that score enters the
+advantage. We compare estimators ranging from an exact planner to hand-written rules, a learned regressor and an LLM
+judge; construct \emph{uninformative baselines} that pay a reward's own values on the wrong steps, so that a gain over
+them can only come from content; and corrupt the exact planner with controlled errors. Because the best methods in an
+early screen all discouraged loops, we also study a \emph{revisit penalty}, an episodic count-based penalty
+\citep{henaff2023study,dupty2026productive} that charges steps returning to an already visited state and uses no
+progress estimate. The main comparisons were fixed in advance and are evaluated once, over three seeds, on tasks in
+rooms unseen during training.
 
-\textbf{RQ1: Does a progress reward help through its content?} Yes, but modestly. On held-out tasks it improves on
-GRPO by 7.1 points and on the same values paid on random steps by 9.4, while the random-step version does no better
-than GRPO. A perfect planner does no better than rough rules, and our coupling no better than existing ones.
-
-\textbf{RQ2: What makes a dense reward help or fail?} Whether it charges redundant steps. The revisit penalty alone
-raises success from 14.4\% to 44.6\%; applied to random steps it gains nothing; and when it charges only one kind of
-redundant step, the agent moves its waste to the other kind.
-
-\textbf{RQ3: Can we tell before training?} Partly. Agreement with the planner, the usual measure of an estimator's
-quality, does not separate real rewards from uninformative ones; the credit a reward pays around closed loops of
-states does, and can rule rewards out.
+\textbf{RQ1: Does a progress reward help through its content?} Yes, but modestly: it improves on GRPO by 7.1 points
+and on its own values paid on random steps by 9.4, while neither a perfect estimator nor our coupling improves on rough
+rules or existing couplings.
+\textbf{RQ2: What makes a dense reward help or fail?} Whether it charges redundant steps. A revisit penalty alone
+raises success from 14.4\% to 44.6\%; applied to random steps, it gains nothing; and charging only one kind of
+redundant step shifts the agent's waste to the other kind.
+\textbf{RQ3: Can we tell before training?} Partly. Agreement with a planner does not separate real rewards from
+uninformative ones; the credit a reward pays around closed loops of states does, and can rule rewards out.
 
 In summary, our contributions are: (1) a controlled study of dense rewards for LLM agents that separates a reward's
 content, accuracy and coupling from the signal it adds, through uninformative baselines, injected errors and

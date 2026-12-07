@@ -1,7 +1,7 @@
 """Figure: progress credit and the revisit penalty, separately and together (ALFWorld unseen split, seeds 1-3).
 
-Run from the repository root:  python3 report/figures_hanyu/factorial.py
-Writes report/figures_hanyu/factorial.pdf.
+Run from the repository root:  python3 report/hanyu/v1/figures/factorial.py
+Writes report/hanyu/v1/figures/factorial.pdf.
 
 Sources (confirmatory endpoints, success on the 134 unseen tasks):
   results/babel/stage2/primary_endpoint.json  primary["04_E3C1 - 01_C0"]        GRPO and progress reward (ours)
@@ -19,7 +19,7 @@ matplotlib.use("pdf")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[4]  # figures/ -> v1/ -> hanyu/ -> report/ -> repo
 s2 = json.loads((ROOT / "results/babel/stage2/primary_endpoint.json").read_text())["primary"]["04_E3C1 - 01_C0"]
 s5 = json.loads((ROOT / "results/babel/stage5/primary_endpoint.json").read_text())["comparisons"]
 pen, both = s5["s5_N7_C0L - C0"], s5["s5_N4_C1L - C0"]

@@ -81,15 +81,15 @@ and the runs we report took about 3,000 GPU-hours.
 \emph{Offline evaluations} score rewards on the untrained model's episodes, with no training. \emph{Exploratory
 experiments} (screens, ablations, injected errors) use the seen split, one seed and 30 training steps. \emph{Main
 comparisons} train three new seeds for 50 steps and are evaluated once on the unseen split. Before running them we
-committed a pre-registration: the hypotheses, the comparisons, the metric and the correction for multiple tests, fixed
-before any result existed. The hashes of the result files were committed before they were read, and all methods of a
-comparison were opened together, so no comparison could be chosen after seeing its outcome. Results outside it are
+committed a pre-registration that fixed the hypotheses, comparisons, metric and multiple-testing correction; the
+hashes of the result files were committed before they were read, and all methods of a comparison were unsealed
+together, so no comparison could be selected after its outcome was known. Results outside the pre-registration are
 labeled exploratory.
 
 \paragraph{Metrics.}
 The main metric is success rate. Each evaluation task is attempted four times at temperature 0.4, and success is
 averaged per task. A difference A$-$B is in percentage points (positive means A is better), paired by task, with a 95\%
-interval from a 10,000-replicate bootstrap over tasks; an interval that excludes zero marks a reliable difference.
+interval from a 10,000-replicate bootstrap over tasks; we call a difference reliable when its interval excludes zero.
 Within each pre-registered family of comparisons we apply a Holm correction.
 Offline, each estimator is compared with the planner by a fixed rule, not by a judge: \emph{agreement} is the share of
 steps whose estimated progress has the sign of the true change in $h^*$, over all steps or only steps that change

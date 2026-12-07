@@ -14,7 +14,9 @@ single-seed screens. % src: results/babel/stage0/audit_q15.json (all_fail 92 of 
 
 \paragraph{Budget and seeds.}
 Compute limited training to 30 or 50 steps, against 150 to 300 in published work with the same framework, so our
-results describe the regime before an outcome reward starts to work (Section~\ref{sec:res-robustness}). Only the main
+results describe the regime before an outcome reward starts to work (Section~\ref{sec:res-robustness}), and some effects
+appear only with longer training: a misspecified reward was exploited only after 50 steps (Appendix~\ref{sec:app-robust}).
+Only the main
 comparisons use three seeds; the ablations, injected errors, screens of recent methods and WebShop results use one,
 whose noise exceeds most of their effects, so they are suggestive unless an effect is as large as the revisit
 penalty's. % src: arXiv 2505.10978v3 (150 iterations) and arXiv 2610.25957v1 §4.2 (300 steps); data.py stage2() noise (mean seed SD 5.1)

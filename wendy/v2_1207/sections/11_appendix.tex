@@ -1,3 +1,5 @@
+% Wendy's version, 12/7 (v2): copy of Hanyu's appendix (sections_hanyu/11_appendix.tex at c3b8b67) plus Appendix B
+% (material moved out of the main text). Edit here, not in Hanyu's file.
 \section{Appendix}\label{sec:appendix}
 % Hanyu's version. Source comments always END a line.
 
@@ -281,7 +283,7 @@ $^{\dagger}$The exempt steps (look, examine, inventory, clean, cool) rise from 4
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures_hanyu/qualitative.pdf} % src: drawn by report/figures_hanyu/qualitative.html (export_html.sh qualitative) from results/babel/patterns/stage5_patterns.json casebook[5] (pick_and_place_simple-Candle-None-Cart-401/trial_T20190909_081908_677973, seed 2) and casebook[7] (pick_clean_then_place_in_recep-Mug-None-CoffeeMachine-26/trial_T20190907_233056_022802, seed 3)
+\includegraphics[width=\textwidth]{\vdir figures/qualitative.pdf} % src: drawn by report/figures_hanyu/qualitative.html (export_html.sh qualitative) from results/babel/patterns/stage5_patterns.json casebook[5] (pick_and_place_simple-Candle-None-Cart-401/trial_T20190909_081908_677973, seed 2) and casebook[7] (pick_clean_then_place_in_recep-Mug-None-CoffeeMachine-26/trial_T20190907_233056_022802, seed 3)
 \caption{Episodes on the seen split after 50 training steps. (a)~The GRPO agent on ``put a candle in cart'' never finds
 the candle. (b)~The revisit-penalty agent solves the same task in eight steps. (c)~A failure of the revisit-penalty
 agent: it holds the mug from step~1 and says it must clean it, but puts it away unwashed and later cleans a cup. Dashed
@@ -433,3 +435,48 @@ Turn number                & 14.1 & +7.0 & 51.5 \\ % src: stage4 summary.json (W
 rewards are uninformative baselines.}
 \label{tab:webshop}
 \end{table}
+
+\section{Material moved from the main text}\label{sec:app-moved}
+
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}llrcl@{}}
+\toprule
+ALFWorld & Ours & Tasks & Ep. & Use \\
+\midrule
+\texttt{train} (3,553) & train & 3,346 & 8 & training \\
+                       & dev & 207 & 1 & monitoring \\
+                       & train-eval$^{\dagger}$ & 128 & 2 & training tasks \\
+\midrule
+\texttt{seen} (140)    & seen        & 140 & 4 & exploratory \\
+\texttt{unseen} (134)  & unseen      & 134 & 4 & main comparisons \\
+\bottomrule
+\end{tabular}
+\caption{ALFWorld's splits and ours, with episodes per task (Ep.). Train and dev partition \texttt{train} by task
+folder (6\% of folders, chosen by a fixed hash). $^{\dagger}$A fixed subset of train. All evaluations sample at
+temperature 0.4.}
+\label{tab:splits}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{\vdir figures/factorial.pdf}
+\caption{Progress credit and the revisit penalty, separately and together, on the ALFWorld unseen split. Each bar is
+GRPO's success rate plus the gain over it (\%); in the last bar, the gain is split into that of the penalty alone and
+what progress credit adds. Dots: the three seeds.}
+\label{fig:factorial}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{\vdir figures/offline.pdf}
+\caption{Offline evaluation on the untrained model's episodes (ALFWorld), against the exact planner. Left and middle:
+sign agreement over all steps or only those that change the distance to the goal. Right: loop credit. Filled markers:
+rewards we trained. Numbers: Table~\ref{tab:offline}.}
+\label{fig:offline}
+\end{figure*}
+
+\paragraph{Strength of our coupling.} A single-seed sweep of $\beta$ for the task-stage reward with our coupling
+(seen split, 30 steps, difference from GRPO): $\beta=.1$: +0.4 [$-$2.7, 3.4]; $.25$: +2.3 [$-$0.9, 5.5]; $.5$: +4.8
+[1.1, 8.9]; $.75$: +2.7 [$-$1.3, 6.6]. The main comparisons use the pre-registered $\beta=.25$. % src: analysis/babel/STAGE3_REPORT.md §3; FINAL_REPORT.md (E3·C1 beta sweep)
