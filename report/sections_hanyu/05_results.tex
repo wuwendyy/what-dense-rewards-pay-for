@@ -140,6 +140,8 @@ last five steps); the gray line marks GRPO at the end. Numbers and two more seed
 The revisit penalty alone raises success from 14.4\% to 44.6\%, on every seed: more than four times the gain of
 progress credit, and three quarters of the gain of the two together (Figure~\ref{fig:factorial}). % src: stage5 primary_endpoint.json (s5_N7_C0L - C0 +30.2, seed_level +34.3/+36.6/+19.6; s5_N4_C1L - C0 +39.4); stage2 (04_E3C1 - 01_C0 +7.1)
 Progress credit still adds 9.3\% on top of the penalty. % src: analysis/babel/FINAL_REPORT.md Headline 1; DECISIONS D154 (+9.3 [6.3, 12.4], secondary)
+Charging for loops also shortens successful episodes: late in training, they take 23.4 steps under the penalty and
+21.9 with progress credit added, against 25.8 under GRPO (three seeds; Appendix Table~\ref{tab:efficiency}). % src: results/babel/dynamics/runs/{s2_01_C0,s5_N7_C0L,s5_N4_C1L}_s{1,2,3}.json via data.py win() (tr:len_success, last 10 of 50 steps, mean over seeds)
 
 \paragraph{What matters is which steps are charged.}
 Charging random steps instead of revisits gains nothing and leaves behavior unchanged (Figure~\ref{fig:ablations}),
