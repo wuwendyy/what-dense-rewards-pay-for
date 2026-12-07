@@ -220,12 +220,11 @@ estimate, beats the progress arm by {S['13_GiGPOw1 - 04_E3C1']['d']:+.1f}. The m
 <p>A plain penalty on revisiting a state, with no progress signal, takes GRPO from {n7['b']:.1f}% to {n7['a']:.1f}% on sealed held-out games
 ({n7['d']:+.1f} points, Holm lower bound {n7['holm']:+.1f}), most of the best method's gain. It is a known idea (episodic novelty bonuses;
 Dupty et al. 2026), tested here under controls.</p></div>
-<div class="claim"><b>4. Targeting matters, and every route to waste must be closed.</b> {chip("single")}
+<div class="claim"><b>4. Targeting matters, and every route to waste must be closed.</b> {chip("single", "valid_seen · 1–3 seeds")}
 <p>The same penalties on random turns gain {sv['shuf-C0']['d']:+.1f}. Penalizing only steps that change nothing gains
-{sv['self-C0']['d']:+.1f}; penalizing only genuine returns loses {sv['ret-C0']['d']:+.1f}, because the agent learns to stand still
-(replicated at seed 1, 50 steps); penalizing returns and “Nothing happens” but exempting look/examine loses
-{sv['rn-C0']['d']:+.1f}, because the agent floods the exempt actions. The full penalty: {sv['N7-C0']['d']:+.1f}. One seed each,
-but the gaps to the full penalty are 16–39 points.</p></div>
+{sv['self-C0']['d']:+.1f}; penalizing only genuine returns loses {sv['ret-C0']['d']:+.1f}, because the agent learns to stand still; penalizing returns and “Nothing happens” but exempting look/examine loses {sv['rn-C0']['d']:+.1f}, because the agent
+floods the exempt actions. The full penalty: {sv['N7-C0']['d']:+.1f}. Seed 0 at 30 steps; both halves replicate at seeds 1 and 2
+at 50 steps (returns only below GRPO every time), and the gaps to the full penalty are 16–47 points.</p></div>
 <div class="claim"><b>5. Before training, accuracy does not tell a working reward from a placebo.</b> {chip("offline")}
 <p>On steps that change the state, a placebo that pays by turn number agrees with true progress more often than the real
 estimator. Loop-closure error separates real potentials from placebos, but whether it predicts training outcomes rests on
