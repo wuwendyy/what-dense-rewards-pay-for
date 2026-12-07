@@ -75,7 +75,8 @@ QUOTED = {
                                    src="FINAL_REPORT.md Headline 1; DECISIONS D154 (sealed per-game files are not in the repo)"),
     "progress_on_top_wave1": dict(d=0.4, lo=-3.8, hi=4.5, src="DECISIONS D86 (wave 1, seed 0, 30 steps, valid_seen)"),
     "mvpo_vs_c1l_sealed": dict(d=3.7, lo=-1.4, hi=8.6, src="FINAL_REPORT.md Headline 1"),
-    "gigpo_paper": dict(grpo=56.8, ppo=51.5, gigpo="65.0–67.4", iters=150,
+    # Corrected 12/6: these are the ALFWorld "All" success rates. 56.8 / 51.5 / 65.0-67.4 were the WebShop column.
+    "gigpo_paper": dict(grpo=72.8, ppo=54.4, gigpo="86.1–86.7", iters=150,
                         src="Feng et al. 2025 (GiGPO), Table 1, Qwen2.5-1.5B-Instruct, ALFWorld"),
 }
 
