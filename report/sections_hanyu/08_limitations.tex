@@ -20,8 +20,8 @@ whose noise exceeds most of their effects, so they are suggestive unless an effe
 penalty's. % src: arXiv 2505.10978v3 (150 iterations) and arXiv 2610.25957v1 §4.2 (300 steps); data.py stage2() noise (mean seed SD 5.1)
 
 \paragraph{Evaluation and baselines.}
-We evaluate held-out success only; episode length and token cost come from training episodes
-(Appendix Table~\ref{tab:efficiency}). We re-implemented recent methods from their papers'
+Efficiency, the length and token cost of episodes, was analyzed only post hoc (Appendix
+Table~\ref{tab:efficiency}). We re-implemented recent methods from their papers'
 equations, choosing the constants the papers leave open, and tried at most a few settings of each reward's weights,
 ours included, rather than tuning them; with tuning, the size of individual gains might change. % src: Table tab:screen (ProCredit-style c .5/.25, Tev-style lambda .25/.1, GiGPO omega 1/.5); results/babel/stage3/summary.json (beta sweep .1/.5/.75, exploratory)
 

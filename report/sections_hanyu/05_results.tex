@@ -140,8 +140,10 @@ last five steps); the gray line marks GRPO at the end. Numbers and two more seed
 The revisit penalty alone raises success from 14.4\% to 44.6\%, on every seed: more than four times the gain of
 progress credit, and three quarters of the gain of the two together (Figure~\ref{fig:factorial}). % src: stage5 primary_endpoint.json (s5_N7_C0L - C0 +30.2, seed_level +34.3/+36.6/+19.6; s5_N4_C1L - C0 +39.4); stage2 (04_E3C1 - 01_C0 +7.1)
 Progress credit still adds 9.3\% on top of the penalty. % src: analysis/babel/FINAL_REPORT.md Headline 1; DECISIONS D154 (+9.3 [6.3, 12.4], secondary)
-Charging for loops also shortens successful episodes: late in training, they take 23.4 steps under the penalty and
-21.9 with progress credit added, against 25.8 under GRPO (three seeds; Appendix Table~\ref{tab:efficiency}). % src: results/babel/dynamics/runs/{s2_01_C0,s5_N7_C0L,s5_N4_C1L}_s{1,2,3}.json via data.py win() (tr:len_success, last 10 of 50 steps, mean over seeds)
+Charging for loops also makes successes more efficient. On held-out tasks that both solve, the penalty's successful
+episodes take 5.0 fewer steps beyond a shortest plan than GRPO's [2.5, 7.6], on two of three seeds, and progress credit
+on top saves 4.0 more [2.5, 5.5], on every seed; progress credit alone saves 0.8 [$-$1.9, 3.4] (post hoc; Appendix
+Table~\ref{tab:efficiency}). % src: results/babel/stage5/heldout_efficiency.json paired_excess_steps (s5_N7_C0L vs 01_C0 -5.01 [-7.59, -2.50], seeds -6.2/-5.1/+0.1; s5_N4_C1L vs s5_N7_C0L -3.95 [-5.47, -2.47], seeds -3.8/-2.0/-7.3; 04_E3C1 vs 01_C0 -0.76 [-3.38, 1.93])
 
 \paragraph{What changes in the agent's behavior.}
 Figure~\ref{fig:qual} (Appendix~\ref{sec:app-qual}) shows episodes on the seen split. On ``put a candle in cart'', the
