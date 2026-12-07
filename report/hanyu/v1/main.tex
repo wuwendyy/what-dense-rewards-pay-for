@@ -1,7 +1,7 @@
-% FluxPO course report (11-768, Team 30), HANYU'S VERSION. Built from the ACL template (github.com/acl-org/acl-style-files).
-% Two independent versions share report/ without sharing any file they edit (12/6):
-%   Hanyu: main_hanyu.tex, sections_hanyu/, custom_hanyu.bib     Wendy: main.tex, sections/, custom.bib
-% Compile this file to see Hanyu's version (locally: latexmk -pdf main_hanyu.tex; Overleaf: Menu -> Main document).
+% FluxPO course report (11-768, Team 30), HANYU'S VERSION v1 (12/7). Built from the ACL template
+% (github.com/acl-org/acl-style-files). report/ holds hanyu/ (Hanyu's versions), wendy/ (Wendy's) and final/; each
+% version folder is self-contained. Compiles from this folder (latexmk -pdf main.tex) and on Overleaf with
+% Menu -> Main document = hanyu/v1/main.tex; \vdir makes the paths work in both.
 % Source of truth: report/ in the FluxPO repo, synced to Overleaf with git subtree (docs/REPORT_SYNC.md).
 \documentclass[11pt]{article}
 
@@ -34,28 +34,30 @@
   Hanyu Zhou \\
   \texttt{hanyuzho@andrew.cmu.edu}}
 
+\IfFileExists{hanyu/v1/main.tex}{\def\vdir{hanyu/v1/}}{\def\vdir{}}
+
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\input{sections_hanyu/00_abstract}
+\input{\vdir sections/00_abstract}
 \end{abstract}
 
-\input{sections_hanyu/01_introduction}
-\input{sections_hanyu/02_related_work}
-\input{sections_hanyu/03_data}
-\input{sections_hanyu/04_method}
-\input{sections_hanyu/05_results}
-\input{sections_hanyu/06_discussion}
-\input{sections_hanyu/07_conclusion}
-\input{sections_hanyu/08_limitations}
-\input{sections_hanyu/09_ethics}
-\input{sections_hanyu/10_contributions}
+\input{\vdir sections/01_introduction}
+\input{\vdir sections/02_related_work}
+\input{\vdir sections/03_data}
+\input{\vdir sections/04_method}
+\input{\vdir sections/05_results}
+\input{\vdir sections/06_discussion}
+\input{\vdir sections/07_conclusion}
+\input{\vdir sections/08_limitations}
+\input{\vdir sections/09_ethics}
+\input{\vdir sections/10_contributions}
 
 % Only works cited in the text are listed.
-\bibliography{custom_hanyu}
+\bibliography{\vdir custom}
 
 \appendix
-\input{sections_hanyu/11_appendix}
+\input{\vdir sections/11_appendix}
 
 \end{document}

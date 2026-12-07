@@ -1,6 +1,6 @@
 \section{Introduction}\label{sec:intro}
 % RQ-structured draft (Hanyu, 12/6), from analysis/babel_prm/REVIEW_2026-12-06_framing.md §5, written without reading
-% Wendy's version. Part of Hanyu's version of the report (main_hanyu.tex); Wendy's is sections/01_introduction.tex.
+% Wendy's version. Part of Hanyu's version of the report (report/hanyu/v1); Wendy's versions are under report/wendy/.
 % Ideas only: no section pointers, few numbers; details belong in Data and Results. Terms follow the ALFWorld literature
 % (tasks, episodes, unseen split, success rate). Source comments always END a line (a % mid-line would comment out the
 % rest of the sentence).
@@ -8,7 +8,7 @@
 % --- Teaser: full width, floats to the top of page 2 (Figure 1)
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures_hanyu/episode_credit.pdf} % src: drawn by report/figures_hanyu/episode_credit.html (export_html.sh episode_credit); episode from analysis/babel/PATTERNS_STAGE2.md Casebook Case 1 (C0, seed 1, valid_seen, pick_and_place_simple-Tomato-None-Microwave-13/trial_T20190908_124829_632660, steps 37-44; C0 success 0.00 on this task)
+\includegraphics[width=\textwidth]{\vdir figures/episode_credit.pdf} % src: drawn by report/hanyu/v1/figures/episode_credit.html (export_html.sh episode_credit); episode from analysis/babel/PATTERNS_STAGE2.md Casebook Case 1 (C0, seed 1, valid_seen, pick_and_place_simple-Tomato-None-Microwave-13/trial_T20190908_124829_632660, steps 37-44; C0 success 0.00 on this task)
 \caption{A failed episode of the GRPO agent on the ALFWorld task ``put some tomato on microwave''. Right: the agent's
 distance to the goal after each step, from the exact planner. A progress reward pays for each decrease in distance
 ($+1$) and charges each increase ($-1$), so the loop (dashed), which returns to states the agent has already visited,

@@ -1,7 +1,7 @@
 """Figure: offline evaluation of the progress estimators and the uninformative baselines (ALFWorld).
 
-Run from the repository root:  python3 report/figures_hanyu/offline.py
-Writes report/figures_hanyu/offline.pdf.
+Run from the repository root:  python3 report/hanyu/v1/figures/offline.py
+Writes report/hanyu/v1/figures/offline.pdf.
 
 Numbers come from the evidence page's own code, analysis/babel_prm/overview/data.py stage0(), which reads
 results/babel/stage0/audit_q15.json (and audit_q15_E7.json for the LLM judge): 1,024 episodes of the untrained model,
@@ -21,7 +21,7 @@ matplotlib.use("pdf")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[4]  # figures/ -> v1/ -> hanyu/ -> report/ -> repo
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "analysis/babel_prm/overview"))
 import data  # noqa: E402  (evidence page)
