@@ -1,2 +1,25 @@
 \section{Conclusion and Future Work}\label{sec:conclusion}
-% TODO (Hanyu's version).
+% Hanyu's version, 12/6. Numbers from the result files named in each comment; source comments always END a line.
+
+We asked which properties of a dense reward decide whether it helps a small LLM agent learn a long task from a sparse
+outcome, and whether they can be checked before training. On ALFWorld, a progress reward helps through its content but
+only modestly, and neither a more accurate estimate nor a more faithful coupling makes it help more. What decides the
+outcome is how a reward treats redundant steps: a penalty on revisiting states, with no progress estimate, raises
+GRPO's success from 14.4\% to 44.6\%, while no progress reward without a loop charge in our main comparison gains
+more than 8.1\%. % src: results/babel/stage5/primary_endpoint.json (s5_N7_C0L - C0: 44.6 vs 14.4); results/babel/stage2/primary_endpoint.json all_vs_C0_unadjusted (best progress reward: 11_E3C6l025 +8.1)
+The credit a reward pays around closed loops, measurable on the untrained model's episodes, rules out rewards that will
+not help, which agreement with a planner does not. Beyond our setup, this suggests judging a dense reward for agents
+less by how well it measures progress than by what it pays for steps that make none: being potential-based keeps a
+reward from being gamed but leaves it indifferent to the redundant steps that dominate a weak agent's episodes. It
+also suggests that claims for progress rewards need controls that pay the same values on the wrong steps, built for
+each environment, since density alone can account for a gain.
+
+Several follow-ups would test how far these conclusions reach. Training for 150 to 300 steps, as published baselines
+do, would show whether they hold once the outcome reward starts to work, and repeating the ablations and injected
+errors over several seeds would turn the mechanism evidence from suggestive into confirmatory. Recognizing revisits
+without a simulator, from observations or learned state embeddings, would carry both the revisit penalty and the loop
+check to web and tool-use environments, where WebShop's page text proved a weak substitute. Training the real
+estimators that the loop check flags would test whether it rules out good rewards as well as bad ones, and a second
+measure is needed to rank the rewards that pass it. Finally, varying model size would test whether charging for
+redundancy matters less for agents that waste fewer steps, and a reward that both measures progress and prices
+redundancy by design, rather than by combining two terms, remains to be built.

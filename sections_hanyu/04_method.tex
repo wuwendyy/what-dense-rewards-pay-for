@@ -1,2 +1,132 @@
 \section{Method}\label{sec:method}
-% TODO (Hanyu's version). Merge pending/method_states_and_distances.tex here.
+% Hanyu's version, 12/6. Sources: src/couplings/core.py and stage5.py (advantages), src/estimators/ (estimators and
+% uninformative baselines), src/prm_track/mech_couplings.py (revisit-penalty ablations), src/train/run_arm.sbatch
+% (training configuration), shared/specs/PREREG_v1.md and PREREG_v2.md (protocol), results/*/dynamics/runs (compute).
+% Merges the former pending/method_states_and_distances.tex and pending/method_evaluation.tex. Not a source: any
+% teammate draft. Source comments always END a line.
+
+Every method trains the same policy with the same group-relative update and differs only in the advantage given to
+each turn. We describe that update, the progress rewards we study, the revisit penalty, the controls and baselines,
+and the training and evaluation protocol; Appendix~\ref{sec:app-setup} gives full definitions and hyperparameters.
+
+\subsection{Group-relative training}\label{sec:method-grpo}
+For each training task, GRPO \citep{shao2024deepseekmath} samples a group of $G=8$ episodes. Episode $i$ ends with an
+outcome $o_i\in\{0,1\}$, and outcome-only GRPO gives each of its turns the advantage
+\begin{equation}
+A^{\text{out}}_i = o_i - \tfrac{1}{G}\textstyle\sum_{j=1}^{G} o_j .\label{eq:aout}
+\end{equation}
+We center without dividing by the group's standard deviation, so a success always leads a failure by exactly one;
+methods that prescribe their own normalization keep it. % src: shared/specs/PREREG_v1.md §2 (outcome advantage mean-centred; C5/C6/GiGPO keep their published std normalisation); src/couplings/core.py (A_out 'mean')
+Each method below replaces this advantage with a per-turn advantage $A_{i,t}$ for the transition $s_{i,t}\to
+s_{i,t+1}$; the policy update itself is the same for all.
+
+\subsection{Progress rewards}\label{sec:method-progress}
+\paragraph{Estimators.}
+A progress estimator $\Phi$ scores how close a state is to the goal, and the progress of a step is
+$d_{i,t}=\Phi(s_{i,t+1})-\Phi(s_{i,t})$. An estimator that depends only on the current state is a potential: its
+progress sums to zero around any closed loop of the states it reads \citep{ng1999policy}. Only the exact planner reads
+the simulator's true state; the others read the agent's observations, which can differ between visits to the same
+true state. % src: src/estimators/rule_based.py (E1 from h*; E3 parses state_trace(observations)), group_based.py (E4 abstract_keys from observations, E5 normalized observation text), learned.py (E6 observation features, E7 prompt with the latest observation)
+We study seven estimators
+(Appendix~\ref{sec:app-setup}): the exact planner, $\Phi=-h^*$, used only as a privileged reference; our
+\emph{task-stage rules}, which parse the current state from the observation and count the stages of the task already
+completed (the target found, held, processed if the task requires it, and placed); a subgoal certificate that
+accumulates the environment's confirmation messages; two hindsight estimates from the successful episodes of the
+group; a group Monte Carlo estimate; a learned regressor; and a frozen LLM judge. % src: src/estimators/rule_based.py (E1, E2, E3), group_based.py (E4, E5), learned.py (E6, E7)
+The task-stage rules need no planner and were fixed in advance as the main estimator; we train with them, the exact
+planner and the subgoal certificate, and evaluate all seven offline. % src: shared/specs/PREREG_v1.md §3 (S1-04 "main planner-free", always in Stage 2; S1-02 planner reference; S1-08 E2)
+
+\paragraph{Our coupling.}
+A coupling decides how progress enters the advantage. Ours adds a bounded progress term:
+\begin{equation}
+A_{i,t} = A^{\text{out}}_i + \beta\,p_{i,t},\qquad p_{i,t}=\frac{L_g}{H_g}\,\frac{d_{i,t}}{w_{i,t}},\label{eq:ours}
+\end{equation}
+where $w_{i,t}$ is the number of tokens in the action, $L_g$ the smallest such number in the group, and $H_g$ the
+largest $|d|$ in the group (with a floor). Two properties motivate the design. Since $|p_{i,t}|\le1$, taking
+$\beta<\frac12$ keeps every turn of a successful episode above every turn of a failed one, so progress can refine the
+outcome but never overturn it. And dividing by the token count makes each action's total weight in the loss
+proportional to $d_{i,t}$, so with a state-based estimator the credit paid around a closed loop is exactly zero. We use
+$\beta=.25$. An episode with an unscored state receives the outcome advantage alone. % src: src/couplings/core.py (docstring: p = L_g d/(H_g w), H_g = max(delta_scale, max|d|), cycle coefficient exactly zero under the token-mean loss; C1 beta=0.25, order_preserving = beta < .5; missing Phi -> pure A_out)
+
+\paragraph{Existing couplings.}
+With the same estimator we compare three alternatives. A \emph{tie-break} coupling adds $\eta$ times the centered rank
+of an episode's net progress among episodes with the same outcome ($\eta=.25$). A ProCredit-style coupling
+\citep{ma2026procredit} adds a scaled final potential to the outcome and a return-to-go of potential differences to
+each turn ($c=.5$). A Tev-style coupling \citep{hu2026tev} adds a clipped final potential to the outcome and normalizes
+($\lambda=.25$), which is what per-step potential shaping reduces to when every turn of an episode shares its
+advantage and the episodes of a group start from the same state. % src: src/couplings/core.py (C2 eta=.25; C5: S = o + c Phi~_T, A = z(S) + G_t - mean; C6: R = o + lambda clip(Phi~_T,0,1), A = norm(R)); results/babel/stage2/primary_endpoint.json (best_baseline 11_E3C6l025); PREREG_v1.md §3 (strength chosen on dev)
+For the last two, the strength with the higher development score in a first screen was carried forward.
+
+\subsection{Revisit penalty}\label{sec:method-revisit}
+The revisit penalty charges steps that return to a state already visited in the episode, standing still included:
+\begin{equation}
+A_{i,t}=A^{\text{out}}_i+\beta\,p_{i,t}-\kappa\,(x_{i,t}-\bar{x}),\label{eq:revisit}
+\end{equation}
+where $x_{i,t}=1$ if $s_{i,t+1}$ is one of $s_{i,0},\dots,s_{i,t}$ and 0 otherwise, $\bar{x}$ is the mean of $x$ over
+all turns of the group, and $\kappa=.15$; $\beta=0$ gives the penalty alone and
+$\beta=.25$ combines it with progress. Centering moves credit from revisiting turns to the other turns instead of
+shifting every turn, and $\beta+\kappa<\frac12$ keeps the outcome order. % src: src/couplings/stage5.py (C1L: A = A_out + beta p - kappa (l - mean_group l), kappa=.15, beta+kappa < .5 order-preserving); src/train/launch_stage5_wave2.sh (N4 beta .25, N7 beta 0, kappa .15)
+States are compared by their hash (Section~\ref{sec:data}), so on ALFWorld the penalty relies on the simulator's state
+rather than on the text alone; the effects of cleaning and cooling do not register in the hash, so those actions count
+as leaving the state unchanged. % src: src/couplings/stage5.py (state_keys: state_hash when present, else normalised observation); analysis/babel/STAGE5_MECHANISM.md (clean/cool in the unchanged-key bucket); analysis/babel/WEBSHOP_ANTILOOP.md (page-text fallback)
+
+We decompose the penalty with four ablations, each changing only the indicator $x$: \emph{unchanged state}
+($s_{i,t+1}=s_{i,t}$) and \emph{returns} (a different, earlier state), which together make up $x$; returns plus steps
+the environment answers with \texttt{Nothing happens}; and \emph{random turns}, the group's own indicators permuted
+across its turns, which keeps their number and mean. % src: src/prm_track/mech_couplings.py (C1Lself, C1Lret, C1Lrn, C1Lshuf: the first two sum to C1L's indicator, tested turn by turn)
+
+\subsection{Controls and baselines}\label{sec:method-controls}
+\paragraph{Uninformative baselines.}
+To separate a reward's content from its density, we build rewards that keep an estimator's progress values but pay
+them on the wrong steps. The \emph{shuffled} baseline permutes them within each group and outcome, which preserves
+their sum per episode class; the \emph{turn-number} baseline pays each turn the group's mean progress at that turn
+index. Both are integrated back into a potential from $\Phi(s_0)$. % src: src/estimators/perturb.py (shuffle: permute d within (group, outcome) stratum; chrono: d~_it = mean_j d_jt; re-integrated from Phi(s_0))
+The offline evaluation adds three more (Appendix~\ref{sec:app-setup}).
+
+\paragraph{Injected errors.}
+To vary a reward's errors in a controlled way, we corrupt the exact planner: it misses 75\% of true progress, or pays
+30\% of the steps that make no progress, or pays 30\% of backward steps, or pays 1.9\% of no-progress steps, which
+matches the number of steps the 30\% backward error pays. % src: shared/specs/PREREG_v1.md §3 Stage 3 (E1+err doses); analysis/babel_prm/REVIEW_2026-12-03.md §8.1 (1.9% inert matches the count of 30% backward: 0.3 x 5.5% / 87.3%)
+
+\paragraph{Baselines.}
+Besides outcome-only GRPO, we run GiGPO \citep{feng2025gigpo}, which adds a step-level advantage computed within groups
+of steps that start from the same observation ($\gamma=.95$, weight $\omega\in\{1,.5\}$), and PPO with a learned critic
+\citep{schulman2017ppo} and with turn-level advantage estimates. % src: src/train/run_arm.sbatch (GIGPO_ARGS gamma .95, step_advantage_w); src/prm_track/main.py and turn_gae.py (turn-level GAE)
+We also re-implement six recent methods from their papers' equations: GRAFT \citep{yao2026graft}, GACA
+\citep{liang2026gaca}, MVPO \citep{zhou2026mvpo}, TRCA \citep{zhang2026trca}, GiGPO with BATON's trajectory mass
+normalization \citep{zhuang2026baton}, and DAPO \citep{yu2025dapo} without dynamic resampling. % src: src/couplings/stage5.py (docstring: GRAFT, GACA, MVPO, TRCA; constants the papers leave open are kwargs); shared/specs/PREREG_v2.md §7 item 3 (DAPO without dynamic resampling; BATON contributes only TMN)
+``-style'' marks re-implementations in which we chose constants a paper leaves open (Appendix~\ref{sec:app-setup}).
+verl-agent subtracts 0.1 from the reward of each invalid action by default; we turn this off, so that no method
+receives step-level shaping other than its own, and test the choice in Section~\ref{sec:res-robustness}. % src: src/train/run_arm.sbatch (use_invalid_action_penalty=False); analysis/babel_prm/REVIEW_2026-12-03.md §2 (verl-agent default -0.1)
+
+\subsection{Training and evaluation}\label{sec:method-setup}
+\paragraph{Model and harness.}
+We fully fine-tune Qwen2.5-1.5B-Instruct \citep{qwen2025qwen25} in verl-agent \citep{feng2025gigpo} with vLLM
+rollouts. Following verl-agent's ALFWorld prompt, the model sees the task, its last two steps, the current observation
+and the admissible commands; it reasons inside \texttt{<think>} tags and acts inside \texttt{<action>} tags, and output
+that breaks this format counts as an invalid action. % src: src/stage0/collect_rollouts.py (verl-agent ALFWORLD_TEMPLATE, history 2, admissible actions, alfworld_projection); src/analysis/patterns.py (valid = format check of <think>/<action>)
+Each training step plays 8 episodes on each of 16 tasks, with at most 50 actions per episode and 512 tokens per
+response, at sampling temperature 1.0. The update is PPO-style with clipping at 0.2, learning rate $10^{-6}$, a KL loss
+of weight 0.01 to the initial model, and mini-batches of 256 turns (Appendix~\ref{sec:app-setup}). % src: src/train/run_arm.sbatch (TRAIN_N 16, GROUP_N 8, max_steps 50, max_response_length 512, lr 1e-6, clip .2, kl_loss_coef .01 low_var_kl, ppo_mini_batch_size 256); shared/specs/PREREG_v1.md §2 (rollout temperature 1.0)
+Each run uses two GPUs with at least 48\,GB of memory; a training step takes 18 minutes (median over runs), and the
+training runs we report took about 1,500 wall-clock hours, roughly 3,000 GPU-hours, without evaluation. % src: shared/specs/PREREG_v1.md §2 (>=48 GB, 2 GPUs per 1.5B run); results/babel/dynamics/runs/*.json and results/babel_prm/dynamics/runs/*.json (v:timing_s/step over 105 runs: median 1,057 s, sum 1,511 h; NGPU 2)
+
+\paragraph{Three kinds of evidence.}
+We keep three kinds of evidence apart. \emph{Offline evaluations} score estimators on the untrained model's episodes and
+need no training. \emph{Exploratory experiments}, which compare many methods, ablate the revisit penalty and inject
+errors, use the seen split, a single seed and 30 training steps, given our compute budget; they decide what to test and
+probe mechanisms. % src: shared/specs/PREREG_v1.md §3 and PREREG_v2.md §2 (screens: seed 0, 30 steps, seen split); analysis/babel_prm/REVIEW_2026-12-03.md §1 (30/50 steps chosen for budget)
+\emph{Confirmatory comparisons} test what the exploratory experiments carried forward: they train three fresh seeds for
+50 steps and are evaluated once on the unseen split, which played no part in any choice, with a Holm correction within
+each family of comparisons. % src: shared/specs/PREREG_v1.md §1, §4-§5 and PREREG_v2.md §3-§4 (seeds 1-3, 50 steps, Holm); src/envs/alfworld_env.py (valid_unseen refused until training is frozen)
+We also run exploratory experiments on WebShop, with one seed (Appendix~\ref{sec:app-webshop}).
+
+\paragraph{Metrics.}
+The main metric is the success rate. On ALFWorld each evaluation task is attempted four times at temperature 0.4, and
+success is averaged per task over attempts and seeds. Differences between methods are absolute differences in success rate, written in \%, paired by task, with 95\%
+intervals from a 10,000-replicate bootstrap over tasks. % src: shared/specs/PREREG_v1.md lines 100-101 (134 games x 4 attempts, T .4); src/analysis/endpoint.py (paired_diff, 10k)
+These intervals cover task sampling only, not variation across seeds.
+Offline, we evaluate each estimator against the exact planner on the episodes of the untrained model: agreement in the
+sign of progress, correlation with true progress given the outcome, the share of paid steps that made no progress, and
+the net credit a reward accumulates around closed loops of true states, which is zero for a potential of the true
+state. % src: src/stage0/metrics.py (sign_agreement, partial_corr_given_outcome, event_inertpay, cycle_violation_mean); results/babel/stage0/audit_q15.json

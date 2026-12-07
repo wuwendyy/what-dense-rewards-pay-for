@@ -1,7 +1,7 @@
 \section{Data}\label{sec:data}
 % Hanyu, 12/6. Sources: the ALFWorld paper (Shridhar et al. 2021, §2, §3, Table 1), the code that builds our splits and
 % labels states (src/envs/), the protocol (shared/specs/PREREG_v1.md) and the result files named in each comment.
-% How the methods USE the state labels is in sections_hanyu/pending/method_states_and_distances.tex, to merge into Method.
+% How the methods USE the state labels is described in Method (sections_hanyu/04_method.tex, revisit penalty).
 % Source comments always END a line (a % mid-line would comment out the rest of the sentence).
 
 \paragraph{ALFWorld.}
@@ -83,20 +83,5 @@ and a small model that mostly fails. Its symbolic PDDL state gives the true dist
 progress estimators against ground truth, corrupt a perfect estimator in a controlled way, and recognize when the
 agent returns to a state. And it is a standard benchmark for training small LLM agents with RL, with published GRPO
 and GiGPO results in verl-agent \citep{feng2025gigpo}, the framework we use; its unseen split tests generalization
-to new rooms.
-
-% APPENDIX-CANDIDATE: WebShop serves exploratory experiments (Stage 4 and the revisit penalty, one seed each); its details could move to the appendix.
-\paragraph{WebShop.}
-To test whether our findings carry over to an environment without a planner, we add WebShop
-\citep{yao2022webshop}, a simulated shopping website on which the agent must find and buy a product that matches a
-written instruction. It differs from ALFWorld in what a progress reward can exploit. There is no planner; the reward is
-graded, scoring how well the purchase matches the instruction, with success a perfect match; and every episode moves
-through the same sequence of pages (search, results, product, purchase), so progress is largely ordered in time, which
-makes a reward that pays by turn number the key uninformative baseline there. % src: analysis/babel/DECISIONS.md D10 (WebShop progress is mostly time-ordered; chrono is the key placebo)
-We label every state with the score that buying the best product on the current page would earn, which plays the role
-of $h^*$: a reference for evaluating estimators that no estimator reads. % src: src/envs/webshop_phi.py (Phi_env, instrument only)
-As in ALFWorld, we collected 1,024 episodes of the untrained model, 8 on each of 128 training goals; only 2.3\% of them
-succeed. % src: src/stage0/collect_webshop.py (goals sampled from 1500-6909, 128 x 8); results/babel/stage4/audit_ws_q15_success.json (n_traj 1024, success_rate .0234, all_fail 114 of 128)
-We use WebShop for exploratory experiments on one seed, with verl-agent's default catalog of 1,000 products and up to 15
-actions per episode; we train on goals 1,500 to 6,909 (16 goals and 8 episodes per step) and evaluate on the 128
-held-out goals 500 to 627. % src: src/fluxpo_verl/webshop_envs.py (RANGES); src/env/install_webshop_train.sh (items_shuffle_1000.json, verl-agent default); src/train/launch_stage4.sh (MAX_STEPS=15, 16 goals x 8, dev 500-627); analysis/babel/WEBSHOP_ANTILOOP.md (revisit penalty on WebShop, seed 0, 40 steps, Stage 4 settings)
+to new rooms. To test whether our findings carry over to an environment without a planner, we also run exploratory
+experiments on WebShop \citep{yao2022webshop}, a simulated shopping website (Appendix~\ref{sec:app-webshop}).

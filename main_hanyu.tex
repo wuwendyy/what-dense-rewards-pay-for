@@ -6,6 +6,7 @@
 \documentclass[11pt]{article}
 
 % "preprint": non-anonymous, with page numbers (course submission). "review" would anonymise and add line numbers.
+\PassOptionsToPackage{table}{xcolor} % row shading in tables (acl.sty loads xcolor)
 \usepackage[preprint]{acl}
 
 \usepackage{times}
@@ -17,6 +18,12 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
+\usepackage{tcolorbox}
+% Beamer-style block (title bar over a tinted body), used for the takeaway that ends each research question.
+\definecolor{blocktitle}{HTML}{1B64BE}
+\definecolor{blockbody}{HTML}{EEF5FD}
+\newtcolorbox{block}[1]{title={#1},colbacktitle=blocktitle,coltitle=white,fonttitle=\bfseries\small,colback=blockbody,
+  colframe=blocktitle,boxrule=0pt,arc=2pt,left=5pt,right=5pt,top=3pt,bottom=4pt,toptitle=2pt,bottomtitle=2pt,fontupper=\small}
 
 % Title (Hanyu, 12/6): follows the three RQs (helps / fails / tell before training).
 \title{Progress Rewards for Small LLM Agents:\\What Helps, What Fails, and What You Can Tell Before Training\\[4pt]
