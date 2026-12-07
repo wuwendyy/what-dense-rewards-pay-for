@@ -1,2 +1,64 @@
 \section{Discussion}\label{sec:discussion}
-% TODO (Hanyu's version).
+% Hanyu's version, 12/6. Numbers from the result files named in each comment; source comments always END a line.
+
+\paragraph{Charging for redundancy matters more than paying for progress.}
+Taken together, our results say that a progress reward helps a small agent through what it says about progress, but
+only a little, and that what decides whether a dense reward helps is how it treats redundant steps. We think this
+follows from how progress rewards are designed. A reward built from a potential pays zero net credit around a closed
+loop, the property that keeps it from being gamed \citep{ng1999policy,ai2026shape,forbes2026preventing}, and our
+coupling was built to keep it. The same property makes such a reward indifferent to the agent's most common failure:
+under GRPO, 79\% of steps return to a state already visited in the episode, and half of these change nothing at all. % src: results/babel/stage5/mechanism.json (s1_01_C0: penalised 28487 / transitions 36210 = .787; env_noop 14269 / 28487 = .501)
+The revisit penalty prices exactly those steps. It also stays aligned with the task: in a deterministic environment, a
+shortest successful plan never returns to a state, so the penalty charges only steps that an efficient solution does
+not need. This agrees with \citet{dupty2026productive}, who penalize repeated observations under PPO for 300 training
+steps and report 94.0\% success on ALFWorld with the same model, against 72.8\% for GRPO in \citet{feng2025gigpo}, and
+with the finding that episodic bonuses help most when episodes share little structure
+\citep{henaff2023study}, as when every task is set in a new room. % src: arXiv 2610.25957v1 §4.2 (PPO, 300 steps, verl-agent) and Table 1 (Qwen2.5-1.5B-Instruct, ALFWorld All: OURS(PPO) 94.0; GRPO 72.8 quoted from Feng et al.)
+The two signals are complementary rather than competing: once loops are charged, progress credit still adds 9.3\%. % src: analysis/babel/FINAL_REPORT.md Headline 1; DECISIONS D154 (+9.3 [6.3, 12.4], secondary)
+
+\paragraph{The agent routes around partial charges.}
+The most instructive behavior was unplanned. Each penalty that charged only one kind of redundant step moved the waste
+to the kind left free: the agent stood still when returns were charged, and looked and examined when standing still
+was charged as well (Figure~\ref{fig:ablations}). This is reward hacking in the sense of \citet{skalse2022defining}, a
+policy that lowers the charge without doing the task better, and it explains why the blunt penalty works best. The
+full penalty also charges looking and examining, 31\% of GRPO's revisits, and one charged step in seven moves the agent
+closer to the goal, yet every attempt to exempt steps did worse. % src: mechanism.json (s1_01_C0: information 8771 / 28487 = .308; s5_N7_C0L_s0: pen_hstar_down 877 / penalised 6422 = .137)
+A second surprise runs the other way. The corrupted planner that pays for loops did not teach the agent to loop more:
+revisits stayed at GRPO's level throughout training, and the reward it collected around loops fell. % src: data.py stage3() sig (s3_E1err_fpi30: revisits .794 -> .782, loop 157.8 -> 63.4, steps 0-4 vs 25-29; C0 .789 -> .766)
+Within our budget, a misspecified dense reward failed by misdirecting credit, not through the positive-reward cycles
+that shaping can create \citep{randlov1998learning,ng1999policy}; exploitation may need longer training to appear.
+Finally, uninformative rewards did not help on ALFWorld, unlike random rewards for some models in reasoning
+\citep{shao2025spurious}, but helped on WebShop, where a reward that pays by turn number tracks progress. Whether an
+``uninformative'' reward helps thus depends on the environment, and a control is only a control where it carries no
+information.
+
+\paragraph{Accuracy is not the bottleneck.}
+Three findings point the same way. A perfect estimator does no better than rough rules (RQ1), the most faithful
+coupling no better than the least faithful (RQ3), and loop credit, which rules rewards out, does not rank the ones that
+pass: the real estimators below .08 gained between $-$2.3\% and +4.5\% after 30 steps, within single-seed noise
+(Table~\ref{tab:screen}). % src: data.py stage0 cycle_violation_mean (E1 .000, E2 .039, E3 .070, E6 .080); stage1 seen vs C0 (E1C1 +4.5, E3C1 +2.3, E2C1 -2.3), p5_E6C1 +0.9
+Once an estimator orders states roughly right, what limits learning is what the reward does on redundant steps, not
+how precisely it measures progress. The properties that process-reward research optimizes, agreement with a reference
+and the correctness of each step \citep{lightman2023verify,setlur2025rewarding}, are therefore not the ones that
+decided success for an agent that wastes most of its steps.
+
+\paragraph{Strengths and weaknesses of the approach.}
+Separating the progress estimate from how it enters the advantage let us attribute gains to one or the other; pairing
+each estimator with baselines that pay its own values on the wrong steps separated content from density; the exact
+distance to the goal let us evaluate estimators offline and corrupt a perfect one in a controlled way; and ablations
+that change only which steps are charged isolated the mechanism. The main comparisons were evaluated once, on held-out
+rooms, with a correction for multiple comparisons. The weaknesses are as clear. The mechanism evidence, including the
+ablations and injected errors, rests on single seeds, whose noise of about $\pm$10\% exceeds most of the effects; only
+effects as large as the revisit penalty's are robust to it. Our 30 to 50 training steps cover the regime before an
+outcome reward starts to work, and one conclusion already changed with the budget (Section~\ref{sec:res-robustness}).
+Both the revisit penalty and loop credit need to recognize a revisited state, which ALFWorld's simulator provides but
+most environments do not; on WebShop, page text was a weaker substitute. And we fixed the weights of every reward
+rather than tuning them.
+
+\paragraph{Implications for building and studying agents.}
+For building agents, our results suggest three practices: where revisited states can be recognized, try charging for
+redundant steps before engineering a progress estimate; charge every kind of redundant step, since the agent finds any
+route left free; and before training, check what a dense reward pays around loops rather than only how well it agrees
+with a planner. For studying agents, gains attributed to progress estimation may come from density or from charging
+loops, so a progress reward should be compared with uninformative baselines built for the environment and with a
+revisit penalty, and single-seed differences below about 10\% should be read as suggestive.

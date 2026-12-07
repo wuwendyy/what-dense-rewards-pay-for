@@ -65,8 +65,9 @@ Noise                 & Gaussian with the mean and spread of $d$ & no & no \\ % 
 Constant              & the mean of $d$ at every step & no & no \\ % src: perturb.py (length)
 \bottomrule
 \end{tabular}
-\caption{Progress estimators. Potential: $\Phi$ depends only on the current state, so progress sums to zero around any
-closed loop of states. Trained: used to train a policy with our coupling; all are also evaluated offline.
+\caption{Progress estimators. Potential: $\Phi$ depends only on the estimator's reading of the current state, so
+progress sums to zero around any loop in that reading. Only the exact planner reads the simulator's true state; the
+others read the agent's observations, so their loop credit over true states need not be zero (Table~\ref{tab:offline}). Trained: used to train a policy with our coupling; all are also evaluated offline.
 $^{a}$Exploratory only. $^{b}$WebShop only.}
 \label{tab:estimators}
 \end{table*}
@@ -100,7 +101,7 @@ share of steps whose estimated progress has the sign of the true progress, over 
 the true distance. \emph{Partial correlation}: the correlation between estimated and true progress after removing the
 episode outcome from both. \emph{Inert pay}: the share of steps credited with progress that made none. \emph{Loop
 credit}: the mean absolute net progress an estimator pays around closed loops of true states, in units of its typical
-step, which is zero for a potential. \emph{Coupling fidelity}: the share of truly progressing steps whose coupled
+step, which is zero for a potential of the true state. \emph{Coupling fidelity}: the share of truly progressing steps whose coupled
 progress term is negative. % src: src/stage0/metrics.py (sign_agreement(_moving), partial_corr_given_outcome via residuals on outcome, event_inertpay, cycle_violation_mean / delta_scale, coupling_fidelity neg_on_progress)
 
 \paragraph{Re-implemented methods.}
@@ -142,7 +143,7 @@ Progress + revisit penalty & revisit penalty       & +9.3    & [6.3, 12.4]      
 \bottomrule
 \end{tabular}
 \caption{Confirmatory comparisons on the ALFWorld unseen split (three seeds, 50 training steps). $\Delta$: the method's
-success minus that of the method it is compared with, in points, with a 95\% bootstrap interval over tasks, the
+success minus that of the method it is compared with, in \%, with a 95\% bootstrap interval over tasks, the
 Holm-adjusted lower bound within each family, and the difference on each seed. ``Ours'' is the task-stage progress
 reward with our coupling.}
 \label{tab:confirm}
@@ -195,7 +196,198 @@ Method & $\Delta$ \\
 \quad progress + revisit penalty          & +28.9 \\ % src: data.py stage5 screen (s5_N4_C1L_s0)
 \bottomrule
 \end{tabular}
-\caption{Exploratory results on the ALFWorld seen split (one seed, 30 training steps): difference from GRPO in points
+\caption{Exploratory results on the ALFWorld seen split (one seed, 30 training steps): difference from GRPO (\%)
 (GRPO: 13.9\%). TMN: BATON's trajectory mass normalization.}
 \label{tab:screen}
+\end{table}
+
+\subsection{The revisit penalty in detail}\label{sec:app-revisit}
+
+Table~\ref{tab:factorial} gives the numbers behind Figure~\ref{fig:factorial}; their intervals and seed-level values are
+in Table~\ref{tab:confirm}. Table~\ref{tab:ablation-detail} gives the numbers behind Figure~\ref{fig:ablations} and
+repeats the full penalty and the two single-kind penalties with two more seeds at the confirmatory budget of 50
+training steps.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & No revisit penalty & Revisit penalty \\
+\midrule
+No progress reward     & 14.4          & 44.6 (+30.2) \\ % src: stage5 primary_endpoint.json (s5_N7_C0L - C0: 44.6 vs 14.4)
+Progress reward (ours) & 21.5 (+7.1)   & 53.9 (+39.4) \\ % src: stage2 primary_endpoint.json (04_E3C1 - 01_C0); stage5 primary_endpoint.json (s5_N4_C1L - C0)
+\bottomrule
+\end{tabular}
+\caption{Progress credit and the revisit penalty, separately and together, on the ALFWorld unseen split (three
+seeds): success rate (\%), with the difference from GRPO in parentheses.}
+\label{tab:factorial}
+\end{table}
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lccccrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Share of steps, start $\to$ end of training (seed 0)} & \multicolumn{3}{c}{$\Delta$ vs GRPO (\%)} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Penalty charges    & Revisits & No-ops & Invalid & Seed 0 & Seed 1 & Seed 2 \\
+\midrule
+none (GRPO)        & .79 $\to$ .77 & .41 $\to$ .40 & .25 $\to$ .19 &          &          &          \\ % src: results/babel/dynamics/runs/s1_01_C0.json (steps 0-4 vs 25-29)
+every revisit      & .74 $\to$ .18 & .38 $\to$ .06 & .20 $\to$ .16 & +28.6    & +34.3    & +33.8    \\ % src: dynamics s5_N7_C0L_s0; data.py controls (N7-C0); cmp seen s5_N7_C0L_s{1,2}_step50 vs s2_01_C0_s{1,2}_step50
+random steps       & .79 $\to$ .77 & .42 $\to$ .41 & .18 $\to$ .20 & +1.2     &          &          \\ % src: dynamics p7_C1Lshuf_s0; controls (shuf-C0)
+unchanged state    & .73 $\to$ .53 & .36 $\to$ .05 & .18 $\to$ .08 & +9.5     & +17.7    & +5.5     \\ % src: dynamics p7_C1Lself_s0; controls (self-C0; C1Lself_s1/s2-C0_s1/s2)
+returns            & .82 $\to$ .86 & .42 $\to$ .54 & .15 $\to$ .31 & $-$7.7   & $-$4.6   & $-$12.9  \\ % src: dynamics p7_C1Lret_s0; controls (ret-C0; C1Lret_s1/s2-C0_s1/s2)
+returns + no-ops$^{\dagger}$ & .80 $\to$ .86 & .30 $\to$ .03 & .14 $\to$ .11 & $-$10.4 &  &       \\ % src: dynamics p7_C1Lrn_s0; controls (rn-C0)
+invalid actions    & .79 $\to$ .77 & .40 $\to$ .40 & .07 $\to$ .01 & +1.6     &          &          \\ % src: dynamics p6_C0inv_s0; controls (C0inv-C0)
+revisits + invalid & .74 $\to$ .20 & .36 $\to$ .05 & .08 $\to$ .01 & +21.4    &          &          \\ % src: dynamics p6_N7inv_s0; cmp seen p6_N7inv_s0_step30 vs s1_01_C0_step30
+\bottomrule
+\end{tabular}
+\caption{Ablations of the revisit penalty on the ALFWorld seen split. Left: the share of steps that revisit a state, are
+no-ops (\texttt{Nothing happens}) or are invalid, averaged over the first and last five of 30 training steps (seed 0).
+Right: difference in success from GRPO at the same seed, after 30 training steps (seed 0) or 50 (seeds 1 and 2).
+$^{\dagger}$The exempt steps (look, examine, inventory, clean, cool) rise from 40\% to 82\% of all steps.}
+\label{tab:ablation-detail}
+\end{table*}
+
+\subsection{Offline evaluation and injected errors}\label{sec:app-offline}
+
+Table~\ref{tab:offline} gives the numbers behind Figure~\ref{fig:offline}, and Table~\ref{tab:injected} those behind
+the injected errors in RQ3 (Section~\ref{sec:res-rq3}).
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Sign agreement} & Partial & Inert & Loop \\
+\cmidrule(lr){2-3}
+Estimator & all & moving & corr. & pay & credit \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Real estimators}} \\
+Exact planner            & 1.00 & 1.00 & 1.00 & .00 & .00 \\ % src: data.py stage0 (audit_q15.json E1)
+Task-stage rules         & .91  & .50  & .56  & .21 & .07 \\ % src: stage0 E3
+Subgoal certificate      & .88  & .08  & .26  & .01 & .04 \\ % src: stage0 E2
+Hindsight distance$^{a}$ & .87  & .89  & .35  & .38 & .70 \\ % src: stage0 E4 (coverage_state .143)
+\quad filled             & .88  & .24  & .21  & .43 & .31 \\ % src: stage0 E4f
+Group Monte Carlo        & .79  & .14  & .03  & .75 & .08 \\ % src: stage0 E5
+Learned regressor        & .34  & .57  & .14  & .81 & .08 \\ % src: stage0 E6
+LLM judge                & .38  & .68  & .18  & .82 & .40 \\ % src: stage0 E7 (audit_q15_E7.json)
+\multicolumn{6}{@{}l}{\emph{Uninformative, from the exact planner}} \\
+Shuffled                 & .79  & .11  & .01  & .79 & .69 \\ % src: stage0 E1~shuffle
+Turn number              & .59  & .73  & .38  & .78 & .25 \\ % src: stage0 E1~chrono
+Batch shuffle            & .77  & .07  & .00  & .86 & .74 \\ % src: stage0 E1~marginal
+Noise                    & .07  & .50  & .00  & .88 & .88 \\ % src: stage0 E1~noise
+Constant                 & .08  & .57  & .04  & .87 & .19 \\ % src: stage0 E1~length
+\multicolumn{6}{@{}l}{\emph{Uninformative, from the task-stage rules}} \\
+Shuffled                 & .81  & .07  & .01  & .82 & .63 \\ % src: stage0 E3~shuffle
+Turn number              & .64  & .48  & .21  & .78 & .17 \\ % src: stage0 E3~chrono
+\bottomrule
+\end{tabular}
+\caption{Offline evaluation on the untrained model's 1,024 ALFWorld episodes, against the exact planner (metrics in
+Appendix~\ref{sec:app-setup}). $^{a}$Scores only states visited by a successful episode of the group, 14\% of them.}
+\label{tab:offline}
+\end{table}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrccc@{}}
+\toprule
+ & & Partial & \multicolumn{2}{c}{First five steps} \\
+\cmidrule(l){4-5}
+Error & $\Delta$ & corr. & Loop & Revisits \\
+\midrule
+GRPO (no progress reward)     &        &      & 0     & .79 \\ % src: data.py win s1_01_C0 (fx:cycle_mass, fx:repeated_state_rate, steps 0-4)
+none                          & +4.5   & 1.00 & 0.5   & .79 \\ % src: cmp seen s1_02_E1C1_step30 vs s1_01_C0_step30; stage3 summary offline; win s1_02_E1C1
+misses 75\% of progress       & $-$2.1 & .77  & $-$22.6 & .80 \\ % src: cmp s3_E1err_fn75; stage3 summary offline .773; win s3_E1err_fn75
+pays 30\% of backward steps   & +6.6   & .75  & 22.4  & .79 \\ % src: cmp s3_E1err_fpb30; stage3 summary offline .746; win s3_E1err_fpb30
+pays 1.9\% of inert steps     & +9.5   &      & 9.5   & .78 \\ % src: cmp p6_E1fpi019_s0_step30 vs s1_01_C0_step30; win p6_E1fpi019_s0
+pays 30\% of inert steps      & $-$1.4 & .62 & 157.8 & .79 \\ % src: cmp s3_E1err_fpi30; stage3 summary offline .616; win s3_E1err_fpi30
+\bottomrule
+\end{tabular}
+\caption{The exact planner with injected errors (inert: steps that make no progress), trained with our coupling on the ALFWorld seen split (one seed, 30
+training steps): difference in success from GRPO (\%), partial correlation with true progress offline, and the net
+credit paid around closed loops of states (summed over each batch) and the share of steps that revisit a state, over
+the first five training steps.}
+\label{tab:injected}
+\end{table}
+
+\subsection{Robustness checks}\label{sec:app-robust}
+
+\paragraph{Seed noise.}
+The confirmatory comparisons train three seeds, which shows how much a difference between two methods varies across
+seeds. Over nine such comparisons, the seed-level differences have a mean standard deviation of 5.1\%, so a difference
+measured on one seed carries about $\pm$10\% of seed noise at 95\%, on top of the task sampling its bootstrap interval
+covers. % src: data.py stage2() noise (9 comparisons with three seeds; mean_sd 5.11)
+The intervals we report for single-seed comparisons are therefore too narrow, and most exploratory effects, between 2\%
+and 8\%, lie within seed noise; the revisit penalty's gain (+28.6\% at seed 0) does not. The confirmatory comparisons
+pool seeds: their direction is stable across seeds (Table~\ref{tab:confirm}), but their size is not; the task-stage
+reward's gain over GRPO is +14.9\%, +3.5\% and +2.8\% on the three seeds. % src: stage2 primary_endpoint.json (04_E3C1 - 01_C0 seed_level); data.py controls (N7-C0 seen +28.6)
+
+\paragraph{The standard baseline.}
+Our GRPO turns off verl-agent's invalid-action penalty (Section~\ref{sec:method-controls}), which the GiGPO paper applies
+to every method. To check that this does not explain the low baseline, we ran verl-agent's GRPO as shipped, with its
+invalid-action penalty and advantages standardized within each group. It scores 4.1\% [1.1, 7.1] above our GRPO on the
+seen split and 2.0\% [$-$2.7, 7.0] on train-eval (one seed, 30 steps), within seed noise. % src: data.py controls() cmp GRPOstd-C0 (seen +4.1 [1.1, 7.1], probe +2.0 [-2.7, 7.0]); config p6_GRPOstd_s0 (ADV grpo, IAP True, IAP_COEF 0.1)
+The revisit penalty also keeps most of its gain over a baseline that penalizes invalid actions (+19.8\%, against
++28.6\% over GRPO; Section~\ref{sec:res-rq2}). % src: controls N7inv-C0inv +19.8, N7-C0 +28.6 (seen)
+
+\paragraph{Training budget.}
+Our runs train for 30 or 50 steps. With the same model and settings, published verl-agent results train for 150
+iterations, after which GRPO succeeds on 72.8\% of ALFWorld's unseen tasks \citep{feng2025gigpo}; after 50 steps, ours
+succeeds on 14.4\%. % src: arXiv 2505.10978v3 Table 1 and Appendix E.1 (Qwen2.5-1.5B-Instruct, 150 iterations, ALFWorld All: GRPO 72.8 +- 3.6); stage2 primary_endpoint.json (C0 mean 14.4)
+Our results therefore describe the regime before an outcome reward starts to work, and rankings may change with longer
+training. The budget has already changed one conclusion: the gain of progress credit on top of the revisit penalty was
++0.4\% [$-$3.8, 4.5] in the exploratory comparison after 30 steps (one seed) and +9.3\% [6.3, 12.4] in the confirmatory
+one after 50 (three seeds). % src: data.py cmp seen s5_N4_C1L_s0_step30 vs s5_N7_C0L_s0_step30; FINAL_REPORT.md Headline 1 / D154
+% TODO: the 150-step runs (GRPO and the 30% inert-pay planner, one seed; REVIEW §8.3) if they land.
+
+\subsection{WebShop}\label{sec:app-webshop}
+
+\paragraph{Environment.}
+WebShop \citep{yao2022webshop} is a simulated shopping website on which the agent must find and buy a product that
+matches a written instruction. It differs from ALFWorld in what a progress reward can exploit. There is no planner; the
+reward is graded, scoring how well the purchase matches the instruction, with success a perfect match; and every
+episode moves through the same sequence of pages (search, results, product, purchase), so progress is largely ordered
+in time, which makes a reward that pays by turn number the key uninformative baseline there. % src: analysis/babel/DECISIONS.md D10 (WebShop progress is mostly time-ordered; chrono is the key placebo)
+We label every state with the score that buying the best product on the current page would earn, which plays the role
+of $h^*$: a reference for evaluating estimators that no estimator reads. % src: src/envs/webshop_phi.py (Phi_env, instrument only)
+Our \emph{stage rules}, the counterpart of the task-stage rules, read only what the agent sees: they score the page the
+agent is on and how well the listed or selected product's title and options match the instruction. The revisit
+penalty, with no simulator state to hash, compares normalized page text. % src: src/estimators/webshop.py (W3 stage rules: results .2 + .2 title match; item .5 + .2 title match + .3 options selected); src/couplings/stage5.py (state_keys: normalised observation when no state hash); analysis/babel/WEBSHOP_ANTILOOP.md
+As in ALFWorld, we collected 1,024 episodes of the untrained model, 8 on each of 128 training goals; only 2.3\% of them
+succeed. % src: src/stage0/collect_webshop.py (goals sampled from 1500-6909, 128 x 8); results/babel/stage4/audit_ws_q15_success.json (n_traj 1024, success_rate .0234, all_fail 114 of 128)
+We use verl-agent's default catalog of 1,000 products and up to 15 actions per episode, and train for 40 steps on goals
+1,500 to 6,909 (16 goals and 8 episodes per step); each of the 128 held-out goals 500 to 627 is attempted once after 30
+and after 40 steps, and the two are averaged. % src: src/fluxpo_verl/webshop_envs.py (RANGES); src/env/install_webshop_train.sh (items_shuffle_1000.json, verl-agent default); src/train/launch_stage4.sh (MAX_STEPS=15, 16 goals x 8, dev 500-627); analysis/babel/WEBSHOP_ANTILOOP.md (revisit penalty on WebShop, seed 0, 40 steps, Stage 4 settings) src/analysis/stage4.py (steps 30 and 40 averaged per goal)
+
+\paragraph{Results.}
+On WebShop (one seed), the stage-rule progress reward improves on GRPO, but its shuffled baseline and a reward that
+pays by turn number do as well (Table~\ref{tab:webshop}): there, the gain comes from density rather than content. % src: stage4 summary.json (success: W3C1-C0 +5.9, W3shufC1-C0 +5.1, W3chronoC1-C0 +7.0; W3C1-W3shufC1 +0.8 [-3.9, 5.9], W3C1-W3chronoC1 -1.2 [-5.9, 3.5])
+Progress on WebShop is largely ordered in time, and offline the turn-number baseline tracks true progress almost as
+well as the stage rules (partial correlation with true progress given the outcome, .23 against .27). % src: results/babel/stage4/audit_ws_q15_success.json (partial_corr_given_outcome: W3~chrono .225, W3 .268)
+The revisit penalty also halves revisits on WebShop and raises training success over GRPO, but less than the progress
+reward, which leaves revisits unchanged (training-time rates; no held-out evaluation yet). % src: analysis/babel/WEBSHOP_ANTILOOP.md (last 10 steps: success C0 .052, W3C1 .143, N7 .090; revisits .374 / .354 / .153)
+Loop credit is a weaker guide there: the stage rules themselves pay net credit around loops (.42), not far
+below the turn-number baseline (.73), which helped as much. % src: results/babel/stage4/audit_ws_q15_success.json (cycle_violation_mean: W3 .421, W3~chrono .730, W3~shuffle 1.997)
+RQ1's finding on content therefore does not carry over to WebShop, and the revisit penalty transfers in what it does
+but not in how much it helps.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Estimator (our coupling) & Succ. & $\Delta$ & Score \\
+\midrule
+None (GRPO)                & 7.0  &      & 34.2 \\ % src: stage4 summary.json (mean_b of W3C1-C0: success 7.0, score 34.2)
+Stage rules                & 12.9 & +5.9 & 48.9 \\ % src: stage4 summary.json (W3C1-C0)
+\quad shuffled             & 12.1 & +5.1 & 43.3 \\ % src: stage4 summary.json (W3shufC1-C0)
+Turn number                & 14.1 & +7.0 & 51.5 \\ % src: stage4 summary.json (W3chronoC1-C0)
+\bottomrule
+\end{tabular}
+\caption{WebShop (one seed, 40 training steps): success (\%), difference from GRPO ($\Delta$, \%) and score. The shuffled and turn-number
+rewards are uninformative baselines.}
+\label{tab:webshop}
 \end{table}
