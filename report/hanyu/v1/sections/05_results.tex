@@ -233,6 +233,10 @@ about 300 times the clean planner's and seven times that of any other injected e
 The evidence is weaker than it looks, however: the reward pays for loops the untrained model already makes, so
 its loop credit is large by construction, and its shortfall from the clean planner (5.9\%) is within single-seed
 noise (Appendix~\ref{sec:app-robust}). % src: analysis/babel_prm/REVIEW_2026-12-03.md §5 items 3-4 (partly circular; contrast inside seed noise); cmp seen s1_02_E1C1 +4.5 vs s3_E1err_fpi30 -1.4
+Given 150 training steps, however, the agent exploits this reward: by the end, 89\% of its steps are no-ops and it
+solves none of the seen tasks, while GRPO trained as long does not collapse (one seed each; Appendix~\ref{sec:app-robust}).
+The reward that loop credit flags at the first training step is the one the agent eventually games. % src: results/babel_prm/dynamics/runs/p7_h150FPI30_s0.json via data.py win() (steps 85-89 vs 115-119: noop .474 -> .886, invalid .331 -> .880, fx:cycle_mass 58.6 -> 408.9, success .192 -> .025); eval_pergame seen_p7_h150FPI30_s0_step150 (0.0) vs seen_s3_E1err_fpi30_step30 (.125)
+% src: evidence page analysis/babel_prm/overview/build.py h150 text (C0 at 150 steps, p7_h150C0_s0, training log through step 143: success .15-.17, revisits .75-.77, invalid .32-.40; evals pending)
 The error that misses 75\% of true progress also gains nothing ($-$2.1\%), but it lowers loop credit instead of
 raising it: the check flags rewards that pay for loops, not rewards that lack signal. % src: data.py cmp seen s3_E1err_fn75_step30 vs s1_01_C0_step30 (-2.1 [-5.7, 1.2]); win(fx:cycle_mass, 0-5) -22.6
 
@@ -262,7 +266,10 @@ only; the revisit penalty's gain is well beyond it. % src: data.py stage2() nois
 Second, our GRPO omits verl-agent's invalid-action penalty, but GRPO as shipped scores within seed noise of it
 (+4.1\%, one seed). % src: data.py controls() cmp seen GRPOstd-C0 (+4.1 [1.1, 7.1]; train-eval +2.0)
 Third, training is short. In 50 steps GRPO barely learns (14.4\%, against 72.8\% after 150 iterations in
-\citealp{feng2025gigpo}), and the budget changed one conclusion: progress credit added nothing on top of the revisit
-penalty after 30 steps (+0.4\%, one seed) but 9.3\% after 50. % src: stage2 primary_endpoint.json (C0 14.4); arXiv 2505.10978v3 Table 1 (ALFWorld All, GRPO 72.8 +- 3.6, 150 iterations); data.py cmp seen s5_N4_C1L_s0_step30 vs s5_N7_C0L_s0_step30 (+0.4 [-3.8, 4.5]); FINAL_REPORT.md Headline 1 / D154 (+9.3)
+\citealp{feng2025gigpo}), and after 143 steps its training success still stays near 15--17\% (one seed), so the gap is
+not only a matter of budget. % src: evidence page analysis/babel_prm/overview/build.py h150 text (C0 at 150 steps, p7_h150C0_s0, training log through step 143: success .15-.17, revisits .75-.77, invalid .32-.40; evals pending)
+The budget did change two conclusions: progress credit added nothing on top of the revisit penalty after 30 steps
+(+0.4\%, one seed) but 9.3\% after 50, and a misspecified reward that was not exploited after 30 steps was exploited
+after 150 (Section~\ref{sec:res-rq3}). % src: stage2 primary_endpoint.json (C0 14.4); arXiv 2505.10978v3 Table 1 (ALFWorld All, GRPO 72.8 +- 3.6, 150 iterations); data.py cmp seen s5_N4_C1L_s0_step30 vs s5_N7_C0L_s0_step30 (+0.4 [-3.8, 4.5]); FINAL_REPORT.md Headline 1 / D154 (+9.3)
 Finally, on WebShop uninformative rewards help as much as real ones, so RQ1's finding on content does not carry over
 there (one seed). % src: results/babel/stage4/summary.json (W3C1 vs W3shufC1 +0.8 [-3.9, 5.9], vs W3chronoC1 -1.2 [-5.9, 3.5])

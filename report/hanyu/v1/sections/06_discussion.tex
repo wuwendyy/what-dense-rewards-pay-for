@@ -23,10 +23,11 @@ charged as well (Figure~\ref{fig:ablations}). This is reward hacking in the sens
 lowering the charge without doing the task better, and it explains why the blunt penalty works best: it also charges
 looking and examining, 31\% of GRPO's revisits, and one charged step in seven moves the agent closer to the goal, yet
 every attempt to exempt steps did worse. % src: mechanism.json (s1_01_C0: information 8771 / 28487 = .308; s5_N7_C0L_s0: pen_hstar_down 877 / penalised 6422 = .137)
-Second, the corrupted planner that pays for loops did not teach the agent to loop more: revisits stayed at GRPO's
-level, and the reward it collected around loops fell. % src: data.py stage3() sig (s3_E1err_fpi30: revisits .794 -> .782, loop 157.8 -> 63.4, steps 0-4 vs 25-29; C0 .789 -> .766)
-Within our budget, a misspecified dense reward failed by misdirecting credit rather than through the positive-reward
-cycles that shaping can create \citep{randlov1998learning,ng1999policy}. Third, uninformative rewards did not help on
+Second, the corrupted planner that pays for loops did not teach the agent to loop more within 30 steps: revisits
+stayed at GRPO's level, and the reward it collected around loops fell. % src: data.py stage3() sig (s3_E1err_fpi30: revisits .794 -> .782, loop 157.8 -> 63.4, steps 0-4 vs 25-29; C0 .789 -> .766)
+Given 150 steps, it did, collapsing into the steps the reward pays for (Section~\ref{sec:res-rq3}). The positive-reward
+cycles that shaping can create \citep{randlov1998learning,ng1999policy} take time to be found: a misspecified dense
+reward first fails by misdirecting credit, and only later by being exploited. Third, uninformative rewards did not help on
 ALFWorld, unlike random rewards for some models in reasoning \citep{shao2025spurious}, yet helped on WebShop, where
 paying by turn number tracks progress: a control is only a control where it carries no information.
 
