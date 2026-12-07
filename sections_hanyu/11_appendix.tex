@@ -204,8 +204,8 @@ Method & $\Delta$ \\
 \subsection{The revisit penalty in detail}\label{sec:app-revisit}
 
 Table~\ref{tab:factorial} gives the numbers behind Figure~\ref{fig:factorial}; their intervals and seed-level values are
-in Table~\ref{tab:confirm}. Table~\ref{tab:efficiency} gives the length and token cost of the same methods' training
-episodes. Table~\ref{tab:ablation-detail} gives the numbers behind Figure~\ref{fig:ablations} and
+in Table~\ref{tab:confirm}. Table~\ref{tab:efficiency} reports, post hoc, how long and how costly the held-out episodes of
+these and other methods are. Table~\ref{tab:ablation-detail} gives the numbers behind Figure~\ref{fig:ablations} and
 repeats the full penalty and the two single-kind penalties with two more seeds at the confirmatory budget of 50
 training steps.
 
@@ -225,27 +225,31 @@ seeds): success rate (\%), with the difference from GRPO in parentheses.}
 \label{tab:factorial}
 \end{table}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering\small
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{@{}lrrrr@{}}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrrlr@{}}
 \toprule
- & & \multicolumn{2}{c}{Steps per episode} & Tokens \\
-\cmidrule(lr){3-4}
-Method & Succ. & all & successful & / turn \\
+ & & \multicolumn{2}{c}{Steps per episode} & \multicolumn{2}{c}{Steps beyond a shortest plan, solved} & Tokens per \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Method & Succ. & all & solved & mean & vs GRPO [95\% CI] & solved episode \\
 \midrule
-GRPO                    & 12.8 & 46.9 & 25.8 & 106 \\ % src: results/babel/dynamics/runs/s2_01_C0_s{1,2,3}.json via data.py win() (fx:success, fx:mean_len, tr:len_success, tr:tokens_per_turn; last 10 of 50 steps, mean over seeds)
-Progress reward (ours)  & 15.8 & 46.2 & 25.8 & 110 \\ % src: results/babel/dynamics/runs/s2_04_E3C1_s{1,2,3}.json via data.py win() (fx:success, fx:mean_len, tr:len_success, tr:tokens_per_turn; last 10 of 50 steps, mean over seeds)
-Revisit penalty         & 32.9 & 41.2 & 23.4 &  99 \\ % src: results/babel/dynamics/runs/s5_N7_C0L_s{1,2,3}.json via data.py win() (fx:success, fx:mean_len, tr:len_success, tr:tokens_per_turn; last 10 of 50 steps, mean over seeds)
-Progress + penalty      & 42.4 & 38.0 & 21.9 &  99 \\ % src: results/babel/dynamics/runs/s5_N4_C1L_s{1,2,3}.json via data.py win() (fx:success, fx:mean_len, tr:len_success, tr:tokens_per_turn; last 10 of 50 steps, mean over seeds)
-MVPO-style              & 46.7 & 36.1 & 20.5 &  88 \\ % src: results/babel/dynamics/runs/s5_B3_MVPO_s{1,2,3}.json via data.py win() (fx:success, fx:mean_len, tr:len_success, tr:tokens_per_turn; last 10 of 50 steps, mean over seeds)
+GRPO                         & 14.4 & 46.3 & 26.5 & 21.0 &  & 2,281 \\ % src: results/babel/stage5/heldout_efficiency.json arms[01_C0] pooled (success from the endpoint files; T_all, T_success, excess_success, tok_ep_success task means) and paired_excess_steps['vs 01_C0']
+Progress reward (ours)       & 21.5 & 44.3 & 27.1 & 21.6 & $-$0.8 [$-$3.4, 1.9] & 2,227 \\ % src: results/babel/stage5/heldout_efficiency.json arms[04_E3C1] pooled (success from the endpoint files; T_all, T_success, excess_success, tok_ep_success task means) and paired_excess_steps['vs 01_C0']
+Tev-style                    & 22.6 & 43.8 & 26.0 & 20.4 & $-$3.5 [$-$6.3, $-$0.5] & 2,521 \\ % src: results/babel/stage5/heldout_efficiency.json arms[11_E3C6l025] pooled (success from the endpoint files; T_all, T_success, excess_success, tok_ep_success task means) and paired_excess_steps['vs 01_C0']
+GiGPO, $\omega=1$            & 24.2 & 42.6 & 23.5 & 18.0 & $-$6.4 [$-$8.7, $-$4.0] & 1,975 \\ % src: results/babel/stage5/heldout_efficiency.json arms[13_GiGPOw1] pooled (success from the endpoint files; T_all, T_success, excess_success, tok_ep_success task means) and paired_excess_steps['vs 01_C0']
+GiGPO, $\omega=.5$           & 25.4 & 42.8 & 25.5 & 20.0 & $-$3.6 [$-$5.5, $-$1.6] & 2,209 \\ % src: results/babel/stage5/heldout_efficiency.json arms[14_GiGPOw05] pooled (success from the endpoint files; T_all, T_success, excess_success, tok_ep_success task means) and paired_excess_steps['vs 01_C0']
+Revisit penalty              & 44.6 & 37.3 & 24.6 & 19.0 & $-$5.0 [$-$7.6, $-$2.5] & 1,979 \\ % src: results/babel/stage5/heldout_efficiency.json arms[s5_N7_C0L] pooled (success from the endpoint files; T_all, T_success, excess_success, tok_ep_success task means) and paired_excess_steps['vs 01_C0']
+Progress + revisit penalty   & 53.9 & 33.1 & 21.1 & 15.3 & $-$7.6 [$-$10.1, $-$5.0] & 1,632 \\ % src: results/babel/stage5/heldout_efficiency.json arms[s5_N4_C1L] pooled (success from the endpoint files; T_all, T_success, excess_success, tok_ep_success task means) and paired_excess_steps['vs 01_C0']
+MVPO-style                   & 57.5 & 31.8 & 21.0 & 15.1 & $-$10.4 [$-$13.1, $-$7.6] & 1,603 \\ % src: results/babel/stage5/heldout_efficiency.json arms[s5_B3_MVPO] pooled (success from the endpoint files; T_all, T_success, excess_success, tok_ep_success task means) and paired_excess_steps['vs 01_C0']
 \bottomrule
 \end{tabular}
-\caption{Training episodes over the last ten of 50 training steps (training tasks, temperature 1.0), mean over three
-seeds: success rate (\%), steps per episode over all episodes (failed ones end at 50) and over successful ones, and
-response tokens per turn. Each method succeeds on a different mix of tasks, so lengths are not paired by task.}
+\caption{Efficiency on the held-out unseen split after 50 training steps (three seeds, averaged per task; post hoc, not an
+endpoint): success (\%), steps per episode over all episodes (failed ones end at 50) and over solved ones, steps beyond
+a shortest plan in solved episodes with their paired difference from GRPO on tasks both solve (negative: fewer), and
+response tokens per solved episode.}
 \label{tab:efficiency}
-\end{table}
+\end{table*}
 
 \begin{table*}[t]
 \centering\small

@@ -140,8 +140,23 @@ last five steps); the gray line marks GRPO at the end. Numbers and two more seed
 The revisit penalty alone raises success from 14.4\% to 44.6\%, on every seed: more than four times the gain of
 progress credit, and three quarters of the gain of the two together (Figure~\ref{fig:factorial}). % src: stage5 primary_endpoint.json (s5_N7_C0L - C0 +30.2, seed_level +34.3/+36.6/+19.6; s5_N4_C1L - C0 +39.4); stage2 (04_E3C1 - 01_C0 +7.1)
 Progress credit still adds 9.3\% on top of the penalty. % src: analysis/babel/FINAL_REPORT.md Headline 1; DECISIONS D154 (+9.3 [6.3, 12.4], secondary)
-Charging for loops also shortens successful episodes: late in training, they take 23.4 steps under the penalty and
-21.9 with progress credit added, against 25.8 under GRPO (three seeds; Appendix Table~\ref{tab:efficiency}). % src: results/babel/dynamics/runs/{s2_01_C0,s5_N7_C0L,s5_N4_C1L}_s{1,2,3}.json via data.py win() (tr:len_success, last 10 of 50 steps, mean over seeds)
+Charging for loops also makes successes more efficient. On held-out tasks that both solve, the penalty's successful
+episodes take 5.0 fewer steps beyond a shortest plan than GRPO's [2.5, 7.6], on two of three seeds, and progress credit
+on top saves 4.0 more [2.5, 5.5], on every seed; progress credit alone saves 0.8 [$-$1.9, 3.4] (post hoc; Appendix
+Table~\ref{tab:efficiency}). % src: results/babel/stage5/heldout_efficiency.json paired_excess_steps (s5_N7_C0L vs 01_C0 -5.01 [-7.59, -2.50], seeds -6.2/-5.1/+0.1; s5_N4_C1L vs s5_N7_C0L -3.95 [-5.47, -2.47], seeds -3.8/-2.0/-7.3; 04_E3C1 vs 01_C0 -0.76 [-3.38, 1.93])
+
+\paragraph{What changes in the agent's behavior.}
+Figure~\ref{fig:qual} (Appendix~\ref{sec:app-qual}) shows episodes on the seen split. On ``put a candle in cart'', the
+GRPO agent never finds the candle: 40\% of its steps receive \texttt{Nothing happens}, and 64\% of its moves go back and
+forth between two places; the revisit-penalty agent succeeds in eight steps, each reaching a new state. % src: results/babel/patterns/stage5_patterns.json casebook[5] (loser 01_C0 seed 2 diag: 40% 'Nothing happens', A-B-A go-to oscillation on 64% of moves; winner N7_C0L T=8, 0% steps without a new state)
+These episodes are typical: across the seen tasks, the penalty removes nearly all of GRPO's no-ops (38\% of its steps)
+and back-and-forth moves (38\% of its moves). % src: analysis/babel/PATTERNS_STAGE5.md, Looping and wasted moves (C0 noop .382, N7 -.368 [-.385, -.351]; C0 osc .384, N7 -.377 [-.398, -.356]; seeds 1-3)
+Its failures concentrate on tasks that require processing an object. On cleaning and cooling tasks, the penalty helps
+the agent find and hold the object (+27\% and +25\%) but helps less in cleaning or cooling it once held (+13\% and
++12\%, both intervals including zero), whereas heating improves clearly (+19\%). % src: results/babel/patterns/stage5_patterns.json f7_task_types N7_C0L vs 01_C0 (held: clean +.272 [+.19,+.36], cool +.250 [+.16,+.34]; proc_given_hold: clean +.135 [-.01,+.27], cool +.122 [-.01,+.24], heat +.191 [+.09,+.29])
+Cleaning and cooling leave our state hash unchanged, so the penalty charges them as standing still, which may
+discourage them: in the failure of Figure~\ref{fig:qual}c, the agent says it must clean the mug, yet puts it away
+unwashed and later cleans a cup instead. % src: casebook[7] (N7_C0L seed 3, held not processed; loser_think step 1); Section 4.3 (clean/cool not in the state hash)
 
 \paragraph{What changes in the agent's behavior.}
 Figure~\ref{fig:qual} (Appendix~\ref{sec:app-qual}) shows episodes on the seen split. On ``put a candle in cart'', the
