@@ -1,38 +1,33 @@
 \section*{Limitations}\label{sec:limitations}
-% Hanyu's version, 12/6. Numbers from the result files named in each comment; source comments always END a line.
+% Hanyu's version, 12/7 (trimmed: the robustness checks and their numbers live in Section 5.5 and Appendix A.6; the
+% invalid-action control in 5.5; that intervals cover tasks, not seeds, the planner's role and the state hash's
+% blind spot for cleaning and cooling, in Method). Numbers from the result files named
+% in each comment; source comments always END a line.
 
 \paragraph{Tasks, model and algorithm.}
 Our evidence comes from one environment and one model. The confirmatory comparisons use ALFWorld, whose tasks are
-templated, deterministic and fully described by a symbolic state; WebShop adds a second environment, but only for
-exploratory runs on one seed, and the revisit penalty there has only training-time measurements. All training uses
-Qwen2.5-1.5B-Instruct, a model that fails most tasks at the start: 92 of 128 groups of its episodes contain no success.
-A stronger model wastes fewer steps, so the gain from charging for them may shrink with scale. We study group-relative
-training; PPO with a learned critic appears only in single-seed screens, so our conclusions about couplings concern
-group-relative advantages. % src: results/babel/stage0/audit_q15.json (all_fail 92 of 128 groups); data.py stage1/prm track (PPO, Turn-PPO: seed 0, 30 steps)
+templated, deterministic and fully described by a symbolic state; WebShop adds exploratory runs on one seed, without a
+held-out evaluation of the revisit penalty. All training uses Qwen2.5-1.5B-Instruct, which fails most tasks at the
+start (92 of 128 groups of its episodes contain no success); a stronger model wastes fewer steps, so the gain from
+charging for them may shrink. Our conclusions about couplings concern group-relative training; PPO appears only in
+single-seed screens. % src: results/babel/stage0/audit_q15.json (all_fail 92 of 128 groups); data.py stage1/prm track (PPO, Turn-PPO: seed 0, 30 steps); analysis/babel/WEBSHOP_ANTILOOP.md (training-time rates only)
 
 \paragraph{Budget and seeds.}
-Compute limited training to 30 or 50 steps, against 150 to 300 in published work with the same framework. Within this
-budget GRPO barely learns, so our results describe the regime before an outcome reward starts to work, and one
-conclusion already changed between 30 and 50 steps (Section~\ref{sec:res-robustness}). Only the main comparisons use
-three seeds. The ablations, the injected errors, the screens of recent methods and all WebShop results use one seed,
-whose noise of about $\pm$10\% exceeds most of their effects; we treat them as suggestive except where an effect is as
-large as the revisit penalty's. % src: arXiv 2505.10978v3 (150 iterations) and arXiv 2610.25957v1 §4.2 (300 steps); data.py stage2() noise (mean seed SD 5.1)
+Compute limited training to 30 or 50 steps, against 150 to 300 in published work with the same framework, so our
+results describe the regime before an outcome reward starts to work (Section~\ref{sec:res-robustness}). Only the main
+comparisons use three seeds; the ablations, injected errors, screens of recent methods and WebShop results use one,
+whose noise exceeds most of their effects, so they are suggestive unless an effect is as large as the revisit
+penalty's. % src: arXiv 2505.10978v3 (150 iterations) and arXiv 2610.25957v1 §4.2 (300 steps); data.py stage2() noise (mean seed SD 5.1)
 
-\paragraph{Evaluation and instruments.}
-The main metric is the success rate on 134 held-out tasks, and our intervals cover the sampling of tasks, not of
-seeds. The revisit penalty was proposed after the first exploratory results, and the recent methods confirmed on the
-unseen split were chosen on the seen split; the unseen split played no part in either choice, but the exploratory
-comparisons on the seen split are not independent of them. % src: src/envs/alfworld_env.py (unseen refused until training is frozen); results/babel/stage5/screen_summary.json (selection on valid_seen)
-The offline evaluation and the injected errors rely on the exact planner, a privileged instrument that a deployed agent
-would not have. We re-implemented recent methods from their equations and chose the constants their papers leave
-open, and we fixed the weights of every reward rather than tuning them, so a method might do better with other
-settings. Our state hash misses the effects of cleaning and cooling, so the revisit penalty also charges those steps.
-We turned off verl-agent's invalid-action penalty; a control shows this does not explain the low baseline
-(Appendix~\ref{sec:app-robust}).
+\paragraph{Evaluation and baselines.}
+We evaluate held-out success only; episode length and token cost come from training episodes
+(Appendix Table~\ref{tab:efficiency}). We re-implemented recent methods from their papers'
+equations, choosing the constants the papers leave open, and tried at most a few settings of each reward's weights,
+ours included, rather than tuning them; with tuning, the size of individual gains might change. % src: Table tab:screen (ProCredit-style c .5/.25, Tev-style lambda .25/.1, GiGPO omega 1/.5); results/babel/stage3/summary.json (beta sweep .1/.5/.75, exploratory)
 
 \paragraph{Where the findings may not hold.}
-The revisit penalty and the loop check both need to recognize a state that recurs, which ALFWorld's simulator
-provides; with text alone, as on WebShop, this is harder, and in open-ended environments such as the web or tool use it
-may not be possible. In tasks where repeating a step is sometimes useful, such as retrying a stochastic tool call or
-waiting for a page to load, a revisit penalty would charge useful steps. And where progress is ordered in time, as on
-WebShop, uninformative rewards can help as much as real ones, so our finding that content matters may not carry over.
+The revisit penalty and the loop check need to recognize a recurring state, which ALFWorld's simulator provides; from
+text alone, as on WebShop, this is harder, and in open-ended web or tool-use environments it may not be possible. Where
+repeating a step is sometimes useful, such as retrying a stochastic tool call or waiting for a page to load, a revisit
+penalty would charge useful steps. And where progress is ordered in time, as on WebShop, a reward's content may matter
+less than its density.

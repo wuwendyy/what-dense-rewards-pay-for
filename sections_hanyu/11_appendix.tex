@@ -204,7 +204,8 @@ Method & $\Delta$ \\
 \subsection{The revisit penalty in detail}\label{sec:app-revisit}
 
 Table~\ref{tab:factorial} gives the numbers behind Figure~\ref{fig:factorial}; their intervals and seed-level values are
-in Table~\ref{tab:confirm}. Table~\ref{tab:ablation-detail} gives the numbers behind Figure~\ref{fig:ablations} and
+in Table~\ref{tab:confirm}. Table~\ref{tab:efficiency} gives the length and token cost of the same methods' training
+episodes. Table~\ref{tab:ablation-detail} gives the numbers behind Figure~\ref{fig:ablations} and
 repeats the full penalty and the two single-kind penalties with two more seeds at the confirmatory budget of 50
 training steps.
 
@@ -222,6 +223,28 @@ Progress reward (ours) & 21.5 (+7.1)   & 53.9 (+39.4) \\ % src: stage2 primary_e
 \caption{Progress credit and the revisit penalty, separately and together, on the ALFWorld unseen split (three
 seeds): success rate (\%), with the difference from GRPO in parentheses.}
 \label{tab:factorial}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Steps per episode} & Tokens \\
+\cmidrule(lr){3-4}
+Method & Succ. & all & successful & / turn \\
+\midrule
+GRPO                    & 12.8 & 46.9 & 25.8 & 106 \\ % src: results/babel/dynamics/runs/s2_01_C0_s{1,2,3}.json via data.py win() (fx:success, fx:mean_len, tr:len_success, tr:tokens_per_turn; last 10 of 50 steps, mean over seeds)
+Progress reward (ours)  & 15.8 & 46.2 & 25.8 & 110 \\ % src: results/babel/dynamics/runs/s2_04_E3C1_s{1,2,3}.json via data.py win() (fx:success, fx:mean_len, tr:len_success, tr:tokens_per_turn; last 10 of 50 steps, mean over seeds)
+Revisit penalty         & 32.9 & 41.2 & 23.4 &  99 \\ % src: results/babel/dynamics/runs/s5_N7_C0L_s{1,2,3}.json via data.py win() (fx:success, fx:mean_len, tr:len_success, tr:tokens_per_turn; last 10 of 50 steps, mean over seeds)
+Progress + penalty      & 42.4 & 38.0 & 21.9 &  99 \\ % src: results/babel/dynamics/runs/s5_N4_C1L_s{1,2,3}.json via data.py win() (fx:success, fx:mean_len, tr:len_success, tr:tokens_per_turn; last 10 of 50 steps, mean over seeds)
+MVPO-style              & 46.7 & 36.1 & 20.5 &  88 \\ % src: results/babel/dynamics/runs/s5_B3_MVPO_s{1,2,3}.json via data.py win() (fx:success, fx:mean_len, tr:len_success, tr:tokens_per_turn; last 10 of 50 steps, mean over seeds)
+\bottomrule
+\end{tabular}
+\caption{Training episodes over the last ten of 50 training steps (training tasks, temperature 1.0), mean over three
+seeds: success rate (\%), steps per episode over all episodes (failed ones end at 50) and over successful ones, and
+response tokens per turn. Each method succeeds on a different mix of tasks, so lengths are not paired by task.}
+\label{tab:efficiency}
 \end{table}
 
 \begin{table*}[t]

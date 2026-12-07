@@ -1,2 +1,46 @@
 \section{Related Work}\label{sec:related}
-% TODO (Hanyu's version). Must cite and position Dupty et al. 2026 (dupty2026productive).
+% Hanyu's version, 12/7. Descriptions follow each paper's own title and abstract; the closest study (Dupty et al.) was
+% read in full (arXiv 2610.25957v1). Source comments always END a line.
+
+\paragraph{Credit assignment for LLM agents.}
+Group-relative training scores each episode against others on the same task \citep{shao2024deepseekmath}, which makes
+it cheap but leaves no learning signal in groups where every episode fails, a common case for weak agents on long
+tasks; multi-turn training is also prone to collapse \citep{wang2025ragen}. Step-level methods refine this credit:
+ArCHer trains a critic over turns \citep{zhou2024archer}, GiGPO compares steps that start from the same observation
+\citep{feng2025gigpo}, and recent work estimates step advantages from trajectory graphs \citep{yao2026graft}, adapts
+the granularity of credit \citep{liang2026gaca}, scores transitions against rubrics \citep{zhang2026trca}, or
+attributes feedback and normalizes trajectory mass \citep{zhuang2026baton}. Each is evaluated in its own setup and
+budget. We re-implement these and other recent methods (Section~\ref{sec:method-controls}) in one harness, with one
+budget and one held-out evaluation, which lets us compare them with each other and with simpler alternatives.
+
+\paragraph{Process and progress rewards.}
+Process rewards score intermediate steps, from human step labels \citep{lightman2023verify} or Monte Carlo estimates
+\citep{wang2024mathshepherd}; \citet{setlur2025rewarding} argue that a useful process reward measures progress, the
+change in the chance of success a step brings. Agents are adopting the idea \citep{choudhury2025prm}: recent methods
+turn outcome rewards into progress credit \citep{ma2026procredit}, add dense progress rewards to long-horizon
+environments \citep{hu2026tev}, or learn milestone potentials from failed episodes \citep{zhou2026mvpo}, and a similar
+stage-aware potential is used in reasoning \citep{ai2026shape}. These methods are judged by how accurate the progress
+estimate is or by final success. We separate the estimate from how it enters the advantage, and compare each with
+baselines that pay the same values on the wrong steps, which tests whether its content, rather than the added signal,
+is what helps.
+
+\paragraph{Reward hacking and shaping.}
+A dense reward is a proxy that a policy can exploit \citep{skalse2022defining}. Process rewards can be farmed by
+repeating unnecessary steps \citep{gao2024designing}, and summing step rewards invites such hacking
+\citep{cheng2025stop}. The classic remedy is potential-based shaping, which cannot create positive-reward cycles
+\citep{ng1999policy,randlov1998learning} and which recent process-reward methods adopt \citep{ai2026shape,
+forbes2026preventing}. In turn, a gain from a reward does not prove that its content is right: random rewards improve
+some models in reasoning \citep{shao2025spurious}. We show that a potential-based reward, while safe, is also
+indifferent to the loops that dominate a weak agent's episodes, measure the credit a reward pays around loops before
+training, and test uninformative rewards in an agent setting.
+
+\paragraph{Penalizing redundancy.}
+Exploration bonuses for novel states are a long-standing tool in reinforcement learning, and episodic bonuses help most
+when episodes share little structure \citep{henaff2023study}. The study closest to ours is that of
+\citet{dupty2026productive}, who penalize every step whose observation already appeared in the episode and train
+Qwen2.5-1.5B-Instruct with PPO in verl-agent for 300 steps, reaching 94.0\% success on ALFWorld. Their controlled comparison, PPO with
+and without the penalty, shows that it helps, but not whether the gain comes from targeting redundant steps or from
+adding a learning signal. Our revisit penalty
+is the same idea on the simulator's state rather than the observation. We test it under GRPO, against progress rewards,
+and with controls that locate its effect: the same penalty on random steps, penalties on one kind of redundant step,
+and its combination with progress credit, evaluated on held-out rooms over three seeds. % src: arXiv 2610.25957v1 §4.2 (PPO, 300 steps, verl-agent, Qwen2.5-1.5B-Instruct), Table 1 (ALFWorld All 94.0), §4.5 Figure 3 / Table 4 (with vs without penalty, 100 steps; no random-step or partial-penalty control, no progress-reward comparison)
