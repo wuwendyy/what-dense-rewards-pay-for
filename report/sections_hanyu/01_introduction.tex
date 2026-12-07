@@ -5,6 +5,18 @@
 % (tasks, episodes, unseen split, success rate). Source comments always END a line (a % mid-line would comment out the
 % rest of the sentence).
 
+% --- Teaser: full width, floats to the top of page 2 (Figure 1)
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures_hanyu/episode_credit.pdf} % src: drawn by report/figures_hanyu/episode_credit.html (export_html.sh episode_credit); episode from analysis/babel/PATTERNS_STAGE2.md Casebook Case 1 (C0, seed 1, valid_seen, pick_and_place_simple-Tomato-None-Microwave-13/trial_T20190908_124829_632660, steps 37-44; C0 success 0.00 on this task)
+\caption{A failed episode of the GRPO agent on the ALFWorld task ``put some tomato on microwave''. Right: the agent's
+distance to the goal after each step, from the exact planner. A progress reward pays for each decrease in distance
+($+1$) and charges each increase ($-1$), so the loop (dashed), which returns to states the agent has already visited,
+nets zero. The revisit penalty charges every step that returns to a visited state or changes nothing ($-\kappa$).
+Outcome-only GRPO gives every step zero, since all of the agent's attempts at this task failed.}
+\label{fig:teaser}
+\end{figure*}
+
 % --- Background
 Large language models are increasingly trained as agents that act over many turns in an environment, typically with
 reinforcement learning from a sparse outcome reward: the agent receives a single reward at the end of an episode, for
@@ -47,7 +59,7 @@ scenes not seen during training.
 When early experiments showed that the two best-performing methods both discouraged closed loops, we added a
 \emph{revisit penalty} in the spirit of episodic novelty bonuses \citep{henaff2023study}. It penalizes both kinds of
 redundant action, returning to a state already visited in the
-episode and leaving the state unchanged, and uses no progress estimate. % src: results/babel/stage5/screen_summary.json, cycle_mass_normalised.json (top three on valid_seen, one seed: MVPO-style, C1L, N7; credit per loop -0.37, -3.28, -3.26)
+episode and leaving the state unchanged, and uses no progress estimate (Figure~\ref{fig:teaser}). % src: results/babel/stage5/screen_summary.json, cycle_mass_normalised.json (top three on valid_seen, one seed: MVPO-style, C1L, N7; credit per loop -0.37, -3.28, -3.26)
 
 % --- Overview of the main comparison, then the research questions and what we learned
 Compared under the same training budget on held-out tasks, progress rewards improve on GRPO, but our coupling is no
