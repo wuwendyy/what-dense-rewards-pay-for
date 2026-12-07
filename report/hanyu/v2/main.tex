@@ -1,0 +1,65 @@
+% FluxPO course report (11-768, Team 30), HANYU'S VERSION v2 (12/7): v1 trimmed to the 9-page limit. Built from the ACL template
+% (github.com/acl-org/acl-style-files). report/ holds hanyu/ (Hanyu's versions), wendy/ (Wendy's) and final/; each
+% version folder is self-contained. Compiles from this folder (latexmk -pdf main.tex) and on Overleaf with
+% Menu -> Main document = hanyu/v2/main.tex; \vdir makes the paths work in both.
+% Source of truth: report/ in the FluxPO repo, synced to Overleaf with git subtree (docs/REPORT_SYNC.md).
+\documentclass[11pt]{article}
+
+% "preprint": non-anonymous, with page numbers (course submission). "review" would anonymise and add line numbers.
+\PassOptionsToPackage{table}{xcolor} % row shading in tables (acl.sty loads xcolor)
+\usepackage[preprint]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{tcolorbox}
+% Beamer-style block (title bar over a tinted body), used for the takeaway that ends each research question.
+\definecolor{blocktitle}{HTML}{1B64BE}
+\definecolor{blockbody}{HTML}{EEF5FD}
+\newtcolorbox{block}[1]{title={#1},colbacktitle=blocktitle,coltitle=white,fonttitle=\bfseries\small,colback=blockbody,
+  colframe=blocktitle,boxrule=0pt,arc=2pt,left=5pt,right=5pt,top=3pt,bottom=4pt,toptitle=2pt,bottomtitle=2pt,fontupper=\small,
+  before skip=6pt plus 2pt,after skip=6pt plus 2pt}
+
+% Title (Hanyu, 12/6): follows the three RQs (helps / fails / tell before training).
+\title{Progress Rewards for Small LLM Agents:\\What Helps, What Fails, and What You Can Tell Before Training\\[4pt]
+  \normalsize CMU 11-768 AI Agents, Team 30}
+
+\author{Wendy Wu \\
+  \texttt{wendywu2@andrew.cmu.edu} \And
+  Hanyu Zhou \\
+  \texttt{hanyuzho@andrew.cmu.edu}}
+
+\IfFileExists{hanyu/v2/main.tex}{\def\vdir{hanyu/v2/}}{\def\vdir{}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{\vdir sections/00_abstract}
+\end{abstract}
+
+\input{\vdir sections/01_introduction}
+\input{\vdir sections/02_related_work}
+\input{\vdir sections/03_data}
+\input{\vdir sections/04_method}
+\input{\vdir sections/05_results}
+\input{\vdir sections/06_discussion}
+\input{\vdir sections/07_conclusion}
+\input{\vdir sections/08_limitations}
+\input{\vdir sections/09_ethics}
+\input{\vdir sections/10_contributions}
+
+% Only works cited in the text are listed.
+\bibliography{\vdir custom}
+
+\appendix
+\input{\vdir sections/11_appendix}
+
+\end{document}

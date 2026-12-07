@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<!--
+Qualitative examples (Results, RQ2). Export: report/hanyu/v2/figures/export_html.sh qualitative -> qualitative.pdf / .png.
+Designed at 910 px = 2 px per pt of the ACL text width (455 pt).
+
+Episodes: results/babel/patterns/stage5_patterns.json, "casebook" (also analysis/babel/PATTERNS_STAGE5.md source data),
+evaluation on the seen split after 50 training steps:
+ (a) case 5 loser: 01_C0 (GRPO), seed 2, pick_and_place_simple-Candle-None-Cart-401/trial_T20190909_081908_677973,
+     "put a candle in cart", T=50, success rate 0.0 on this task; diag: not seen; 40% 'Nothing happens'; 82% steps without
+     a new state; 2 takes of a non-target object; A-B-A go-to oscillation on 64% of moves.
+ (b) case 5 winner: N7_C0L (revisit penalty), seed 2, same task, T=8, success rate 1.0; 0% 'Nothing happens', 0% steps
+     without a new state.
+ (c) case 7 loser: N7_C0L, seed 3, pick_clean_then_place_in_recep-Mug-None-CoffeeMachine-26/trial_T20190907_233056_022802,
+     "clean some mug and put it in coffeemachine", T=50, success rate 0.0; diag: held not processed; think at step 1 quoted
+     verbatim from the casebook (loser_think), ended at the last whole word (the stored excerpt is cut at 'co…').
+Actions are verbatim from the casebook traces. A one-step skipped stretch is shown as its single action ("most frequent:
+X x1"), with "Nothing happens." when the stretch had one. Longer stretches are collapsed with their counts.
+Observations are written in ALFWorld's templates (checked against real observations in analysis/babel/site/data.json and
+the templates for pick up / move / arrive); object lists are cut to "...". Distances (h*) are the casebook's.
+-->
+<html><head><meta charset="utf-8">
+<style>
+  @page { size: 910px 662px; margin: 0 }
+  :root {
+    --prog:#257DE0; --pen:#F47230; --ink:#1F1F1F; --ink2:#5F5F5F; --rule:#C9C9C9;
+    --act:#E8F0FB; --actb:#4F86CF; --obs:#E8F4EC; --obsb:#4F9A68; --no:#FCE9E7; --nob:#D0564C; --notxt:#A1271F;
+    --ok:#1E7B34; --okfill:#D3EDD9; --bad:#B42318;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  html, body { width: 910px; height: 662px; background: #fff; overflow: hidden }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); font-size: 12px; padding: 4px 4px 0 4px }
+  .mono { font-family: Menlo, "DejaVu Sans Mono", Courier, monospace }
+  .wrap { display: grid; grid-template-columns: 446px 446px; column-gap: 10px }
+  .panel { display: grid; grid-template-columns: 24px 152px 22px 212px 30px; row-gap: 4px; align-items: center; align-content: start }
+  .ptitle { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 6px; margin: 2px 0 3px; white-space: nowrap }
+  .ptitle .tag { font-weight: 700; font-size: 12px }
+  .ptitle .who { font-weight: 700; font-size: 12px; padding: 1px 6px; border-radius: 4px; color: #fff }
+  .ptitle .task { font-size: 11.5px; color: var(--ink) }
+  .ptitle .task code { font-family: Menlo, monospace; font-size: 11px }
+  .gap { grid-column: 1 / -1; height: 10px }
+  .hdr { font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; text-align: center; color: var(--ink2) }
+  .pill { width: 22px; height: 22px; border-radius: 11px; border: 1.8px solid #A9A9A9; font-size: 10px; font-weight: 700;
+          display: flex; align-items: center; justify-content: center }
+  .act { background: var(--act); border: 2px solid var(--actb); border-radius: 6px; min-height: 24px; padding: 2px 7px;
+         font-size: 10.5px; line-height: 12.5px; display: flex; align-items: center }
+  .act b { font-weight: 700 }
+  .arr { display: flex; align-items: center; justify-content: center }
+  .obs { background: var(--obs); border: 2px solid var(--obsb); border-radius: 6px; min-height: 24px; padding: 2px 7px;
+         font-size: 10.8px; line-height: 13px; display: flex; align-items: center }
+  .obs span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+  .obs.no { background: var(--no); border-color: var(--nob); color: var(--notxt); font-weight: 700 }
+  .obs.win { background: var(--okfill); border-color: var(--ok) }
+  .d { font-size: 10.5px; font-weight: 700; color: var(--ink2); text-align: center; white-space: nowrap }
+  .d.up { color: var(--bad) }
+  .skip { grid-column: 2 / 5; border: 1.6px dashed #9A9A9A; border-radius: 6px; height: 22px; padding: 0 8px; font-size: 10.5px;
+          color: var(--ink2); display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden }
+  .skip b { color: var(--notxt) }
+  .skip .mono { font-size: 10px }
+  .end { grid-column: 2 / -1; font-size: 11px; font-weight: 700; padding: 1px 0 0 2px }
+  .end.ok { color: var(--ok) } .end.bad { color: var(--bad) }
+  .note { grid-column: 2 / -1; font-size: 10.5px; font-style: italic; color: var(--ink2); padding-left: 2px }
+  .note.bad { color: var(--bad); font-style: normal; font-weight: 700 }
+</style></head>
+<body>
+<div class="wrap">
+  <div class="panel" id="L"></div>
+  <div class="panel" id="Rt"></div>
+</div>
+<script>
+const ARROW = `<svg width="20" height="12" viewBox="0 0 20 12"><path d="M2 6 H15" stroke="#5F5F5F" stroke-width="2" stroke-linecap="round"/><path d="M11 2 L17 6 L11 10" fill="none" stroke="#5F5F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const act = (a) => { const m = a.match(/^(go to|open|close|take|move|clean|cool|heat|use|examine|look)\b(.*)$/);
+  return `<span>${m ? `<b>${m[1]}</b>${m[2]}` : a}</span>`; };
+// row kinds: ["s", step, action, observation, kind ("", "no", "win"), dBefore, dAfter] | ["k", text] | ["n", note] | ["e", text, ok]
+function render(el, title, rows) {
+  let h = `<div class="ptitle">${title}</div>` +
+          `<div></div><div class="hdr">Action</div><div></div><div class="hdr">Observation</div><div class="hdr">Dist.</div>`;
+  for (const r of rows) {
+    if (r[0] === "s") {
+      const [, s, a, o, k, d0, d1] = r;
+      h += `<div class="pill">${s}</div><div class="act mono">${act(a)}</div><div class="arr">${ARROW}</div>` +
+           `<div class="obs ${k}"><span>${o}</span></div><div class="d${d1 > d0 ? " up" : ""}">${d1}</div>`;
+    } else if (r[0] === "k") h += `<div></div><div class="skip">${r[1]}</div><div></div>`;
+    else if (r[0] === "n") h += `<div></div><div class="note">${r[1]}</div>`;
+    else if (r[0] === "x") h += `<div></div><div class="note bad">${r[1]}</div>`;
+    else if (r[0] === "e") h += `<div></div><div class="end ${r[2] ? "ok" : "bad"}">${r[1]}</div>`;
+    else if (r[0] === "g") h += `<div class="gap"></div>`;
+  }
+  el.insertAdjacentHTML("beforeend", h);
+}
+const NH = "Nothing happens.";
+render(document.getElementById("L"),
+  `<span class="tag">(a)</span><span class="who" style="background:#8A8A8A">GRPO</span><span class="task">Task: Put a candle in cart</span>`, [
+  ["s", 0, "go to cart 1", "You arrive at cart 1. On the cart 1, you see …", "", 4, 4],
+  ["k", `27 steps · <b>17 × Nothing happens</b> · most often <span class="mono">take candle from shelf 1</span>`],
+  ["s", 28, "take toiletpaper 2 from shelf 1", "You pick up the toiletpaper 2 from the shelf 1.", "", 4, 5],
+  ["s", 29, "go to cart 1", "You arrive at cart 1. On the cart 1, you see …", "", 5, 5],
+  ["s", 30, "move toiletpaper 2 to cart 1", "You move the toiletpaper 2 to the cart 1.", "", 5, 4],
+  ["s", 31, "go to cart 1", NH, "no", 4, 4],
+  ["s", 32, "take spraybottle 2 from cart 1", "You pick up the spraybottle 2 from the cart 1.", "", 4, 5],
+  ["k", `16 steps · <b>2 × Nothing happens</b> · most often <span class="mono">go to shelf 1</span>`],
+  ["s", 49, "go to cart 1", "You arrive at cart 1. On the cart 1, you see …", "", 5, 5],
+  ["e", "✗ Fails after 50 steps without finding the candle", 0],
+  ["g"],
+]);
+// (b) on the same task, appended to the left column
+render(document.getElementById("L"),
+  `<span class="tag">(b)</span><span class="who" style="background:var(--pen)">Revisit penalty</span><span class="task">Task: same as (a)</span>`, [
+  ["s", 0, "go to shelf 1", "You arrive at shelf 1. On the shelf 1, you see …", "", 4, 4],
+  ["k", `3 steps · 0 × Nothing happens · each to a new state`],
+  ["s", 4, "go to toilet 1", "You arrive at toilet 1. On the toilet 1, you see … a candle 1 …", "", 4, 3],
+  ["s", 5, "take candle 1 from toilet 1", "You pick up the candle 1 from the toilet 1.", "", 3, 2],
+  ["s", 6, "go to cart 1", "You arrive at cart 1. On the cart 1, you see …", "", 2, 1],
+  ["s", 7, "move candle 1 to cart 1", "You move the candle 1 to the cart 1.", "win", 1, 0],
+  ["e", "✓ Succeeds in 8 steps, every one to a new state", 1],
+]);
+render(document.getElementById("Rt"),
+  `<span class="tag">(c)</span><span class="who" style="background:var(--pen)">Revisit penalty</span><span class="task">Task: Clean some mug and put it in coffeemachine</span>`, [
+  ["s", 0, "go to countertop 1", "You arrive at countertop 1. On the countertop 1, you see … a mug 2 …", "", 4, 3],
+  ["s", 1, "take mug 2 from countertop 1", "You pick up the mug 2 from the countertop 1.", "", 3, 2],
+  ["n", "thinks: “… i need to clean the mug and put it in …”"],
+  ["k", `9 steps · 0 × Nothing happens · most often <span class="mono">go to countertop 1</span>`],
+  ["s", 11, "move mug 2 to countertop 1", "You move the mug 2 to the countertop 1.", "", 2, 3],
+  ["s", 12, "take mug 2 from countertop 1", "You pick up the mug 2 from the countertop 1.", "", 3, 2],
+  ["s", 13, "go to coffeemachine 1", "You arrive at coffeemachine 1. On the coffeemachine 1, you see …", "", 2, 2],
+  ["s", 14, "move mug 2 to coffeemachine 1", "You move the mug 2 to the coffeemachine 1.", "", 2, 5],
+  ["x", "↳ puts the mug in without cleaning it"],
+  ["k", `7 steps · most often <span class="mono">go to drawer 1</span>`],
+  ["s", 22, "take cup 1 from diningtable 1", "You pick up the cup 1 from the diningtable 1.", "", 6, 7],
+  ["k", `20 steps · most often <span class="mono">go to countertop 1</span>`],
+  ["s", 43, "go to sinkbasin 1", "You arrive at sinkbasin 1. On the sinkbasin 1, you see …", "", 8, 7],
+  ["s", 44, "clean cup 1 with sinkbasin 1", "You clean the cup 1 using the sinkbasin 1.", "", 7, 7],
+  ["x", "↳ cleans a cup, not the mug"],
+  ["k", `5 more steps`],
+  ["e", "✗ Fails after 50 steps: holds the mug from step 1 but never cleans it", 0],
+]);
+</script>
+</body></html>
