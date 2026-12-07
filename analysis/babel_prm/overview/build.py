@@ -474,8 +474,10 @@ single-seed gains, most within seed noise.</p></div>""")
                      f"probe {frac(mean_of('probe', 'p7_h150FPI30_s0_step150'), 3)}. Between steps 85–89 and 115–119, no-ops went "
                      f"{w('tr:noop_rate', 85, 90):.2f} → {w('tr:noop_rate', 115, 120):.2f}, invalid actions {w('fx:invalid_rate', 85, 90):.2f} → "
                      f"{w('fx:invalid_rate', 115, 120):.2f}, and the reward paid around loops {w('fx:cycle_mass', 85, 90):.0f} → {w('fx:cycle_mass', 115, 120):.0f}: "
-                     "the policy collapsed into exactly the steps this reward pays for. Given time, the misspecification was exploited. Whether "
-                     "this is the reward or a generic long-run collapse needs C0 at 150 steps, which is still queued.")
+                     "the policy collapsed into exactly the steps this reward pays for. The control, C0 at 150 steps, does not collapse: from its "
+                     "training log through step 143 (12/7 16:50), success .15–.17, revisits .75–.77 and invalid actions .32–.40 across the same "
+                     "windows. Given time, the misspecification was exploited. C0 also stays near 15–17% through step 143, far below the 56.8% the "
+                     "GiGPO paper reports for GRPO at 150 iterations, so the gap to the published baseline is not only budget.")
     else:
         h150_text = "Pending."
     add(f"""<h3 id="rq4">Robustness</h3>
@@ -488,7 +490,7 @@ model, harness and batch, reports GRPO {q['gigpo_paper']['grpo']}%, PPO {q['gigp
 {q['gigpo_paper']['iters']} iterations. Our runs are 30–50 steps, a fifth to a third of that. One conclusion already moved with budget: the
 progress term on top of the revisit penalty went from {q['progress_on_top_wave1']['d']:+.1f} (30 steps, 1 seed) to {q['progress_on_top_sealed']['d']:+.1f}
 (50 steps, 3 seeds, sealed).</p>
-<p><b>Longer training: the 30%-inert reward collapses</b> {chip("single", "1 seed · 150 steps")}{chip("pending", "C0 control pending")}.
+<p><b>Longer training: the 30%-inert reward collapses</b> {chip("single", "1 seed · 150 steps")}{chip("pending", "C0 evals pending")}.
 {h150_text}</p>
 <p><b>Baseline.</b> verl-agent's GRPO exactly as shipped, with its invalid-action penalty, is within seed noise of our C0
 ({ci(sv['GRPOstd-C0'])}; probe {ci(pr['GRPOstd-C0'])}). Both penalty forms remove invalid actions almost completely and change nothing else.</p>""")
