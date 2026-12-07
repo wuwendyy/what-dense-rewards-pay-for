@@ -476,7 +476,7 @@ single-seed gains, most within seed noise.</p></div>""")
                      f"{w('fx:invalid_rate', 115, 120):.2f}, and the reward paid around loops {w('fx:cycle_mass', 85, 90):.0f} → {w('fx:cycle_mass', 115, 120):.0f}: "
                      "the policy collapsed into exactly the steps this reward pays for. The control, C0 at 150 steps, does not collapse: from its "
                      "training log through step 143 (12/7 16:50), success .15–.17, revisits .75–.77 and invalid actions .32–.40 across the same "
-                     "windows. Given time, the misspecification was exploited. C0 also stays near 15–17% through step 143, far below the 56.8% the "
+                     "windows. Given time, the misspecification was exploited. C0 also stays near 15–17% through step 143, far below the 72.8% the "
                      "GiGPO paper reports for GRPO at 150 iterations, so the gap to the published baseline is not only budget.")
     else:
         h150_text = "Pending."
