@@ -1,42 +1,61 @@
 \section{Discussion}\label{sec:discussion}
-% SPEC: Interpretation against the research question; strengths and weaknesses; unexpected behaviour; implications.
+% Wendy's version, 12/7: Hanyu's Discussion, condensed, organized around Table 3 (what a dense reward should pay for).
 
-\paragraph{What dense credit bought, and what it was.} The question we set was what a dense progress reward buys a
-small agent in early RL. The sealed answer is that it buys a great deal --- up to $+43$ points over outcome-only ---
-but that most of it is not progress credit. A penalty for re-entering a visited state, with the progress term
-switched off, recovers .446 of the .575 reached by the best method, and the progress term adds .093 on top.
-% src: analysis/babel/STAGE5_REPORT.md §0
-The reading we favour is that in this regime the first-order problem is not that the agent lacks a gradient towards
-the goal, but that it wastes turns the outcome reward cannot see. Anything that makes waste expensive helps; a signal
-that also points towards the goal helps somewhat more.
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.47\columnwidth}p{0.49\columnwidth}@{}}
+\toprule
+A dense reward for agents \ldots & Evidence \\
+\midrule
+\textbf{should} point at real progress & beats its shuffled copy by 9.4$^{\ast}$ \\
+\textbf{should} charge every kind of redundant step & revisit penalty +30.2$^{\ast}$; one kind only: waste moves ($-$7.7) \\
+\textbf{should not} pay for steps that make no progress & paying 30\% of them: $-$1.4; loop credit vs.\ gain $\rho=-.59$ \\
+\textbf{need not} be very accurate & planner vs.\ rules $-$1.9$^{\ast}$ \\
+\textbf{need not} use a particular coupling & ours vs.\ Tev-style $-$1.1$^{\ast}$ \\
+\textbf{should be checked} by loop credit, not agreement & shuffled .81 vs.\ rules .91 agreement \\
+\bottomrule
+\end{tabular}
+\caption{What a dense reward for a small agent should and should not pay for, with the evidence in this paper.
+$^{\ast}$Held-out, three seeds; others exploratory.}
+\label{tab:properties}
+\end{table}
 
-\paragraph{This connects a measured quantity to an old result.} \citet{ng1999policy} showed that shaping which is not
-a potential function can create cycles with positive net reward. Our loop-closure error is a direct measurement of
-how far an estimator is from being such a potential: it asks whether the score returns to itself when the world does.
-That the quantity separating the usable estimators from the unusable ones is exactly the quantity the theory names is,
-to us, the most interesting thing in this study --- and it is why the measurement is cheap, since it needs no
-training, only rollouts and a notion of state identity.
+\paragraph{Why redundancy matters more than progress.}
+Table~\ref{tab:properties} collects our findings. Most of them follow from one observation: the agent's most common
+failure is not moving the wrong way but wasting steps, and a progress reward is built to ignore waste. A potential pays
+zero net credit around a closed loop, the property that keeps it from being gamed
+\citep{ng1999policy,ai2026shape,forbes2026preventing}; the same property makes it indifferent to the loops that fill
+four fifths of a weak agent's steps. The revisit penalty prices exactly those steps and stays aligned with the task,
+since a shortest plan never revisits a state. The two terms appear complementary: the penalty removes waste but cannot
+tell a move toward the goal from one away from it, which progress credit can, and this may be why the combination adds
+9.3 points, although we have not isolated that mechanism.
 
-\paragraph{Accuracy is the wrong instrument, and we can say why.} Agreement with true progress is the obvious way to
-choose an estimator, and it fails here in two separate ways. It is a gate rather than a dial: below .55 it orders our
-arms perfectly, above .55 its rank correlation with training gain is $-0.09$. % src: analysis/babel/FINAL_REPORT.md Headline 3
-And it is computed over a population dominated by transitions in which nothing happens --- 87.3\% of ours --- so an
-estimator can score .738 while being wrong on 26.2\% of all steps, all of the same exploitable kind.
-% src: results/babel/stage0/audit_q15_err.json
-Accuracy counts how often a reward is wrong; it never says which steps it was wrong about, and that is the part that
-decides whether the reward is usable.
+\paragraph{Why content mattered here but not in earlier placebo studies.}
+Our result is the opposite of placebo studies in which random or content-free rewards help as much as real ones
+\citep{shao2025spurious,wang2026darkroom}. One possible explanation, which our experiments do not test, is the following. In those studies, the signal was either unrelated to the task, such as predicting the next observation, or the model already had the
+skill and needed only an update; here the signal points at the goal, and in 92 of 128 groups it is the only direction
+the policy receives. The controls are also only controls where they carry no information: on WebShop, where progress
+is ordered in time, paying by turn number already tracks progress, and real and uninformative rewards tie.
 
-\paragraph{An unexpected result, and what we did with it.} The single-seed screen reported that adding a progress
-term to the revisit penalty gains nothing measurable: $+.004$ [$-.038$, $+.045$]. Three seeds on the sealed split give
-$+.093$ [$+.063$, $+.124$], with all three seeds agreeing in sign. The wave-1 claim did not survive. We keep both in
-the report because the discrepancy is itself the lesson: an interval that resamples games but not seeds understates
-the uncertainty of a single run, and our pre-registration's refusal to report a single-seed ranking as a result is
-what kept the wrong conclusion out of the confirmation.
+\paragraph{Unexpected behavior.}
+Each penalty that charged one kind of redundant step moved the waste to another kind, which is reward hacking in the
+sense of \citet{skalse2022defining}: the agent lowered its charge without doing the task better. This is why the
+blunt penalty works best, even though it also charges looking and examining. Conversely, the planner that pays for
+no-progress steps did not teach the agent to loop more; it failed by misdirecting credit, not through the
+positive-reward cycles that shaping can create \citep{randlov1998learning}.
 
-\paragraph{What we would tell someone building an agent.} Before spending a training run on a candidate dense reward,
-collect rollouts from the untrained policy and ask two questions of the reward: what fraction of the steps it pays
-for changed nothing, and whether its score returns to itself around a closed loop. Those two numbers separated the
-usable from the unusable across every estimator we trained. Do not rank candidates by their agreement with true
-progress, and do not report an agreement figure without the fraction of states it was computed on --- our
-best-agreeing estimator scores .88 on the 14\% of states it can reach and .24 when forced to score all of them.
-% src: analysis/babel/FINAL_REPORT.md Headline 3
+\paragraph{Does this reach beyond ALFWorld?}
+Redundant steps are not specific to ALFWorld: coding agents rerun a failing command or revert their own edits, and
+search agents repeat a query. What should transfer is the property, not the formula: a reward that charges one route
+to waste leaves the others open. Applying it requires a key that says when two states are the same, such as file
+contents and test output for code or page text for the web; open-ended dialogue offers none, and where repeating a
+step is useful, such as retrying a flaky tool call, a revisit penalty charges a useful step. The same holds for the
+offline check: we used ALFWorld's planner as a measuring stick, which most environments lack, but loop credit itself
+needs only that key.
+
+\paragraph{Strengths and weaknesses.}
+The strength of the design is attribution: separating the estimate from the coupling, pairing each reward with
+baselines that pay its values on the wrong steps, and ablating only which steps are charged let us say where a gain
+comes from, with the main comparisons evaluated once on held-out rooms. Its weakness is reach: the mechanism evidence
+rests on single seeds, training is short, and both the penalty and the check rely on recognizable states.

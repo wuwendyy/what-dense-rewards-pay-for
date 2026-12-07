@@ -1,29 +1,13 @@
-\section*{Team Member Contributions}
-% SPEC: Each member's contributions: implementation, experiments, analysis, writing.
-% [Wendy] DRAFTED FROM THE REPOSITORY, NOT FROM MEMORY --- please correct before submitting. It is inferred from
-% which track owns which directory (analysis/babel vs analysis/babel_prm), the decision logs in each, and the
-% run prefixes on each account; anything either of you did outside those traces is not visible here.
+\section*{Team Member Contributions}\label{sec:contributions}
+% Hanyu's text (12/7), unchanged except the last paragraph. [Wendy] check before submitting.
 
-\textbf{Wendy Wu} designed and ran the main track. This covers the environment and infrastructure on the cluster;
-the implementation of the seven progress estimators and the coupling family; the Stage 0 offline audit; the two
-pre-registrations and the sealing protocol, including the hash-manifest-before-unsealing discipline; the Stage 1--3
-screens, dose--response and $\beta$ sweep; the Stage 5 method screen and its pre-registered wave-2 confirmation; the
-WebShop exploratory arms; and the analysis pipeline that produces every table in this report from committed result
-files, together with the audit that checks the reports against those files.
-% src: analysis/babel/DECISIONS.md, src/, results/babel/
+\textbf{Wendy Wu} designed the study and its pre-registered protocol, built the training and evaluation setup,
+implemented the progress rewards, the uninformative baselines, the revisit penalty and the recent methods, and ran the
+main experiments, including the confirmatory comparisons.
 
-\textbf{Hanyu Zhou} ran the learned-reward track and the critical review. This covers the implicit and
-progress-estimating reward models trained online (PRIME-style and SPA-RL-style), the turn-level critic, and their
-per-turn credit-fidelity analysis, which supplied the independent out-of-sample test of our offline prediction for a
-learned value; the 2026-12-03 review that identified the invalid-action baseline gap, the step-0 saturation of the
-inert-paying arm and the seed-noise bound used throughout the Limitations; and the invalid-action and
-penalty-placement controls.
-% src: analysis/babel_prm/DECISIONS.md, analysis/babel_prm/REVIEW_2026-12-03.md, shared/specs/teammate/
+\textbf{Hanyu Zhou} led the analysis of the results, ran the experiments with learned value estimates (the learned
+regressor and PPO with a learned critic) and the robustness checks, designed and ran the ablations of the revisit
+penalty, and made the figures.
 
-\textbf{Jointly.} Research questions and scope; the framing of the report around wasted turns rather than progress
-credit, which followed from the review; and the writing, with each author drafting the sections covering their own
-track and both reviewing the whole.
-
-\paragraph{Tooling disclosure.} Both authors used an AI coding assistant throughout for implementation, analysis and
-drafting. Every number in this report is produced by committed code from committed result files and is re-checked by
-\texttt{analysis.audit\_report\_numbers}, which fails if a report disagrees with its source.
+Both authors decided the research questions and scope and wrote the report: each drafted a full version, and the
+submitted text merges the two.

@@ -1,0 +1,37 @@
+\section{Related Work}\label{sec:related}
+% Wendy's version, 12/7: Hanyu's Related Work, condensed; adds count bonuses and the content-free placebo study.
+
+\paragraph{Credit assignment for LLM agents.}
+Group-relative training \citep{shao2024deepseekmath} is cheap but gives no signal in groups where every episode
+fails, and multi-turn training is prone to collapse \citep{wang2025ragen}. Step-level methods refine the credit:
+ArCHer trains a critic over turns \citep{zhou2024archer}, GiGPO compares steps that start from the same observation
+\citep{feng2025gigpo}, and recent work estimates step advantages from trajectory graphs \citep{yao2026graft}, adapts
+the granularity of credit \citep{liang2026gaca}, scores transitions against rubrics \citep{zhang2026trca}, or
+normalizes trajectory mass \citep{zhuang2026baton}. Each is evaluated in its own setup; we re-implement them in one
+harness with one budget and one held-out evaluation.
+
+\paragraph{Process and progress rewards.}
+Process rewards score intermediate steps from human labels \citep{lightman2023verify} or Monte Carlo estimates
+\citep{wang2024mathshepherd}, and a useful one measures progress \citep{setlur2025rewarding}. Agent methods turn
+outcomes into progress credit \citep{ma2026procredit}, add dense progress rewards \citep{hu2026tev}, or learn milestone
+potentials \citep{zhou2026mvpo}. They are judged by the accuracy of the estimate or by final success, although accuracy alone need not make a reward
+a good teacher \citep{razin2025teacher}; we compare each against baselines that pay the same values on the wrong
+steps.
+
+\paragraph{Reward hacking and whether content matters.}
+A dense reward is a proxy a policy can exploit \citep{skalse2022defining}: process rewards are farmed by repeating
+steps \citep{gao2024designing,cheng2025stop}. Potential-based shaping, $F(s,s')=\Phi(s')-\Phi(s)$, cannot create
+positive-reward cycles \citep{ng1999policy}, unlike the bicycle agent that learned to ride in circles
+\citep{randlov1998learning}, and recent process rewards adopt it \citep{ai2026shape,forbes2026preventing}. Several
+placebo studies find that a reward's content matters less than expected: random rewards help Qwen2.5-Math
+\citep{shao2025spurious}, and content-free placebos match a next-observation-prediction reward for GRPO-trained agents
+on ALFWorld \citep{wang2026darkroom}. We run the same kind of control for progress rewards and find the opposite.
+
+\paragraph{Penalizing redundancy.}
+Count-based exploration bonuses reward an agent for reaching rarely visited states; episodic variants count visits
+within the current episode and help most when episodes share little structure \citep{henaff2023study}, as in ALFWorld,
+where every task is set in a new room. A revisit penalty is the same idea with the sign reversed.
+\citet{dupty2026productive} penalize repeated observations when training Qwen2.5-1.5B-Instruct with PPO on ALFWorld and
+WebShop, and report large gains. We adopt the penalty as a baseline and ask where its gain comes from: we apply the
+same penalty to random steps and to one kind of redundant step, compare it with progress rewards under GRPO, and
+evaluate it on held-out tasks over three seeds.
