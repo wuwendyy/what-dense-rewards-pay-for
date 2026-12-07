@@ -1,35 +1,40 @@
 \section{Data}\label{sec:data}
-% SPEC: Tasks, environments, datasets: sources, sizes, domains, splits; why they suit the question; preprocessing.
+% Wendy's version, 12/7: Hanyu's Data section, condensed; the split table moved to Appendix A.
 
-\paragraph{Environment.} ALFWorld \citep{shridhar2021alfworld} renders embodied household tasks as text: the agent
-reads a description of its situation, emits one command, and receives the result, for tens of turns, learning only at
-the end whether it succeeded. That structure is the reason we use it --- the credit-assignment problem we study
-exists precisely because a long sequence of actions returns a single bit. We use the TextWorld variant, which carries
-the underlying PDDL state and therefore admits an exact planner. The planner is used \emph{only} as a measuring
-instrument, to define what true progress was when scoring an estimator; it is never part of any reward the agent
-trains on and never enters its context (\S\ref{sec:method}).
+\paragraph{ALFWorld.}
+ALFWorld \citep{shridhar2021alfworld} renders the household tasks of ALFRED \citep{shridhar2020alfred} as text games
+in TextWorld \citep{cote2018textworld}. Each task gives the agent a goal in a room, such as putting a clean object on a
+receptacle; tasks come in six types and are set in 120 rooms. The agent reads text (the room, the goal, the feedback to
+its last action and the admissible commands) and acts with commands such as \texttt{go to}, \texttt{take},
+\texttt{open}, \texttt{clean} or \texttt{look}; a command that fails or changes nothing returns \texttt{Nothing
+happens}. The only reward is success, and an episode ends at success or after 50 actions.
 
-\paragraph{Splits.} Training uses the 3{,}346 \texttt{rl\_train} games, 16 sampled per update at 8 attempts each.
-% src: shared/specs/PREREG_v1.md §2; src/envs/alfworld_env.py:game_manifest
-Every exploratory decision --- including the Stage 5 arm selection --- is made on a \texttt{dev} split of 207 games,
-of which a fixed 128 are scored at one attempt each. The split is taken \textbf{by task folder} (scene, object,
-receptacle), not by individual game, so a dev game is never another trial of a training task.
-Confirmation uses ALFWorld's own \texttt{valid\_unseen} split: 134 games in rooms the model never trains on, four
-attempts each. % src: shared/specs/PREREG_v1.md §3
+\paragraph{Splits.}
+ALFWorld provides \texttt{train} (3,553 tasks) and two evaluation splits: \texttt{seen} (140 tasks in training rooms
+with new object placements) and \texttt{unseen} (134 tasks in rooms never seen in training). We hold out 6\% of the
+training task folders as a \emph{dev} split (207 tasks), leaving 3,346 for training (Table~\ref{tab:splits}). Each
+training step draws 16 tasks and plays 8 episodes of each. Dev monitors training; the seen split serves exploratory
+experiments; the unseen split is reserved for the main comparisons, and our environment wrapper refuses to load it
+until the runs of a comparison have finished.
 
-\paragraph{Sealing.} The confirmation files are hashed and the manifest committed \emph{before} any of them is read,
-and the evaluation code refuses the split unless an explicit flag is set. Each pre-registration opened them exactly
-once: Stage 2 at manifest \texttt{2168c67}, Stage 5 at \texttt{066883d}, with hash verification reporting nine
-byte-identical files and nothing missing immediately before the unsealing.
-% src: results/babel/stage5/sealed_manifest.json; analysis/babel/STAGE5_REPORT.md §0
-The purpose is not ceremony: it is so that ``we did not choose the comparison after seeing the numbers'' is a claim
-someone else can check from the repository history rather than take on trust.
+\paragraph{State labels.}
+We add no human annotation. Every visited state is labeled from the simulator's PDDL facts: the agent's location, the
+object it holds, where each object is, which receptacles are open and which objects are hot, cool, clean or switched
+on. We hash this symbolic state to recognize when the agent returns to it, and compute its exact distance to the goal,
+$h^*(s)$, the length of a shortest plan, by breadth-first search. It agrees with the Fast Downward planner
+\citep{helmert2006fast} on 99.8\% and 100\% of two samples of 568 and 560 states and is available for 99.6\% of the
+states the untrained model visits. % src: results/babel/env/hstar_validation_v2_seed{0,1}.json; results/babel/stage0/audit_q15.json (hstar_coverage .996)
 
-\paragraph{Offline audit set.} The three offline quantities are computed on 1{,}024 logged attempts (128 task groups
-$\times$ 8) from the \emph{untrained} model, with no training of any kind, giving 49{,}373 transitions.
-% src: results/babel/stage0/audit_q15.json
-Of these, 7.2\% make true progress, 87.3\% leave the planner's distance unchanged, and 5.5\% move away from the goal
---- a skew that matters for how the metrics in \S\ref{sec:results} behave.
+\paragraph{Episodes of the untrained model.}
+To evaluate rewards before training, we collected 1,024 episodes from the untrained model, 8 on each of 128 training
+tasks, and labeled every state. Only 6.25\% succeed, and 92 of the 128 groups contain no success. Most steps change
+nothing that matters: 87.3\% of transitions leave the distance to the goal unchanged, 7.2\% reduce it and 5.5\%
+increase it. % src: results/babel/stage0/audit_q15.json (success .0625; all-fail 92/128; dh* = 0 / <0 / >0: .873 / .072 / .055)
 
-\paragraph{Second environment.} WebShop \citep{yao2022webshop} is used for exploratory checks only, at 40 updates and
-a single seed; no pre-registered claim rests on it.
+\paragraph{Why ALFWorld.}
+ALFWorld poses the problem we study (long tasks, a reward only for success, a model that mostly fails), and it is a
+standard benchmark for training small agents with GRPO and GiGPO in verl-agent \citep{feng2025gigpo}. Its symbolic
+state is also rare among agent benchmarks: it gives the true distance to the goal, which we use not as a reward to
+recommend but as a measuring stick, to score estimators, to corrupt a perfect one in a controlled way, and to recognize
+returns. To see whether findings carry over to an environment without a planner, we run exploratory experiments on
+WebShop \citep{yao2022webshop}, where states are compared by page text (Appendix~\ref{sec:app-webshop}).

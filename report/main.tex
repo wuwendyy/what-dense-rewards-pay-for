@@ -1,11 +1,8 @@
-% FluxPO course report (11-768, Team 30), WENDY'S VERSION. Built from the ACL template (github.com/acl-org/acl-style-files).
-% Two independent versions share report/ without sharing any file they edit (12/6):
-%   Wendy: main.tex, sections/, custom.bib     Hanyu: main_hanyu.tex, sections_hanyu/, custom_hanyu.bib
-% One file per section in sections/; figures in figures/; references in custom.bib.
-% Source of truth: report/ in the FluxPO repo, synced to Overleaf with git subtree (docs/REPORT_SYNC.md).
+% Wendy's version = the submission version (12/7). Built from Hanyu's version (main_hanyu.tex, sections_hanyu/,
+% 12/7) and Wendy's framing: what a dense reward should and should not pay for. Hanyu's files are not edited.
 \documentclass[11pt]{article}
 
-% "preprint": non-anonymous, with page numbers (course submission). "review" would anonymise and add line numbers.
+\PassOptionsToPackage{table}{xcolor} % row shading in tables (acl.sty loads xcolor)
 \usepackage[preprint]{acl}
 
 \usepackage{times}
@@ -17,10 +14,10 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
+\usepackage{amssymb}
 
-% [Wendy] title to confirm
-\title{Penalise the Wasted Turn: What Dense Credit Buys a Small LLM Agent in Early RL\\[4pt]
-  \normalsize 11-768 AI Agents Final Report, Team 30}
+\title{What Should a Dense Reward Pay For?\\A Controlled Study of Progress Rewards for Small LLM Agents\\[4pt]
+  \normalsize CMU 11-768 AI Agents, Team 30}
 
 \author{Wendy Wu \\
   \texttt{wendywu2@andrew.cmu.edu} \And
@@ -45,8 +42,6 @@
 \input{sections/09_ethics}
 \input{sections/10_contributions}
 
-% Placeholder so the bibliography builds before any section cites anything. Remove once the sections cite.
-\nocite{*}
 \bibliography{custom}
 
 \appendix

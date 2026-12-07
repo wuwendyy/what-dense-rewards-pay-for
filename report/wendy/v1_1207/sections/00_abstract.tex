@@ -1,0 +1,15 @@
+% Wendy's version, 12/7. Numbers as in Hanyu's abstract; sources in the Results comments.
+Language model agents trained with group-relative reinforcement learning on a sparse outcome reward receive no
+learning signal when every episode in a group fails, the common case for small models on long tasks. Dense rewards
+that credit progress are the natural remedy, and they are usually judged by how accurately they measure progress;
+it remains unclear which of their properties actually decide whether they help. We address this question with a
+controlled empirical study of Qwen2.5-1.5B-Instruct trained with GRPO on ALFWorld, in which we vary one property of
+the reward at a time (its content, its accuracy, how it is combined with the outcome, and what it pays on redundant
+steps) while holding the rest of the pipeline fixed, and evaluate the main comparisons on held-out tasks over three
+seeds. A
+progress reward helps through its content: it beats the same values paid on random steps by 9.4 points, but beats
+GRPO by only 7.1, and neither a perfect estimate nor a more faithful coupling makes it help more. What matters most is
+whether a reward charges redundant steps: a revisit penalty with no progress estimate raises success from 14.4\% to
+44.6\%, gains nothing when applied to random steps, and when it charges only one kind of redundant step the agent
+moves its waste to the other. Before training, the credit a reward pays around closed loops of states rules out
+uninformative rewards, while agreement with a planner does not.
