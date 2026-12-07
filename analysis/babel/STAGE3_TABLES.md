@@ -9,7 +9,7 @@ C0 dev@30 0.172, dev score 0.144 (seed 0). Gain = dev@30 − C0 (pre-registered)
 | s1_02_E1C1 | E1 (exact) | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 0.188 | +0.016 | +0.059 | +0.045 [+0.011, +0.080] | 1.075 | 0.000 | 0.034 |
 | s3_E1err_fn75 | E1 misses 75% | 0.773 | 1.000 | 0.242 | 0.371 | 0.946 | 0.109 | -0.063 | -0.062 | -0.021 [-0.057, +0.013] | -12.429 | -0.407 | 0.011 |
 | s3_E1err_fpi30 | E1 pays 30% inert | 0.616 | 0.214 | 1.000 | 0.200 | 0.737 | 0.172 | +0.000 | +0.012 | -0.014 [-0.045, +0.016] | 72.188 | 2.217 | 0.113 |
-| s3_E1err_fpb30 | E1 pays 30% backward | 0.746 | 0.817 | 1.000 | 0.406 | 0.984 | 0.195 | +0.023 | +0.063 | +0.066 [+0.027, +0.107] | 16.472 | 0.374 | 0.045 |
+| s3_E1err_fpb30 | E1 pays 30% backward | 0.746 | 0.817 | 1.000 | 0.406 | 0.984 | 0.188 | +0.016 | +0.059 | +0.066 [+0.027, +0.107] | 16.472 | 0.374 | 0.045 |
 | s3_E1state1 | E1 + state noise(1) | 0.275 | 0.139 | 0.730 | 0.603 | 0.358 | 0.125 | -0.047 | -0.008 | +0.007 [-0.023, +0.037] | -0.402 | -0.031 | — |
 | s3_E1flip95_25 | E1 flip(.95/.25) | 0.769 | 0.939 | 0.254 | 0.314 | 0.945 | 0.125 | -0.047 | -0.031 | -0.025 [-0.057, +0.005] | -13.105 | -0.392 | 0.015 |
 | s1_03_E1shufC1 | E1~shuffle (placebo) | 0.007 | 0.125 | 0.125 | 0.028 | 0.784 | 0.125 | -0.047 | -0.011 | -0.043 [-0.079, -0.007] | 4.719 | 0.000 | 0.036 |
@@ -19,13 +19,13 @@ C0 dev@30 0.172, dev score 0.144 (seed 0). Gain = dev@30 − C0 (pre-registered)
 
 Spearman (offline metric vs gain, β = .25 points):
 
-- partial_corr_given_outcome: ρ = +0.20 (dev-score version +0.12; n = 10)
-- event_precision: ρ = -0.18 (dev-score version -0.15; n = 10)
-- event_recall: ρ = +0.61 (dev-score version +0.63; n = 10)
-- allfail_rank_tau: ρ = +0.07 (dev-score version +0.32; n = 10)
-- coupled_sign_C1: ρ = +0.24 (dev-score version +0.21; n = 10)
-- sign_agreement: ρ = +0.24 (dev-score version +0.21; n = 10)
-- event_backpay: ρ = +0.22 (dev-score version +0.25; n = 10)
+- partial_corr_given_outcome: ρ = +0.22 (dev-score version +0.13; n = 10)
+- event_precision: ρ = -0.16 (dev-score version -0.13; n = 10)
+- event_recall: ρ = +0.62 (dev-score version +0.63; n = 10)
+- allfail_rank_tau: ρ = +0.09 (dev-score version +0.35; n = 10)
+- coupled_sign_C1: ρ = +0.25 (dev-score version +0.22; n = 10)
+- sign_agreement: ρ = +0.25 (dev-score version +0.22; n = 10)
+- event_backpay: ρ = +0.17 (dev-score version +0.20; n = 10)
 - event_inertpay: ρ = -0.09 (dev-score version -0.09; n = 10)
 
 ## β sweep (E3·C1)

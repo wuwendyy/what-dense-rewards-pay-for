@@ -3,8 +3,16 @@
 
 \paragraph{Budget and seeds.} Compute limited training to 30 or 50 steps, against 150 to 300 in published work with
 the same framework, so our results describe the regime before an outcome reward starts to work; the revisit penalty may
-mainly speed up early learning. Our only longer run lacks a GRPO counterpart. Only the main comparisons use three
-seeds; ablations, injected errors, screens and WebShop use one, whose noise exceeds most of their effects.
+mainly speed up early learning. Our only longer run lacks a GRPO counterpart. Partial 150-step runs, incomplete at
+submission, do not reverse the ordering: at matched windows the penalty-only arm is still improving at 112 updates
+(.595 success, revisit rate .077) and the progress term's margin over it grows rather than vanishes (.000, .018,
+.083 across the first three windows); the Tev baseline our result is null against had reached 14 of 150.
+% src: analysis/babel/LONG_HORIZON_PARTIAL.md (single seed, training-task success)
+Only the main comparisons use three
+seeds; ablations, screens and WebShop use one, whose noise exceeds most of their effects. The injected-error
+contrast now has two: backward-paying beats inert-paying by +8.0 [+3.8, 12.1] and +4.6 [+0.4, 8.9] on seeds 0 and
+1, so its ordering reproduces while its magnitude does not.
+% src: analysis/babel/STAGE3_SEED1.md (dev split, 30 updates; no C0 on seed 1)
 
 \paragraph{Tasks and model.} The main evidence comes from one deterministic, templated environment with a symbolic
 state, and one model that fails most tasks at the start. Conclusions about couplings concern group-relative training.

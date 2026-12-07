@@ -145,11 +145,11 @@
    "dev": {
     "10": 0.133,
     "20": 0.219,
-    "30": 0.195
+    "30": 0.188
    },
-   "dev_score": 0.20700000000000002,
-   "gain": 0.02300000000000002,
-   "gain_score": 0.06250000000000003,
+   "dev_score": 0.20350000000000001,
+   "gain": 0.016000000000000014,
+   "gain_score": 0.059000000000000025,
    "offline": {
     "partial_corr_given_outcome": 0.7461796621395098,
     "event_precision": 0.8169859219939996,
@@ -571,43 +571,43 @@
  "quality_gain_spearman": {
   "partial_corr_given_outcome": {
    "n": 10,
-   "spearman": 0.2024692293161501,
-   "spearman_devscore": 0.11515151515151514
+   "spearman": 0.22156468376279892,
+   "spearman_devscore": 0.13373921960961418
   },
   "event_precision": {
    "n": 10,
-   "spearman": -0.17846914204258096,
-   "spearman_devscore": -0.15197638592001614
+   "spearman": -0.15741940446602834,
+   "spearman_devscore": -0.13109756097560976
   },
   "event_recall": {
    "n": 10,
-   "spearman": 0.6149068322981367,
-   "spearman_devscore": 0.6319494127140443
+   "spearman": 0.6168254230205432,
+   "spearman_devscore": 0.6338731596684773
   },
   "allfail_rank_tau": {
    "n": 10,
-   "spearman": 0.06748974310538336,
-   "spearman_devscore": 0.32121212121212117
+   "spearman": 0.09231861823449954,
+   "spearman_devscore": 0.3465061598976368
   },
   "coupled_sign_C1": {
    "n": 10,
-   "spearman": 0.23928181646454103,
-   "spearman_devscore": 0.2121212121212121
+   "spearman": 0.24618298195866545,
+   "spearman_devscore": 0.21884599572482327
   },
   "sign_agreement": {
    "n": 10,
-   "spearman": 0.23928181646454103,
-   "spearman_devscore": 0.2121212121212121
+   "spearman": 0.24618298195866545,
+   "spearman_devscore": 0.21884599572482327
   },
   "event_backpay": {
    "n": 10,
-   "spearman": 0.2173913043478261,
-   "spearman_devscore": 0.251552678847338
+   "spearman": 0.16822511536923906,
+   "spearman_devscore": 0.20308557542776454
   },
   "event_inertpay": {
    "n": 10,
-   "spearman": -0.09316770186335405,
-   "spearman_devscore": -0.09203146787097731
+   "spearman": -0.09345839742735502,
+   "spearman_devscore": -0.09231162519443843
   }
  },
  "note": "single seed (0); gain = dev score - C0 dev score; rank correlations descriptive only (PREREG \u00a73)"
