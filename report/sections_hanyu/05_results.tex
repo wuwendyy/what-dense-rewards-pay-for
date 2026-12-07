@@ -1,18 +1,145 @@
 \section{Results}\label{sec:results}
 % RQ-structured Results (Hanyu, 12/6), matching sections_hanyu/01_introduction.tex; part of Hanyu's version of the
-% report (main_hanyu.tex). Wendy's Results is sections/05_results.tex. To be drafted: one subsection per research
-% question, then Robustness. Sources: the result files, the evidence page (analysis/babel_prm/overview/) and the
-% review (analysis/babel_prm/REVIEW_2026-12-03.md §8); not teammates' draft text. Terms: REPORT_HANDOFF.md rule 9.
-% Pending text to merge here: sections_hanyu/pending/results_webshop.tex.
+% report (main_hanyu.tex). Wendy's Results is sections/05_results.tex. Structure: a main comparison of all methods on
+% the unseen split, then one subsection per research question, then Robustness. Sources: the result files, the
+% evidence page (analysis/babel_prm/overview/) and the review (analysis/babel_prm/REVIEW_2026-12-03.md §8); not
+% teammates' draft text. Terms: REPORT_HANDOFF.md rule 9. Source comments always END a line.
+% Code names in comments: C0 = GRPO; E3 = task-stage rules; E1 = exact planner; C1 = our coupling; C2 tie-break;
+% C5 ProCredit-style; C6 Tev-style; ~shuffle = shuffled baseline; N7 = revisit penalty; C1L (N4) = progress + revisit
+% penalty; B3 = MVPO-style; W3 = WebShop task-stage rules.
+% TODO(cite): Tev, ProCredit and MVPO papers, once Method/Related Work add their bib entries.
 
-\subsection{RQ1: Does progress content help, and does the coupling matter?}\label{sec:res-rq1}
-% TODO
+\subsection{Comparison with existing methods}\label{sec:res-main}
+% Sources: results/babel/stage2/primary_endpoint.json (confirmatory H1a/H1b/H2 and all_vs_C0_unadjusted),
+% results/babel/stage2/secondary_endpoint.json, results/babel/stage5/primary_endpoint.json (MVPO-style),
+% screens: analysis/babel_prm/overview/data.py (stage1, stage5 screen, prm_track) on the seen split.
+% Setup details removed from the captions are in Method (sections_hanyu/04_method.tex) and Appendix A.1.
+
+Table~\ref{tab:main} compares our progress reward with existing methods; Appendix~\ref{sec:app-screen} lists every
+method we screened. All results describe early training: with the same model and framework, GRPO reaches 72.8\% after
+150 iterations \citep{feng2025gigpo}. % src: Feng et al. 2025 (arXiv 2505.10978v3) Table 1, Qwen2.5-1.5B-Instruct, ALFWorld All: GRPO 72.8 +- 3.6; Appendix E.1: 150 iterations
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lllrr@{}}
+\toprule
+Method & Estimator & Credit & Succ. & $\Delta$ \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Outcome only}} \\
+GRPO            & none       & outcome only        & 14.4 &       \\ % src: stage2 primary_endpoint.json (C0 mean 14.4)
+\addlinespace[2pt]
+\multicolumn{5}{@{}l}{\emph{Progress rewards}} \\
+\rowcolor{gray!15}
+Ours            & task-stage & additive, bounded   & 21.5 & +7.1  \\ % src: stage2 all_vs_C0_unadjusted (04_E3C1 - 01_C0)
+Tie-break       & task-stage & outcome-tied rank   & 16.0 & +1.6  \\ % src: stage2 all_vs_C0_unadjusted (06_E3C2 - 01_C0)
+ProCredit       & task-stage & return-to-go        & 19.2 & +4.8  \\ % src: stage2 all_vs_C0_unadjusted (09_E3C5c05 - 01_C0)
+Tev             & task-stage & terminal potential  & 22.6 & +8.1  \\ % src: stage2 all_vs_C0_unadjusted (11_E3C6l025 - 01_C0)
+\addlinespace[2pt]
+\multicolumn{5}{@{}l}{\emph{Step credit w/o a progress estimate}} \\
+GiGPO, $\omega=1$  & none    & same-state groups   & 24.2 & +9.8  \\ % src: stage2 secondary_endpoint.json (13_GiGPOw1 - 01_C0)
+GiGPO, $\omega=.5$ & none    & same-state groups   & 25.4 & +10.9 \\ % src: stage2 secondary_endpoint.json (14_GiGPOw05 - 01_C0)
+\addlinespace[2pt]
+\multicolumn{5}{@{}l}{\emph{Progress with a loop charge}} \\
+MVPO            & task-stage & groups/potential    & \textbf{57.5} & \textbf{+43.1} \\ % src: stage5 primary_endpoint.json (s5_B3_MVPO - C0)
+\bottomrule
+\end{tabular}
+\caption{Comparison with existing methods on the ALFWorld unseen split (three seeds): success rate (\%) and
+difference from GRPO ($\Delta$, points). Credit: how step-level credit enters the advantage. Ours is shaded; the best
+result is in bold.}
+\label{tab:main}
+\end{table}
+
+\paragraph{Our coupling does not outperform existing ones.}
+The comparison with the Tev-style coupling, fixed before evaluation, is a null ($-1.1\%$), and its
+seeds disagree in sign. % src: stage2 primary_endpoint.json (04_E3C1 - 11_E3C6l025: diff -1.1, ci95, seed_level +9.7/-8.6/-4.3)
+Among couplings that add progress to the advantage the choice matters little; only the tie-break coupling, which uses
+progress just to rank episodes with the same outcome, gains little. GiGPO, which needs no progress estimate, slightly
+outperforms ours ($+2.7\%$). % src: stage2 secondary_endpoint.json (13_GiGPOw1 - 04_E3C1, seed_level -4.7/+6.7/+6.0)
+
+\paragraph{A method that charges for loops outperforms them all.}
+MVPO-style, which charges for loops through its potential, more than doubles the success of every progress reward, on
+every seed; RQ2 examines why. % src: stage5 primary_endpoint.json (s5_B3_MVPO - E3C1 +36.0, seeds +38.6/+38.4/+31.0)
+The other recent methods we screened gained at most 16 points over GRPO. % src: results/babel/stage5/screen_summary.json (GiGPO+TMN +16.1 the largest after MVPO-style)
+
+\subsection{RQ1: Content or added signal?}\label{sec:res-rq1}
+% Sources: results/babel/stage2/primary_endpoint.json, secondary_endpoint.json, results/babel/stage4/summary.json and
+% audit_ws_q15_success.json.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Estimator (our coupling) & Real & Shuffled \\
+\midrule
+Task-stage rules  & 21.5 (+7.1) & 12.1 ($-$2.3) \\ % src: stage2 primary_endpoint.json all_vs_C0_unadjusted (04_E3C1, 05_E3shufC1 vs 01_C0)
+Exact planner     & 19.6 (+5.2) & 14.7 (+1.5)$^{\dagger}$ \\ % src: stage2 secondary_endpoint.json (02_E1C1 - 01_C0; 03_E1shufC1 - 01_C0, seeds 1-2: 14.7 vs 13.2)
+\addlinespace
+None (GRPO)       & \multicolumn{2}{c}{14.4} \\ % src: stage2 primary_endpoint.json (C0 14.4)
+\bottomrule
+\end{tabular}
+\caption{Real progress estimators against shuffled baselines, which pay the same values on random steps: ALFWorld
+success (\%), with the difference from GRPO in parentheses. $^{\dagger}$Two seeds; difference on the same seeds.}
+\label{tab:rq1}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Estimator (our coupling) & Succ. & $\Delta$ & Score \\
+\midrule
+None (GRPO)                & 7.0  &      & 34.2 \\ % src: stage4 summary.json (mean_b of W3C1-C0: success 7.0, score 34.2)
+Task-stage rules           & 12.9 & +5.9 & 48.9 \\ % src: stage4 summary.json (W3C1-C0)
+\quad shuffled             & 12.1 & +5.1 & 43.3 \\ % src: stage4 summary.json (W3shufC1-C0)
+Turn number                & 14.1 & +7.0 & 51.5 \\ % src: stage4 summary.json (W3chronoC1-C0)
+\bottomrule
+\end{tabular}
+\caption{WebShop (one seed): success (\%), difference from GRPO ($\Delta$) and score. The shuffled and turn-number
+rewards are uninformative baselines.}
+\label{tab:webshop}
+\end{table}
+
+\paragraph{On ALFWorld, content matters.}
+Each real estimator beats its shuffled baseline, and the shuffled baselines do no better than GRPO
+(Table~\ref{tab:rq1}). For the task-stage estimator both comparisons were fixed before evaluation and hold after a
+Holm correction: +7.1 points [4.6, 9.6] over GRPO and +9.4 [6.7, 12.1] over the shuffled baseline, positive on every
+seed. % src: stage2 primary_endpoint.json (04_E3C1 - 01_C0; 04_E3C1 - 05_E3shufC1: diff, ci95, holm_lower +4.0/+6.3, seed_level)
+Adding a dense signal alone does not help; where it is paid does.
+
+\paragraph{The gain is modest and loosely tied to accuracy.}
+Its size varies across seeds (+14.9, +3.5 and +2.8 points), % src: stage2 primary_endpoint.json (04_E3C1 - 01_C0 seed_level)
+and a perfect estimator, the exact planner, does no better than rough hand-written rules (+1.9 [$-$0.4, 4.2] in favor
+of the rules). % src: stage2 secondary_endpoint.json (04_E3C1 - 02_E1C1, seeds 1-3)
+
+\paragraph{On WebShop, content does not matter.}
+The real reward is no better than its shuffled baseline or a reward that pays by turn number
+(Table~\ref{tab:webshop}). % src: stage4 summary.json (success: W3C1-W3shufC1 +0.8 [-3.9, 5.9], W3C1-W3chronoC1 -1.2 [-5.9, 3.5])
+Progress on WebShop is largely ordered in time, and offline the turn-number baseline tracks it almost as well as the
+rule-based estimator (partial correlation with true progress given the outcome, .23 against .27), so the gain comes
+from density rather than content. % src: results/babel/stage4/audit_ws_q15_success.json (partial_corr_given_outcome: W3~chrono .225, W3 .268)
 
 \subsection{RQ2: What makes a dense reward help or fail?}\label{sec:res-rq2}
 % TODO
 
 \subsection{RQ3: Can we predict before training which rewards will help?}\label{sec:res-rq3}
-% TODO
+% TODO: the offline audit (accuracy vs loop credit), the flagged baselines, the step-0 signature. Drafted so far: the
+% faithfulness paragraph (moved here from RQ1 on 12/6).
+
+\paragraph{Faithfulness to true progress does not predict the gain.}
+We designed our coupling to be faithful: its progress term never reverses the order of successful and failed
+episodes and, with a state-based estimator, sums to zero around a closed loop. It is faithful. On the untrained
+model's episodes, its progress term is negative on 0.4\% of the steps that truly reduce the distance to the goal,
+against 33--46\% for the existing couplings. % src: results/babel/stage0/coupling_audit_q15.json (E3: neg_on_progress C1 .004, C2 .326, C5 .384, C6 .455)
+Late in training, 30\% of truly progressing steps receive a negative advantage under our coupling, barely more than
+the 27\% under GRPO, whose failed episodes are penalized as a whole, against 43--46\% under the existing couplings. % src: results/babel/dynamics/runs/s2_{01_C0,04_E3C1,06_E3C2,09_E3C5c05,11_E3C6l025}_s{1,2,3}.json (tr:vivo_neg_on_progress, mean of last 10 of 50 steps, mean over seeds: .270, .302, .431, .458, .464)
+Yet the least faithful coupling, the Tev-style terminal potential, trains at least as well as ours (Table~\ref{tab:main}).
+How faithfully a reward's credit follows true progress, though measurable before training, does not tell which
+rewards help.
 
 \subsection{Robustness}\label{sec:res-robustness}
-% TODO
+% TODO. Published reference (verified 12/6 against arXiv 2505.10978v3 Table 1, Qwen2.5-1.5B, 150 iterations):
+% ALFWorld All: GRPO 72.8 +- 3.6, PPO 54.4 +- 3.1, RLOO 69.7, GiGPO 86.7 (w/ std) / 86.1 (w/o std).
+% NOT 56.8/51.5/65.0-67.4: those are WebShop success rates (an error in REVIEW_2026-12-03 §1 and the evidence page).
