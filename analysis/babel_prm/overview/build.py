@@ -547,7 +547,7 @@ than the headline (pending Wendy's confirmation). The reasons and the literature
 <a class="sub" href="#antiloop">Revisit penalty family</a><a class="sub" href="#controls">Controls</a><a href="#results">3 · Results</a>
 <a class="sub" href="#rq1">RQ1 Better</a><a class="sub" href="#rq2">RQ2 Help or fail</a><a class="sub" href="#rq3">RQ3 Measurable</a>
 <a class="sub" href="#rq4">Robustness</a><a href="#pending">4 · Still running</a><a href="#choices">5 · Choices (decided)</a></nav>"""
-    head = ('<title>FluxPO Evidence Review</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n'
+    head = ('<title>FluxPO Evidence Review</title>\n<meta name=\"claude:search\" content=\"An evidence review for a course study of progress rewards for small LLM agents: every result behind the report, by research question, with tables, interval plots and the result file each number comes from. Readers scroll one long column with a contents rail and check what is confirmed, exploratory or still running. Also an evidence page, results dossier or lab notebook summary.\">\n<meta name="claude:viewport-fit-sides" content="cover">\n'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
             '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;600;700'
             '&family=Space+Grotesk:wght@500;600;700&display=swap">\n<style>' + CSS + "</style>\n")
