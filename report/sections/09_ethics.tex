@@ -1,11 +1,10 @@
 \section*{Ethical Considerations}\label{sec:ethics}
 % Wendy's version, 12/7: Hanyu's Ethical Considerations, condensed.
 
-Our agents are 1.5B-parameter models acting only in simulators (ALFWorld and an offline copy of WebShop with 1,000
-products); they have no internet access or real tools and remain weak (57.5\% at best on held-out tasks), so the direct
-risks are small. We collected no data from people; ALFWorld is synthetic, and WebShop's products and crowd-written
-instructions \citep{yao2022webshop} are used as released, in English, so their biases carry over. The methods are
-generic training techniques that could make more capable agents more effective, for good or ill. Two cautions follow
-from our results: agents trained on a partial penalty learned to lower the penalty without doing the task better, so a
-shaped reward should be audited for such behavior; and a penalty on repeated steps can discourage re-checking, which in
-real tasks is often a safeguard. The runs we report used about 3,000 GPU-hours.
+Our agents are 1.5B-parameter models acting only in simulators (ALFWorld and an offline WebShop with 1,000 products),
+without internet access or real tools, so the direct risks are small. We collected no data from people; WebShop's
+products and crowd-written instructions \citep{yao2022webshop} are used as released, in English, so their biases
+carry over. The methods are generic and could make more capable agents more effective, for good or ill. Two cautions
+follow from our results: agents trained on a partial penalty lowered the penalty without doing the task better, so a
+shaped reward should be audited for such behavior; and a penalty on repeated steps can discourage re-checking, often a
+safeguard in real tasks. The runs we report used about 3,000 GPU-hours.

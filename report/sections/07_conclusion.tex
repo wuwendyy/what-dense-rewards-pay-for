@@ -3,13 +3,12 @@
 
 We asked what a dense reward should pay for when a small LLM agent learns a long task from a sparse outcome. On
 ALFWorld, a progress reward helps through its content but only modestly, and neither a more accurate estimate nor a
-more faithful coupling makes it help more. What decides the outcome is what a reward does on redundant steps: charging
+more faithful coupling makes it help more. What matters most is what a reward does on redundant steps: charging
 all of them raises GRPO's success from 14.4\% to 44.6\% with no progress estimate, charging one kind moves the waste
 elsewhere, and paying for them fails. Before training, the credit a reward pays around closed loops can rule rewards
 out, which agreement with a planner cannot. Beyond our setup, the lesson is that a dense reward for agents should be
 judged less by how well it measures progress than by what it pays for steps that make none.
 
-Follow-ups would test how far this reaches: training for 150 to 300 steps, with a GRPO run of the same length; more
-seeds for the ablations and injected errors; recognizing revisits from observations or learned embeddings, to carry
-the penalty and the check to web and tool-use environments; training the real estimators the check flags; and models
-of other sizes, since a stronger agent wastes fewer steps.
+Future work should train for 150 to 300 steps with a GRPO run of matching length, add seeds to the ablations and
+injected errors, recognize revisits from observations or learned embeddings so that the penalty and the check extend
+to web and tool-use environments, and vary model size, since a stronger agent wastes fewer steps.

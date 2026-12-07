@@ -44,9 +44,9 @@ the main comparisons; Appendix~\ref{sec:app-screen} lists every method we screen
 
 \subsection{RQ1: Does a progress reward help through its content?}\label{sec:res-rq1}
 
-A progress reward could help through what it says about progress, or simply by giving every group some learning
-signal. The shuffled baselines separate the two: they pay the same values with the same coupling, only on random steps.
-If added signal were what helped, they would help as much as the real reward.
+A progress reward could help through what it says or merely by giving every group some signal. The shuffled
+baselines separate the two: they pay the same values with the same coupling on random steps, so if added signal were
+what helped, they would help as much as the real reward.
 
 They do not (Table~\ref{tab:main}). The task-stage reward improves on GRPO by 7.1 points [4.6, 9.6] and on its
 shuffled copy by 9.4 [6.7, 12.1]; both hold after the Holm correction and on every seed, while the shuffled copy does
@@ -71,7 +71,10 @@ already visited in the episode, and the outcome reward cannot see them, since a 
 The revisit penalty alone, with no progress estimate, raises success from 14.4\% to 44.6\% (+30.2 [25.0, 35.4]), on
 every seed: four times the gain of progress credit, and three quarters of the gain of the two together. Progress credit
 still adds 9.3 points [6.3, 12.4] on top of the penalty, and MVPO-style is not reliably better than the combination
-(+3.7 [$-$1.4, 8.6]). The penalty also shortens successful episodes (Appendix Table~\ref{tab:efficiency}). % src: results/babel/stage5/primary_endpoint.json (P1 C0L +30.2; C1L +39.4; MVPO +43.1); DECISIONS D154 (C1L - C0L +9.3); stage5 secondary (MVPO - C1L +3.7)
+(+3.7 [$-$1.4, 8.6]). The penalty also makes successes more efficient. On held-out tasks that both solve, its
+successful episodes take 5.0 fewer steps beyond a shortest plan than GRPO's [2.5, 7.6], and progress credit on top saves
+4.0 more [2.5, 5.5], on every seed; progress credit alone saves 0.8 [$-$1.9, 3.4] (post hoc; Appendix
+Table~\ref{tab:efficiency}). % src: results/babel/stage5/heldout_efficiency.json paired_excess_steps (s5_N7_C0L vs 01_C0 -5.01 [-7.59,-2.50]; s5_N4_C1L vs s5_N7_C0L -3.95 [-5.47,-2.47], seeds -3.8/-2.0/-7.3; 04_E3C1 vs 01_C0 -0.76 [-3.38,1.93]) % src: results/babel/stage5/primary_endpoint.json (P1 C0L +30.2; C1L +39.4; MVPO +43.1); DECISIONS D154 (C1L - C0L +9.3); stage5 secondary (MVPO - C1L +3.7)
 
 \begin{figure*}[t]
 \centering
@@ -95,6 +98,15 @@ examine instead ($-$10.4). % src: results/babel_prm/eval_pergame/seen_p7_* vs se
 The penalty is also not an invalid-action penalty in disguise: that penalty alone gains little (+1.6), and on top of
 it the revisit penalty still adds 19.8 points [14.6, 25.2]. % src: results/babel_prm/eval_pergame/seen_p6_N7inv_s0_step30 vs seen_p6_C0inv_s0_step30
 
+\paragraph{What changes in behavior.}
+Appendix Figure~\ref{fig:qual} shows typical episodes. On ``put a candle in cart'', the GRPO agent never finds the
+candle: 40\% of its steps receive \texttt{Nothing happens}, and most of its moves alternate between two locations;
+the revisit-penalty agent solves the task in eight steps, each reaching a new state. The penalty's failures
+concentrate on tasks that require processing an object. On held-out cleaning and cooling tasks, it helps the agent
+find and hold the object (+27 and +25 points) but helps less to clean or cool it once held (+13 and +12, both
+intervals including zero), whereas heating, whose effect the state registers, improves reliably (+19). This is the
+pattern expected if the penalty charges cleaning and cooling as standing still (Section~\ref{sec:method-revisit}). % src: results/babel/patterns/stage5_patterns.json f7_task_types N7_C0L vs 01_C0 (held: clean +.272, cool +.250; proc_given_hold: clean +.135 [-.01,+.27], cool +.122 [-.01,+.24], heat +.191 [+.09,+.29]); sections_hanyu/05_results.tex (candle example)
+
 \paragraph{Paying for redundant steps fails.}
 The converse holds too. A planner that pays 30\% of the steps that make no progress gains nothing over GRPO
 ($-$1.4, one seed), while paying 1.9\% of them is harmless; and across the recent methods we screened, the less
@@ -114,7 +126,7 @@ Exact planner       & 1.00 & 1.00 & .00 & +5.2 \\
 Task-stage rules    & .91 & .50 & .07 & +7.1 \\
 Learned regressor   & .34 & .57 & .08 & +0.9$^{s}$ \\
 LLM judge           & .38 & .68 & .40 & -- \\
-Hindsight distance  & .87 & .89 & .70 & -- \\
+Hindsight distance$^{a}$ & .87 & .89 & .70 & -- \\
 \addlinespace[2pt]
 Task-stage, shuffled & .81 & .07 & .63 & $-$2.3 \\
 Planner, shuffled    & .79 & .11 & .69 & +1.5 \\
@@ -125,7 +137,8 @@ Planner, pays 30\% no-prog.\ & .74 & 1.00 & 3.16 & $-$1.4$^{s}$ \\
 \caption{Offline evaluation on the untrained model's episodes against the exact planner. Agreement: share of steps
 whose estimated progress has the sign of the true progress, over all steps or only those that change $h^*$. Loop
 credit: net progress paid around closed loops of true states (0 for a potential of the true state). Trained $\Delta$:
-gain over GRPO from Table~\ref{tab:main}; $^{s}$seen split, one seed. Full table: Appendix~\ref{sec:app-offline}.}
+gain over GRPO from Table~\ref{tab:main}; $^{s}$seen split, one seed; $^{a}$scores only the 14\% of states visited by a
+successful episode. Full table: Appendix~\ref{sec:app-offline}.}
 \label{tab:offline-main}
 \end{table}
 
@@ -142,13 +155,14 @@ baselines drop to .07 and .11, but the turn-number baseline rises to .73, above 
 always reports progress and most changing steps are progress. Neither version ranks rewards by how well they train. % src: results/babel/stage0/audit_q15.json (sign_agreement, sign_agreement_moving)
 
 \paragraph{Loop credit does, in one direction.}
-Every uninformative baseline pays net credit around closed loops (.17 to .88), while five of the eight real estimators
-pay at most .08, and the flagged baselines we trained did not help. It also flags the planner that pays for no-progress
-steps (3.16), whose accuracy would not: its progress correlates with the true progress more strongly than the rules
-do. The check needs no planner, only a way to recognize that a state recurs. It is one-sided, however: it also flags
-two real estimators that read the state from noisy observations (hindsight distance and the LLM judge), which we did
-not train, and it does not rank the rewards that pass. It flags rewards that pay for loops, not rewards that lack
-signal: the planner that misses 75\% of progress also fails ($-$2.1) but has low loop credit. % src: results/babel/stage0/audit_q15.json (cycle_violation_mean); Hanyu §5.4 (partial correlation .62 vs .56)
+Every uninformative baseline pays net credit around closed loops (.17 to .88), whereas five of the eight real
+estimators pay at most .08, and none of the flagged baselines we trained helped. Loop credit also flags the planner
+that pays for no-progress steps (3.16), which accuracy would not: its progress correlates with true progress more
+strongly than the rules' does. The check requires no planner, only a way to recognize that a state recurs. It is
+one-sided, however. It also flags two real estimators that read the state from noisy observations (hindsight distance
+and the LLM judge), which we did not train; it does not rank the rewards that pass; and it detects rewards that pay for
+loops, not rewards that lack signal: the planner that misses 75\% of progress also fails ($-$2.1) with low loop
+credit. % src: results/babel/stage0/audit_q15.json (cycle_violation_mean); Hanyu §5.4 (partial correlation .62 vs .56)
 
 \paragraph{Faithfulness does not predict the gain either.}
 Our coupling was designed to be faithful, and is: on the untrained model's episodes its progress term is negative on
@@ -157,11 +171,9 @@ coupling, trains at least as well (RQ1). % src: results/babel/stage0/coupling_au
 
 \subsection{Robustness}\label{sec:res-robustness}
 
-\paragraph{Seeds.} A single-seed difference varies by about $\pm$10 points across seeds, so exploratory effects
-smaller than that are suggestive only; the revisit penalty's gains are far beyond it (Appendix~\ref{sec:app-robust}).
-
-\paragraph{Baseline.} GRPO as shipped, with verl-agent's invalid-action penalty, scores within seed noise of ours
-(+4.1, one seed), and the revisit penalty keeps most of its gain on top of it (RQ2).
+\paragraph{Seeds and baseline.} A single-seed difference varies by about $\pm$10 points across seeds, so exploratory
+effects smaller than that are suggestive only; the revisit penalty's gains far exceed it (Appendix~\ref{sec:app-robust}).
+GRPO as shipped, with verl-agent's invalid-action penalty, scores within seed noise of ours (+4.1, one seed).
 
 \paragraph{Training length.} Budget changed one conclusion: after 30 steps progress credit added nothing on top of the
 revisit penalty (+0.4, one seed), after 50 it added 9.3 over three seeds. A 150-step run of the penalty alone, still in
@@ -169,5 +181,5 @@ progress, reaches 44.5, 57.8, 64.8 and 64.1\% on the dev split after 25, 50, 75 
 vanish after 50 steps; without a GRPO run of the same length we cannot say how much of the lead remains. % src: /data/user_data/wendywu2/fluxpo_work/runs/h150_C0L_s0/fx/val/val_step{025,050,075,100}.jsonl (read 12/7, one seed, dev 128 tasks)
 
 \paragraph{WebShop.} On WebShop (one seed), the revisit penalty still cuts revisits (.38 to .15), but uninformative
-rewards help as much as real ones, because paying by turn number already tracks progress there, and the progress
-reward beats the penalty in success (Appendix~\ref{sec:app-webshop}).
+rewards help as much as real ones, and the progress reward exceeds the penalty in success
+(Appendix~\ref{sec:app-webshop}).

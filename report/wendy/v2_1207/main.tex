@@ -1,0 +1,54 @@
+% Wendy's version v2 (12/7), a self-contained snapshot: compiles from this folder (tectonic -X compile main.tex) and on
+% Overleaf with Menu -> Main document = wendy/v2_1207/main.tex. \vdir makes the paths work in both.
+% Wendy's version = the submission version (12/7). Built from Hanyu's version (main_hanyu.tex, sections_hanyu/,
+% 12/7) and Wendy's framing: what a dense reward should and should not pay for. Hanyu's files are not edited.
+\documentclass[11pt]{article}
+
+\PassOptionsToPackage{table}{xcolor} % row shading in tables (acl.sty loads xcolor)
+\usepackage[preprint]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\title{What Should a Dense Reward Pay For?\\A Controlled Study of Progress Rewards for Small LLM Agents\\[4pt]
+  \normalsize CMU 11-768 AI Agents, Team 30}
+
+\author{Wendy Wu \\
+  \texttt{wendywu2@andrew.cmu.edu} \And
+  Hanyu Zhou \\
+  \texttt{hanyuzho@andrew.cmu.edu}}
+
+\IfFileExists{wendy/v2_1207/main.tex}{\def\vdir{wendy/v2_1207/}}{\def\vdir{}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{\vdir sections/00_abstract}
+\end{abstract}
+
+\input{\vdir sections/01_introduction}
+\input{\vdir sections/02_related_work}
+\input{\vdir sections/03_data}
+\input{\vdir sections/04_method}
+\input{\vdir sections/05_results}
+\input{\vdir sections/06_discussion}
+\input{\vdir sections/07_conclusion}
+\input{\vdir sections/08_limitations}
+\input{\vdir sections/09_ethics}
+\input{\vdir sections/10_contributions}
+
+\bibliography{\vdir custom}
+
+\appendix
+\input{\vdir sections/11_appendix}
+
+\end{document}
