@@ -1,4 +1,6 @@
-% FluxPO course report (11-768, Team 30). Built from the ACL template (github.com/acl-org/acl-style-files).
+% FluxPO course report (11-768, Team 30), WENDY'S VERSION. Built from the ACL template (github.com/acl-org/acl-style-files).
+% Two independent versions share report/ without sharing any file they edit (12/6):
+%   Wendy: main.tex, sections/, custom.bib     Hanyu: main_hanyu.tex, sections_hanyu/, custom_hanyu.bib
 % One file per section in sections/; figures in figures/; references in custom.bib.
 % Source of truth: report/ in the FluxPO repo, synced to Overleaf with git subtree (docs/REPORT_SYNC.md).
 \documentclass[11pt]{article}
@@ -16,9 +18,9 @@
 \usepackage{booktabs}
 \usepackage{amsmath}
 
-% Title (Hanyu, 12/6): follows the three RQs (helps / fails / tell before training); to confirm with Wendy.
-\title{Progress Rewards for Small LLM Agents:\\What Helps, What Fails, and What You Can Tell Before Training\\[4pt]
-  \normalsize CMU 11-768 AI Agents, Team 30}
+% [Wendy] title to confirm
+\title{Penalise the Wasted Turn: What Dense Credit Buys a Small LLM Agent in Early RL\\[4pt]
+  \normalsize 11-768 AI Agents Final Report, Team 30}
 
 \author{Wendy Wu \\
   \texttt{wendywu2@andrew.cmu.edu} \And
@@ -32,15 +34,11 @@
 \input{sections/00_abstract}
 \end{abstract}
 
-% Two Introduction drafts while we decide: the RQ-structured one (default) and Wendy's original
-% (build with -usepretex='\def\IntroOriginal{}', or add \def\IntroOriginal{} as the first line on Overleaf).
-\ifdefined\IntroOriginal \input{sections/01_introduction} \else \input{sections/01_introduction_rqs} \fi
+\input{sections/01_introduction}
 \input{sections/02_related_work}
 \input{sections/03_data}
 \input{sections/04_method}
-% Two Results drafts while we decide: the RQ-structured one (default) and Wendy's original
-% (build with -usepretex='\def\ResultsOriginal{}', or add \def\ResultsOriginal{} as the first line on Overleaf).
-\ifdefined\ResultsOriginal \input{sections/05_results} \else \input{sections/05_results_rqs} \fi
+\input{sections/05_results}
 \input{sections/06_discussion}
 \input{sections/07_conclusion}
 \input{sections/08_limitations}
