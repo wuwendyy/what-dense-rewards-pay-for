@@ -34,7 +34,9 @@ Two claims, both **exploratory — one seed, dev split, runs unfinished**: the p
 
 ## 3. Footnote the repo URL on page 1
 
-Confirm the URL with Wendy first — she is weighing a rename.
+`https://github.com/wuwendyy/what-dense-rewards-pay-for` — renamed from FluxPO on 12-07, so use this and
+not the old name. GitHub redirects the old URL, but a footnote in a submitted report should not rest on a
+redirect.
 
 ## Do not soften these
 
