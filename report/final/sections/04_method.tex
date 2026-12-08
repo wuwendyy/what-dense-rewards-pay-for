@@ -1,0 +1,88 @@
+\section{Method}\label{sec:method}
+% Wendy's version, 12/7: Hanyu's Method, condensed. Full definitions, constants and hyperparameters: Appendix A.
+
+Every method trains the same policy with the same update and differs only in the advantage given to each turn.
+
+\subsection{Group-relative training}\label{sec:method-grpo}
+For each task, GRPO \citep{shao2024deepseekmath} samples $G=8$ episodes. Episode $i$ ends with outcome
+$o_i\in\{0,1\}$, and outcome-only GRPO gives each of its turns the advantage
+$A^{\text{out}}_i = o_i - \tfrac{1}{G}\sum_{j} o_j$ (centered, without dividing by the standard deviation). Each
+method below replaces it with a per-turn advantage $A_{i,t}$ for the transition $s_{i,t}\to s_{i,t+1}$.
+
+\subsection{Progress rewards}\label{sec:method-progress}
+\paragraph{Estimators.}
+An estimator $\Phi$ scores how close a state is to the goal, and the progress of a step is
+$d_{i,t}=\Phi(s_{i,t+1})-\Phi(s_{i,t})$. An estimator of the state alone is a potential: its progress sums to zero
+around any closed loop. We study seven (Appendix Table~\ref{tab:estimators}): the exact planner, $\Phi=-h^*$, a
+privileged reference; \emph{task-stage rules}, fixed in advance as the main estimator, which parse the observation and
+count completed stages (target found, held, processed if required, placed); a subgoal certificate; a hindsight distance from the group's successful episodes, in two variants; a group Monte Carlo estimate; a learned regressor; and a frozen LLM judge, which reads the probability that the task is nearly done. We evaluate all seven offline and train with the first two, and in exploratory runs with the certificate and the regressor.
+
+\paragraph{Couplings.}
+A coupling is the formula that adds progress to the advantage. Ours adds a bounded term:
+\begin{equation}
+A_{i,t} = A^{\text{out}}_i + \beta\,p_{i,t},\qquad p_{i,t}=\frac{L_g}{H_g}\,\frac{d_{i,t}}{w_{i,t}},\label{eq:ours}
+\end{equation}
+where $w_{i,t}$ is the action's token count, $L_g$ the smallest such count in the group and $H_g$ the largest $|d|$.
+Since $|p|\le1$, $\beta<\frac12$ keeps every turn of a success above every turn of a failure, and dividing by tokens
+makes the credit around a closed loop exactly zero. We use $\beta=.25$. We compare three existing couplings on the same estimator: a
+\emph{tie-break} that ranks episodes with the same outcome by net progress, a ProCredit-style return-to-go
+\citep{ma2026procredit}, and a Tev-style terminal potential \citep{hu2026tev}.
+
+\subsection{Revisit penalty}\label{sec:method-revisit}
+The revisit penalty charges steps that return to a state already visited in the episode, standing still included:
+\begin{equation}
+A_{i,t}=A^{\text{out}}_i+\beta\,p_{i,t}-\kappa\,(x_{i,t}-\bar{x}),\label{eq:revisit}
+\end{equation}
+where $x_{i,t}=1$ if $s_{i,t+1}$ is one of $s_{i,0},\dots,s_{i,t}$, $\bar{x}$ is its mean over the group's turns and
+$\kappa=.15$; $\beta=0$ gives the penalty alone and $\beta=.25$ adds progress. Centering moves credit from revisiting
+turns to the others, and $\beta+\kappa<\frac12$ keeps the outcome order.
+
+A state is the whole symbolic world, not the agent's location (Section~\ref{sec:data}), so a needed step, such as returning to a receptacle while holding the object to place, reaches a new state and is not charged; a shortest plan never revisits a state. Invalid actions are charged as standing still. A move away from the goal is not charged; that is what progress credit is for. One flaw: \texttt{clean} and \texttt{cool} do not register in the hash, so these needed actions are charged as standing still.
+
+We ablate the penalty by changing only the indicator $x$: \emph{unchanged state} only; \emph{returns} to a different
+earlier state only; returns plus steps answered \texttt{Nothing happens}; and \emph{random turns}, the group's own
+indicators permuted across its turns, which keeps their number.
+
+\subsection{Controls and baselines}\label{sec:method-controls}
+\paragraph{Uninformative baselines.}
+To separate a reward's content from the extra signal it adds, we keep an estimator's progress values and pay them on
+the wrong steps. The \emph{shuffled} baseline permutes them within each group and outcome, so the amount, size and
+coupling of the signal are unchanged and only where it lands differs; the \emph{turn-number} baseline pays each turn the
+group's mean progress at that turn index. A gain of a real reward over its shuffled copy can only come from content.
+
+\paragraph{Injected errors.}
+We corrupt the exact planner so that it misses 75\% of true progress, pays 30\% of steps that make no progress, pays
+30\% of backward steps, or pays 1.9\% of no-progress steps, as many steps as the backward error pays.
+% src: shared/specs/PREREG_v1.md §3 Stage 3 (E1+err doses); analysis/babel_prm/REVIEW_2026-12-03.md §8.1 (1.9% inert matches the count of 30% backward: 0.3 x 5.5% / 87.3%)
+
+\paragraph{Baselines.}
+Besides GRPO we run GiGPO \citep{feng2025gigpo} ($\omega\in\{1,.5\}$) and PPO with a learned critic
+\citep{schulman2017ppo}, and re-implement GRAFT \citep{yao2026graft}, GACA \citep{liang2026gaca}, MVPO
+\citep{zhou2026mvpo}, TRCA \citep{zhang2026trca}, BATON's trajectory mass normalization \citep{zhuang2026baton} and DAPO
+\citep{yu2025dapo} from their papers' equations (``-style'' marks constants we chose). verl-agent's default penalty on
+invalid actions is off, so no method receives shaping other than its own; Section~\ref{sec:res-robustness} tests this.
+
+\subsection{Training and evaluation}\label{sec:method-setup}
+We fully fine-tune Qwen2.5-1.5B-Instruct in verl-agent \citep{feng2025gigpo} with its ALFWorld prompt (reasoning in
+\texttt{<think>}, action in \texttt{<action>}), 512 tokens per response, temperature 1.0, clipping 0.2, learning rate
+$10^{-6}$ and a KL loss of 0.01 (Appendix Table~\ref{tab:setup}). A run uses two GPUs; a step takes about 18 minutes,
+and the runs we report took about 3,000 GPU-hours.
+% src: src/train/run_arm.sbatch (max_response_length 512, rollout temperature 1.0, clip .2, lr 1e-6, kl_loss_coef .01); results/{babel,babel_prm}/dynamics/runs/*.json (v:timing_s/step over 105 runs: median 1,057 s, sum 1,511 h on 2 GPUs)
+
+\paragraph{Three kinds of evidence.}
+\emph{Offline evaluations} score rewards on the untrained model's episodes, with no training. \emph{Exploratory
+experiments} (screens, ablations, injected errors) use the seen split, one seed and 30 training steps. \emph{Main
+comparisons} train three new seeds for 50 steps and are evaluated once on the unseen split. A pre-registration committed beforehand fixed their hypotheses, comparisons, metric and multiple-testing correction, and result-file hashes were committed before reading and all methods of a comparison unsealed together, so no comparison could be selected after its outcome was known. Results outside the pre-registration are
+labeled exploratory.
+% src: shared/specs/PREREG_v1.md §1, §3-§5 and PREREG_v2.md §2-§4 (screens: seed 0, 30 steps, seen; confirmatory: seeds 1-3, 50 steps, unseen, Holm; hash manifests before unsealing)
+
+\paragraph{Metrics.}
+The main metric is success rate. Each evaluation task is attempted four times at temperature 0.4, and success is
+averaged per task. A difference A$-$B is written in \% (an absolute difference in success rate; positive means A is better), paired by task, with a 95\%
+interval from a 10,000-replicate bootstrap over tasks; we call a difference reliable when its interval excludes zero.
+Within each pre-registered family of comparisons we apply a Holm correction.
+Offline, each estimator is compared with the planner by a fixed rule, not by a judge: \emph{agreement} is the share of
+steps whose estimated progress has the sign of the true change in $h^*$, over all steps or only steps that change
+$h^*$; \emph{loop credit} is the net progress a reward pays around closed loops of true states, per typical step,
+which is zero for any potential of the true state.
+% src: shared/specs/PREREG_v1.md lines 100-101 (134 games x 4 attempts, T .4); src/analysis/endpoint.py (paired_diff, 10k bootstrap); src/stage0/metrics.py (sign_agreement, cycle_violation_mean)
