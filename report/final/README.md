@@ -71,3 +71,10 @@ recommendation, RQ1's placebo pointer, the Conclusion's opening, the WebShop con
 Limitations, the budget sentence in Robustness) and moving three supporting details to the appendix (h* validation to
 A.1, the rank correlation to A.3; the budget change was already in A.7). "Our runs stop at 50 steps" now says main runs.
 The PDF Wendy submitted earlier (`Final Report.pdf`, built at 50cef9e) does not contain these changes.
+
+## 12/7, ~23:35: check against docs/REPORT_SPEC.md and docs/REPORT_REQUIREMENTS.md
+
+All required sections present; title, Team 30, names and Andrew IDs; ACL style (official acl.sty, preprint mode);
+main text ends on page 9; the repository link is public (HTTP 200); the 35 cited keys and custom.bib equal Wendy's
+checked set at 50cef9e; no unresolved references; no secrets matched in tracked files. Added: WebShop's domain in Data
+(a shopping website), and the GPU types in the setup table (from the launch scripts' default constraint).
