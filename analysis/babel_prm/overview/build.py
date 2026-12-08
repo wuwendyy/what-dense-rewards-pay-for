@@ -474,10 +474,11 @@ single-seed gains, most within seed noise.</p></div>""")
                      f"probe {frac(mean_of('probe', 'p7_h150FPI30_s0_step150'), 3)}. Between steps 85–89 and 115–119, no-ops went "
                      f"{w('tr:noop_rate', 85, 90):.2f} → {w('tr:noop_rate', 115, 120):.2f}, invalid actions {w('fx:invalid_rate', 85, 90):.2f} → "
                      f"{w('fx:invalid_rate', 115, 120):.2f}, and the reward paid around loops {w('fx:cycle_mass', 85, 90):.0f} → {w('fx:cycle_mass', 115, 120):.0f}: "
-                     "the policy collapsed into exactly the steps this reward pays for. The control, C0 at 150 steps, does not collapse: from its "
-                     "training log through step 143 (12/7 16:50), success .15–.17, revisits .75–.77 and invalid actions .32–.40 across the same "
-                     "windows. Given time, the misspecification was exploited. C0 also stays near 15–17% through step 143, far below the 72.8% the "
-                     "GiGPO paper reports for GRPO at 150 iterations, so the gap to the published baseline is not only budget.")
+                     "the policy collapsed into exactly the steps this reward pays for. The control, C0 at 150 steps, does not collapse: on the "
+                     "same dev check it reads 14.1% (25) → 14.8% → 22.7% → 28.9% (100) → 25.0% → 34.4% (150), and its training rollouts over "
+                     "steps 115–119 show success .17, revisits .77 and invalid actions .40. Given time, the misspecification was exploited. "
+                     "C0's 34.4% at 150 steps is still far below the 72.8% the GiGPO paper reports for GRPO on ALFWorld at 150 iterations; "
+                     "the evaluation sets and settings differ, so that comparison is indicative.")
     else:
         h150_text = "Pending."
     add(f"""<h3 id="rq4">Robustness</h3>

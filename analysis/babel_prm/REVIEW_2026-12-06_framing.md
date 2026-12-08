@@ -70,7 +70,7 @@ The mechanism controls, the pre-registered comparison with progress rewards and 
 Three risks in leading with "wasted behavior is the first-order constraint":
 1. **The headline is a known method.** A reader's first question is "isn't this a count bonus?", and a concurrent paper
    shows the same gain.
-2. **It generalizes past the evidence:** 1.5B, ALFWorld, 50 steps. GRPO alone reaches 56.8% at 150 iterations in the
+2. **It generalizes past the evidence:** 1.5B, ALFWorld, 50 steps. GRPO alone reaches 72.8% on ALFWorld at 150 iterations in the
    GiGPO paper, so the penalty may mainly speed up early learning (Dupty et al.'s 300-step result partly argues against
    this; our 150-step runs land 12/7).
 3. **It drops the study we designed and pre-registered.** H2's null and the coupling-fidelity non-result disappear, and
