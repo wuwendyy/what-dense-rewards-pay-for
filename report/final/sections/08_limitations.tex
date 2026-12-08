@@ -3,12 +3,14 @@
 % 12/7 evening: long-run and seed-1 numbers restored from results/babel/longrun/ and results/babel/stage3/seed1.json;
 % the 150-step GRPO training-log claim removed (its only source was hand-written text in the overview page).
 
-\paragraph{Budget and seeds.} Compute limited training to 30 or 50 steps, against 150 to 300 in published work, so our results describe early training; the revisit penalty may mainly speed up early learning. Our 150-step runs are unfinished and use one seed on the dev split: they cover the penalty arms, progress credit alone
-and a misspecified reward that is exploited only after 30 steps (Section~\ref{sec:res-robustness}); the Tev-style run
+\paragraph{Budget and seeds.} Compute limited training to 30 or 50 steps, against 150 to 300 in published work, so our results describe early training; the revisit penalty may mainly speed up early learning. Our 150-step runs use one seed: the penalty arms and progress credit alone are unfinished and evaluated on the dev
+split (Section~\ref{sec:res-robustness}), and a misspecified reward that is exploited only after 30 steps is evaluated
+on the seen split (Section~\ref{sec:res-rq2}, Appendix~\ref{sec:app-robust}); the Tev-style run
 reached 25 of 150 steps, and no GRPO run of that length has been evaluated, so whether the other conclusions hold after
 150 steps is open. % src: results/babel/longrun/dev_curves.json; results/babel_prm/dynamics/runs/p7_h150FPI30_s0.json
 Only the main comparisons use three
-seeds; ablations, injected errors, screens and WebShop use one, whose noise exceeds most of their effects. % src: data.py stage2() noise (mean seed SD 5.1)
+seeds; ablations, injected errors, screens and WebShop mostly use one (three ablations and one injected-error
+contrast have more), whose noise exceeds most of their effects. % src: data.py stage2() noise (mean seed SD 5.1)
 
 \paragraph{Baselines.} Native GiGPO, which a pre-registered stopping rule on invalid actions removed from the
 confirmatory family, outperforms our primary arm (task-stage rules with our coupling) on the same sealed set, by 2.7\%

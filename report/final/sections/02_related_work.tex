@@ -8,7 +8,7 @@ ArCHer trains a critic over turns \citep{zhou2024archer}, GiGPO compares steps t
 \citep{feng2025gigpo}, and recent work estimates step advantages from trajectory graphs \citep{yao2026graft}, adapts
 the granularity of credit \citep{liang2026gaca}, scores transitions against rubrics \citep{zhang2026trca}, or
 normalizes trajectory mass \citep{zhuang2026baton}. Each is evaluated in its own setup; we re-implement them in one
-harness with one budget and one held-out evaluation.
+harness with one budget and evaluate the strongest on held-out tasks.
 
 \paragraph{Process and progress rewards.}
 Process rewards score intermediate steps from human labels \citep{lightman2023verify} or Monte Carlo estimates
