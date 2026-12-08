@@ -1,13 +1,18 @@
 \section*{Limitations}\label{sec:limitations}
 % FINAL (12/7): Wendy's v2 Limitations. Removed for lack of committed data (restore if the run files are committed):
-% the partial 150-step runs of the penalty, progress+penalty and progress arms (analysis/babel/LONG_HORIZON_PARTIAL.md,
-% numbers from cluster logs) and the seed-1 injected-error contrast (analysis/babel/STAGE3_SEED1.md; the seed-1
-% backward-paying evaluation is not in results/). Replaced by the committed 150-step runs.
+% 12/7 evening: long-run and seed-1 numbers restored from results/babel/longrun/ and results/babel/stage3/seed1.json;
+% the 150-step GRPO training-log claim removed (its only source was hand-written text in the overview page).
 
-\paragraph{Budget and seeds.} Compute limited training to 30 or 50 steps, against 150 to 300 in published work, so our results describe early training; the revisit penalty may mainly speed up early learning. Our 150-step runs cover only two arms, one seed each: GRPO, still near 15--17\% training success after 143 steps,
-and a misspecified reward that is exploited only after 30 steps (Appendix~\ref{sec:app-robust}); whether the others hold after 150 steps is open. % src: evidence page build.py h150 text (p7_h150C0_s0 through step 143); p7_h150FPI30_s0
+\paragraph{Budget and seeds.} Compute limited training to 30 or 50 steps, against 150 to 300 in published work, so our results describe early training; the revisit penalty may mainly speed up early learning. Our 150-step runs are unfinished and use one seed on the dev split: they cover the penalty arms, progress credit alone
+and a misspecified reward that is exploited only after 30 steps (Section~\ref{sec:res-robustness}); the Tev-style run
+reached 25 of 150 steps, and no GRPO run of that length has been evaluated, so whether the other conclusions hold after
+150 steps is open. % src: results/babel/longrun/dev_curves.json; results/babel_prm/dynamics/runs/p7_h150FPI30_s0.json
 Only the main comparisons use three
 seeds; ablations, injected errors, screens and WebShop use one, whose noise exceeds most of their effects. % src: data.py stage2() noise (mean seed SD 5.1)
+
+\paragraph{Baselines.} Native GiGPO, which a pre-registered stopping rule on invalid actions removed from the
+confirmatory family, outperforms our primary arm (task-stage rules with our coupling) on the same sealed set, by 2.7\%
+[0.1, 5.4] ($\omega=1$) and 3.9\% [1.2, 6.6] ($\omega=.5$), though the comparison changes sign on one seed. % src: results/babel/stage2/secondary_endpoint.json (13_GiGPOw1 - 04_E3C1, 14_GiGPOw05 - 04_E3C1); analysis/babel/FINAL_REPORT.md (best confirmed effect row: flips sign on seed 1; hazard row: kill rule)
 
 \paragraph{Tasks and model.} The evidence comes from one deterministic, templated environment with a symbolic state and one model that mostly fails at first. Coupling conclusions concern GRPO.
 
