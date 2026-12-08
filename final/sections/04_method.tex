@@ -71,7 +71,7 @@ and the runs we report took about 3,000 GPU-hours.
 
 \paragraph{Three kinds of evidence.}
 \emph{Offline evaluations} score rewards on the untrained model's episodes, with no training. \emph{Exploratory
-experiments} (screens, ablations, injected errors) use the seen split, one seed and 30 training steps. \emph{Main
+experiments} (screens, ablations, injected errors) use the seen split and, unless noted, one seed and 30 training steps. \emph{Main
 comparisons} train three new seeds for 50 steps and are evaluated once on the unseen split. A pre-registration committed beforehand fixed their hypotheses, comparisons, metric and multiple-testing correction, and result-file hashes were committed before reading and all methods of a comparison unsealed together, so no comparison could be selected after its outcome was known. Results outside the pre-registration are
 labeled exploratory.
 % src: shared/specs/PREREG_v1.md §1, §3-§5 and PREREG_v2.md §2-§4 (screens: seed 0, 30 steps, seen; confirmatory: seeds 1-3, 50 steps, unseen, Holm; hash manifests before unsealing)

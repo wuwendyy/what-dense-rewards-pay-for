@@ -374,7 +374,7 @@ measured on one seed carries about $\pm$10\% of seed noise at 95\%, on top of th
 covers. % src: data.py stage2() noise (9 comparisons with three seeds; mean_sd 5.11)
 The intervals we report for single-seed comparisons are therefore too narrow, and most exploratory effects, between 2\%
 and 8\%, lie within seed noise; the revisit penalty's gain (+28.6\% at seed 0) does not. The confirmatory comparisons
-pool seeds: their direction is stable across seeds (Table~\ref{tab:confirm}), but their size is not; the task-stage
+pool seeds: their direction is stable across seeds except for ours against the Tev-style coupling (Table~\ref{tab:confirm}), but their size is not; the task-stage
 reward's gain over GRPO is +14.9\%, +3.5\% and +2.8\% on the three seeds. % src: stage2 primary_endpoint.json (04_E3C1 - 01_C0 seed_level); data.py controls (N7-C0 seen +28.6)
 
 \paragraph{The standard baseline.}
@@ -388,14 +388,14 @@ The revisit penalty also keeps most of its gain over a baseline that penalizes i
 \paragraph{Training budget.}
 Our runs train for 30 or 50 steps. With the same model and settings, published verl-agent results train for 150
 iterations, after which GRPO succeeds on 72.8\% of ALFWorld's evaluation tasks \citep{feng2025gigpo} (verl-agent evaluates on the seen split by
-default, so the two numbers are not directly comparable); after 50 steps, ours
+default, so the two numbers are not directly comparable); after 50 steps, our GRPO
 succeeds on 14.4\%. % src: arXiv 2505.10978v3 Table 1 and Appendix E.1 (Qwen2.5-1.5B-Instruct, 150 iterations, ALFWorld All: GRPO 72.8 +- 3.6); stage2 primary_endpoint.json (C0 mean 14.4)
 Our results therefore describe the regime before an outcome reward starts to work, and rankings may change with longer
 training. The budget has already changed two conclusions. The gain of progress credit on top of the revisit penalty was
 +0.4\% [$-$3.8, 4.5] in the exploratory comparison after 30 steps (one seed) and +9.3\% [6.3, 12.4] in the confirmatory
 one after 50 (three seeds). % src: data.py cmp seen s5_N4_C1L_s0_step30 vs s5_N7_C0L_s0_step30; FINAL_REPORT.md Headline 1 / D154
 And the planner that pays for 30\% of the steps that make no progress, misdirected but not exploited after 30 steps
-(Section~\ref{sec:res-rq2}), is exploited by step 100 of a 150-step run (one seed): between steps 85--89 and 115--119,
+(Section~\ref{sec:res-rq2}), is exploited by step 119 of a 150-step run (one seed): between steps 85--89 and 115--119,
 its no-ops rise from .47 to .89 of steps and its invalid actions from .33 to .88, the credit it collects around loops
 grows from 59 to 409, and its training success falls from .19 to .03; after 150 steps it solves none of the seen tasks,
 against 12.5\% after 30. % src: results/babel_prm/dynamics/runs/p7_h150FPI30_s0.json via data.py win() (steps 85-89 vs 115-119: noop .474 -> .886, invalid .331 -> .880, fx:cycle_mass 58.6 -> 408.9, success .192 -> .025); eval_pergame seen_p7_h150FPI30_s0_step150 (0.0) vs seen_s3_E1err_fpi30_step30 (.125)
