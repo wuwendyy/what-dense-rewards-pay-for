@@ -1,0 +1,49 @@
+{
+ "note": "dev split, 30 updates, exploratory; no C0 on seed 1",
+ "arms": {
+  "inert": {
+   "seed0": {
+    "mean": 0.125,
+    "n_games": 140
+   },
+   "seed1": {
+    "mean": 0.1571,
+    "n_games": 140
+   }
+  },
+  "backward": {
+   "seed0": {
+    "mean": 0.2054,
+    "n_games": 140
+   },
+   "seed1": {
+    "mean": 0.2036,
+    "n_games": 140
+   }
+  },
+  "c0": {
+   "seed0": {
+    "mean": 0.1393,
+    "n_games": 140
+   }
+  }
+ },
+ "contrast": {
+  "seed0": {
+   "backward_minus_inert": 0.0804,
+   "ci95": [
+    0.0375,
+    0.1214
+   ],
+   "n_games": 140
+  },
+  "seed1": {
+   "backward_minus_inert": 0.0464,
+   "ci95": [
+    0.0036,
+    0.0893
+   ],
+   "n_games": 140
+  }
+ }
+}
