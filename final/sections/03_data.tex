@@ -1,0 +1,40 @@
+\section{Data}\label{sec:data}
+% Wendy's version, 12/7: Hanyu's Data section, condensed; the split table moved to Appendix A.
+
+\paragraph{ALFWorld.}
+ALFWorld \citep{shridhar2021alfworld} renders the household tasks of ALFRED \citep{shridhar2020alfred} as text games
+in TextWorld \citep{cote2018textworld}: six task types, such as placing a clean object on a receptacle, set in 120
+rooms. The agent observes the room, the goal, the feedback to its last action and the admissible commands, and acts
+with commands such as \texttt{go to}, \texttt{take}, \texttt{clean} or \texttt{look}; a command that fails or changes
+nothing returns \texttt{Nothing happens}. The only reward is success, and an episode ends at success or after 50
+actions.
+% src: Shridhar et al. 2021, §2, §3.2 and Table 1 (six task types, 120 rooms); src/train/run_arm.sbatch (env.max_steps=50)
+
+\paragraph{Splits.}
+ALFWorld provides \texttt{train} (3,553 tasks) and two evaluation splits: \texttt{seen} (140 tasks in training rooms
+with new object placements) and \texttt{unseen} (134 tasks in rooms never seen in training). We hold out 6\% of the
+training task folders as a \emph{dev} split (207 tasks), leaving 3,346 for training (Table~\ref{tab:splits}). Each
+training step draws 16 tasks and plays 8 episodes of each. Dev monitors training; the seen split serves exploratory
+experiments; the unseen split is reserved for the main comparisons, and our environment wrapper refuses to load it
+until the runs of a comparison have finished.
+% src: Shridhar et al. 2021 Table 1 (3,553 / 140 / 134); src/envs/alfworld_env.py game_manifest (dev_frac=0.06, split by task folder; valid_unseen refused unless FLUXPO_UNSEAL=1); shared/specs/PREREG_v1.md lines 23 and 56 (3,346 + 207); run_arm.sbatch (TRAIN_N=16, GROUP_N=8)
+
+\paragraph{State labels.}
+We add no human annotation. Every visited state is labeled from the simulator's PDDL facts: the agent's location, the
+object it holds, where each object is, which receptacles are open and which objects are hot, cool, clean or switched
+on. We hash this symbolic state to recognize when the agent returns to it, and compute its exact distance to the goal,
+$h^*(s)$, the length of a shortest plan, by breadth-first search. It agrees with the Fast Downward planner
+\citep{helmert2006fast} on 99.8\% and 100\% of two samples of 568 and 560 states and is available for 99.6\% of the
+states the untrained model visits. % src: results/babel/env/hstar_validation_v2_seed{0,1}.json; results/babel/stage0/audit_q15.json (hstar_coverage .996)
+
+\paragraph{Episodes of the untrained model.}
+To evaluate rewards before training, we collected 1,024 episodes from the untrained model, 8 on each of 128 training
+tasks, and labeled every state. Only 6.25\% succeed, and 92 of the 128 groups contain no success.  % src: results/babel/stage0/audit_q15.json (success .0625; all-fail 92/128; dh* = 0 / <0 / >0: .873 / .072 / .055)
+
+\paragraph{Why ALFWorld.}
+ALFWorld poses the problem we study (long tasks, a success-only reward, a model that mostly fails) and is a standard
+benchmark for GRPO and GiGPO in verl-agent \citep{feng2025gigpo}. Unusually among agent benchmarks, its symbolic state
+yields the true distance to the goal, which we use as a measuring stick rather than as a recommended reward: to score
+estimators, to corrupt a perfect one, and to recognize returns. Exploratory experiments on WebShop
+\citep{yao2022webshop}, which has no planner and where states are compared by page text, test whether the findings
+transfer (Appendix~\ref{sec:app-webshop}).

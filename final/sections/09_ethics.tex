@@ -1,0 +1,10 @@
+\section*{Ethical Considerations}\label{sec:ethics}
+% FINAL (12/7): Wendy's v2 Ethics (one paragraph covering capabilities and tools, data and privacy, bias, misuse and
+% safeguards). Source comments always END a line.
+
+Our agents are 1.5B-parameter models acting only in simulators (ALFWorld and an offline WebShop),
+without internet access or real tools, so the direct risks are small. We collected no data from people; WebShop's
+products and crowd-written instructions \citep{yao2022webshop} are used as released, in English, so their biases
+carry over. The methods are generic and could make more capable agents more effective, for good or ill. Two cautions
+follow from our results: agents trained on a partial penalty lowered the penalty without doing the task better, so shaped rewards should be audited for it; and a penalty on repeated steps can discourage re-checking, often a safeguard in real tasks.
+% src: src/env/install_webshop_train.sh (items_shuffle_1000.json); results/{babel,babel_prm}/dynamics/runs timing (about 1,500 h on 2 GPUs)
