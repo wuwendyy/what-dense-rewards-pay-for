@@ -6,7 +6,8 @@ You have the repo, not the cluster — no Slurm, no GPUs, no `fluxpo_work`. Ever
 
 ## The rule
 
-Every number carries a `% src:` comment naming the file it came from, and that file is in `results/` or is a report in `analysis/babel/` that cites one. No source → cut it and say you cut it. After touching numbers run `PYTHONPATH=src python -m analysis.audit_report_numbers` (repo-only, fails on a mismatch).
+Every number carries a `% src:` comment naming the file it came from, and that file is in `results/` or is a report in `analysis/babel/` that cites one. No source → cut it and say you cut it. After touching numbers run `PYTHONPATH=src python -m analysis.audit_report_numbers` — verified to run from a
+bare clone (24 numbers checked, 0 off), so it needs nothing off the cluster and a failure from it is real.
 
 ## 1. Put back the four numbers Hanyu cut
 
@@ -48,7 +49,11 @@ Same file, §5: which Team Member Contributions version; whether `wang2026darkro
 
 ## Build
 
-`cd report/final && latexmk -pdf main.tex`. Body ≤ 9 pages — Limitations, References, Ethics, Contributions and the Appendix don't count; last measured 7. A missing `inconsolata.sty` is a local TeX gap: install it, Overleaf has it.
+`cd report/final && latexmk -pdf main.tex`, or `pdflatex -interaction=nonstopmode main.tex` three times if
+`latexmk` is absent. Verified to build from a bare clone of this repo with nothing but `pdflatex`: 16 pages,
+**body 8** — Limitations starts on p9 and it, References, Ethics, Contributions and the Appendix don't count
+against the 9-page body limit, so there is one page of room. `\vdir` is why the paths work both from `report/`
+and from `report/final/`; leave it alone.
 
 ## Off limits
 
