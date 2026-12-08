@@ -17,6 +17,16 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{tcolorbox}
+% Prompt templates (Appendix): titled blocks, fields filled at each step in a contrasting color.
+\definecolor{promptbar}{HTML}{1B64BE}
+\definecolor{promptbody}{HTML}{F3F7FC}
+\definecolor{promptfield}{HTML}{C2410C}
+\newtcolorbox{promptbox}[1]{title={#1},colbacktitle=promptbar,coltitle=white,fonttitle=\bfseries\small,
+  colback=promptbody,colframe=promptbar,boxrule=0.5pt,arc=2pt,left=5pt,right=5pt,top=4pt,bottom=4pt,
+  toptitle=2pt,bottomtitle=2pt,fontupper=\scriptsize\ttfamily\raggedright,equal height group=prompts}
+\newcommand{\ph}[1]{\textcolor{promptfield}{\{#1\}}}
 \usepackage{amsmath}
 \usepackage{amssymb}
 

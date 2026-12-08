@@ -86,7 +86,7 @@ ax.set_xticks([-20, 0, 20, 40])
 ax.set_yticks(ys)
 ax.set_yticklabels([r[0] for r in ROWS])
 ax.tick_params(axis="y", colors=INK)
-style(ax, "Success vs GRPO", r"$\Delta$ success (%)")
+style(ax, "Success vs GRPO", r"$\Delta$ success rate (pts)")
 
 # (b)-(d) share of steps, start -> end of training
 for ax, (title, key) in zip(axes[1:], BEHAVIOR):

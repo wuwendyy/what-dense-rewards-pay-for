@@ -26,3 +26,48 @@ primary arm on the sealed set.
 
 Open: Team Member Contributions need Wendy's agreement (comment in `sections/10_contributions.tex`); the reference
 `wang2026darkroom` (arXiv 2607.21273) was added by Wendy and not checked here.
+
+## 12/7, late evening (Hanyu's requests)
+
+- Units: differences between success rates in pts (points), success rates in %; Method defines the convention; the
+  ablations figure's axis redrawn as "Delta success (pts)".
+- Appendix Figure (`fig:prompts`): verl-agent's ALFWorld and WebShop prompt templates, verbatim (commit 20bd331).
+- Table headers: "Agreement" / "Sign agreement" spans "all / moving" over a divider; the other headers are single cells
+  (Table 2, the appendix offline table, the efficiency table). The appendix offline table is now full width.
+- GRPO at 150 steps: dev success 14.1 -> 34.4% (steps 25..150) restored in RQ2, Robustness, Limitations and a new
+  appendix table (`tab:longrun`) of all 150-step dev curves. Source: the evidence page text (commit e4823de); replace
+  it with `results/babel_prm/dynamics/runs/p7_h150C0_s0.json` once the run is post-processed (held-out evals queued).
+- Proofreading Wendy's changes: the seed-1 injection contrast is on the seen split (140 tasks), not dev; RQ3 no longer
+  says the 75%-miss planner has low loop credit (its offline loop credit is .43) and now notes that the check also
+  flags the backward-paying planner (.32), which trained well (+6.6 pts, one seed); the GiGPO limitation is merged
+  into "Implementation and baselines"; the rank correlation moved to Appendix A.3.
+
+## 12/7, ~23:00 (Hanyu's requests; merged with Wendy's 22:14-22:43 revisions)
+
+- Prompt figure: titled blocks (tcolorbox `promptbox`), fields in braces in a contrasting color, shorter caption.
+- Figure 2 axis: "Delta success rate (pts)".
+- Merged Wendy's revisions (citation checks, repository link, consistency fixes, Contributions) with the edits above.
+  Where both changed a sentence: her wording plus pts; RQ3's one-sided sentence keeps the backward-planner false alarm
+  instead of the 75%-miss clause; Robustness keeps the GRPO comparison; Limitations combines her description of how each
+  150-step run was evaluated with GRPO's status. To fit nine pages: duplicated sentences removed (Introduction's last
+  sentence, RQ1's placebo pointer, the Conclusion's first sentence); the WebShop penalty result moved to Limitations.
+
+## 12/7, ~23:15 (merged with Wendy's 22:49 and 23:03 commits)
+
+- Contributions: section authorship kept (Hanyu confirmed with Wendy); wording as in report/hanyu/v2.
+- Page limit: no cuts for now (more results are coming; final trimming after they land). The cuts made since the last
+  commit only to fit nine pages are restored; the main text is about 0.75 column over nine pages.
+- Long runs: the progress-only "collapse" (53998ce) was a mid-write evaluation file, retracted by Wendy (5e36f63); the
+  settled step-100 value is 41.4% (b52c560), so at step 100 the sealed 50-step ordering holds on the dev check
+  (penalty + progress 73.4, penalty 64.1, progress 41.4, GRPO 28.9). Held-out evaluations of the long runs will not
+  finish before the deadline and are not reported; the dev-curve comparison stays, labeled exploratory. The
+  penalty-only run stopped at 113 steps, so its step-100 point is final.
+
+
+## 12/7, ~23:25: final trim for resubmission (Hanyu's version)
+
+Main text (Abstract through Contributions) ends on page 9. Trimmed by removing repeats (the Introduction's closing
+recommendation, RQ1's placebo pointer, the Conclusion's opening, the WebShop content point in Robustness and
+Limitations, the budget sentence in Robustness) and moving three supporting details to the appendix (h* validation to
+A.1, the rank correlation to A.3; the budget change was already in A.7). "Our runs stop at 50 steps" now says main runs.
+The PDF Wendy submitted earlier (`Final Report.pdf`, built at 50cef9e) does not contain these changes.

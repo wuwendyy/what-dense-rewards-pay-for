@@ -18,7 +18,7 @@ A dense reward for agents \ldots & Evidence \\
 \bottomrule
 \end{tabular}
 \caption{What a dense reward for a small agent should and should not pay for, with the evidence in this paper.
-Differences in \%; $^{\ast}$held-out, three seeds; others exploratory (seen split, one seed) or offline. n.s.: interval includes
+Differences in pts; $^{\ast}$held-out, three seeds; others exploratory (seen split, one seed) or offline. n.s.: interval includes
 zero.}
 \label{tab:properties}
 \end{table}
@@ -32,17 +32,12 @@ four fifths of a weak agent's steps. % src: results/babel/stage5/mechanism.json 
 The revisit penalty prices exactly those steps and stays aligned with the task,
 since a shortest plan never revisits a state. The two terms are complementary. The penalty removes waste but cannot tell a move
 toward the goal from one away from it; progress credit can. Consistent with this division of labor, progress credit
-alone does not shorten successful episodes, but on top of the penalty it removes four more wasted steps and adds 9.3\%
-to success. % src: heldout_efficiency.json (04_E3C1 vs 01_C0 -0.76 [-3.38, 1.93]; s5_N4_C1L vs s5_N7_C0L -3.95); D154 (+9.3)
+alone does not shorten successful episodes, but on top of the penalty it removes four more wasted steps and adds 9.3 pts to success. % src: heldout_efficiency.json (04_E3C1 vs 01_C0 -0.76 [-3.38, 1.93]; s5_N4_C1L vs s5_N7_C0L -3.95); D154 (+9.3)
 
 \paragraph{Why content mattered here but not in earlier placebo studies.}
-Our result is the opposite of placebo studies in which random or content-free signals help nearly as much as real ones or more
-\citep{shao2025spurious,wang2026darkroom}. A plausible explanation, which we do not test, is that in those studies the
-signal was unrelated to the task (next-observation prediction) or the model already possessed the skill, whereas our
-signal points at the goal and, in 92 of 128 groups, is the only direction the policy receives. % src: results/babel/stage0/audit_q15.json (all_fail 92 of 128)
+Our result is the opposite of placebo studies in which random or content-free signals help nearly as much as real ones or more \citep{shao2025spurious,wang2026darkroom}. Plausibly, though we do not test it, their signal was unrelated to the task or the model already had the skill, whereas ours points at the goal and, in 92 of 128 groups, is the only direction the policy receives. % src: results/babel/stage0/audit_q15.json (all_fail 92 of 128)
 A control is also
-informative only where it carries no information: on WebShop, where progress is ordered in time, paying by turn number
-tracks progress, and real and uninformative rewards tie.
+informative only where it carries no information: on WebShop, where progress is ordered in time, paying by turn number tracks progress, and real and uninformative rewards tie.
 
 \paragraph{Unexpected behavior.}
 Each penalty that charged one kind of redundant step moved the waste to another kind, which resembles reward hacking in the
@@ -56,11 +51,7 @@ misspecified dense reward first fails by misdirecting credit and only later by b
 Redundant steps are not specific to ALFWorld: coding agents rerun a failing command or revert their own edits, and
 search agents repeat a query. What should transfer is the property, not the formula: a reward that charges one route
 to waste leaves the others open. Applying it requires a key that says when two states are the same, such as file
-contents and test output for code or page text for the web; open-ended dialogue offers none. The same holds for the
-offline check: we used ALFWorld's planner as a measuring stick, which most environments lack, but loop credit itself
-needs only that key. For studying agents, a progress reward's gain should be compared with uninformative baselines built for the environment and with a revisit penalty.
+contents and test output for code or page text for the web; open-ended dialogue offers none. Loop credit, too, needs only that key, not a planner. For studying agents, a progress reward's gain should be compared with uninformative baselines built for the environment and with a revisit penalty.
 
 \paragraph{Strengths and weaknesses.}
-The design's strength is attribution: uninformative baselines, injected errors and ablations that change only which
-steps are charged locate where a gain comes from, and the main comparisons are evaluated once on held-out rooms. Its
-weakness is reach: the mechanism evidence rests mostly on single seeds and short training, and the penalty and check need recognizable states.
+The design's strength is attribution: uninformative baselines, injected errors and ablations that change only which steps are charged locate where a gain comes from, and the main comparisons are evaluated once on held-out rooms. Its weakness is reach: the mechanism evidence rests mostly on single seeds and short training, and the penalty and check need recognizable states.

@@ -63,8 +63,7 @@ Besides GRPO we run GiGPO \citep{feng2025gigpo} ($\omega\in\{1,.5\}$) and PPO wi
 invalid actions is off, so no method receives shaping other than its own; Section~\ref{sec:res-robustness} tests this.
 
 \subsection{Training and evaluation}\label{sec:method-setup}
-We fully fine-tune Qwen2.5-1.5B-Instruct in verl-agent \citep{feng2025gigpo} with its ALFWorld prompt (reasoning in
-\texttt{<think>}, action in \texttt{<action>}), 512 tokens per response, temperature 1.0, clipping 0.2, learning rate
+We fully fine-tune Qwen2.5-1.5B-Instruct in verl-agent \citep{feng2025gigpo} with its ALFWorld prompt (Appendix Figure~\ref{fig:prompts}; reasoning in \texttt{<think>}, action in \texttt{<action>}), 512 tokens per response, temperature 1.0, clipping 0.2, learning rate
 $10^{-6}$ and a KL loss of 0.01 (Appendix Table~\ref{tab:setup}). A run uses two GPUs; a step takes about 18 minutes,
 and the runs we report took about 3,000 GPU-hours.
 % src: src/train/run_arm.sbatch (max_response_length 512, rollout temperature 1.0, clip .2, lr 1e-6, kl_loss_coef .01); results/{babel,babel_prm}/dynamics/runs/*.json (v:timing_s/step over 105 runs: median 1,057 s, sum 1,511 h on 2 GPUs)
@@ -78,10 +77,10 @@ labeled exploratory.
 
 \paragraph{Metrics.}
 The main metric is success rate. Each evaluation task is attempted four times at temperature 0.4, and success is
-averaged per task. A difference A$-$B is written in \% (an absolute difference in success rate; positive means A is better), paired by task, with a 95\%
+averaged per task. A difference A$-$B is in points of success rate (pts; positive means A is better), paired by task, with a 95\%
 interval from a 10,000-replicate bootstrap over tasks; we call a difference reliable when its interval excludes zero.
 Within each pre-registered family of comparisons we apply a Holm correction.
-Offline, each estimator is compared with the planner by a fixed rule, not by a judge: \emph{agreement} is the share of
+Offline, each estimator is compared with the planner: \emph{agreement} is the share of
 steps whose estimated progress has the sign of the true change in $h^*$, over all steps or only steps that change
 $h^*$; \emph{loop credit} is the net progress a reward pays around closed loops of true states, per typical step,
 which is zero for any potential of the true state.

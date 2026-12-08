@@ -1,8 +1,7 @@
 \section{Conclusion and Future Work}\label{sec:conclusion}
 % FINAL (12/7): Wendy's v2 Conclusion, updated with the 150-step result. Sources in the Results comments.
 
-We asked what a dense reward should pay for when a small LLM agent learns a long task from a sparse outcome. On
-ALFWorld, a progress reward helps through its content but only modestly, and neither a more accurate estimate nor a
+On ALFWorld, a progress reward helps through its content but only modestly, and neither a more accurate estimate nor a
 more faithful coupling makes it help more. What matters most is what a reward does on redundant steps: charging
 all of them raises GRPO's success from 14.4\% to 44.6\% with no progress estimate, charging one kind moves the waste
 elsewhere, and paying for them fails and is eventually exploited. Before training, the credit a reward pays around closed loops can rule rewards

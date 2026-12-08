@@ -3,26 +3,22 @@
 % 12/7 evening: long-run and seed-1 numbers restored from results/babel/longrun/ and results/babel/stage3/seed1.json;
 % the 150-step GRPO training-log claim removed (its only source was hand-written text in the overview page).
 
-\paragraph{Budget and seeds.} Compute limited training to 30 or 50 steps, against 150 to 300 in published work, so our results describe early training; the revisit penalty may mainly speed up early learning. Our 150-step runs use one seed: the penalty arms and progress credit alone are unfinished and evaluated on the dev
-split (Section~\ref{sec:res-robustness}), and a misspecified reward that is exploited only after 30 steps is evaluated
-on the seen split (Section~\ref{sec:res-rq2}, Appendix~\ref{sec:app-robust}); the Tev-style run
-reached 25 of 150 steps, and no GRPO run of that length has been evaluated, so whether the other conclusions hold after
-150 steps is open. % src: results/babel/longrun/dev_curves.json; results/babel_prm/dynamics/runs/p7_h150FPI30_s0.json
+\paragraph{Budget and seeds.} Compute limited training to 30 or 50 steps, against 150 to 300 in published work, so
+our results describe early training; the revisit penalty may mainly speed up early learning, as its dev lead over GRPO
+narrows from 43 to 35 pts between steps 50 and 100. Our 150-step runs use one seed, stopped early or are unfinished, and are checked only on the in-training dev split (the misspecified reward also on the seen split); the Tev-style run reached 25 steps, so whether the other conclusions hold is open. % src: results/babel/longrun/dev_curves.json (h150_C0L_s0 57.8 at 50, 64.1 at 100); evidence page build.py h150 text (C0 14.8 at 50, 28.9 at 100) % src: results/babel/longrun/dev_curves.json; results/babel_prm/dynamics/runs/p7_h150FPI30_s0.json
+% src: results/babel/longrun/dev_curves.json; results/babel_prm/dynamics/runs/p7_h150FPI30_s0.json
 Only the main comparisons use three
 seeds; ablations, injected errors, screens and WebShop mostly use one (three ablations and one injected-error
 contrast have more), whose noise exceeds most of their effects. % src: data.py stage2() noise (mean seed SD 5.1)
 
-\paragraph{Baselines.} Native GiGPO, which a pre-registered stopping rule on invalid actions removed from the
-confirmatory family, outperforms our primary arm (task-stage rules with our coupling) on the same sealed set, by 2.7\%
-[0.1, 5.4] ($\omega=1$) and 3.9\% [1.2, 6.6] ($\omega=.5$), though the comparison changes sign on one seed. % src: results/babel/stage2/secondary_endpoint.json (13_GiGPOw1 - 04_E3C1, 14_GiGPOw05 - 04_E3C1); analysis/babel/FINAL_REPORT.md (best confirmed effect row: flips sign on seed 1; hazard row: kill rule)
+\paragraph{Baselines.} Native GiGPO, which a pre-registered stopping rule on invalid actions removed from the confirmatory family, outperforms our primary arm on the sealed set (+2.7 and +3.9 pts for $\omega=1$ and $.5$), though not on every seed. % src: results/babel/stage2/secondary_endpoint.json (13_GiGPOw1 - 04_E3C1, 14_GiGPOw05 - 04_E3C1); analysis/babel/FINAL_REPORT.md (best confirmed effect row: flips sign on seed 1; hazard row: kill rule)
 
 \paragraph{Tasks and model.} The evidence comes from one deterministic, templated environment with a symbolic state and one model that mostly fails at first. Coupling conclusions concern GRPO.
 
 \paragraph{Implementation.} The state hash misses the effects of cleaning and cooling, so the penalty charges these
 needed actions, which likely limits its gain on those tasks (Section~\ref{sec:res-rq2}). Efficiency was analyzed
-post hoc. We re-implemented recent methods from their papers, choosing constants the papers leave open, and did
-not tune any reward's weights beyond a few settings, ours included.
+post hoc. We re-implemented recent methods, choosing constants their papers leave open, and tuned no reward's weights beyond a few settings, ours included.
 
 \paragraph{Where the findings may not hold.} The penalty and the loop check need recurring states to be recognizable;
 from text alone this is harder, and in open-ended environments it may not be possible. Where repeating a step is
-useful, a revisit penalty charges useful steps, and where progress is ordered in time, as on WebShop, content may matter less.
+useful, a revisit penalty charges useful steps.

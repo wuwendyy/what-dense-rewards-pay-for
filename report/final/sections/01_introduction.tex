@@ -43,7 +43,7 @@ early screen all discouraged loops, we also study a \emph{revisit penalty}, an e
 \citep{henaff2023study,dupty2026productive} that charges steps returning to an already visited state and uses no progress estimate (Figure~\ref{fig:teaser}). The main comparisons were fixed in advance and are evaluated once, over three seeds, on tasks in
 rooms unseen during training.
 
-\textbf{RQ1: Does a progress reward help through its content?} Yes, but modestly: it improves on GRPO by 7.1\% and on its own values paid on random steps by 9.4\%, while neither a perfect estimator nor our coupling improves on rough
+\textbf{RQ1: Does a progress reward help through its content?} Yes, but modestly: it improves on GRPO by 7.1 pts and on its own values paid on random steps by 9.4 pts, while neither a perfect estimator nor our coupling improves on rough
 rules or existing couplings.
 \textbf{RQ2: What makes a dense reward help or fail?} Whether it charges redundant steps. A revisit penalty alone
 raises success from 14.4\% to 44.6\%; applied to random steps, it gains nothing; charging only one kind of redundant step shifts the agent's waste to the other kind; and a reward that pays for redundant steps is exploited given time.
@@ -51,10 +51,7 @@ raises success from 14.4\% to 44.6\%; applied to random steps, it gains nothing;
 uninformative ones; the credit a reward pays around closed loops of states does, and can rule rewards out.
 % src: results/babel/stage2/primary_endpoint.json (H1a +7.1, H1b +9.4); results/babel/stage5/primary_endpoint.json (s5_N7_C0L 44.6 vs C0 14.4); see Results
 
-In summary, our contributions are: (1) a controlled study of dense rewards for LLM agents that separates a reward's
-content, accuracy and coupling from the signal it adds, through uninformative baselines, injected errors and
-ablations, with the main comparisons evaluated once on held-out tasks; (2) the finding that what a reward pays on
+In summary, our contributions are: (1) a controlled study of dense rewards for LLM agents that separates a reward's content, accuracy and coupling from the signal it adds, with the main comparisons evaluated once on held-out tasks; (2) the finding that what a reward pays on
 redundant steps matters more than how accurately it measures progress, distilled into practical recommendations
 (Table~\ref{tab:properties}); and (3) a check, loop credit, that rules out uninformative rewards before training where
-agreement with a planner does not. Where revisited states can be recognized, progress
-rewards for agents should be compared against a simple revisit penalty.
+agreement with a planner does not. 

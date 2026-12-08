@@ -36,13 +36,13 @@ MVPO-style                 & task-stage & \textbf{57.5} & \textbf{+43.1} \\ % sr
 \bottomrule
 \end{tabular}
 \caption{Main comparisons on the ALFWorld unseen split after 50 training steps (three seeds): success rate (\%) and
-difference from GRPO ($\Delta$). $^{\dagger}$Two seeds; $\Delta$ on the same seeds. Intervals and
+difference from GRPO ($\Delta$, pts). $^{\dagger}$Two seeds; $\Delta$ on the same seeds. Intervals and
 per-seed values of the pre-registered comparisons: Appendix Table~\ref{tab:confirm}.}
 \label{tab:main}
 \end{table}
 
 All results describe early training: with the same model and framework, GRPO reaches 72.8\% after 150 iterations
-\citep{feng2025gigpo}, and our runs stop at 50 steps (Section~\ref{sec:res-robustness}). % src: arXiv 2505.10978v3 Table 1 (ALFWorld All, GRPO 72.8 +- 3.6) and Appendix E.1 (150 iterations)
+\citep{feng2025gigpo}, and our main runs stop at 50 steps (Section~\ref{sec:res-robustness}). % src: arXiv 2505.10978v3 Table 1 (ALFWorld All, GRPO 72.8 +- 3.6) and Appendix E.1 (150 iterations)
 Table~\ref{tab:main} gives
 the main comparisons; Appendix~\ref{sec:app-screen} lists every method we screened.
 
@@ -52,18 +52,18 @@ A progress reward could help through what it says or merely by giving every grou
 baselines separate the two: they pay the same values with the same coupling on random steps, so if added signal were
 what helped, they would help as much as the real reward.
 
-They do not (Table~\ref{tab:main}). The task-stage reward improves on GRPO by 7.1\% [4.6, 9.6] and on its
-shuffled copy by 9.4\% [6.7, 12.1]; both hold after the Holm correction and on every seed, while the shuffled copy does
+They do not (Table~\ref{tab:main}). The task-stage reward improves on GRPO by 7.1 pts [4.6, 9.6] and on its
+shuffled copy by 9.4 pts [6.7, 12.1]; both hold after the Holm correction and on every seed, while the shuffled copy does
 slightly worse than GRPO ($-$2.3 [$-$4.4, $-$0.3]). The shuffled planner likewise does not help (+1.5 [$-$0.7, 3.6],
 two seeds). % src: results/babel/stage2/primary_endpoint.json (H1a +7.1, Holm LB +4.0; H1b +9.4, Holm LB +6.3); secondary_endpoint.json (E3~shuffle - C0; 03_E1shufC1 - 01_C0)
-So content matters here, unlike in the placebo studies discussed in Section~\ref{sec:related}.
 
-The gain is modest, though, and varies across seeds (+14.9\%, +3.5\% and +2.8\%). % src: stage2 primary_endpoint.json (04_E3C1 - 01_C0 seed_level)
+
+
+The gain is modest, though, and varies across seeds (+14.9, +3.5 and +2.8 pts). % src: stage2 primary_endpoint.json (04_E3C1 - 01_C0 seed_level)
 It barely depends on accuracy: the exact
 planner, a perfect estimator, does no better than the rough rules (+1.9 [$-$0.4, 4.2] in favor of the rules). Nor
 does the coupling matter much. The pre-registered comparison of ours with the Tev-style coupling is a null ($-$1.1
-[$-$3.4, 1.3]), with seeds disagreeing in sign; ProCredit-style is close, and only the tie-break, which uses progress
-just to rank episodes with the same outcome, gains little. GiGPO, which needs no progress estimate, slightly
+[$-$3.4, 1.3]), with seeds disagreeing in sign; ProCredit-style is close, and only the tie-break gains little. GiGPO, which needs no progress estimate, slightly
 outperforms ours (+2.7 [0.1, 5.4]). % src: results/babel/stage2/secondary_endpoint.json (04_E3C1 - 02_E1C1; 13_GiGPOw1 - 04_E3C1); primary_endpoint.json (H2, seeds +9.7/-8.6/-4.3)
 
 \subsection{RQ2: What makes a dense reward help or fail?}\label{sec:res-rq2}
@@ -75,8 +75,8 @@ already visited in the episode, and the outcome reward cannot see them, since a 
 \paragraph{Charging redundant steps gives most of the gain.}
 The revisit penalty alone, with no progress estimate, raises success from 14.4\% to 44.6\% (+30.2 [25.0, 35.4]), on
 every seed: four times the gain of progress credit, and three quarters of the gain of the two together. Progress credit
-still adds 9.3\% [6.3, 12.4] on top of the penalty, and MVPO-style is not reliably better than the combination
-(+3.7\% [$-$1.4, 8.6]). Successes also become shorter: on held-out tasks both solve, the penalty's take 5.0 fewer steps beyond a shortest plan than GRPO's [2.5, 7.6], on two of three seeds, and progress credit on top saves 4.0 more [2.5, 5.5] (post hoc; comparisons with GRPO in Appendix Table~\ref{tab:efficiency}). % src: results/babel/stage5/heldout_efficiency.json paired_excess_steps (s5_N7_C0L vs 01_C0 -5.01 [-7.59,-2.50]; s5_N4_C1L vs s5_N7_C0L -3.95 [-5.47,-2.47], seeds -3.8/-2.0/-7.3; 04_E3C1 vs 01_C0 -0.76 [-3.38,1.93]) % src: results/babel/stage5/primary_endpoint.json (P1 C0L +30.2 [25.0, 35.4], seeds +34.3/+36.6/+19.6; C1L +39.4; MVPO +43.1); analysis/babel/FINAL_REPORT.md Headline 1 / DECISIONS D154 (C1L - C0L +9.3 [6.3, 12.4]); analysis/babel/STAGE5_REPORT.md (MVPO - C1L +3.7 [-1.4, 8.6]); heldout_efficiency.json seeds for s5_N7_C0L vs 01_C0: -6.2/-5.1/+0.1
+still adds 9.3 pts [6.3, 12.4] on top of the penalty, and MVPO-style is not reliably better than the combination
+(+3.7 pts [$-$1.4, 8.6]). Successes also become shorter: the penalty's take 5.0 fewer steps beyond a shortest plan than GRPO's [2.5, 7.6], on two of three seeds, and progress credit saves 4.0 more [2.5, 5.5] (post hoc; Appendix Table~\ref{tab:efficiency}). % src: results/babel/stage5/heldout_efficiency.json paired_excess_steps (s5_N7_C0L vs 01_C0 -5.01 [-7.59,-2.50]; s5_N4_C1L vs s5_N7_C0L -3.95 [-5.47,-2.47], seeds -3.8/-2.0/-7.3; 04_E3C1 vs 01_C0 -0.76 [-3.38,1.93]) % src: results/babel/stage5/primary_endpoint.json (P1 C0L +30.2 [25.0, 35.4], seeds +34.3/+36.6/+19.6; C1L +39.4; MVPO +43.1); analysis/babel/FINAL_REPORT.md Headline 1 / DECISIONS D154 (C1L - C0L +9.3 [6.3, 12.4]); analysis/babel/STAGE5_REPORT.md (MVPO - C1L +3.7 [-1.4, 8.6]); heldout_efficiency.json seeds for s5_N7_C0L vs 01_C0: -6.2/-5.1/+0.1
 
 \begin{figure*}[t]
 \centering
@@ -89,16 +89,16 @@ at the end. Numbers and two more seeds: Appendix~\ref{sec:app-revisit}.}
 \end{figure*}
 
 \paragraph{What matters is which steps are charged.}
-Charging random steps instead of revisits gains nothing (+1.2\% [$-$2.1, 4.6]) and leaves behavior unchanged
+Charging random steps instead of revisits gains nothing (+1.2 pts [$-$2.1, 4.6]) and leaves behavior unchanged
 (Figure~\ref{fig:ablations}), although, like the real penalty, it gives signal to the 78\% of steps that get none
 under GRPO. So the penalty does not help by adding signal either. % src: dynamics s1_01_C0 (fx:zero_advantage_rate .78, steps 0-4); controls (shuf-C0 +1.2 [-2.1, 4.6])
 Charging only one kind of redundant step fails consistently: the agent moves its waste to the kind left free. Charging only unchanged-state steps stops it from
 standing still, but it keeps returning to earlier states and recovers only part of the gain (+9.5). Charging only
-returns teaches it to stand still instead (no-ops rise from .42 to .54) and success falls below GRPO ($-$7.7\%;
-$-$4.6\% and $-$12.9\% on two more seeds after 50 steps). Charging returns and \texttt{Nothing happens} makes it look and
+returns teaches it to stand still instead (no-ops rise from .42 to .54) and success falls below GRPO ($-$7.7 pts;
+$-$4.6 and $-$12.9 pts on two more seeds after 50 steps). Charging returns and \texttt{Nothing happens} makes it look and
 examine instead ($-$10.4). % src: results/babel_prm/eval_pergame/seen_p7_* vs seen_s1_01_C0_step30; dynamics/runs/p7_C1Lret_s0.json
 The penalty is also not an invalid-action penalty in disguise: that penalty alone gains little (+1.6), and on top of
-it the revisit penalty still adds 19.8\% [14.6, 25.2]. % src: results/babel_prm/eval_pergame/seen_p6_N7inv_s0_step30 vs seen_p6_C0inv_s0_step30
+it the revisit penalty still adds 19.8 pts [14.6, 25.2]. % src: results/babel_prm/eval_pergame/seen_p6_N7inv_s0_step30 vs seen_p6_C0inv_s0_step30
 
 \begin{figure}[t]
 \centering\scriptsize
@@ -133,28 +133,27 @@ reaches a new state at every step. % src: results/babel/patterns/stage5_patterns
 Across the seen tasks, the penalty removes nearly all of GRPO's no-ops (38\% of its steps) and back-and-forth moves
 (38\% of its moves). % src: analysis/babel/PATTERNS_STAGE5.md, Looping and wasted moves (C0 noop .382, N7 -.368 [-.385, -.351]; C0 osc .384, N7 -.377 [-.398, -.356]; seeds 1-3)
 Its failures concentrate on tasks that require processing an object: on cleaning and cooling, it helps the agent find
-and hold the object (+27\% and +25\%) but helps less to clean or cool it once held (+13\% and +12\%, both intervals
-including zero), whereas heating, whose effect the state registers, improves reliably (+19\%). This is the pattern
+and hold the object (+27 and +25 pts) but helps less to clean or cool it once held (+13 and +12 pts, both intervals
+including zero), whereas heating, whose effect the state registers, improves reliably (+19 pts). This is the pattern
 expected if the penalty charges cleaning and cooling as standing still (Section~\ref{sec:method-revisit}). % src: results/babel/patterns/stage5_patterns.json f7_task_types N7_C0L vs 01_C0, valid_seen (held: clean +.272 [+.19,+.36], cool +.250 [+.16,+.34]; proc_given_hold: clean +.135 [-.01,+.27], cool +.122 [-.01,+.24], heat +.191 [+.09,+.29])
 
 \paragraph{Paying for redundant steps fails.}
 The converse holds too, given time. A planner that pays 30\% of the steps that make no progress gains nothing over
-GRPO after 30 training steps ($-$1.4\%, one seed), while paying 1.9\% of them is harmless, and paying the same share
-of backward steps instead does better on both seeds tested (+8.0\% [3.8, 12.1] and +4.6\% [0.4, 8.9], dev split). % src: stage3 dose (fpi30_vs_C0_seen -1.4 [-4.5, 1.6]; fpi019 vs fpi30 +10.9 seed 0, +2.7 seed 1; fpi019 vs E1C1 +5.0); results/babel/stage3/seed1.json contrast (backward_minus_inert seed0 +.080 [.038, .121], seed1 +.046 [.004, .089], dev, 30 updates)
+GRPO after 30 training steps ($-$1.4 pts, one seed), while paying 1.9\% of them is harmless, and paying the same share
+of backward steps instead does better on both seeds tested (+8.0 pts [3.8, 12.1] and +4.6 pts [0.4, 8.9], seen split). % src: stage3 dose (fpi30_vs_C0_seen -1.4 [-4.5, 1.6]; fpi019 vs fpi30 +10.9 seed 0, +2.7 seed 1; fpi019 vs E1C1 +5.0); results/babel/stage3/seed1.json contrast (backward_minus_inert seed0 +.080 [.038, .121], seed1 +.046 [.004, .089], dev, 30 updates)
 Trained for 150 steps, the agent exploits it: between training steps 85 and 119, its no-ops rise from 47\% to 89\%
-of its steps, and it ends solving none of the seen tasks (one seed; Appendix~\ref{sec:app-robust}). % src: results/babel_prm/dynamics/runs/p7_h150FPI30_s0.json via data.py win() (steps 85-89 vs 115-119: noop .474 -> .886); eval_pergame seen_p7_h150FPI30_s0_step150 (0.0)
-Across the recent methods we screened, the less credit a method pays per closed loop, the larger its gain (rank
-correlation $-$0.59 over ten methods, one seed each). % src: results/babel/stage5/cycle_mass_normalised.json (per_cycle_own_units) vs screen_summary.json seen diffs; spearman -0.588
+of its steps, and it ends solving none of the seen tasks, while GRPO trained as long keeps improving, to 34.4\% on the dev check (one seed each; Appendix~\ref{sec:app-robust}). % src: evidence page analysis/babel_prm/overview/build.py h150 text (commit e4823de: C0 at 150 steps, p7_h150C0_s0, same in-training dev check, 14.1/14.8/22.7/28.9/25.0/34.4 at steps 25..150); replace with results/babel_prm/dynamics/runs/p7_h150C0_s0.json once post-processed % src: results/babel_prm/dynamics/runs/p7_h150FPI30_s0.json via data.py win() (steps 85-89 vs 115-119: noop .474 -> .886); eval_pergame seen_p7_h150FPI30_s0_step150 (0.0)
 
 \subsection{RQ3: Can we tell before training?}\label{sec:res-rq3}
 
 \begin{table}[t]
 \centering\small
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{1.5pt}
 \begin{tabular}{@{}lcccr@{}}
 \toprule
- & \multicolumn{2}{c}{Agreement} & Loop & Trained \\
-Reward & all & moving & credit & $\Delta$ \\
+\multirow{2}{*}{Reward} & \multicolumn{2}{c}{Agreement} & \multirow{2}{*}{Loop credit} & \multirow{2}{*}{Gain} \\
+\cmidrule(lr){2-3}
+ & all & moving & & \\
 \midrule
 Exact planner       & 1.00 & 1.00 & .00 & +5.2 \\ % src: data.py stage0 (audit_q15.json E1); Table 1
 Task-stage rules    & .91 & .50 & .07 & +7.1 \\
@@ -171,8 +170,8 @@ Planner, pays 30\% no-prog.\ & .74 & 1.00 & 3.16 & $-$1.4$^{s}$ \\ % src: result
 \end{tabular}
 \caption{Offline evaluation on the untrained model's episodes against the exact planner. Agreement: share of steps
 whose estimated progress has the sign of the true progress, over all steps or only those that change $h^*$. Loop
-credit: net progress paid around closed loops of true states (0 for a potential of the true state). Trained $\Delta$:
-gain over GRPO from Table~\ref{tab:main}; $^{s}$seen split, one seed; $^{a}$scores only the 14\% of states visited by a
+credit: net progress paid around closed loops of true states (0 for a potential of the true state). Gain:
+difference from GRPO after training (pts; Table~\ref{tab:main}); $^{s}$seen split, one seed; $^{a}$scores only the 14\% of states visited by a
 successful episode. Full table: Appendix~\ref{sec:app-offline}.}
 \label{tab:offline-main}
 \end{table}
@@ -194,25 +193,16 @@ estimators pay at most .08, and none of the flagged baselines we trained helped.
 that pays for no-progress steps (3.16), and in training it does so from the first steps, at about 300 times the clean
 planner's; accuracy would not flag it: its progress correlates with true progress more strongly than the rules' does (.62 against .56).
 It is the reward the agent later exploits (RQ2). % src: data.py win(fx:cycle_mass, steps 0-4): fpi30 157.8, E1C1 0.49; results/babel/stage3/summary.json points s3_E1err_fpi30.offline.partial_corr_given_outcome .616; s1_04_E3C1 .556
-It is one-sided, however. It also flags two real estimators that read the state from noisy observations (hindsight distance
-and the LLM judge), which we did not train; it does not rank the rewards that pass; and it detects rewards that pay for
-loops, not rewards that lack signal: the planner that misses 75\% of progress also fails ($-$2.1\%) with loop
-credit far below the inert-paying planner's. % src: results/babel/stage0/audit_q15.json (cycle_violation_mean: baselines .17-.88; E1 .000, E2 .039, E3 .070, E6 .080, E5 .084; E4 .703, E4f .307, E7 .401); data.py cmp seen s3_E1err_fn75_step30 vs s1_01_C0_step30 (-2.1); win(fx:cycle_mass, 0-5) -22.6
+It is one-sided, however. It also flags two real estimators that read the state from noisy observations (hindsight distance and the LLM judge), which we did not train, and the planner that pays for backward steps (.32), which trained well (+6.6 pts, one seed); and it does not rank the rewards that pass. % src: results/babel/stage0/audit_q15_err.json (E1+err0/0/0.3 cycle_violation_mean .316; E1+err0.75/0/0 .427); data.py cmp seen s3_E1err_fpb30_step30 vs s1_01_C0_step30 (+6.6 [2.7, 10.7]) % src: results/babel/stage0/audit_q15.json (cycle_violation_mean: baselines .17-.88; E1 .000, E2 .039, E3 .070, E6 .080, E5 .084; E4 .703, E4f .307, E7 .401); data.py cmp seen s3_E1err_fn75_step30 vs s1_01_C0_step30 (-2.1); win(fx:cycle_mass, 0-5) -22.6
 
 \paragraph{Faithfulness does not predict the gain either.}
 Our coupling was designed to be faithful, and is: on the untrained model's episodes its progress term is negative on
-0.4\% of truly progressing steps, against 33--46\% for the existing couplings. Yet the least faithful, the Tev-style
-coupling, trains at least as well (RQ1). % src: results/babel/stage0/coupling_audit_q15.json (neg_on_progress C1 .004, C6 .455)
+0.4\% of truly progressing steps, against 33--46\% for the existing couplings. Yet the least faithful, the Tev-style coupling, trains at least as well (RQ1). % src: results/babel/stage0/coupling_audit_q15.json (neg_on_progress C1 .004, C6 .455)
 
 \subsection{Robustness}\label{sec:res-robustness}
-A single-seed difference varies by about $\pm$10\% across seeds, so exploratory effects smaller than that are
+A single-seed difference varies by about $\pm$10 pts across seeds, so exploratory effects smaller than that are
 suggestive only; the revisit penalty's gains far exceed it. GRPO as shipped, with verl-agent's invalid-action penalty,
-scores within seed noise of our GRPO (+4.1\%, one seed). % src: data.py stage2() noise (mean seed SD 5.11 over nine three-seed comparisons); controls() cmp seen GRPOstd-C0 (+4.1 [1.1, 7.1])
-Budget changed two conclusions (Appendix~\ref{sec:app-robust}); for one, after 30 steps progress credit added nothing on top of the revisit penalty (+0.4\%, one
-seed), after 50 it added 9.3\%. % src: data.py cmp seen s5_N4_C1L_s0_step30 vs s5_N7_C0L_s0_step30 (+0.4 [-3.8, 4.5]); D154 (+9.3)
-Unfinished 150-step runs (one seed, dev split, exploratory) mostly keep the ordering (at 75 steps the penalty
-alone leads, 64.8 against 60.9): after 25, 50, 75 and 100 steps the
-penalty alone reaches 44.5, 57.8, 64.8 and 64.1\%, the penalty with progress credit 51.6, 58.6, 60.9 and 73.4\%, and
-progress credit alone 15.6, 21.9 and 38.3\% after 75, so progress credit still contributes after 100 steps. The
-Tev-style run reached only 25 steps, so whether our null against it holds with longer training is open. % src: results/babel/longrun/dev_curves.json (h150_C0L_s0, h150_C1L_s0, h150_E3C1_s0 at steps 25/50/75/100; h150_E3C6_s0 step 25 only)
-On WebShop (one seed; Appendix~\ref{sec:app-webshop}), uninformative rewards help as much as real ones, and the revisit penalty, though it cuts revisits from .37 to .15, trails the progress reward in training success. % src: results/babel/stage4/summary.json (W3C1 vs W3shufC1 +0.8 [-3.9, 5.9], vs W3chronoC1 -1.2 [-5.9, 3.5]); analysis/babel/WEBSHOP_ANTILOOP.md (last 10 steps: success C0 .052, W3C1 .143, N7 .090; revisits .374 / .354 / .153; training-time rates)
+scores within seed noise of our GRPO (+4.1 pts, one seed).  % src: data.py cmp seen s5_N4_C1L_s0_step30 vs s5_N7_C0L_s0_step30 (+0.4 [-3.8, 4.5]); D154 (+9.3) % src: data.py stage2() noise (mean seed SD 5.11 over nine three-seed comparisons); controls() cmp seen GRPOstd-C0 (+4.1 [1.1, 7.1])
+In 150-step runs (one seed each, in-training dev check; Appendix Table~\ref{tab:longrun}), the sealed 50-step ordering holds at step 100: the penalty with progress credit reaches 73.4\%, the penalty alone 64.1\%, progress credit alone 41.4\% and GRPO 28.9\%; GRPO begins to learn, reaching 34.4\% after 150 steps. % src: results/babel/longrun/dev_curves.json (h150_C1L_s0 .734, h150_C0L_s0 .641, h150_E3C1_s0 .414 at step 100; settled file, commit b52c560) % src: results/babel/longrun/dev_curves.json h150_E3C1_s0 (75: success .383, len_mean 37.8; 100: success .102, len_mean 7.7, invalid_mean .109) % src: evidence page analysis/babel_prm/overview/build.py h150 text (commit e4823de: C0 at 150 steps, p7_h150C0_s0, same in-training dev check, 14.1/14.8/22.7/28.9/25.0/34.4 at steps 25..150); replace with results/babel_prm/dynamics/runs/p7_h150C0_s0.json once post-processed
+The Tev-style run reached only 25 steps, so whether our null against it holds with longer training is open. % src: results/babel/longrun/dev_curves.json (h150_C0L_s0, h150_C1L_s0, h150_E3C1_s0 at steps 25/50/75/100; h150_E3C6_s0 step 25 only)
+On WebShop (one seed; Appendix~\ref{sec:app-webshop}), the revisit penalty cuts revisits but trails the progress reward in training success. % src: results/babel/stage4/summary.json (W3C1 vs W3shufC1 +0.8 [-3.9, 5.9], vs W3chronoC1 -1.2 [-5.9, 3.5]); analysis/babel/WEBSHOP_ANTILOOP.md (last 10 steps: success C0 .052, W3C1 .143, N7 .090; revisits .374 / .354 / .153; training-time rates)

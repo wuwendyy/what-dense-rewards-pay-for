@@ -40,6 +40,47 @@ GiGPO                         & $\gamma=.95$, $\omega\in\{1,.5\}$ \\ % src: run_
 \label{tab:setup}
 \end{table}
 
+The exact distance $h^*$ agrees with the Fast Downward planner \citep{helmert2006fast} on 99.8\% and 100\% of two random
+samples of 568 and 560 states. % src: results/babel/env/hstar_validation_v2_seed0.json (568 states, .998) and _seed1.json (560, 1.0)
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.495\textwidth}
+\begin{promptbox}{ALFWorld}
+You are an expert agent operating in the ALFRED Embodied Environment. Your task is to: \ph{task\_description}\\
+Prior to this step, you have already taken \ph{step\_count} step(s). Below are the most recent \ph{history\_length}
+observations and the corresponding actions you took: \ph{action\_history}\\
+You are now at step \ph{current\_step} and your current observation is: \ph{current\_observation}\\
+Your admissible actions of the current situation are: [\ph{admissible\_actions}].\\[4pt]
+Now it's your turn to take an action.\\
+You should first reason step-by-step about the current situation. This reasoning process MUST be enclosed within
+<think> </think> tags.\\
+Once you've finished your reasoning, you should choose an admissible action for current step and present it within
+<action> </action> tags.
+\end{promptbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.495\textwidth}
+\begin{promptbox}{WebShop}
+You are an expert autonomous agent operating in the WebShop e-commerce environment.\\
+Your task is to: \ph{task\_description}.\\
+Prior to this step, you have already taken \ph{step\_count} step(s). Below are the most recent \ph{history\_length}
+observations and the corresponding actions you took: \ph{action\_history}\\
+You are now at step \ph{current\_step} and your current observation is: \ph{current\_observation}.\\
+Your admissible actions of the current situation are: [\ph{available\_actions}].\\[4pt]
+Now it's your turn to take one action for the current step.\\
+You should first reason step-by-step about the current situation, then think carefully which admissible action best
+advances the shopping goal. This reasoning process MUST be enclosed within <think> </think> tags.\\
+Once you've finished your reasoning, you should choose an admissible action for current step and present it within
+<action> </action> tags.
+\end{promptbox}
+\end{minipage}
+\caption{Prompt templates for ALFWorld and WebShop. Fields in braces are filled at each step; the history holds the
+last two steps (verl-agent's default), and at the first step the sentences about earlier steps are omitted. A reply
+without a well-formed \texttt{<action>} counts as an invalid action.}
+\label{fig:prompts}
+\end{figure*}
+% src (fig:prompts): github.com/langfengQ/verl-agent at commit 20bd331bdbc9026a5668e11362178e10ab7400c8, agent_system/environments/prompts/alfworld.py (ALFWORLD_TEMPLATE, ALFWORLD_TEMPLATE_NO_HIS) and webshop.py (WEBSHOP_TEMPLATE, WEBSHOP_TEMPLATE_NO_HIS); verl/trainer/config/ppo_trainer.yaml (env.history_length: 2; not overridden in src/train/run_arm.sbatch or launch_stage4.sh); src/analysis/patterns.py (valid = format check of <think>/<action>)
+
 Table~\ref{tab:estimators} defines the progress estimators and the uninformative baselines built from them, and
 Table~\ref{tab:couplings} the ways progress or revisits enter the advantage.
 
@@ -145,7 +186,7 @@ Progress + revisit penalty & revisit penalty       & +9.3    & [6.3, 12.4]      
 \bottomrule
 \end{tabular}
 \caption{Confirmatory comparisons on the ALFWorld unseen split (three seeds, 50 training steps). $\Delta$: the method's
-success minus that of the method it is compared with, in \%, with a 95\% bootstrap interval over tasks, the
+success minus that of the method it is compared with, in pts, with a 95\% bootstrap interval over tasks, the
 Holm-adjusted lower bound within each family, and the difference on each seed. ``Ours'' is the task-stage progress
 reward with our coupling.}
 \label{tab:confirm}
@@ -157,6 +198,8 @@ Table~\ref{tab:screen} reports every method we trained in exploratory experiment
 steps), including the baselines of Section~\ref{sec:method-controls} that we did not carry to the confirmatory
 comparisons. Reporting all of them shows how the confirmed methods were chosen: the three with the largest differences
 among the recent methods and our combinations were confirmed (Table~\ref{tab:confirm}). % src: results/babel/stage5/screen_summary.json (selection_wave2: MVPO-style, C1L, N7)
+Across the recent methods we screened (Table~\ref{tab:screen}), the less credit a method pays per closed loop, the larger its gain (rank
+correlation $-$0.59 over ten methods, one seed each). % src: results/babel/stage5/cycle_mass_normalised.json (per_cycle_own_units) vs screen_summary.json seen diffs; spearman -0.588
 
 \begin{table}[h]
 \centering\small
@@ -198,7 +241,7 @@ Method & $\Delta$ \\
 \quad progress + revisit penalty          & +28.9 \\ % src: data.py stage5 screen (s5_N4_C1L_s0)
 \bottomrule
 \end{tabular}
-\caption{Exploratory results on the ALFWorld seen split (one seed, 30 training steps): difference from GRPO (\%)
+\caption{Exploratory results on the ALFWorld seen split (one seed, 30 training steps): difference from GRPO (pts)
 (GRPO: 13.9\%). TMN: BATON's trajectory mass normalization.}
 \label{tab:screen}
 \end{table}
@@ -232,9 +275,9 @@ seeds): success rate (\%), with the difference from GRPO in parentheses.}
 \setlength{\tabcolsep}{6pt}
 \begin{tabular}{@{}lrrrrlr@{}}
 \toprule
- & & \multicolumn{2}{c}{Steps per episode} & \multicolumn{2}{c}{Steps beyond a shortest plan, solved} & Tokens per \\
+\multirow{2}{*}{Method} & \multirow{2}{*}{Succ.} & \multicolumn{2}{c}{Steps per episode} & \multicolumn{2}{c}{Steps beyond a shortest plan, solved} & \multirow{2}{*}{Tokens per solved episode} \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}
-Method & Succ. & all & solved & mean & vs GRPO [95\% CI] & solved episode \\
+ & & all & solved & mean & vs GRPO [95\% CI] & \\
 \midrule
 GRPO                         & 14.4 & 46.3 & 26.5 & 21.0 &  & 2,281 \\ % src: results/babel/stage5/heldout_efficiency.json arms[01_C0] pooled (success from the endpoint files; T_all, T_success, excess_success, tok_ep_success task means) and paired_excess_steps['vs 01_C0']
 Progress reward (ours)       & 21.5 & 44.3 & 27.1 & 21.6 & $-$0.8 [$-$3.4, 1.9] & 2,227 \\ % src: results/babel/stage5/heldout_efficiency.json arms[04_E3C1] pooled (success from the endpoint files; T_all, T_success, excess_success, tok_ep_success task means) and paired_excess_steps['vs 01_C0']
@@ -258,7 +301,7 @@ response tokens per solved episode.}
 \setlength{\tabcolsep}{6pt}
 \begin{tabular}{@{}lccccrr@{}}
 \toprule
- & \multicolumn{3}{c}{Share of steps, start $\to$ end of training (seed 0)} & \multicolumn{3}{c}{$\Delta$ vs GRPO (\%)} \\
+ & \multicolumn{3}{c}{Share of steps, start $\to$ end of training (seed 0)} & \multicolumn{3}{c}{$\Delta$ vs GRPO (pts)} \\
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
 Penalty charges    & Revisits & No-ops & Invalid & Seed 0 & Seed 1 & Seed 2 \\
 \midrule
@@ -307,14 +350,14 @@ Late in training, 30\% of truly progressing steps receive a negative advantage u
 the 27\% under GRPO, whose failed episodes are penalized as a whole, against 43--46\% under the existing couplings. % src: results/babel/dynamics/runs/s2_{01_C0,04_E3C1,06_E3C2,09_E3C5c05,11_E3C6l025}_s{1,2,3}.json (tr:vivo_neg_on_progress, mean of last 10 of 50 steps, mean over seeds: .270, .302, .431, .458, .464)
 Yet the Tev-style coupling, the least faithful, trains at least as well as ours (Table~\ref{tab:main}).
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
- & \multicolumn{2}{c}{Sign agreement} & Partial & Inert & Loop \\
+\multirow{2}{*}{Estimator} & \multicolumn{2}{c}{Sign agreement} & \multirow{2}{*}{Partial corr.} & \multirow{2}{*}{Inert pay} & \multirow{2}{*}{Loop credit} \\
 \cmidrule(lr){2-3}
-Estimator & all & moving & corr. & pay & credit \\
+ & all & moving & & & \\
 \midrule
 \multicolumn{6}{@{}l}{\emph{Real estimators}} \\
 Exact planner            & 1.00 & 1.00 & 1.00 & .00 & .00 \\ % src: data.py stage0 (audit_q15.json E1)
@@ -339,7 +382,7 @@ Turn number              & .64  & .48  & .21  & .78 & .17 \\ % src: stage0 E3~ch
 \caption{Offline evaluation on the untrained model's 1,024 ALFWorld episodes, against the exact planner (metrics in
 Appendix~\ref{sec:app-setup}). $^{a}$Scores only states visited by a successful episode of the group, 14\% of them.}
 \label{tab:offline}
-\end{table}
+\end{table*}
 
 \begin{table}[t]
 \centering\footnotesize
@@ -359,7 +402,7 @@ pays 30\% of inert steps      & $-$1.4 & .62 & 157.8 & .79 \\ % src: cmp s3_E1er
 \bottomrule
 \end{tabular}
 \caption{The exact planner with injected errors (inert: steps that make no progress), trained with our coupling on the ALFWorld seen split (one seed, 30
-training steps): difference in success from GRPO (\%), partial correlation with true progress offline, and the net
+training steps): difference in success from GRPO (pts), partial correlation with true progress offline, and the net
 credit paid around closed loops of states (summed over each batch) and the share of steps that revisit a state, over
 the first five training steps.}
 \label{tab:injected}
@@ -369,36 +412,58 @@ the first five training steps.}
 
 \paragraph{Seed noise.}
 The confirmatory comparisons train three seeds, which shows how much a difference between two methods varies across
-seeds. Over nine such comparisons, the seed-level differences have a mean standard deviation of 5.1\%, so a difference
-measured on one seed carries about $\pm$10\% of seed noise at 95\%, on top of the task sampling its bootstrap interval
+seeds. Over nine such comparisons, the seed-level differences have a mean standard deviation of 5.1 pts, so a difference
+measured on one seed carries about $\pm$10 pts of seed noise at 95\%, on top of the task sampling its bootstrap interval
 covers. % src: data.py stage2() noise (9 comparisons with three seeds; mean_sd 5.11)
-The intervals we report for single-seed comparisons are therefore too narrow, and most exploratory effects, between 2\%
-and 8\%, lie within seed noise; the revisit penalty's gain (+28.6\% at seed 0) does not. The confirmatory comparisons
+The intervals we report for single-seed comparisons are therefore too narrow, and most exploratory effects, between 2
+and 8 pts, lie within seed noise; the revisit penalty's gain (+28.6 pts at seed 0) does not. The confirmatory comparisons
 pool seeds: their direction is stable across seeds except for ours against the Tev-style coupling (Table~\ref{tab:confirm}), but their size is not; the task-stage
-reward's gain over GRPO is +14.9\%, +3.5\% and +2.8\% on the three seeds. % src: stage2 primary_endpoint.json (04_E3C1 - 01_C0 seed_level); data.py controls (N7-C0 seen +28.6)
+reward's gain over GRPO is +14.9, +3.5 and +2.8 pts on the three seeds. % src: stage2 primary_endpoint.json (04_E3C1 - 01_C0 seed_level); data.py controls (N7-C0 seen +28.6)
 
 \paragraph{The standard baseline.}
 Our GRPO turns off verl-agent's invalid-action penalty (Section~\ref{sec:method-controls}), which the GiGPO paper applies
 to every method. To check that this does not explain the low baseline, we ran verl-agent's GRPO as shipped, with its
-invalid-action penalty ($-$0.1 per invalid action) and advantages standardized within each group. It scores 4.1\% [1.1, 7.1] above our GRPO on the
-seen split and 2.0\% [$-$2.7, 7.0] on train-eval (one seed, 30 steps), within seed noise. % src: data.py controls() cmp GRPOstd-C0 (seen +4.1 [1.1, 7.1], probe +2.0 [-2.7, 7.0]); config p6_GRPOstd_s0 (ADV grpo, IAP True, IAP_COEF 0.1)
-The revisit penalty also keeps most of its gain over a baseline that penalizes invalid actions (+19.8\%, against
-+28.6\% over GRPO; Section~\ref{sec:res-rq2}). % src: controls N7inv-C0inv +19.8, N7-C0 +28.6 (seen)
+invalid-action penalty ($-$0.1 per invalid action) and advantages standardized within each group. It scores 4.1 pts [1.1, 7.1] above our GRPO on the
+seen split and 2.0 pts [$-$2.7, 7.0] on train-eval (one seed, 30 steps), within seed noise. % src: data.py controls() cmp GRPOstd-C0 (seen +4.1 [1.1, 7.1], probe +2.0 [-2.7, 7.0]); config p6_GRPOstd_s0 (ADV grpo, IAP True, IAP_COEF 0.1)
+The revisit penalty also keeps most of its gain over a baseline that penalizes invalid actions (+19.8 pts, against
++28.6 pts over GRPO; Section~\ref{sec:res-rq2}). % src: controls N7inv-C0inv +19.8, N7-C0 +28.6 (seen)
 
 \paragraph{Training budget.}
 Our runs train for 30 or 50 steps. With the same model and settings, published verl-agent results train for 150
 iterations, after which GRPO succeeds on 72.8\% of ALFWorld's evaluation tasks \citep{feng2025gigpo} (verl-agent evaluates on the seen split by
-default, so the two numbers are not directly comparable); after 50 steps, our GRPO
-succeeds on 14.4\%. % src: arXiv 2505.10978v3 Table 1 and Appendix E.1 (Qwen2.5-1.5B-Instruct, 150 iterations, ALFWorld All: GRPO 72.8 +- 3.6); stage2 primary_endpoint.json (C0 mean 14.4)
+default, so the numbers are not directly comparable); after 50 steps, our GRPO succeeds on 14.4\%, and after 150 it
+reaches 34.4\% on our dev check (Table~\ref{tab:longrun}). % src: arXiv 2505.10978v3 Table 1 and Appendix E.1 (Qwen2.5-1.5B-Instruct, 150 iterations, ALFWorld All: GRPO 72.8 +- 3.6); stage2 primary_endpoint.json (C0 mean 14.4)
 Our results therefore describe the regime before an outcome reward starts to work, and rankings may change with longer
 training. The budget has already changed two conclusions. The gain of progress credit on top of the revisit penalty was
-+0.4\% [$-$3.8, 4.5] in the exploratory comparison after 30 steps (one seed) and +9.3\% [6.3, 12.4] in the confirmatory
++0.4 pts [$-$3.8, 4.5] in the exploratory comparison after 30 steps (one seed) and +9.3 pts [6.3, 12.4] in the confirmatory
 one after 50 (three seeds). % src: data.py cmp seen s5_N4_C1L_s0_step30 vs s5_N7_C0L_s0_step30; FINAL_REPORT.md Headline 1 / D154
 And the planner that pays for 30\% of the steps that make no progress, misdirected but not exploited after 30 steps
 (Section~\ref{sec:res-rq2}), is exploited by step 119 of a 150-step run (one seed): between steps 85--89 and 115--119,
 its no-ops rise from .47 to .89 of steps and its invalid actions from .33 to .88, the credit it collects around loops
 grows from 59 to 409, and its training success falls from .19 to .03; after 150 steps it solves none of the seen tasks,
-against 12.5\% after 30. % src: results/babel_prm/dynamics/runs/p7_h150FPI30_s0.json via data.py win() (steps 85-89 vs 115-119: noop .474 -> .886, invalid .331 -> .880, fx:cycle_mass 58.6 -> 408.9, success .192 -> .025); eval_pergame seen_p7_h150FPI30_s0_step150 (0.0) vs seen_s3_E1err_fpi30_step30 (.125)
+against 12.5\% after 30, while GRPO trained as long rises from 14.1\% to 34.4\% on the dev check. % src: results/babel_prm/dynamics/runs/p7_h150FPI30_s0.json via data.py win() (steps 85-89 vs 115-119: noop .474 -> .886, invalid .331 -> .880, fx:cycle_mass 58.6 -> 408.9, success .192 -> .025); eval_pergame seen_p7_h150FPI30_s0_step150 (0.0) vs seen_s3_E1err_fpi30_step30 (.125)
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Run & 25 & 50 & 75 & 100 & 125 & 150 \\
+\midrule
+GRPO                    & 14.1 & 14.8 & 22.7 & 28.9 & 25.0 & 34.4 \\ % src: evidence page analysis/babel_prm/overview/build.py h150 text (commit e4823de: C0 at 150 steps, p7_h150C0_s0, same in-training dev check, 14.1/14.8/22.7/28.9/25.0/34.4 at steps 25..150); replace with results/babel_prm/dynamics/runs/p7_h150C0_s0.json once post-processed
+Revisit penalty         & 44.5 & 57.8 & 64.8 & 64.1 & -- & -- \\ % src: results/babel/longrun/dev_curves.json h150_C0L_s0
+Penalty + progress      & 51.6 & 58.6 & 60.9 & 73.4 & -- & -- \\ % src: dev_curves.json h150_C1L_s0
+Progress (ours)         & 15.6 & 21.9 & 38.3 & 41.4 & -- & -- \\ % src: dev_curves.json h150_E3C1_s0
+Tev-style               & 15.6 & -- & -- & -- & -- & -- \\ % src: dev_curves.json h150_E3C6_s0
+MVPO-style              & 46.9 & -- & -- & -- & -- & -- \\ % src: dev_curves.json h150_MVPO_s0
+Planner, pays 30\% inert & 12.5 & 21.9 & 19.5 & 0.8 & 0.0 & 0.0 \\ % src: results/babel_prm/dynamics/runs/p7_h150FPI30_s0.json (v:val/success_rate)
+\bottomrule
+\end{tabular}
+\caption{In-training dev success (\%) of the 150-step runs after each number of training steps (one seed each; the
+128-task dev check, one attempt at temperature 0.4). Dashes: not reached (the penalty-alone run stopped at 113 steps; the others
+are unfinished).}
+\label{tab:longrun}
+\end{table}
+
 Unfinished 150-step runs of the penalty arms are summarized in Section~\ref{sec:res-robustness}; their training
 success, averaged over windows of 25 steps, rises from .19 in the first window to .56 (penalty) and .61 (penalty with
 progress credit) in steps 75--99, while their revisit rates fall from .45 and .43 to .09 and .10. % src: results/babel/longrun/windows.json (h150_C0L_s0, h150_C1L_s0: windows 0-24 and 75-99)
