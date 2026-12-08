@@ -1,5 +1,8 @@
 # Report
 
+> **Submitted to Canvas (12/7): [`final/Final Report.pdf`](final/Final%20Report.pdf)**, compiled from `final/` at commit
+> `50cef9e` (sha256 `ef72b21188073c9a...`). This is the version to look at; the drafts below are history.
+
 | Folder | What it is |
 |---|---|
 | **`final/`** | **The submitted report.** `main.tex` here at the top compiles it too (it just inputs `final/main.tex`). |
