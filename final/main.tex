@@ -13,7 +13,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{microtype}
-\usepackage{inconsolata}
+\IfFileExists{inconsolata.sty}{\usepackage{inconsolata}}{}  % the package is absent on some TeX installs and its absence is a fatal error, not a warning; degrade to the default mono instead
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}

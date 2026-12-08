@@ -398,8 +398,9 @@ And the planner that pays for 30\% of the steps that make no progress, misdirect
 its no-ops rise from .47 to .89 of steps and its invalid actions from .33 to .88, the credit it collects around loops
 grows from 59 to 409, and its training success falls from .19 to .03; after 150 steps it solves none of the seen tasks,
 against 12.5\% after 30. % src: results/babel_prm/dynamics/runs/p7_h150FPI30_s0.json via data.py win() (steps 85-89 vs 115-119: noop .474 -> .886, invalid .331 -> .880, fx:cycle_mass 58.6 -> 408.9, success .192 -> .025); eval_pergame seen_p7_h150FPI30_s0_step150 (0.0) vs seen_s3_E1err_fpi30_step30 (.125)
-GRPO trained as long does not collapse: through step 143 its training success stays at .15 to .17 and its revisits at
-.75 to .77, so our gap to the published result is unlikely to be budget alone. % src: evidence page analysis/babel_prm/overview/build.py h150 text (C0 at 150 steps, p7_h150C0_s0, training log through step 143: success .15-.17, revisits .75-.77, invalid .32-.40; evals pending)
+Unfinished 150-step runs of the penalty arms are summarized in Section~\ref{sec:res-robustness}; their training
+success, averaged over windows of 25 steps, rises from .19 in the first window to .56 (penalty) and .61 (penalty with
+progress credit) in steps 75--99, while their revisit rates fall from .45 and .43 to .09 and .10. % src: results/babel/longrun/windows.json (h150_C0L_s0, h150_C1L_s0: windows 0-24 and 75-99)
 
 \subsection{WebShop}\label{sec:app-webshop}
 

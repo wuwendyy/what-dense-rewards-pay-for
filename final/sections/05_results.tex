@@ -1,8 +1,8 @@
 \section{Results}\label{sec:results}
 % FINAL (12/7): Wendy's v2 Results (RQ1 table merged into Table 1; factorial and offline figures in the appendix) with,
 % from Hanyu's v2: the 150-step results (RQ2, Robustness), the compact example (Figure 2), the seven-estimator count,
-% and source comments. Removed for lack of a committed source: the offline loop credit of the 30%-inert planner (3.16)
-% and the 150-step dev success of the penalty-only run (cluster files, not in the repo). Units: % for success rates
+% and source comments. 12/7 evening: 3.16, the 150-step dev curves and the seed-1 contrast restored from committed files;
+% the 150-step GRPO training-log claim removed (no committed source). Units: % for success rates
 % and for differences between them (absolute, not relative).
 
 \begin{table}[t]
@@ -139,10 +139,10 @@ expected if the penalty charges cleaning and cooling as standing still (Section~
 
 \paragraph{Paying for redundant steps fails.}
 The converse holds too, given time. A planner that pays 30\% of the steps that make no progress gains nothing over
-GRPO after 30 training steps ($-$1.4\%, one seed), while paying 1.9\% of them is harmless. % src: stage3 dose (fpi30_vs_C0_seen -1.4 [-4.5, 1.6]; fpi019 vs fpi30 +10.9 seed 0, +2.7 seed 1; fpi019 vs E1C1 +5.0)
+GRPO after 30 training steps ($-$1.4\%, one seed), while paying 1.9\% of them is harmless, and paying the same share
+of backward steps instead does better on both seeds tested (+8.0\% [3.8, 12.1] and +4.6\% [0.4, 8.9], dev split). % src: stage3 dose (fpi30_vs_C0_seen -1.4 [-4.5, 1.6]; fpi019 vs fpi30 +10.9 seed 0, +2.7 seed 1; fpi019 vs E1C1 +5.0); results/babel/stage3/seed1.json contrast (backward_minus_inert seed0 +.080 [.038, .121], seed1 +.046 [.004, .089], dev, 30 updates)
 Trained for 150 steps, the agent exploits it: between training steps 85 and 119, its no-ops rise from 47\% to 89\%
-of its steps, and it ends solving none of the seen tasks, while GRPO trained as long does not collapse (one seed each;
-Appendix~\ref{sec:app-robust}). % src: results/babel_prm/dynamics/runs/p7_h150FPI30_s0.json via data.py win() (steps 85-89 vs 115-119: noop .474 -> .886); eval_pergame seen_p7_h150FPI30_s0_step150 (0.0); evidence page analysis/babel_prm/overview/build.py h150 text (C0 at 150 steps, p7_h150C0_s0, training log through step 143: success .15-.17)
+of its steps, and it ends solving none of the seen tasks (one seed; Appendix~\ref{sec:app-robust}). % src: results/babel_prm/dynamics/runs/p7_h150FPI30_s0.json via data.py win() (steps 85-89 vs 115-119: noop .474 -> .886); eval_pergame seen_p7_h150FPI30_s0_step150 (0.0)
 Across the recent methods we screened, the less credit a method pays per closed loop, the larger its gain (rank
 correlation $-$0.59 over ten methods, one seed each). % src: results/babel/stage5/cycle_mass_normalised.json (per_cycle_own_units) vs screen_summary.json seen diffs; spearman -0.588
 
@@ -165,6 +165,8 @@ Hindsight distance$^{a}$ & .87 & .89 & .70 & -- \\ % src: stage0 E4 (sign .866, 
 Task-stage, shuffled & .81 & .07 & .63 & $-$2.3 \\
 Planner, shuffled    & .79 & .11 & .69 & +1.5 \\
 Planner, turn-number & .59 & .73 & .25 & -- \\
+\addlinespace[2pt]
+Planner, pays 30\% no-prog.\ & .74 & 1.00 & 3.16 & $-$1.4$^{s}$ \\ % src: results/babel/stage0/audit_q15_err.json (E1+err0/0.3/0: sign_agreement .738, sign_agreement_moving 1.000, cycle_violation_mean 3.164); stage3 dose fpi30_vs_C0_seen -1.4
 \bottomrule
 \end{tabular}
 \caption{Offline evaluation on the untrained model's episodes against the exact planner. Agreement: share of steps
@@ -189,8 +191,8 @@ always reports progress and most changing steps are progress. Neither version ra
 \paragraph{Loop credit does, in one direction.}
 Every uninformative baseline pays net credit around closed loops (.17 to .88), whereas five of the seven real
 estimators pay at most .08, and none of the flagged baselines we trained helped. Loop credit also flags the planner
-that pays for no-progress steps, from the first training steps and at about 300 times the clean planner's, which
-accuracy would not: its progress correlates with true progress more strongly than the rules' does (.62 against .56).
+that pays for no-progress steps (3.16), and in training it does so from the first steps, at about 300 times the clean
+planner's; accuracy would not flag it: its progress correlates with true progress more strongly than the rules' does (.62 against .56).
 It is the reward the agent later exploits (RQ2). % src: data.py win(fx:cycle_mass, steps 0-4): fpi30 157.8, E1C1 0.49; results/babel/stage3/summary.json points s3_E1err_fpi30.offline.partial_corr_given_outcome .616; s1_04_E3C1 .556
 It is one-sided, however. It also flags two real estimators that read the state from noisy observations (hindsight distance
 and the LLM judge), which we did not train; it does not rank the rewards that pass; and it detects rewards that pay for
@@ -207,6 +209,9 @@ A single-seed difference varies by about $\pm$10\% across seeds, so exploratory 
 suggestive only; the revisit penalty's gains far exceed it. GRPO as shipped, with verl-agent's invalid-action penalty,
 scores within seed noise of ours (+4.1\%, one seed). % src: data.py stage2() noise (mean seed SD 5.11 over nine three-seed comparisons); controls() cmp seen GRPOstd-C0 (+4.1 [1.1, 7.1])
 Budget changed one conclusion: after 30 steps progress credit added nothing on top of the revisit penalty (+0.4\%, one
-seed), after 50 it added 9.3\%; and after 143 steps GRPO's training success is still near 15--17\% (one seed), so our
-gap to the published 72.8\% is not budget alone (Appendix~\ref{sec:app-robust}). % src: data.py cmp seen s5_N4_C1L_s0_step30 vs s5_N7_C0L_s0_step30 (+0.4 [-3.8, 4.5]); D154 (+9.3); evidence page build.py h150 text (p7_h150C0_s0, training log through step 143: success .15-.17)
+seed), after 50 it added 9.3\%. % src: data.py cmp seen s5_N4_C1L_s0_step30 vs s5_N7_C0L_s0_step30 (+0.4 [-3.8, 4.5]); D154 (+9.3)
+Unfinished 150-step runs (one seed, dev split, exploratory) keep the ordering: after 25, 50, 75 and 100 steps the
+penalty alone reaches 44.5, 57.8, 64.8 and 64.1\%, the penalty with progress credit 51.6, 58.6, 60.9 and 73.4\%, and
+progress credit alone 15.6, 21.9 and 38.3\% after 75, so progress credit still contributes after 100 steps. The
+Tev-style run reached only 25 steps, so whether our null against it holds with longer training is open. % src: results/babel/longrun/dev_curves.json (h150_C0L_s0, h150_C1L_s0, h150_E3C1_s0 at steps 25/50/75/100; h150_E3C6_s0 step 25 only)
 On WebShop (one seed; Appendix~\ref{sec:app-webshop}), uninformative rewards help as much as real ones, and the revisit penalty, though it cuts revisits from .37 to .15, trails the progress reward in training success. % src: results/babel/stage4/summary.json (W3C1 vs W3shufC1 +0.8 [-3.9, 5.9], vs W3chronoC1 -1.2 [-5.9, 3.5]); analysis/babel/WEBSHOP_ANTILOOP.md (last 10 steps: success C0 .052, W3C1 .143, N7 .090; revisits .374 / .354 / .153; training-time rates)

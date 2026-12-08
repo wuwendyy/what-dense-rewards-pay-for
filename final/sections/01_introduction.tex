@@ -25,8 +25,8 @@ A dense reward is also a new objective that can be wrong in ways an outcome rewa
 farmed by repeating unnecessary steps \citep{gao2024designing,cheng2025stop}, which recent work prevents by making them
 potential-based \citep{ai2026shape,forbes2026preventing}. A gain from a dense reward also does not show that its
 content is right: random rewards improve some models in RL with verifiable rewards \citep{shao2025spurious}, and
-content-free placebos match a dense next-observation-prediction reward for GRPO-trained agents on ALFWorld and WebShop
-\citep{wang2026darkroom}. Finally, progress rewards are usually judged by the accuracy of their estimate, yet accuracy
+for GRPO-trained agents on ALFWorld, content-free placebos match a next-observation-prediction signal given as an
+auxiliary loss \citep{wang2026darkroom}. % src: arXiv 2607.21273v2, abstract and Table 8 (Qwen3-4B; checked 12/7) Finally, progress rewards are usually judged by the accuracy of their estimate, yet accuracy
 need not capture what makes a reward an effective training signal \citep{razin2025teacher}. It therefore remains
 unclear which properties of a dense reward decide whether it helps an agent, and whether they can be checked before
 training.
