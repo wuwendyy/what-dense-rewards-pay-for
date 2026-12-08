@@ -1,0 +1,46 @@
+\section{Data}\label{sec:data}
+% Hanyu's version v2 (v1 trimmed). Sources: the ALFWorld paper (Shridhar et al. 2021, §2, §3, Table 1), the code that
+% builds our splits and labels states (src/envs/), the protocol (shared/specs/PREREG_v1.md) and the result files named
+% in each comment. The construction of dev and the validation of h* moved to Appendix A.1. How the methods USE the
+% state labels is described in Method (revisit penalty). Source comments always END a line.
+
+\paragraph{ALFWorld.}
+We train and evaluate on ALFWorld \citep{shridhar2021alfworld}, a benchmark that renders the household tasks of ALFRED
+\citep{shridhar2020alfred} as text games in TextWorld \citep{cote2018textworld}. Each task gives the agent a goal in a
+room, such as putting a clean object on a receptacle; tasks come in six types (pick and place, examine in light, clean,
+heat, cool, and pick two) and are set in 120 kitchens, bedrooms, bathrooms and living rooms. % src: Shridhar et al. 2021, §2 and Table 1
+The agent observes the room, the goal and, after each action, the environment's feedback with the admissible
+commands, such as \texttt{go to}, \texttt{take} or \texttt{clean}; a command that fails or changes nothing returns
+\texttt{Nothing happens.} % src: Shridhar et al. 2021, §2 and §3.2; src/envs/alfworld_env.py (admissible commands)
+The only reward is success, and an episode ends at success or after 50 actions. % src: src/train/run_arm.sbatch (env.max_steps=50)
+ALFWorld suits our questions: it poses the problem we study (long tasks, a reward only for success, and a small model
+that mostly fails); its symbolic state gives the true distance to the goal, so we can evaluate estimators against
+ground truth, corrupt a perfect one, and recognize when the agent returns to a state; and it is a standard benchmark
+for training small LLM agents in verl-agent \citep{feng2025gigpo}. We also run exploratory experiments on WebShop \citep{yao2022webshop}, a simulated shopping website without a planner (Appendix~\ref{sec:app-webshop}).
+
+\paragraph{Splits.}
+ALFWorld provides a \texttt{train} split of 3,553 tasks and two evaluation splits: \texttt{seen}, 140 tasks in rooms
+that appear in training with new object placements, and \texttt{unseen}, 134 tasks in rooms never seen in training. % src: Shridhar et al. 2021, Table 1 and §2 (data folders json_2.1.1/train, valid_seen, valid_unseen)
+We use every task and split \texttt{train} by task folder into our train split (3,346 tasks) and a dev split (207)
+that monitors training (Appendix Table~\ref{tab:splits}). % src: src/envs/alfworld_env.py, game_manifest (dev_frac=0.06, split by task folder); shared/specs/PREREG_v1.md lines 23 and 56 (3,346 + 207 = 3,553)
+The seen split serves exploratory comparisons and selected the methods for our second main comparison; the unseen
+split is reserved for the main comparisons, and our environment wrapper refuses to load it until their training runs
+have finished. % src: src/envs/alfworld_env.py (gamefile refuses valid_unseen unless FLUXPO_UNSEAL=1); shared/specs/PREREG_v1.md lines 100-101, 150-151
+
+% TO DECIDE (Hanyu, 12/6; revisit once the other sections are done): whether to say how dev was used. Monitoring
+% evaluates a fixed 128 of the 207 dev tasks, the first 128 in alphabetical order of task folder
+% (src/fluxpo_verl/envs.py, _pick with fixed=True; launch scripts set VAL_N=128); the other 79 are never trained on or
+% evaluated. Folder names start with the task type, so the 128 probably contain no heat or pick-two tasks (estimate;
+% check on Babel with game_manifest()['dev'][:128]). Comparisons between methods are unaffected; absolute dev success
+% and dev curves would describe four of the six task types. Candidate footnote: "A fixed 128 of these are evaluated;
+% the other 79 are not used."
+
+\paragraph{State labels and episodes.}
+We add no human annotation: we parse each visited state from the simulator's PDDL facts (the agent's location, what it holds, where each object is, and which receptacles are open and which objects hot, cool, clean or switched on) and record its hash. % src: src/envs/alfworld_env.py (_pack: state_hash); src/envs/alfworld_hstar.py (World.key)
+We also compute the state's exact distance to the goal, $h^*(s)$, the length of a shortest plan, by breadth-first
+search over ALFWorld's own PDDL domain; it agrees with an independent planner on 99.9\% of sampled states and covers
+99.6\% of the states the untrained model visits (Appendix~\ref{sec:app-setup}). % src: src/envs/alfworld_hstar.py (docstring); results/babel/env/hstar_validation_v2_seed0.json (568 states, .998) and _seed1.json (560, 1.0): 1127/1128 = 99.9%; results/babel/stage0/audit_q15.json (hstar_coverage .996)
+
+To evaluate estimators before training, we collected 1,024 episodes from the untrained model, 8 on each of 128 training
+tasks, as in the first training step. They show how little an outcome reward offers here: 6.25\% succeed, and 92 of
+the 128 groups contain no success, so outcome-only GRPO has no learning signal in most groups. % src: src/stage0/collect_rollouts.py (rl_train only; verl-agent prompts); results/babel/stage0/audit_q15.json (n_traj 1024, n_groups 128, success_rate .0625, all_fail 92, mixed 36)

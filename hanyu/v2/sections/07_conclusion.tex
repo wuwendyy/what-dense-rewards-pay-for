@@ -1,0 +1,10 @@
+\section{Conclusion and Future Work}\label{sec:conclusion}
+% Hanyu's version v2 (v1 trimmed: the mechanism is explained in the Discussion, the boundaries in Limitations).
+% Numbers from the result files named in each comment; source comments always END a line.
+
+On ALFWorld, a progress reward helps a small LLM agent through its content but only modestly; what decides the outcome is how a reward treats redundant steps. A revisit penalty with no progress estimate raises GRPO's success from 14.4\% to 44.6\%, far more than any progress reward alone, and loop credit, measurable before training, rules out rewards that will not help where agreement with a planner does not. % src: results/babel/stage5/primary_endpoint.json (s5_N7_C0L - C0: 44.6 vs 14.4); results/babel/stage2/primary_endpoint.json all_vs_C0_unadjusted (best progress reward: 11_E3C6l025 +8.1)
+Beyond our setup, a dense reward should be judged less by how well it measures progress than by what it pays
+for steps that make none, which being potential-based does not settle.
+
+Longer training and more seeds would test whether these conclusions hold once the outcome reward starts to work.
+Recognizing revisits from observations or learned state embeddings would carry the penalty and the loop check to web and tool-use environments; training the estimators the check flags would test whether it also rules out good rewards; and other model sizes would show whether redundancy matters less for stronger agents. Finally, a reward that measures progress and prices redundancy by design remains to be built.

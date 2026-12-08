@@ -1,0 +1,13 @@
+\section*{Ethical Considerations}\label{sec:ethics}
+% Hanyu's version v2 (v1 trimmed). Numbers from the result files named in each comment; source comments always END a
+% line.
+
+\paragraph{Capabilities and tool access.}
+Our agents are weak 1.5B-parameter models (at most 57.5\% success on held-out tasks) that act only in simulators, with no internet access or real tools; the direct risks are small. % src: results/babel/stage5/primary_endpoint.json (s5_B3_MVPO mean_a .575); src/env/install_webshop_train.sh (items_shuffle_1000.json, local)
+
+\paragraph{Data, privacy and bias.}
+We collected no data from people. ALFWorld's tasks are synthetic and WebShop's products and instructions \citep{yao2022webshop} are used as released; both are in English and describe household and consumer settings, so our findings say nothing of other languages or domains.
+
+\paragraph{Misuse and safeguards.}
+A reward that makes agents waste fewer steps would make more capable agents more effective, for good or ill. Two cautions follow from our results: agents trained on a partial penalty learned to lower it without doing
+the task better, so shaped rewards should be audited for such behavior; and a penalty on repeated steps can discourage re-checking, a common safeguard.

@@ -1,0 +1,20 @@
+\section*{Limitations}\label{sec:limitations}
+% Hanyu's version v2 (v1 trimmed: the robustness checks and their numbers live in Appendix A.7; that intervals cover
+% tasks, not seeds, the planner's role and the state hash's blind spot for cleaning and cooling, in Method). Numbers
+% from the result files named in each comment; source comments always END a line.
+
+\paragraph{Tasks, model and algorithm.}
+Our evidence comes from one environment and one model: ALFWorld's tasks are templated, deterministic and fully described by a symbolic state, and WebShop adds only exploratory runs. All
+training uses Qwen2.5-1.5B-Instruct, which fails most tasks at the start, and a stronger model that wastes fewer steps
+may gain less from charging for them. Our conclusions about couplings concern group-relative training. % src: results/babel/stage0/audit_q15.json (all_fail 92 of 128 groups); data.py stage1/prm track (PPO, Turn-PPO: seed 0, 30 steps)
+
+\paragraph{Budget, seeds and tuning.}
+Compute limited training to 30 or 50 steps, against 150 to 300 in published work, so our results describe early training, and some effects appear only later: a
+misspecified reward was exploited only in a 150-step run (Appendix~\ref{sec:app-robust}). Only the main comparisons use
+three seeds; the other experiments use one, so they are suggestive unless an effect is as large as the revisit
+penalty's. % src: arXiv 2505.10978v3 (150 iterations) and arXiv 2610.25957v1 §4.2 (300 steps); data.py stage2() noise (mean seed SD 5.1); p7_h150FPI30_s0 (no exploitation at 30 steps, collapse by step ~100 of 150)
+Reward weights, ours included, were chosen from a few settings rather than tuned, and efficiency was analyzed only post hoc. % src: Table tab:screen (ProCredit-style c .5/.25, Tev-style lambda .25/.1, GiGPO omega 1/.5); results/babel/stage3/summary.json (beta sweep .1/.5/.75, exploratory)
+
+\paragraph{Where the findings may not hold.}
+The revisit penalty and the loop check need to recognize a recurring state, which ALFWorld's simulator provides but text alone may not. Where repeating a
+step is sometimes useful, such as retrying a stochastic tool call, the penalty would charge useful steps.
