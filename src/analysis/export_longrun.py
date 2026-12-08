@@ -24,6 +24,7 @@ import json
 import os
 import re
 import sys
+import time
 
 import numpy as np
 
@@ -47,6 +48,15 @@ def dev_curves():
         for f in sorted(glob.glob(f"{d}/fx/val/val_step*.jsonl")):
             m = re.search(r"val_step(\d+)\.jsonl$", f)
             if not m:
+                continue
+            # A val file being written right now can already hold a full 128 rows and still be the
+            # record of an INTERRUPTED evaluation: the cut-short episodes land as done with a tiny T,
+            # which reads as a policy that ends early rather than as an eval that was killed. Row
+            # count is therefore not a completeness check. Skip anything touched in the last 4
+            # minutes and say so, rather than publishing a number that will change under us.
+            if time.time() - os.path.getmtime(f) < 240:
+                print(f"  SKIPPED {run} {os.path.basename(f)}: written {time.time() - os.path.getmtime(f):.0f}s "
+                      f"ago, may still be mid-evaluation", file=sys.stderr)
                 continue
             rows = _jsonl(f)
             if not rows:

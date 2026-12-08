@@ -80,13 +80,6 @@
    "field": "won",
    "invalid_mean": 1.305,
    "len_mean": 37.8
-  },
-  "100": {
-   "success": 0.1016,
-   "n_rows": 128,
-   "field": "won",
-   "invalid_mean": 0.109,
-   "len_mean": 7.7
   }
  },
  "h150_E3C6_s0": {

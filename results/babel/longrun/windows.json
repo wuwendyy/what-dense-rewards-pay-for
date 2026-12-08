@@ -36,8 +36,8 @@
   }
  },
  "h150_C1L_s0": {
-  "max_step": 112,
-  "n_steps": 113,
+  "max_step": 113,
+  "n_steps": 114,
   "windows": {
    "0-24": {
     "success": 0.1897,
@@ -64,10 +64,10 @@
     "n_steps": 25
    },
    "100-124": {
-    "success": 0.6683,
-    "repeated_state_rate": 0.0938,
-    "mean_len": 29.6196,
-    "n_steps": 13
+    "success": 0.6719,
+    "repeated_state_rate": 0.0949,
+    "mean_len": 29.5636,
+    "n_steps": 14
    }
   }
  },
