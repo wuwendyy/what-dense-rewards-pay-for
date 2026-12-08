@@ -387,7 +387,8 @@ The revisit penalty also keeps most of its gain over a baseline that penalizes i
 
 \paragraph{Training budget.}
 Our runs train for 30 or 50 steps. With the same model and settings, published verl-agent results train for 150
-iterations, after which GRPO succeeds on 72.8\% of ALFWorld's unseen tasks \citep{feng2025gigpo}; after 50 steps, ours
+iterations, after which GRPO succeeds on 72.8\% of ALFWorld's evaluation tasks \citep{feng2025gigpo} (verl-agent evaluates on the seen split by
+default, so the two numbers are not directly comparable); after 50 steps, ours
 succeeds on 14.4\%. % src: arXiv 2505.10978v3 Table 1 and Appendix E.1 (Qwen2.5-1.5B-Instruct, 150 iterations, ALFWorld All: GRPO 72.8 +- 3.6); stage2 primary_endpoint.json (C0 mean 14.4)
 Our results therefore describe the regime before an outcome reward starts to work, and rankings may change with longer
 training. The budget has already changed two conclusions. The gain of progress credit on top of the revisit penalty was
