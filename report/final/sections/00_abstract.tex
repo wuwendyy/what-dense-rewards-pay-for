@@ -5,7 +5,7 @@ that credit progress are the natural remedy. They are usually judged by how accu
 remains unclear which of their properties decide whether they help. We address this question with a controlled study
 of Qwen2.5-1.5B-Instruct trained with GRPO on ALFWorld, varying one property of the reward at a time (its content, its
 accuracy, its coupling to the outcome, and what it pays on redundant steps) and evaluating the main comparisons on
-held-out tasks over three seeds. A progress reward helps through its content, beating the same values paid on random steps by 9.4\%, but it improves on GRPO by only 7.1\%, and neither a perfect estimate nor a more faithful
+held-out tasks over three seeds. A progress reward helps through its content, beating the same values paid on random steps by 9.4 percentage points, but it improves on GRPO by only 7.1, and neither a perfect estimate nor a more faithful
 coupling increases the gain. What matters most is whether a reward charges redundant steps: a revisit penalty without
 any progress estimate raises success from 14.4\% to 44.6\% and gains nothing when applied to random steps, and when it
 charges only one kind of redundant step, the agent shifts its waste to the other. Before training, the credit a reward
