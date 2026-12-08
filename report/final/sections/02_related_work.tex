@@ -24,8 +24,8 @@ steps \citep{gao2024designing,cheng2025stop}. Potential-based shaping, $F(s,s')=
 positive-reward cycles \citep{ng1999policy}, unlike the bicycle agent that learned to ride in circles
 \citep{randlov1998learning}, and recent process rewards adopt it \citep{ai2026shape,forbes2026preventing}. Several
 placebo studies find that a reward's content matters less than expected: random rewards help Qwen2.5-Math
-\citep{shao2025spurious}, and content-free placebos match a next-observation-prediction reward for GRPO-trained agents
-on ALFWorld \citep{wang2026darkroom}. We run the same kind of control for progress rewards and find the opposite.
+\citep{shao2025spurious}, and for GRPO-trained agents on ALFWorld, content-free placebos match a next-observation-prediction signal given as an
+auxiliary loss, while the same signal given as a dense reward collapses training \citep{wang2026darkroom}. We run the same kind of control for progress rewards and find the opposite.
 
 \paragraph{Penalizing redundancy.}
 Count-based exploration bonuses reward an agent for reaching rarely visited states; episodic variants count visits
