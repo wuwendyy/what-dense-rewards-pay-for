@@ -166,7 +166,7 @@ smaller than that are suggestive only; the revisit penalty's gains are far beyon
 \paragraph{Training length.} Budget changed one conclusion: after 30 steps progress credit added nothing on top of the
 revisit penalty (+0.4, one seed), after 50 it added 9.3 over three seeds. A 150-step run of the penalty alone, still in
 progress, reaches 44.5, 57.8, 64.8 and 64.1\% on the dev split after 25, 50, 75 and 100 steps, so its gain does not
-vanish after 50 steps; without a GRPO run of the same length we cannot say how much of the lead remains. % src: /data/user_data/wendywu2/fluxpo_work/runs/h150_C0L_s0/fx/val/val_step{025,050,075,100}.jsonl (read 12/7, one seed, dev 128 tasks)
+vanish after 50 steps; without a GRPO run of the same length we cannot say how much of the lead remains. % src: cluster run directory: h150_C0L_s0/fx/val/val_step{025,050,075,100}.jsonl (read 12/7, one seed, dev 128 tasks)
 
 \paragraph{WebShop.} On WebShop (one seed), the revisit penalty still cuts revisits (.38 to .15), but uninformative
 rewards help as much as real ones, because paying by turn number already tracks progress there, and the progress

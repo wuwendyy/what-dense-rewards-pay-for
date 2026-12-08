@@ -17,7 +17,7 @@ training task folders as a \emph{dev} split (207 tasks), leaving 3,346 for train
 training step draws 16 tasks and plays 8 episodes of each. Dev monitors training; the seen split serves exploratory
 experiments; the unseen split is reserved for the main comparisons, and our environment wrapper refuses to load it
 until the runs of a comparison have finished.
-% src: Shridhar et al. 2021 Table 1 (3,553 / 140 / 134); src/envs/alfworld_env.py game_manifest (dev_frac=0.06, split by task folder; valid_unseen refused unless FLUXPO_UNSEAL=1); shared/specs/PREREG_v1.md lines 23 and 56 (3,346 + 207); run_arm.sbatch (TRAIN_N=16, GROUP_N=8)
+% src: Shridhar et al. 2021 Table 1 (3,553 / 140 / 134); src/envs/alfworld_env.py game_manifest (dev_frac=0.06, split by task folder; valid_unseen refused unless an unseal flag is set); shared/specs/PREREG_v1.md lines 23 and 56 (3,346 + 207); run_arm.sbatch (TRAIN_N=16, GROUP_N=8)
 
 \paragraph{State labels.}
 We add no human annotation. Every visited state is labeled from the simulator's PDDL facts: the agent's location, the

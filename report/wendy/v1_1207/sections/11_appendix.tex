@@ -385,7 +385,7 @@ As in ALFWorld, we collected 1,024 episodes of the untrained model, 8 on each of
 succeed. % src: src/stage0/collect_webshop.py (goals sampled from 1500-6909, 128 x 8); results/babel/stage4/audit_ws_q15_success.json (n_traj 1024, success_rate .0234, all_fail 114 of 128)
 We use verl-agent's default catalog of 1,000 products and up to 15 actions per episode, and train for 40 steps on goals
 1,500 to 6,909 (16 goals and 8 episodes per step); each of the 128 held-out goals 500 to 627 is attempted once after 30
-and after 40 steps, and the two are averaged. % src: src/fluxpo_verl/webshop_envs.py (RANGES); src/env/install_webshop_train.sh (items_shuffle_1000.json, verl-agent default); src/train/launch_stage4.sh (MAX_STEPS=15, 16 goals x 8, dev 500-627); analysis/babel/WEBSHOP_ANTILOOP.md (revisit penalty on WebShop, seed 0, 40 steps, Stage 4 settings) src/analysis/stage4.py (steps 30 and 40 averaged per goal)
+and after 40 steps, and the two are averaged. % src: src/ WebShop wrapper (webshop_envs.py) (RANGES); src/env/install_webshop_train.sh (items_shuffle_1000.json, verl-agent default); src/train/launch_stage4.sh (MAX_STEPS=15, 16 goals x 8, dev 500-627); analysis/babel/WEBSHOP_ANTILOOP.md (revisit penalty on WebShop, seed 0, 40 steps, Stage 4 settings) src/analysis/stage4.py (steps 30 and 40 averaged per goal)
 
 \paragraph{Results.}
 On WebShop (one seed), the stage-rule progress reward improves on GRPO, but its shuffled baseline and a reward that
