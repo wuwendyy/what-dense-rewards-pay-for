@@ -9,7 +9,7 @@ need no learned critic: they sample several episodes of the same task and give e
 episode's outcome relative to the group mean. When every episode in a group fails, every advantage is zero and the
 group contributes nothing. For a small model early in training this is the common case: before training, 92 of our 128 groups contain no success. % src: results/babel/stage0/audit_q15.json (92/128 all-fail groups)
 A dense reward that credits progress at every step is the natural remedy, as process rewards are in mathematical
-reasoning \citep{lightman2023verify,setlur2025rewarding}.
+reasoning, for verification \citep{lightman2023verify} and for RL \citep{setlur2025rewarding}.
 
 \begin{figure*}[t]
 \centering
@@ -22,8 +22,9 @@ outcome-only GRPO gives every step zero, since every episode of the group failed
 \end{figure*}
 
 A dense reward is also a new objective that can be wrong in ways an outcome reward cannot: process rewards can be
-farmed by repeating unnecessary steps \citep{gao2024designing,cheng2025stop}, which recent work prevents by making them
-potential-based \citep{ai2026shape,forbes2026preventing}. A gain from a dense reward also does not show that its
+farmed by repeating unnecessary steps \citep{gao2024designing} or by emitting high-reward steps that do not solve the
+problem \citep{cheng2025stop}, which recent work prevents with potential-based or other optimality-preserving shaping
+\citep{ai2026shape,forbes2026preventing}. A gain from a dense reward also does not show that its
 content is right: random rewards improve some models in RL with verifiable rewards \citep{shao2025spurious}, and
 for GRPO-trained agents on ALFWorld, content-free placebos match a next-observation-prediction signal given as an
 auxiliary loss \citep{wang2026darkroom}. % src: arXiv 2607.21273v2, abstract and Table 8 (Qwen3-4B; checked 12/7)
@@ -34,8 +35,8 @@ training.
 
 In the spirit of controlled studies of what matters in reinforcement learning \citep{andrychowicz2021matters}, we vary
 one property of the reward at a time while holding the rest of the training pipeline fixed. We train
-Qwen2.5-1.5B-Instruct \citep{qwen2025qwen25} with GRPO on ALFWorld \citep{shridhar2021alfworld}, whose simulator
-provides the exact distance to the goal, and decompose a progress reward into a \emph{progress estimator}, which scores
+Qwen2.5-1.5B-Instruct \citep{qwen2025qwen25} with GRPO on ALFWorld \citep{shridhar2021alfworld}, whose symbolic
+state lets a planner compute the exact distance to the goal, and decompose a progress reward into a \emph{progress estimator}, which scores
 how far along the task a state is, and a \emph{coupling}, which determines how the change in that score enters the
 advantage. We compare estimators from an exact planner to an LLM judge, construct \emph{uninformative baselines} that pay a reward's own values on the wrong steps, so that a gain over them can only come from content, and corrupt the exact planner with controlled errors. Because the best methods in an
 early screen all discouraged loops, we also study a \emph{revisit penalty}, an episodic count-based penalty
