@@ -1,7 +1,9 @@
 # Report
 
-> **Submitted to Canvas (12/7): [`final/Final Report.pdf`](final/Final%20Report.pdf)**, compiled from `final/` at commit
-> `50cef9e` (sha256 `ef72b21188073c9a...`). This is the version to look at; the drafts below are history.
+> **Submitted to Canvas (12/7, final): [`final/11768-final-report-team30.pdf`](final/11768-final-report-team30.pdf)**,
+> compiled from `final/` at commit `666e01f` (sha256 `c5f20bcae17d629a...`; 19 pages, main text 9). This is the version
+> to look at; the drafts below are history. It supersedes the earlier submission, `final/Final Report.pdf` (built at
+> `50cef9e`).
 
 | Folder | What it is |
 |---|---|

@@ -78,3 +78,9 @@ All required sections present; title, Team 30, names and Andrew IDs; ACL style (
 main text ends on page 9; the repository link is public (HTTP 200); the 35 cited keys and custom.bib equal Wendy's
 checked set at 50cef9e; no unresolved references; no secrets matched in tracked files. Added: WebShop's domain in Data
 (a shopping website), and the GPU types in the setup table (from the launch scripts' default constraint).
+
+## Submitted version
+
+`11768-final-report-team30.pdf` is the final version submitted to Canvas on 12/7: compiled from this folder at 23:32,
+with both additions above (committed as `666e01f`); 19 pages, main text ends on page 9; sha256 `c5f20bcae17d629a...`.
+It supersedes `Final Report.pdf`, Wendy's earlier submission built at `50cef9e`.

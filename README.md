@@ -7,7 +7,7 @@ charges redundant steps.
 
 | Looking for | Where |
 |---|---|
-| The paper (submitted version) | [`report/final/Final Report.pdf`](report/final/Final%20Report.pdf); LaTeX in [`report/final/`](report/final/) |
+| The paper (submitted version) | [`report/final/11768-final-report-team30.pdf`](report/final/11768-final-report-team30.pdf); LaTeX in [`report/final/`](report/final/) |
 | Result files behind every number | [`results/`](results/) (`results/babel/` for the main study) |
 | Analyses and decision log | [`analysis/babel/FINAL_REPORT.md`](analysis/babel/FINAL_REPORT.md), [`analysis/babel/DECISIONS.md`](analysis/babel/DECISIONS.md) |
 | Code (estimators, couplings, training entry points) | [`src/`](src/) |
